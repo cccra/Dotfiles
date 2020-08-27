@@ -1,0 +1,66 @@
+" LaTeX
+	autocmd Filetype tex nnoremap <Space><Space> /<++><Enter>"_c4l
+	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
+	autocmd Filetype tex nnoremap ;x /\\usepac<Enter>}I\usepackage[backend=biber,style=mla]{biblatex}<Enter>\addbibresource{$BIB}<Enter><Esc>/\\end{document}<Enter>O\printbibliography<Esc><c-o><c-o>
+	autocmd Filetype tex nnoremap ;up /usepackage<Enter>o\usepackage{}<Esc>i
+	autocmd Filetype tex inoremap ;up \usepackage{}<Esc>i
+	autocmd Filetype tex nnoremap ;la A\label{}<Esc>i
+	autocmd Filetype tex inoremap ;la \label{}<Esc>i
+	autocmd Filetype tex inoremap ;r \ref{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;ca \autocite{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;it \textit{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;em \emph{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;bf \textbf{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;und \underline{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;beg \begin{%DELRN%}<Enter><++><Enter>\end{%DELRN%}<Enter><Enter><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex inoremap ;ap <Esc>{o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Enter><Enter><++><Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex nnoremap ;ap o\begin{%DELRN%}<esc>%O\end{%DELRN%}<Enter><Enter><++><Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex inoremap ;sup \textsuperscript{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;fig \begin{figure[h]}<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
+	autocmd Filetype tex inoremap ;wfig \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
+	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter>\item<Space><Enter>\end{enumerate}<Enter><++><Esc>2kA
+	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter>\item<Space><Enter>\end{itemize}<Enter><++><Esc>2kA
+	autocmd Filetype tex inoremap ;li <Esc>o\item<Space>
+	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
+	autocmd Filetype tex inoremap ;1 \section{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;2 \subsection{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;3 \subsubsection{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;4 \subsubsubsection{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;5 \subsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
+
+	" logic
+	autocmd Filetype tex inoremap ;neg ${\neg}$
+	autocmd Filetype tex inoremap ;or ${\vee}$
+	autocmd Filetype tex inoremap ;and ${\wedge}$
+	autocmd Filetype tex inoremap ;ra ${\rightarrow}$
+	autocmd Filetype tex inoremap ;la ${\leftarrow}$
+	autocmd Filetype tex inoremap ;lra ${\leftrightarrow}$
+	autocmd Filetype tex inoremap ;fa ${\forall}$
+	autocmd Filetype tex inoremap ;te ${\exists}$
+
+" HTML
+	autocmd Filetype html nnoremap <Space><Space> /<++><Enter>"_c4l
+	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
+	autocmd Filetype html inoremap ;d <div><Enter>	<++><Enter></div><Enter><++><Esc>2k$i
+	autocmd Filetype html inoremap ;e <em></em><++><Esc>F/hi
+	autocmd Filetype html inoremap ;b <strong></strong><++><Esc>F/hi
+	autocmd Filetype html inoremap ;t <title></title><++><Esc>F/hi
+	autocmd Filetype html inoremap ;p <p><Enter>	<Enter><Backspace></p><Enter><++><Esc>2kA
+	autocmd Filetype html inoremap ;o <ol><Enter>	<Enter><Backspace></ol><Enter><++><Esc>2kA
+	autocmd Filetype html inoremap ;u <ul><Enter>	<Enter><Backspace></ul><Enter><++><Esc>2kA
+	autocmd Filetype html inoremap ;l <li></li><++><Esc>F/hi
+	autocmd Filetype html inoremap ;a <a href=""><++></a><++><Esc>F"i
+	autocmd Filetype html inoremap ;i <img src="" alt="<++>"><Esc>BF"i
+	autocmd Filetype html inoremap ;1 <h1></h1><++><Esc>F/hi
+	autocmd Filetype html inoremap ;2 <h2></h2><++><Esc>F/hi
+	autocmd Filetype html inoremap ;3 <h3></h3><++><Esc>F/hi
+	autocmd Filetype html inoremap ;4 <h4></h4><++><Esc>F/hi
+	autocmd Filetype html inoremap ;5 <h5></h5><++><Esc>F/hi
+	autocmd Filetype html inoremap ;6 <h6></h6><++><Esc>F/hi
+
+" Markdown
+	autocmd Filetype html nnoremap <Space><Space> /<++><Enter>"_c4l
+	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
+	autocmd Filetype markdown inoremap ;i ![](<++>)<Space><++><Esc>F]i

@@ -1,0 +1,13 @@
+#!/bin/sh
+
+[ "$1" = "" ] && printf "Give me a file or use me in vim, dipstick.\n" && exit 1
+
+start="$(dmenu -i -p 'Start point (blank for previous):' <&-)"
+[ "$start" = "" ] && START=$(sed -n 1p ~/.cache/wdcountlimits) || START=$start
+
+end="$(dmenu -i -p 'End point (blank for previous):' <&-)"
+[ "$end" = "" ] && END=$(sed -n 2p ~/.cache/wdcountlimits) || END=$end
+
+printf '%s\n%s' "$START" "$END" > ~/.cache/wdcountlimits
+
+notify-send "Word count from '$START' to '$END' is..." "$(detex $1 | sed -n /"$START"/,/"$END"/p | wc -w)"

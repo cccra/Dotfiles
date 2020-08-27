@@ -1,0 +1,10 @@
+#!/bin/sh
+
+[ "$1" = "" ] && FILE="$(dmenu -i -p 'File to create: ' <&-)" || FILE="$1"
+[ -f "$FILE" ] && printf 'File exists.\nAborting.\n' && exit FILE
+TYPE="$(echo "$FILE" | sed 's/.*\.//')"
+case "$TYPE" in
+	"tex") cp ~/.local/share/templates/article.tex "$FILE" && nvim "$FILE" ;;
+	"ms") cp ~/.local/share/templates/article.ms "$FILE" && nvim "$FILE" ;;
+	"html") cp ~/.local/share/templates/FILE.html "$FILE" && nvim "$FILE" ;;
+esac

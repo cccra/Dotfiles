@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sed -i '9,$d' /etc/hosts && wget "https://github.com/StevenBlack/hosts/blob/master/alternates/porn/hosts?raw=true" -O /home/gus/.cache/SBhosts && cat /home/gus/.cache/SBhosts >> /etc/hosts
