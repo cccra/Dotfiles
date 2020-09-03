@@ -1,3 +1,8 @@
+" Templates
+    nnoremap ;tex :-1read $HOME/.local/share/templates/article.tex<CR>:set filetype=tex<CR>9jf}i
+    nnoremap ;ms :-1read $HOME/.local/share/templates/article.ms<CR>:set filetype=groff<CR>2ji
+    nnoremap ;html :-1read $HOME/.local/share/templates/file.html<CR>:set filetype=html<CR>3jf>a
+
 " LaTeX
 	autocmd Filetype tex nnoremap <Space><Space> /<++><Enter>"_c4l
 	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
@@ -64,3 +69,7 @@
 	autocmd Filetype html nnoremap <Space><Space> /<++><Enter>"_c4l
 	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
 	autocmd Filetype markdown inoremap ;i ![](<++>)<Space><++><Esc>F]i
+
+" Groff
+	autocmd Filetype groff nnoremap <Space><Space> /<++><Enter>"_c4l
+	autocmd Filetype groff inoremap <Space><Space> <Esc>/<++><Enter>"_c4l

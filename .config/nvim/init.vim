@@ -21,8 +21,9 @@ Plug 'tpope/vim-commentary'
 Plug 'flazz/vim-colorschemes'
 Plug 'ap/vim-css-color'
 Plug 'terryma/vim-multiple-cursors'
-Plug 'andymass/vim-matchup'
+" Plug 'andymass/vim-matchup'
 Plug 'vim-python/python-syntax'
+Plug 'takac/vim-hardtime'
 call plug#end()
 
 " Some basics:
@@ -32,6 +33,7 @@ call plug#end()
 	set path+=**
 	nnoremap c "_c
 	set nocompatible
+	syntax enable
 	filetype plugin on
 	filetype indent off
 	set encoding=utf-8
@@ -41,9 +43,13 @@ call plug#end()
 	set expandtab
 	set tabstop=4
 	set shiftwidth=4
-	set scrolloff=4
+	" set scrolloff=4
 	set foldenable
+    set noshowmode
+    set path+=**
 
+    let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+set nohlsearch
 " Searching
 	set ignorecase
 	set smartcase
@@ -53,16 +59,41 @@ call plug#end()
 	set inccommand=nosplit
 
 " Colors
-	syntax on
 	set t_Co=256
 	set termguicolors
 	set bg=dark
 	let g:gruvbox_italic = '1'
 	colorscheme gruvbox
-    let g:airline_theme='wombat'
 
-" Source shortcuts
-	:so ~/.config/nvim/shortcuts.vim
+" Airline
+    let g:airline_theme='wombat'
+    let g:airline_mode_map = {
+        \ '__'     : '-',
+        \ 'c'      : 'C',
+        \ 'i'      : 'I',
+        \ 'ic'     : 'I',
+        \ 'ix'     : 'I',
+        \ 'n'      : 'N',
+        \ 'Multi'  : 'Multi',
+        \ 'ni'     : 'N',
+        \ 'no'     : 'N',
+        \ 'R'      : 'R',
+        \ 'Rv'     : 'R',
+        \ 's'      : 'S',
+        \ 'S'      : 'S',
+        \ ''     : 'S',
+        \ 't'      : 'T',
+        \ 'v'      : 'V',
+        \ 'V'      : 'V',
+        \ ''     : 'V',
+        \ }
+
+    let g:airline_section_y = ''
+    let g:airline_section_error = ''
+    let g:airline_section_warning = ''
+
+" Source snippets
+	:so ~/.config/nvim/snippets.vim
 
 " Keep selection when indenting a visual block
 	vmap < <gv
@@ -79,7 +110,7 @@ call plug#end()
 	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 " Goyo plugin makes text more readable when writing prose:
-	let g:goyo_width=120
+	let g:goyo_width=110
 	map <leader>f :Goyo \| set linebreak<CR>
 
 " Spell-check set to <leader>o, 'o' for 'orthography':
