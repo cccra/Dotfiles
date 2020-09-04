@@ -111,6 +111,7 @@ call plug#end()
 	filetype indent off
 	set encoding=utf-8
 	set number relativenumber
+    set hidden
 	set foldenable
 	" set scrolloff=4
 
