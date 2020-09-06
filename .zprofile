@@ -2,16 +2,16 @@
 
 # Gus
 export LOCATION="great-missenden"
-export BIB="/home/gus/.local/share/docs/bib.bib"
-export REFER="/home/gus/.local/share/docs/bibliography"
+export BIB="$HOME.local/share/docs/bib.bib"
+export REFER="$HOME.local/share/docs/bibliography"
 
 # Adds `~/.local/bin` to $PATH
-export PATH="$PATH:$(du "$HOME/.local/bin" | cut -f2 | paste -sd ':')"
+export PATH="$PATH:$(du "$HOME.local/bin" | cut -f2 | paste -sd ':')"
 
 # Default programs:
 export EDITOR="nvim"
 export TERMINAL="st"
-export BROWSER="brave-beta"
+export BROWSER="brave"
 export READER="zathura"
 
 # ~/ Clean-up:

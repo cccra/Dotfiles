@@ -22,7 +22,7 @@ bind-key D pb-download
 bind-key U show-urls
 bind-key x pb-delete
 
-color listnormal white default
+color listnormal green default
 color listfocus black yellow standout bold
 color listnormal_unread red default
 color listfocus_unread yellow default bold
