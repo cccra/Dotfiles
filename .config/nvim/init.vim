@@ -4,7 +4,7 @@ let mapleader = ","
 :so ~/.config/nvim/snippets.vim
 
 "===============================================================================
-" Plugins
+" PLUGINS
 "===============================================================================
 
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
@@ -17,8 +17,9 @@ endif
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
 Plug 'tpope/vim-surround'
 Plug 'preservim/nerdtree'
-Plug 'ryanoasis/vim-devicons'
 Plug 'junegunn/goyo.vim'
+Plug 'junegunn/fzf'
+Plug 'junegunn/fzf.vim'
 Plug 'jreybert/vimagit'
 Plug 'bling/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
@@ -28,14 +29,14 @@ Plug 'tpope/vim-commentary'
 Plug 'flazz/vim-colorschemes'
 Plug 'ap/vim-css-color'
 Plug 'terryma/vim-multiple-cursors'
-" Plug 'andymass/vim-matchup'
+Plug 'andymass/vim-matchup'
 Plug 'vim-python/python-syntax'
 Plug 'takac/vim-hardtime'
 Plug 'machakann/vim-highlightedyank'
 call plug#end()
 
 "===============================================================================
-" Plugin settings
+" PLUGIN SETTINGS
 "===============================================================================
 
 " Airline
@@ -94,14 +95,18 @@ call plug#end()
 	imap <leader>i <esc>:call ToggleIPA()<CR>a
 	nm <leader>q :call ToggleProse()<CR>
 
+" HighlightedYank
+    let g:highlightedyank_highlight_duration = 300
+
 "Hardtime
     let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
 "===============================================================================
-" Some basics:
+" SOME BASICS:
 "===============================================================================
 
-	set mouse=
+	set mouse=a
 	set clipboard+=unnamedplus
 	set path+=**
 	nnoremap c "_c
@@ -127,7 +132,7 @@ call plug#end()
 	set nohlsearch
 	nnoremap <F3> :set hlsearch!<CR>
 
-" See the effect fo the commands you type in real time
+" See the effect of the commands you type in real time
 	set inccommand=nosplit
 
 " Colors
@@ -138,7 +143,7 @@ call plug#end()
 	colorscheme gruvbox
 
 "===============================================================================
-" Fix little niggles
+" FIX LITTLE NIGGLES
 "===============================================================================
 
 " Fix Y so it operates form cursor to end of line, like the other capitals
@@ -156,11 +161,8 @@ call plug#end()
 	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 "===============================================================================
-" Splits
+" SPLITS
 "===============================================================================
-
-" Make split divisions cleaner
-    set fillchars+=vert:\ 
 
 " Splits open at the bottom and right
     set splitbelow splitright
@@ -182,7 +184,7 @@ call plug#end()
     map <Leader>tk <C-w>t<C-w>K
 
 "===============================================================================
-" Bindings
+" BINDINGS
 "===============================================================================
 
 " Replace all is aliased to S.
@@ -214,7 +216,7 @@ call plug#end()
 	map Q gq
 
 "===============================================================================
-" Make Vim do stuff automatically
+" MAKE vIM DO STUFF AUTOMATICALLY
 "===============================================================================
 
 " Ensure files are read as what I want:
