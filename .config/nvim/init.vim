@@ -99,7 +99,7 @@ call plug#end()
     let g:highlightedyank_highlight_duration = 300
 
 "Hardtime
-    let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
 "===============================================================================
@@ -216,7 +216,7 @@ call plug#end()
 	map Q gq
 
 "===============================================================================
-" MAKE vIM DO STUFF AUTOMATICALLY
+" MAKE VIM DO STUFF AUTOMATICALLY
 "===============================================================================
 
 " Ensure files are read as what I want:
