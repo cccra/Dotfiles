@@ -1,5 +1,5 @@
 " Templates
-    nnoremap ;tex :-1read $HOME/.local/share/templates/article.tex<CR>:set filetype=tex<CR>9jf}i
+    nnoremap ;tex :-1read $HOME/.local/share/templates/article.tex<CR>:set filetype=tex<CR>10jf}i
     nnoremap ;ms :-1read $HOME/.local/share/templates/article.ms<CR>:set filetype=groff<CR>2ji
     nnoremap ;html :-1read $HOME/.local/share/templates/file.html<CR>:set filetype=html<CR>3jf>a
 
@@ -18,13 +18,14 @@
 	autocmd Filetype tex inoremap ;bf \textbf{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;und \underline{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;beg \begin{%DELRN%}<Enter><++><Enter>\end{%DELRN%}<Enter><Enter><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<Enter>c
-	autocmd Filetype tex inoremap ;ap <Esc>{o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Enter><Enter><++><Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
-	autocmd Filetype tex nnoremap ;ap o\begin{%DELRN%}<esc>%O\end{%DELRN%}<Enter><Enter><++><Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex inoremap ;ap <Esc>{o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex nnoremap ;ap {o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex inoremap ;al \begin{align*}<Enter><Enter>\end{align*}<Enter><Enter><++><Esc>3kI<Tab>
 	autocmd Filetype tex inoremap ;sup \textsuperscript{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;fig \begin{figure[h]}<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
 	autocmd Filetype tex inoremap ;wfig \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
-	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter>\item<Space><Enter>\end{enumerate}<Enter><++><Esc>2kA
-	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter>\item<Space><Enter>\end{itemize}<Enter><++><Esc>2kA
+	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
+	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;li <Esc>o\item<Space>
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
@@ -35,7 +36,7 @@
 	autocmd Filetype tex inoremap ;5 \subsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 
-	" logic
+	" Logic
 	autocmd Filetype tex inoremap ;neg ${\neg}$
 	autocmd Filetype tex inoremap ;or ${\vee}$
 	autocmd Filetype tex inoremap ;and ${\wedge}$
@@ -44,6 +45,25 @@
 	autocmd Filetype tex inoremap ;lra ${\leftrightarrow}$
 	autocmd Filetype tex inoremap ;fa ${\forall}$
 	autocmd Filetype tex inoremap ;te ${\exists}$
+
+    " Maths
+	autocmd Filetype tex inoremap ;= $$<Space><++><Esc>F$i
+	autocmd Filetype tex inoremap ;- \[<Enter><Enter>\]<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;fr \frac{}{<++>}<++><Esc>Fcla
+	autocmd Filetype tex inoremap ;si \sin
+	autocmd Filetype tex inoremap ;asi \arcsin
+	autocmd Filetype tex inoremap ;co \cos
+	autocmd Filetype tex inoremap ;aco \arccos
+	autocmd Filetype tex inoremap ;ta \tan
+	autocmd Filetype tex inoremap ;ata \arctan
+	autocmd Filetype tex inoremap ;C \subset
+	autocmd Filetype tex inoremap ;> \mapsto
+	autocmd Filetype tex inoremap \R \mathbb{R}
+	autocmd Filetype tex inoremap \N \mathbb{N}
+	autocmd Filetype tex inoremap \Z \mathbb{Z}
+	autocmd Filetype tex inoremap \D \mathbb{D}
+	autocmd Filetype tex inoremap \Q \mathbb{Q}
+	autocmd Filetype tex inoremap \C \mathbb{C}
 
 " HTML
 	autocmd Filetype html nnoremap <Space><Space> /<++><Enter>"_c4l
