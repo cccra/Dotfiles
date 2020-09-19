@@ -1,7 +1,8 @@
 " Templates
-    nnoremap ;tex :-1read $HOME/.local/share/templates/article.tex<CR>:set filetype=tex<CR>10jf}i
-    nnoremap ;ms :-1read $HOME/.local/share/templates/article.ms<CR>:set filetype=groff<CR>2ji
-    nnoremap ;html :-1read $HOME/.local/share/templates/file.html<CR>:set filetype=html<CR>3jf>a
+    nnoremap ;tex :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap ;beam :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap ;ms :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>2ji
+    nnoremap ;html :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
 
 " LaTeX
 	autocmd Filetype tex nnoremap <Space><Space> /<++><Enter>"_c4l
@@ -20,9 +21,8 @@
 	autocmd Filetype tex inoremap ;beg \begin{%DELRN%}<Enter><++><Enter>\end{%DELRN%}<Enter><Enter><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<Enter>c
 	autocmd Filetype tex inoremap ;ap <Esc>{o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
 	autocmd Filetype tex nnoremap ;ap {o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
-	autocmd Filetype tex inoremap ;al \begin{align*}<Enter><Enter>\end{align*}<Enter><Enter><++><Esc>3kI<Tab>
 	autocmd Filetype tex inoremap ;sup \textsuperscript{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;fig \begin{figure[h]}<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
+	autocmd Filetype tex inoremap ;fig \begin{figure}[h]<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
 	autocmd Filetype tex inoremap ;wfig \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
 	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
@@ -48,22 +48,35 @@
 
     " Maths
 	autocmd Filetype tex inoremap ;= $$<Space><++><Esc>F$i
-	autocmd Filetype tex inoremap ;- \[<Enter><Enter>\]<Enter><Enter><++><Esc>3kI<Tab>
-	autocmd Filetype tex inoremap ;fr \frac{}{<++>}<++><Esc>Fcla
+	autocmd Filetype tex inoremap ;- \begin{equation}<Enter><Enter>\end{equation}<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;mat \begin{pmatrix}<Enter><Enter>\end{pmatrix}<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;al \begin{align}<Enter><Enter>\end{align}<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;ae \begin{align}<Enter>\begin{equation}<Enter><Enter>\end{equation}<Enter>\end{align}<Enter><Enter><++><Esc>4kI<Tab>
+	autocmd Filetype tex inoremap // \frac{}{<++>}<++><Esc>Fcla
 	autocmd Filetype tex inoremap ;si \sin
 	autocmd Filetype tex inoremap ;asi \arcsin
 	autocmd Filetype tex inoremap ;co \cos
 	autocmd Filetype tex inoremap ;aco \arccos
 	autocmd Filetype tex inoremap ;ta \tan
 	autocmd Filetype tex inoremap ;ata \arctan
-	autocmd Filetype tex inoremap ;C \subset
-	autocmd Filetype tex inoremap ;> \mapsto
+	autocmd Filetype tex inoremap \C \subset
+	autocmd Filetype tex inoremap \> \mapsto
 	autocmd Filetype tex inoremap \R \mathbb{R}
 	autocmd Filetype tex inoremap \N \mathbb{N}
 	autocmd Filetype tex inoremap \Z \mathbb{Z}
 	autocmd Filetype tex inoremap \D \mathbb{D}
 	autocmd Filetype tex inoremap \Q \mathbb{Q}
 	autocmd Filetype tex inoremap \C \mathbb{C}
+	autocmd Filetype tex inoremap ;tf \therefore
+	autocmd Filetype tex inoremap ;im \implies
+
+    " Beamer
+	autocmd Filetype tex inoremap ;fr \begin{frame}<Enter>\frametitle{}<Enter><Enter><++><Enter><Enter>\end{frame}<Enter><Enter><++><Esc>6k0f{a
+	autocmd Filetype tex inoremap ;p <Esc>A<Space>\pause<Esc>
+	autocmd Filetype tex nnoremap ;p A<Space>\pause<Esc>
+	autocmd Filetype tex inoremap ;bcol \begin{columns}<Enter><Enter>\column{.\textwidth}<Enter><++><Enter><Enter>\end{columns}<Esc>3k0f.a
+	autocmd Filetype tex inoremap ;col \column{.\textwidth}<Enter><++><Esc>k0f.a
+
 
 " HTML
 	autocmd Filetype html nnoremap <Space><Space> /<++><Enter>"_c4l
