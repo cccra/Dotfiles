@@ -16,7 +16,9 @@ endif
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
 Plug 'tpope/vim-surround'
-Plug 'preservim/nerdtree'
+Plug 'lambdalisue/fern.vim'
+Plug 'lambdalisue/nerdfont.vim'
+Plug 'lambdalisue/fern-renderer-nerdfont.vim'
 Plug 'junegunn/goyo.vim'
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
@@ -33,6 +35,7 @@ Plug 'andymass/vim-matchup'
 Plug 'vim-python/python-syntax'
 Plug 'takac/vim-hardtime'
 Plug 'machakann/vim-highlightedyank'
+Plug 'lervag/vimtex'
 call plug#end()
 
 "===============================================================================
@@ -40,7 +43,8 @@ call plug#end()
 "===============================================================================
 
 " Airline
-    set noshowmode " Airline shows me the mode, so vim doesn't have to
+    nnoremap <leader>a :set<Space>laststatus=0<CR>:<Space>set<Space>showmode<CR>
+    nnoremap <leader>A :set<Space>laststatus=2<CR>:<Space>set<Space>noshowmode<CR>
     let g:airline_theme='wombat'
     " Make airline more minimal
     let g:airline_mode_map = {
@@ -68,11 +72,11 @@ call plug#end()
     let g:airline_section_error = ''
     let g:airline_section_warning = ''
 
-    " set laststatus=1 " This doesn't work for Airline. Find equivalent
+    set noshowmode " Airline shows me the mode, so vim doesn't have to
 
 " Goyo
     " Goyo plugin makes text more readable when writing prose:
-	let g:goyo_width=110
+	let g:goyo_width=100
 	map <leader>f :Goyo \| set linebreak<CR>
 
     " Enable Goyo by default for mutt writting
@@ -81,12 +85,41 @@ call plug#end()
 	autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
 	autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
 
-" Nerd tree
-	map <leader>n :NERDTreeToggle<CR>
-	autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree()) | q | endif
-	let NERDTreeBookmarksFile = stdpath('data') . '/NERDTreeBookmarks'
-	let NERDTreeMinimalUI=1
-	let g:NERDTreeQuitOnOpen = 1
+" Fern tree
+
+    let g:fern#renderer = "nerdfont"
+    let g:fern#default_hidden = 1
+
+	map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
+    function! s:init_fern() abort
+        nmap <buffer> H <Plug>(fern-action-open:split)
+        nmap <buffer> V <Plug>(fern-action-open:vsplit)
+        nmap <buffer> c <Plug>(fern-action-rename)
+        nmap <buffer> d <Plug>(fern-action-move)
+        nmap <buffer> y <Plug>(fern-action-new-copy)
+        nmap <buffer> D <Plug>(fern-action-trash)
+        nmap <buffer> zh <Plug>(fern-action-hidden-toggle)
+        nmap <buffer> n <Plug>(fern-action-new-path)
+        nmap <buffer> <Space> <Plug>(fern-action-mark)
+    endfunction
+
+    augroup fern-custom
+        autocmd! *
+        autocmd Filetype fern call s:init_fern()
+    augroup END
+
+	" map <leader>n :NERDTreeToggle<CR>
+	" autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree()) | q | endif
+	" let NERDTreeBookmarksFile = stdpath('data') . '/NERDTreeBookmarks'
+	" let NERDTreeMinimalUI=1
+	" let g:NERDTreeQuitOnOpen = 1
+
+" Vimtex
+    let g:tex_flavor='latex'
+    let g:vimtex_view_method='zathura'
+    let g:vimtex_quickfix_mode=0
+    set conceallevel=1
+    let g:tex_conceal='abmg'
 
 " vimling:
 	nm <leader>d :call ToggleDeadKeys()<CR>
@@ -99,14 +132,14 @@ call plug#end()
     let g:highlightedyank_highlight_duration = 300
 
 "Hardtime
-    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+    let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
 
-	set mouse=a
+	set mouse=
 	set clipboard+=unnamedplus
 	set path+=**
 	nnoremap c "_c
