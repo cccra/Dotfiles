@@ -132,14 +132,14 @@ call plug#end()
     let g:highlightedyank_highlight_duration = 300
 
 "Hardtime
-    let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
 
-	set mouse=
+	set mouse=a
 	set clipboard+=unnamedplus
 	set path+=**
 	nnoremap c "_c
