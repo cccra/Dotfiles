@@ -1,8 +1,8 @@
 " Templates
-    nnoremap ;tex :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
-    nnoremap ;beam :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap ;te :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap ;be :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
     nnoremap ;ms :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>2ji
-    nnoremap ;html :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
+    nnoremap ;ht :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
 
 " LaTeX
 	autocmd Filetype tex nnoremap <Space><Space> /<++><Enter>"_c4l
@@ -10,20 +10,21 @@
 	autocmd Filetype tex nnoremap ;x /\\usepac<Enter>}I\usepackage[backend=biber,style=mla]{biblatex}<Enter>\addbibresource{$BIB}<Enter><Esc>/\\end{document}<Enter>O\printbibliography<Esc><c-o><c-o>
 	autocmd Filetype tex nnoremap ;up /usepackage<Enter>o\usepackage{}<Esc>i
 	autocmd Filetype tex inoremap ;up \usepackage{}<Esc>i
+	autocmd Filetype tex inoremap ;ab \begin{abstract}<Enter><Enter>\end{abstract}<Enter><Enter><++><Esc>3ki
 	autocmd Filetype tex nnoremap ;la A\label{}<Esc>i
 	autocmd Filetype tex inoremap ;la \label{}<Esc>i
 	autocmd Filetype tex inoremap ;r \ref{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;ca \autocite{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;it \textit{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;em \emph{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;e \emph{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;bf \textbf{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;und \underline{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;beg \begin{%DELRN%}<Enter><++><Enter>\end{%DELRN%}<Enter><Enter><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<Enter>c
+	autocmd Filetype tex inoremap ;un \underline{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;be \begin{%DELRN%}<Enter><++><Enter>\end{%DELRN%}<Enter><Enter><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<Enter>c
 	autocmd Filetype tex inoremap ;ap <Esc>{o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
 	autocmd Filetype tex nnoremap ;ap {o\begin{%DELRN%}<esc>}O\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<Enter>c
-	autocmd Filetype tex inoremap ;sup \textsuperscript{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;fig \begin{figure}[h]<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
-	autocmd Filetype tex inoremap ;wfig \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
+	autocmd Filetype tex inoremap ;su \textsuperscript{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;fi \begin{figure}[h]<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
+	autocmd Filetype tex inoremap ;wfi \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
 	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;li <Esc>o\item<Space>
@@ -37,7 +38,7 @@
 	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 
 	" Logic
-	autocmd Filetype tex inoremap ;neg ${\neg}$
+	autocmd Filetype tex inoremap ;n ${\neg}$
 	autocmd Filetype tex inoremap ;or ${\vee}$
 	autocmd Filetype tex inoremap ;and ${\wedge}$
 	autocmd Filetype tex inoremap ;ra ${\rightarrow}$
@@ -74,8 +75,8 @@
 	autocmd Filetype tex inoremap ;fr \begin{frame}<Enter>\frametitle{}<Enter><Enter><++><Enter><Enter>\end{frame}<Enter><Enter><++><Esc>6k0f{a
 	autocmd Filetype tex inoremap ;p <Esc>A<Space>\pause<Esc>
 	autocmd Filetype tex nnoremap ;p A<Space>\pause<Esc>
-	autocmd Filetype tex inoremap ;bcol \begin{columns}<Enter><Enter>\column{.\textwidth}<Enter><++><Enter><Enter>\end{columns}<Esc>3k0f.a
-	autocmd Filetype tex inoremap ;col \column{.\textwidth}<Enter><++><Esc>k0f.a
+	autocmd Filetype tex inoremap ;cms \begin{columns}<Enter><Enter>\column{.\textwidth}<Enter><++><Enter><Enter>\end{columns}<Esc>3k0f.a
+	autocmd Filetype tex inoremap ;cm \column{.\textwidth}<Enter><++><Esc>k0f.a
 
 
 " HTML
