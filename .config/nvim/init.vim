@@ -42,6 +42,9 @@ call plug#end()
 " PLUGIN SETTINGS
 "===============================================================================
 
+inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
+nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
+
 " Airline
     nnoremap <leader>a :set<Space>laststatus=0<CR>:<Space>set<Space>showmode<CR>
     nnoremap <leader>A :set<Space>laststatus=2<CR>:<Space>set<Space>noshowmode<CR>
@@ -132,14 +135,14 @@ call plug#end()
     let g:highlightedyank_highlight_duration = 300
 
 "Hardtime
-    let g:hardtime_default_on = 1 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
+    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
 
-	set mouse=
+	set mouse=a
 	set clipboard+=unnamedplus
 	set path+=**
 	nnoremap c "_c
@@ -223,6 +226,9 @@ call plug#end()
 " Replace all is aliased to S.
 	nnoremap S :%s//g<Left><Left>
 
+" Clean up youtube-dl files in vidir
+    nnoremap <C-S> :%s/\ *-[a-zA-Z0-9_]*\./\./g
+
 " Spell-check set to <leader>o, 'o' for 'orthography':
 	map <leader>o :setlocal spell! spelllang=en_gb<CR>
 
@@ -254,7 +260,7 @@ call plug#end()
 
 " Ensure files are read as what I want:
 	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
-	let g:vimwiki_list = [{'path': '~/dox/vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
+	let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
 	autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown
 	autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
 	autocmd BufRead,BufNewFile *.tex set filetype=tex
