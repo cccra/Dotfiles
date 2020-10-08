@@ -7,8 +7,8 @@
 " LaTeX
 	autocmd Filetype tex nnoremap <Space><Space> /<++><Enter>"_c4l
 	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
-	autocmd Filetype tex nnoremap ;x /\\usepac<Enter>}I\usepackage[backend=biber,style=mla]{biblatex}<Enter>\addbibresource{$BIB}<Enter><Esc>/\\end{document}<Enter>O\printbibliography<Esc><c-o><c-o>
-	autocmd Filetype tex nnoremap ;up /usepackage<Enter>o\usepackage{}<Esc>i
+	autocmd Filetype tex nnoremap ;z /\\usepac<Enter>}I\usepackage[backend=biber,style=mla]{biblatex}<Enter>\addbibresource{$BIB}<Enter><Esc>/\\end{document}<Enter>O\printbibliography<Esc><c-o><c-o>
+	autocmd Filetype tex nnoremap ;up /usepackage<Enter>O\usepackage{}<Esc>i
 	autocmd Filetype tex inoremap ;up \usepackage{}<Esc>i
 	autocmd Filetype tex inoremap ;ab \begin{abstract}<Enter><Enter>\end{abstract}<Enter><Enter><++><Esc>3ki
 	autocmd Filetype tex nnoremap ;la A\label{}<Esc>i
@@ -28,6 +28,7 @@
 	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;li <Esc>o\item<Space>
+	autocmd Filetype tex nnoremap ;li o\item<Space>
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
 	autocmd Filetype tex inoremap ;1 \section{}<Enter><Enter><++><Esc>2k$i
@@ -36,6 +37,7 @@
 	autocmd Filetype tex inoremap ;4 \subsubsubsection{}<Enter><Enter><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;5 \subsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;tbl \begin{tabular}{}<Enter><Enter>\end{tabular}<Enter><Enter><++><Esc>4k$i
 
 	" Logic
 	autocmd Filetype tex inoremap ;n ${\neg}$
@@ -48,11 +50,12 @@
 	autocmd Filetype tex inoremap ;te ${\exists}$
 
     " Maths
-	autocmd Filetype tex inoremap ;= $$<Space><++><Esc>F$i
+	autocmd Filetype tex inoremap ;= $$<++><Esc>F$i
 	autocmd Filetype tex inoremap ;- \begin{equation}<Enter><Enter>\end{equation}<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;+ \[<Enter><Enter>\]<Enter><Enter><++><Esc>3kI<Tab>
 	autocmd Filetype tex inoremap ;mat \begin{pmatrix}<Enter><Enter>\end{pmatrix}<Enter><Enter><++><Esc>3kI<Tab>
 	autocmd Filetype tex inoremap ;al \begin{align}<Enter><Enter>\end{align}<Enter><Enter><++><Esc>3kI<Tab>
-	autocmd Filetype tex inoremap ;ae \begin{align}<Enter>\begin{equation}<Enter><Enter>\end{equation}<Enter>\end{align}<Enter><Enter><++><Esc>4kI<Tab>
+	autocmd Filetype tex inoremap ;x \times
 	autocmd Filetype tex inoremap // \frac{}{<++>}<++><Esc>Fcla
 	autocmd Filetype tex inoremap ;si \sin
 	autocmd Filetype tex inoremap ;asi \arcsin
@@ -60,7 +63,7 @@
 	autocmd Filetype tex inoremap ;aco \arccos
 	autocmd Filetype tex inoremap ;ta \tan
 	autocmd Filetype tex inoremap ;ata \arctan
-	autocmd Filetype tex inoremap \C \subset
+	autocmd Filetype tex inoremap ;C \subset
 	autocmd Filetype tex inoremap \> \mapsto
 	autocmd Filetype tex inoremap \R \mathbb{R}
 	autocmd Filetype tex inoremap \N \mathbb{N}
@@ -70,6 +73,9 @@
 	autocmd Filetype tex inoremap \C \mathbb{C}
 	autocmd Filetype tex inoremap ;tf \therefore
 	autocmd Filetype tex inoremap ;im \implies
+	autocmd Filetype tex inoremap ;v \overrightarrow{}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;uv \hat{\textnormal{}}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;bs \boldsymbol{}<++><Esc>F}i
 
     " Beamer
 	autocmd Filetype tex inoremap ;fr \begin{frame}<Enter>\frametitle{}<Enter><Enter><++><Enter><Enter>\end{frame}<Enter><Enter><++><Esc>6k0f{a
@@ -107,3 +113,9 @@
 " Groff
 	autocmd Filetype groff nnoremap <Space><Space> /<++><Enter>"_c4l
 	autocmd Filetype groff inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
+
+" Python
+	autocmd Filetype python nnoremap <Space><Space> /<++><Enter>"_c4l
+	autocmd Filetype python inoremap <Space><Space> <Esc>/<++><Enter>"_c4l
+	autocmd Filetype python inoremap ;c """<Space><Space>"""<Esc>4hi
+	autocmd Filetype python inoremap ;b """<Enter>"""<Esc>O
