@@ -1,5 +1,12 @@
 #!/bin/bash
 
+case $BLOCK_BUTTON in
+   3) notify-send "Musics progress bar" "Visualise position in current song" ;;
+	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
+esac
+
+[ "$(mpc | cut -d " " -f 2)" = "n/a" ] && exit
+
 percentage=$(mpc | grep -o "(.*%)")
 percentage=${percentage:1:-2}
 
