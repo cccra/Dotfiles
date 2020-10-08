@@ -36,14 +36,14 @@ Plug 'vim-python/python-syntax'
 Plug 'takac/vim-hardtime'
 Plug 'machakann/vim-highlightedyank'
 Plug 'lervag/vimtex'
+Plug 'cskeeters/vim-smooth-scroll'
+Plug 'dense-analysis/ale'
+Plug 'numirias/semshi'
 call plug#end()
 
 "===============================================================================
 " PLUGIN SETTINGS
 "===============================================================================
-
-inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
-nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
 
 " Airline
     nnoremap <leader>a :set<Space>laststatus=0<CR>:<Space>set<Space>showmode<CR>
@@ -123,6 +123,17 @@ nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/
     let g:vimtex_quickfix_mode=0
     set conceallevel=1
     let g:tex_conceal='abmg'
+    let g:matchup_override_vimtex = 1
+    let g:matchup_matchparen_deferred = 1
+    let g:vimtex_fold_enabled = 1
+    set fillchars=fold:\ 
+
+    let  g:vimtex_fold_types = {
+           \ 'preamble' : {},
+           \ 'envs' : {
+           \   'blacklist' : ['figure', 'table'],
+           \ },
+           \}
 
 " vimling:
 	nm <leader>d :call ToggleDeadKeys()<CR>
@@ -138,11 +149,44 @@ nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/
     let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
+" Smooth-scroll
+    let g:ms_per_line=5
+
+" ALE
+    let g:ale_linters = {
+        \   'python' : ['flake8', 'pylint'],
+        \}
+
+    let g:ale_fixers = {
+        \    'python': ['yapf'],
+        \}
+
+    nmap <F10> :ALEFix<CR>
+
+    function! LinterStatus() abort
+        let l:counts = ale#statusline#Count(bufnr(''))
+
+        let l:all_errors = l:counts.error + l:counts.style_error
+        let l:all_non_errors = l:counts.total - l:all_errors
+
+        return l:counts.total == 0 ? '✨ all good ✨' : printf(
+            \   '😞 %dW %dE',
+            \   all_non_errors,
+            \   all_errors
+            \)
+    endfunction
+
+    set statusline=
+    set statusline+=%m
+    set statusline+=\ %f
+    set statusline+=%=
+    set statusline+=\ %{LinterStatus()}
+
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
 
-	set mouse=a
+	set mouse=
 	set clipboard+=unnamedplus
 	set path+=**
 	nnoremap c "_c
@@ -158,8 +202,8 @@ nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
-	set tabstop=4
-	set shiftwidth=4
+	set tabstop=3
+	set shiftwidth=3
 
 " Searching
 	set ignorecase
@@ -222,6 +266,9 @@ nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/
 "===============================================================================
 " BINDINGS
 "===============================================================================
+
+" inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
+" nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
 
 " Replace all is aliased to S.
 	nnoremap S :%s//g<Left><Left>
