@@ -15,7 +15,6 @@ if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autolo
 endif
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
-Plug 'tpope/vim-surround'
 Plug 'lambdalisue/fern.vim'
 Plug 'lambdalisue/nerdfont.vim'
 Plug 'lambdalisue/fern-renderer-nerdfont.vim'
@@ -23,22 +22,31 @@ Plug 'junegunn/goyo.vim'
 Plug 'junegunn/fzf'
 Plug 'junegunn/fzf.vim'
 Plug 'jreybert/vimagit'
-Plug 'bling/vim-airline'
-Plug 'vim-airline/vim-airline-themes'
-Plug 'lukesmithxyz/vimling'
 Plug 'vimwiki/vimwiki'
 Plug 'tpope/vim-commentary'
-Plug 'flazz/vim-colorschemes'
-Plug 'ap/vim-css-color'
+Plug 'tpope/vim-surround'
+Plug 'lukesmithxyz/vimling'
 Plug 'terryma/vim-multiple-cursors'
 Plug 'andymass/vim-matchup'
-Plug 'vim-python/python-syntax'
+Plug 'xolox/vim-misc'
+Plug 'xolox/vim-session'
 Plug 'takac/vim-hardtime'
-Plug 'machakann/vim-highlightedyank'
-Plug 'lervag/vimtex'
-Plug 'cskeeters/vim-smooth-scroll'
+
+" Languages
 Plug 'dense-analysis/ale'
-Plug 'numirias/semshi'
+Plug 'sheerun/vim-polyglot'
+Plug 'vim-python/python-syntax'
+Plug 'lervag/vimtex'
+
+" Visual
+Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
+Plug 'bling/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'flazz/vim-colorschemes'
+Plug 'ap/vim-css-color'
+Plug 'cskeeters/vim-smooth-scroll'
+Plug 'machakann/vim-highlightedyank'
+
 call plug#end()
 
 "===============================================================================
@@ -182,6 +190,12 @@ call plug#end()
     set statusline+=%=
     set statusline+=\ %{LinterStatus()}
 
+" session management
+let g:session_directory = "~/.config/nvim/session"
+let g:session_autoload = "no"
+let g:session_autosave = "no"
+let g:session_command_aliases = 1
+
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
@@ -199,11 +213,12 @@ call plug#end()
     set hidden
 	set foldenable
 	" set scrolloff=4
+	set linebreak
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
-	set tabstop=3
-	set shiftwidth=3
+	set tabstop=4
+	set shiftwidth=4
 
 " Searching
 	set ignorecase
@@ -217,7 +232,6 @@ call plug#end()
 
 " Colors
 	set bg=dark
-	set t_Co=256
 	set termguicolors
 	let g:gruvbox_italic = '1'
 	colorscheme gruvbox
@@ -300,6 +314,27 @@ call plug#end()
 
 " Replace ex mode with gq
 	map Q gq
+
+" Allow mistakes
+    cnoreabbrev W! w!
+    cnoreabbrev Q! q!
+    cnoreabbrev Qall! qall!
+    cnoreabbrev Wq wq
+    cnoreabbrev Wa wa
+    cnoreabbrev wQ wq
+    cnoreabbrev WQ wq
+    cnoreabbrev W w
+    cnoreabbrev Q q
+    cnoreabbrev Qall qall
+
+" Tabs
+    nnoremap <Tab> gt
+    nnoremap <S-Tab> gT
+    nnoremap <silent> <S-t> :tabnew<CR>
+
+" Centre searches
+    nnoremap n nzzzv
+    nnoremap N Nzzzv
 
 "===============================================================================
 " MAKE VIM DO STUFF AUTOMATICALLY
