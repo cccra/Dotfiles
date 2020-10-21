@@ -117,24 +117,39 @@ map <c-e> down
 map <c-y> up
 map V push :!nvim<space>
 
+# Shortcuts
 
+map gD cd ~/dl
+
+map gd cd ~/dox
+map gapp cd ~/dox/111/app
+map gid cd ~/dox/111/id
+map gmml cd ~/dox/111/mml
+map gmp cd ~/dox/111/mp
+map gpyth cd ~/dox/111/pyth
+map gsvc cd ~/dox/111/svc
+map gw cd ~/dox/websites
+
+map gmu cd ~/mus
+
+map gpp cd ~/pix
+map gpw cd ~/pix/wallpapers/art
+map gpc cd ~/pix/wallpapers/cityscapes
+map gpd cd ~/pix/wallpapers/dark
+map gpe cd ~/pix/wallpapers/etc
+map gpf cd ~/pix/wallpapers/future
+map gpl cd ~/pix/wallpapers/landscapes
+map gps cd ~/pix/wallpapers/spacescapes
+map gpt cd ~/pix/wallpapers/tradwave
+map gpv cd ~/pix/wallpapers/vibrant
+
+map gv cd ~/vid
+map gy cd ~/vid/youtube
 
 map gcac cd ~/.cache
 map gcf cd ~/.config
-map gD cd ~/dl
-map gd cd ~/dox
-map gw cd ~/dox/websites
-map gphi cd ~/dox/phi
-map gphy cd ~/dox/phy
-map gh cd ~/
-map gm cd ~/mus
-map gmn cd /mnt
-map gmp cd ~/mus/podcasts
-map gphi cd ~/dox/phi
-map gphy cd ~/dox/phy
-map gpp cd ~/pix
-map gpw cd ~/pix/wallpapers
 map gr cd ~/.local/src
 map gsc cd ~/.local/bin
-map gvv cd ~/vid
-map gvy cd ~/vid/youtube
+
+map gh cd ~/
+map gmn cd /mnt
