@@ -16,9 +16,9 @@ $lf -remote "send $id set previewer ${XDG_CONFIG_HOME:-$HOME/.config}/lf/scope"
 
 # cmds/functions
 cmd open ${{
-    case $(file --mime-type $f -b) in
+	case $(file --mime-type $f -b) in
 	image/vnd.djvu|application/pdf|application/octet-stream) setsid zathura $fx >/dev/null 2>&1 & ;;
-        text/*) $EDITOR $fx;;
+		text/*) $EDITOR $fx;;
 	image/x-xcf|image/svg+xml) setsid gimp $f >/dev/null 2>&1 & ;;
 	image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\)\(_large\)*$" | sxiv -aio 2>/dev/null | lf-select ;;
 	audio/*) mpv --audio-display=no $f ;;
@@ -27,8 +27,8 @@ cmd open ${{
 	application/epub+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
 	application/vnd.comicbook+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
 	application/vnd.comicbook-rar) setsid zathura $fx >/dev/null 2>&1 & ;;
-        *) for f in $fx; do setsid -f $OPENER $f >/dev/null 2>&1; done;;
-    esac
+		*) for f in $fx; do setsid -f $OPENER $f >/dev/null 2>&1; done;;
+	esac
 }}
 
 cmd mkdir $mkdir -p "$(echo $* | tr ' ' '\ ')"
@@ -69,7 +69,7 @@ cmd setbg "$1"
 cmd bulkrename $vidir
 
 cmd convertpdf ${{
-    libreoffice --headless --convert-to pdf $fx
+	libreoffice --headless --convert-to pdf $fx
 	# pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
