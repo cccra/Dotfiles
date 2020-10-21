@@ -6,7 +6,7 @@ set previewer "~/.config/lf/scope"
 set shellopts '-eu'
 set ifs "\n"
 set scrolloff 10
-set color256
+# set color256
 set icons
 set period 1
 set hiddenfiles ".*:*.aux:*.log:*.bbl:*.bcf:*.blg:*.run.xml"
@@ -65,10 +65,12 @@ cmd copyto ${{
 }}
 
 cmd setbg "$1"
+
 cmd bulkrename $vidir
 
 cmd convertpdf ${{
-	pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
+    libreoffice --headless --convert-to pdf $fx
+	# pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	printf "DELETE $fx? [y/N]"
@@ -89,7 +91,7 @@ cmd convertlatex ${{
 # Binding
 map <c-p> convertpdf
 map <c-l> convertlatex
-map <c-f> $lf -remote "send $id select '$(fzf)'"
+map f $lf -remote "send $id select '$(fzf)'"
 map J $lf -remote "send $id cd $(cut -d'	' -f2 ${XDG_CONFIG_HOME:-$HOME/.config}/directories | fzf)"
 map gg top
 map D delete
