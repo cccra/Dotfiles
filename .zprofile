@@ -1,20 +1,21 @@
 # zsh profile file. Runs on login. Environmental variables are set here.
 
 # Gus
-export LOCATION="great-missenden"
-export BIB="$HOME.local/share/docs/bib.bib"
-export REFER="$HOME.local/share/docs/bibliography"
+export LOCATION="edinburgh"
+export BIB="$HOME/.local/share/docs/bib.bib"
+export REFER="$HOME/.local/share/docs/bibliography"
 
 # Adds `~/.local/bin` to $PATH
-export PATH="$PATH:$(du "$HOME.local/bin" | cut -f2 | paste -sd ':')"
+export PATH="$PATH:$(du "$HOME/.local/bin" | cut -f2 | paste -sd ':')"
 
 # Default programs:
 export EDITOR="nvim"
 export TERMINAL="st"
-export BROWSER="brave"
+export BROWSER="firefox-beta"
 export READER="zathura"
 
 # ~/ Clean-up:
+export XDG_DESKTOP_DIR="$HOME/dl"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
@@ -25,7 +26,7 @@ export LESSHISTFILE="-"
 export WGETRC="${XDG_CONFIG_HOME:-$HOME/.config}/wget/wgetrc"
 export INPUTRC="${XDG_CONFIG_HOME:-$HOME/.config}/inputrc"
 export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
-# export GNUPGHOME="$XDG_DATA_HOME/gnupg"
+# export GNUPGHOME="/home/gus/.local/share/gnupg"
 export WINEPREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/wineprefixes/default"
 export KODI_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/kodi"
 export PASSWORD_STORE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/password-store"
@@ -39,12 +40,17 @@ export HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/history"
 export ANDROID_SDK_HOME="$XDG_CONFIG_HOME"/android
 export ADB_VENDOR_KEY="$XDG_CONFIG_HOME"/android
 export ELINKS_CONFDIR="$XDG_CONFIG_HOME"/elinks
+export ANDROID_SDK_HOME="$XDG_CONFIG_HOME"/android
+export ANDROID_AVD_HOME="$XDG_DATA_HOME"/android/
+export ANDROID_EMULATOR_HOME="$XDG_DATA_HOME"/android/
+export ADB_VENDOR_KEY="$XDG_CONFIG_HOME"/android
+export WEECHAT_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/weechat"
 
 # Other program settings:
 export DICS="/usr/share/stardict/dic/"
 export SUDO_ASKPASS="$HOME/.local/bin/dmenupass"
 export FZF_DEFAULT_OPTS="--layout=reverse --height 40%"
-export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git --exclude .gnupg --exclude .ssh --exclude TIPP10 --exclude .nordnm --exclude .pki"
+export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git --exclude .gnupg --exclude .ssh --exclude .nordnm --exclude .pki"
 export LESS=-R
 export LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"
 export LESS_TERMCAP_md="$(printf '%b' '[1;36m')"
@@ -76,7 +82,7 @@ ex=:\
 *.arj=:\
 *.asf=:\
 *.au=:\
-*.avi=:\
+*.avi=:\
 *.bash=:\
 *.bmp=:\
 *.bz2=:\
@@ -163,7 +169,7 @@ ex=:\
 *.ogv=:\
 *.ogx=:\
 *.opus=:\
-*/part=:\
+*.part=:\
 *.pbm=:\
 *.pcx=:\
 *.pdf=:\
@@ -216,6 +222,7 @@ ex=:\
 *.vob=:\
 *.war=:\
 *.wav=:\
+*.WAV=:\
 *.webm=:\
 *.wim=:\
 *.wma=:\
@@ -237,8 +244,14 @@ ex=:\
 [ ! -f ${XDG_CONFIG_HOME:-$HOME/.config}/shortcutrc ] && shortcuts >/dev/null 2>&1 &
 
 if pacman -Qs libxft-bgra >/dev/null 2>&1; then
-	# Start graphical server on tty1 if not already running.
-	[ "$(tty)" = "/dev/tty1" ] && ! pidof Xorg >/dev/null 2>&1  && exec startx
+    # Start graphical server on user's current tty if not already running.
+	[[ -n "$(tty)" && -z $(pgrep -u $USER "\bXorg$") ]] && exec startx
+else
+	echo "\033[31mIMPORTANT\033[0m: Note that \033[32m\`libxft-bgra\`\033[0m must be installed for this build of dwm.
+Please run:
+	\033[32myay -S libxft-bgra-git\033[0m
+and replace \`libxft\`"
+fi
 fi
 
 # Switch escape and caps if tty and no passwd required:

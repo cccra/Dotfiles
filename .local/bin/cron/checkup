@@ -2,9 +2,9 @@
 
 # Syncs repositories and downloads updates, meant to be run as a cronjob.
 
-ping -q -c 1 1.1.1.1 > /dev/null || exit
+# ping -q -c 1 example.org > /dev/null || exit
 
-notify-send "📦 Repository Sync" "Checking for package updates..."
+notify-send " Repository Sync" "Checking for package updates..."
 
 yay -Syyuw --noconfirm || notify-send "Error downloading updates.
 
@@ -13,7 +13,7 @@ pkill -RTMIN+8 "${STATUSBAR:-dwmblocks}"
 
 if pacman -Qu | grep -v "\[ignored\]"
 then
-	notify-send "🎁 Repository Sync" "Updates available. Click statusbar icon (📦) for update."
+	notify-send " Repository Sync" "Updates available. Click statusbar icon () for update."
 else
-	notify-send "📦 Repository Sync"  "Sync complete. No new packages for update."
+	notify-send " Repository Sync"  "Sync complete. No new packages for update."
 fi

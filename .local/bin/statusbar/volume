@@ -7,13 +7,13 @@ case $BLOCK_BUTTON in
 	2) pamixer -t ;;
 	4) pamixer --allow-boost -i 1 ;;
 	5) pamixer --allow-boost -d 1 ;;
-	3) notify-send "📢 Volume module" "\- Shows volume ,  if muted.
+	3) notify-send " Volume module" "\- Shows volume ,  if muted.
 - Middle click to mute.
 - Scroll to change." ;;
 	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
 
-[ $(pamixer --get-mute) = true ] && echo  && exit
+[ "$(pamixer --get-mute)" = true ] && echo  && exit
 
 vol="$(pamixer --get-volume)"
 

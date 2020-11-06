@@ -1,4 +1,4 @@
-hash -d h=${HOME:-~/} 
+hash -d h=/home/gus 
 hash -d d=~/dox 
 hash -d phy=~/dox/phy 
 hash -d phi=~/dox/phi 
@@ -10,8 +10,8 @@ hash -d pp=~/pix
 hash -d vv=~/vid 
 hash -d vy=~/vid/youtube 
 hash -d vyl=~/vid/youtube/luke-smith 
-hash -d cf=${XDG_CONFIG_HOME:-$HOME/.config} 
-hash -d cac=${XDG_CACHE_HOME:-$HOME/.cache} 
+hash -d cf=/home/gus/.config 
+hash -d cac=/home/gus/.cache 
 hash -d sc=~/.local/bin 
 hash -d scs=~/.local/bin/statusbar 
 hash -d scg=~/.local/bin/personal 

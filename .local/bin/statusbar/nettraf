@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 # Module showing network traffic. Shows how much data has been received (RX) or
 # transmitted (TX) since the previous time this script ran. So if run every
@@ -6,7 +6,7 @@
 
 case $BLOCK_BUTTON in
 	1) setsid -f "$TERMINAL" -e bmon ;;
-	3) notify-send "🌐 Network traffic module" ": Traffic received
+	3) notify-send " Network traffic module" ": Traffic received
 : Traffic transmitted" ;;
 	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac

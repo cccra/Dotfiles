@@ -75,7 +75,7 @@
 	autocmd Filetype tex inoremap ;im \implies
 	autocmd Filetype tex inoremap ;v \overrightarrow{}<++><Esc>F}i
 	autocmd Filetype tex inoremap ;uv \hat{\textnormal{}}<++><Esc>F}i
-	autocmd Filetype tex inoremap ;bs \boldsymbol{}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;bs \pmb{}<++><Esc>F}i
 
     " Beamer
 	autocmd Filetype tex inoremap ;fr \begin{frame}<Enter>\frametitle{}<Enter><Enter><++><Enter><Enter>\end{frame}<Enter><Enter><++><Esc>6k0f{a

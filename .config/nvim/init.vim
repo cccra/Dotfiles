@@ -39,51 +39,73 @@ Plug 'vim-python/python-syntax'
 Plug 'lervag/vimtex'
 
 " Visual
+Plug 'itchyny/lightline.vim'
 Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
-Plug 'bling/vim-airline'
-Plug 'vim-airline/vim-airline-themes'
 Plug 'flazz/vim-colorschemes'
-Plug 'ap/vim-css-color'
+Plug 'rrethy/vim-hexokinase', { 'do': 'make hexokinase' }
 Plug 'cskeeters/vim-smooth-scroll'
 Plug 'machakann/vim-highlightedyank'
-
 call plug#end()
 
 "===============================================================================
 " PLUGIN SETTINGS
 "===============================================================================
 
-" Airline
-    nnoremap <leader>a :set<Space>laststatus=0<CR>:<Space>set<Space>showmode<CR>
-    nnoremap <leader>A :set<Space>laststatus=2<CR>:<Space>set<Space>noshowmode<CR>
-    let g:airline_theme='wombat'
-    " Make airline more minimal
-    let g:airline_mode_map = {
-        \ '__'     : '-',
-        \ 'c'      : 'C',
-        \ 'i'      : 'I',
-        \ 'ic'     : 'I',
-        \ 'ix'     : 'I',
-        \ 'n'      : 'N',
-        \ 'Multi'  : 'Multi',
-        \ 'ni'     : 'N',
-        \ 'no'     : 'N',
-        \ 'R'      : 'R',
-        \ 'Rv'     : 'R',
-        \ 's'      : 'S',
-        \ 'S'      : 'S',
-        \ ''     : 'S',
-        \ 't'      : 'T',
-        \ 'v'      : 'V',
-        \ 'V'      : 'V',
-        \ ''     : 'V',
+" Lightline
+    set noshowmode
+
+    let g:lightline = {
+        \ 'colorscheme': 'wombat',
+        \ 'active': {
+            \   'left': [ [ 'mode', 'paste' ],
+            \             [ 'relativepath', 'readonly' ] ],
+            \   'right': [ [ 'lineinfo' ],
+            \              [ 'percent' ],
+            \              [ 'fileformat', 'fileencoding', 'filetype' ] ]
+        \ },
+        \ 'component_function': {
+            \   'relativepath': 'LightlineRelativepath',
+            \   'readonly': 'LightlineReadonly',
+            \   'fileformat': 'LightlineFileformat',
+            \   'filetype': 'LightlineFiletype',
+            \   'fileencoding': 'LightlineFileencoding',
+        \ },
+        \ 'mode_map': {
+            \ 'n' : 'N',
+            \ 'i' : 'I',
+            \ 'R' : 'R',
+            \ 'v' : 'V',
+            \ 'V' : 'VL',
+            \ "\<C-v>": 'VB',
+            \ 'c' : 'C',
+            \ 's' : 'S',
+            \ 'S' : 'SL',
+            \ "\<C-s>": 'SB',
+            \ 't': 'T',
+        \ },
         \ }
 
-    let g:airline_section_y = ''
-    let g:airline_section_error = ''
-    let g:airline_section_warning = ''
+        function! LightlineRelativepath()
+          let relativepath = expand('%:f') !=# '' ? expand('%:f') : '[No Name]'
+          let modified = &modified ? ' [+]' : ''
+          return relativepath . modified
+        endfunction
 
-    set noshowmode " Airline shows me the mode, so vim doesn't have to
+        function! LightlineReadonly()
+          return &readonly && &filetype !=# 'help' ? 'RO' : ''
+        endfunction
+
+        function! LightlineFileformat()
+          return winwidth(0) > 70 ? &fileformat : ''
+        endfunction
+
+        function! LightlineFileencoding()
+          return winwidth(0) > 70 ? &fileencoding : ''
+        endfunction
+
+        function! LightlineFiletype()
+          return winwidth(0) > 70 ? (&filetype !=# '' ? &filetype : 'no ft') : ''
+        endfunction
 
 " Goyo
     " Goyo plugin makes text more readable when writing prose:
@@ -118,12 +140,6 @@ call plug#end()
         autocmd! *
         autocmd Filetype fern call s:init_fern()
     augroup END
-
-	" map <leader>n :NERDTreeToggle<CR>
-	" autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree()) | q | endif
-	" let NERDTreeBookmarksFile = stdpath('data') . '/NERDTreeBookmarks'
-	" let NERDTreeMinimalUI=1
-	" let g:NERDTreeQuitOnOpen = 1
 
 " Vimtex
     let g:tex_flavor='latex'
@@ -161,6 +177,7 @@ call plug#end()
     let g:ms_per_line=5
 
 " ALE
+    let g:ale_enabled = 0
     let g:ale_linters = {
         \   'python' : ['flake8', 'pylint'],
         \}
@@ -171,38 +188,39 @@ call plug#end()
 
     nmap <F10> :ALEFix<CR>
 
-    function! LinterStatus() abort
-        let l:counts = ale#statusline#Count(bufnr(''))
+" Session management
+	let g:session_directory = "~/.config/nvim/session"
+	let g:session_autoload = "no"
+	let g:session_autosave = "no"
+	let g:session_command_aliases = 1
 
-        let l:all_errors = l:counts.error + l:counts.style_error
-        let l:all_non_errors = l:counts.total - l:all_errors
+" Vim-vinegar
+	let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 
-        return l:counts.total == 0 ? '✨ all good ✨' : printf(
-            \   '😞 %dW %dE',
-            \   all_non_errors,
-            \   all_errors
-            \)
-    endfunction
+" Hexikoinase
+	" let g:Hexokinase_refreshEvents = ['InsertLeave']
 
-    set statusline=
-    set statusline+=%m
-    set statusline+=\ %f
-    set statusline+=%=
-    set statusline+=\ %{LinterStatus()}
+	let g:Hexokinase_optInPatterns = [
+	\     'full_hex',
+	\     'triple_hex',
+	\     'rgb',
+	\     'rgba',
+	\     'hsl',
+	\     'hsla',
+	\     'colour_names'
+	\ ]
 
-" session management
-let g:session_directory = "~/.config/nvim/session"
-let g:session_autoload = "no"
-let g:session_autosave = "no"
-let g:session_command_aliases = 1
+	let g:Hexokinase_highlighters = ['backgroundfull']
 
+	" Reenable hexokinase on enter
+	" autocmd VimEnter * HexokinaseTurnOn
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
 
 	set mouse=
 	set clipboard+=unnamedplus
-	set path+=**
+	set path=.,,**
 	nnoremap c "_c
 	set nocompatible
 	syntax enable
@@ -214,6 +232,7 @@ let g:session_command_aliases = 1
 	set foldenable
 	" set scrolloff=4
 	set linebreak
+    set lazyredraw
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
@@ -233,6 +252,7 @@ let g:session_command_aliases = 1
 " Colors
 	set bg=dark
 	set termguicolors
+	set t_Co=256
 	let g:gruvbox_italic = '1'
 	colorscheme gruvbox
 
@@ -259,7 +279,7 @@ let g:session_command_aliases = 1
 "===============================================================================
 
 " Splits open at the bottom and right
-    set splitbelow splitright
+    " set splitbelow splitright
 
 " Shortcutting split navigation, saving a keypress:
     map <C-h> <C-w>h
@@ -333,8 +353,8 @@ let g:session_command_aliases = 1
     nnoremap <silent> <S-t> :tabnew<CR>
 
 " Centre searches
-    nnoremap n nzzzv
-    nnoremap N Nzzzv
+    " nnoremap n nzzzv
+    " nnoremap N Nzzzv
 
 "===============================================================================
 " MAKE VIM DO STUFF AUTOMATICALLY
@@ -364,6 +384,9 @@ let g:session_command_aliases = 1
 
 " Update binds when sxhkdrc is updated.
 	autocmd BufWritePost *sxhkdrc !pkill -USR1 sxhkd
+
+" Restart dunst when dunstrc updated
+	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst & 
 
 " Turns off highlighting on the bits of code that are changed, so the line that is changed is highlighted but the actual text that has changed stands out on the line and is readable.
 if &diff

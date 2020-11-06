@@ -12,7 +12,7 @@ vv	~/vid
 vy	~/vid/youtube
 vyl	~/vid/youtube/luke-smith
 cf	${XDG_CONFIG_HOME:-$HOME/.config}
-cac     ${XDG_CACHE_HOME:-$HOME/.cache}
+cac ${XDG_CACHE_HOME:-$HOME/.cache}
 sc	~/.local/bin
 scs	~/.local/bin/statusbar
 scg	~/.local/bin/personal

@@ -20,9 +20,9 @@ cmd open ${{
 	image/vnd.djvu|application/pdf|application/octet-stream) setsid zathura $fx >/dev/null 2>&1 & ;;
 		text/*) $EDITOR $fx;;
 	image/x-xcf|image/svg+xml) setsid gimp $f >/dev/null 2>&1 & ;;
-	image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\)\(_large\)*$" | sxiv -aio 2>/dev/null | lf-select ;;
+	image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\)\(_large\)*$" | sxiv -aiod 2>/dev/null | lf-select ;;
 	audio/*) mpv --audio-display=no $f ;;
-	video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;image/*) rotdir $f | setsid sxiv -aio 2>/dev/null | lf-select & ;;
+	video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;image/*) rotdir $f | setsid sxiv -aiod 2>/dev/null | lf-select & ;;
 	application/pdf) setsid zathura $fx >/dev/null 2>&1 & ;;
 	application/epub+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
 	application/vnd.comicbook+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
@@ -120,6 +120,7 @@ map V push :!nvim<space>
 # Shortcuts
 
 map gD cd ~/dl
+map gt cd ~/dl/torrent
 
 map gd cd ~/dox
 map gapp cd ~/dox/111/app
@@ -133,7 +134,8 @@ map gw cd ~/dox/websites
 map gmu cd ~/mus
 
 map gpp cd ~/pix
-map gpw cd ~/pix/wallpapers/art
+map gpw cd ~/pix/wallpapers
+map gpa cd ~/pix/wallpapers/art
 map gpc cd ~/pix/wallpapers/cityscapes
 map gpd cd ~/pix/wallpapers/dark
 map gpe cd ~/pix/wallpapers/etc
