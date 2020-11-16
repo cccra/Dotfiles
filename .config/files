@@ -10,7 +10,7 @@ cfm ${XDG_CONFIG_HOME:-$HOME/.config}/mutt/muttrc
 cfx ${XDG_CONFIG_HOME:-$HOME/.config}/Xresources
 cfu ${XDG_CONFIG_HOME:-$HOME/.config}/newsboat/urls
 cfn ${XDG_CONFIG_HOME:-$HOME/.config}/newsboat/config
-cfmb	${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/bindings
+cfmb    ${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/bindings
 cfmc	${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/config
 cfd	${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc
 cfp	${XDG_CONFIG_HOME:-$HOME/.config}/picom/picom.conf

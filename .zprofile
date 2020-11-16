@@ -252,7 +252,6 @@ Please run:
 	\033[32myay -S libxft-bgra-git\033[0m
 and replace \`libxft\`"
 fi
-fi
 
 # Switch escape and caps if tty and no passwd required:
 sudo -n loadkeys ${XDG_DATA_HOME:-$HOME/.local/share}/larbs/ttymaps.kmap 2>/dev/null

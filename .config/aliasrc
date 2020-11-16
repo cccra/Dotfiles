@@ -39,6 +39,14 @@ alias \
 	z="zathura" \
 	se='$EDITOR "$(fzf)"' \
 
+# Trash-cli
+alias \
+    alias trp='trash-put' \
+    alias tre='trash-empty' \
+    alias trl='trash-list' \
+    alias trr='trash-restore' \
+    alias trm='trash-rm'
+
 alias \
 	magit="nvim -c MagitOnly" \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/zshnameddirrc" \

@@ -1,5 +1,3 @@
-# Luke's config for the Zoomer Shell
-
 # Enable colors and change prompt:
 autoload -U colors && colors	# Load colors
 PS1="%B%{$fg[red]%}%~ %{$fg[yellow]%}% $ %b"
@@ -17,16 +15,43 @@ setopt SHARE_HISTORY
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/aliasrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/aliasrc"
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zshnameddirrc" ] && source "${XDG_CONFIG_HOME:-$HOME/.config}/zshnameddirrc"
 
-# Search history with arrows
-autoload -U up-line-or-beginning-search
-autoload -U down-line-or-beginning-search
-zle -N up-line-or-beginning-search
-zle -N down-line-or-beginning-search
-bindkey "^[[A" up-line-or-beginning-search # Up
-bindkey "^[[B" down-line-or-beginning-search # Down
+# History search with arrows
+bindkey "^[[A" history-substring-search-up # Up
+bindkey "^[[B" history-substring-search-down # Down
 
-# Basic auto/tab complete:
-autoload -U compinit
+# Alternative very simple history searching
+# autoload -U up-line-or-beginning-search
+# autoload -U down-line-or-beginning-search
+# zle -N up-line-or-beginning-search
+# zle -N down-line-or-beginning-search
+# bindkey "^[[A" up-line-or-beginning-search # Up
+# bindkey "^[[B" down-line-or-beginning-search # Down
+
+# Alias suggestion plugin
+export YSU_MESSAGE_POSITION="after"
+
+# Search for missing packages when commnd is not found
+command_not_found_handler() {
+	local pkgs cmd="$1" files=()
+	printf 'zsh: command not found: %s...' "$cmd" # print command not found asap, then search for packages
+	files=(${(f)"$(pacman -F --machinereadable -- "/usr/bin/${cmd}")"})
+	if (( ${#files[@]} )); then
+		printf '\r%s may be found in the following packages:\n' "$cmd"
+		local res=() repo package version file
+		for file in "$files[@]"; do
+			res=("${(0)file}")
+			repo="$res[1]"
+			package="$res[2]"
+			version="$res[3]"
+			file="$res[4]"
+			printf '  %s/%s %s: /%s\n' "$repo" "$package" "$version" "$file"
+		done
+	else
+		printf '\n'
+	fi
+	return 127
+}
+
 # Basic auto/tab complete:
 autoload -U compinit
 zstyle ':completion:*' menu select
@@ -88,5 +113,8 @@ bindkey '^[[P' delete-char
 autoload edit-command-line; zle -N edit-command-line
 bindkey '^e' edit-command-line
 
-# Load syntax highlighting; should be last.
+# Load plugins
+source /usr/share/zsh/plugins/zsh-you-should-use/you-should-use.plugin.zsh 2>/dev/null
 source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh 2>/dev/null
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
+source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh 2>/dev/null

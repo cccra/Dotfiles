@@ -149,7 +149,7 @@ call plug#end()
     let g:tex_conceal='abmg'
     let g:matchup_override_vimtex = 1
     let g:matchup_matchparen_deferred = 1
-    let g:vimtex_fold_enabled = 1
+    let g:vimtex_fold_enabled = 0
     set fillchars=fold:\ 
 
     let  g:vimtex_fold_types = {
@@ -159,7 +159,7 @@ call plug#end()
            \ },
            \}
 
-" vimling:
+" Vimling
 	nm <leader>d :call ToggleDeadKeys()<CR>
 	imap <leader>d <esc>:call ToggleDeadKeys()<CR>a
 	nm <leader>i :call ToggleIPA()<CR>
@@ -169,7 +169,7 @@ call plug#end()
 " HighlightedYank
     let g:highlightedyank_highlight_duration = 300
 
-"Hardtime
+" Hardtime
     let g:hardtime_default_on = 0 " make vim punish me for inefficient useage. I can already tell I'm going to hate this.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 
@@ -214,6 +214,7 @@ call plug#end()
 
 	" Reenable hexokinase on enter
 	" autocmd VimEnter * HexokinaseTurnOn
+
 "===============================================================================
 " SOME BASICS:
 "===============================================================================
@@ -225,14 +226,13 @@ call plug#end()
 	set nocompatible
 	syntax enable
 	filetype plugin on
-	filetype indent off
+	filetype indent on
 	set encoding=utf-8
 	set number relativenumber
     set hidden
 	set foldenable
 	" set scrolloff=4
 	set linebreak
-    set lazyredraw
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
@@ -314,7 +314,7 @@ call plug#end()
 	map <leader>o :setlocal spell! spelllang=en_gb<CR>
 
 " Compile document, be it groff/LaTeX/markdown/etc.
-	map <leader>c :w! \| !compiler <c-r>%<CR>
+	map <leader>c :w! \| !compiler "<c-r>%"<CR>
 
 " Open corresponding .pdf/.html or preview
 	map <leader>p :!opout <c-r>%<CR><CR>

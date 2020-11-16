@@ -6,10 +6,10 @@ set previewer "~/.config/lf/scope"
 set shellopts '-eu'
 set ifs "\n"
 set scrolloff 10
-# set color256
 set icons
+set drawbox true
 set period 1
-set hiddenfiles ".*:*.aux:*.log:*.bbl:*.bcf:*.blg:*.run.xml"
+set hiddenfiles ".*:*.aux:*.log:*.bbl:*.bcf:*.blg:*.run.xml:*.srt:*.vtt:lost+found"
 
 # Vars that depend on environmental variables
 $lf -remote "send $id set previewer ${XDG_CONFIG_HOME:-$HOME/.config}/lf/scope"
@@ -20,7 +20,7 @@ cmd open ${{
 	image/vnd.djvu|application/pdf|application/octet-stream) setsid zathura $fx >/dev/null 2>&1 & ;;
 		text/*) $EDITOR $fx;;
 	image/x-xcf|image/svg+xml) setsid gimp $f >/dev/null 2>&1 & ;;
-	image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\)\(_large\)*$" | sxiv -aiod 2>/dev/null | lf-select ;;
+	image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\)\(_large\)*$" | sxiv -aid 2>/dev/null | lf-select ;;
 	audio/*) mpv --audio-display=no $f ;;
 	video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;image/*) rotdir $f | setsid sxiv -aiod 2>/dev/null | lf-select & ;;
 	application/pdf) setsid zathura $fx >/dev/null 2>&1 & ;;
@@ -37,7 +37,7 @@ cmd delete ${{
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	printf "%s\n\t" "$fx"
-	printf "DELETE?[y/N]"
+	printf "PERMANENTLY DELETE?[y/N]"
 	read ans
 	[ $ans = "y" ] && rm -rf $fx
 }}
@@ -87,6 +87,35 @@ cmd convertlatex ${{
 	[ $ans = "y" ] && rm $fx
 }}
 
+cmd extract $ext "$f"
+
+# Trash cli bindings
+cmd trash ${{
+    files=$(printf "$fx" | tr '\n' ';')
+    printf "MOVE TO TRASH?[y/N]"
+    read ans
+    [ $ans = "y" ] && while [ "$files" ]; do
+        # extract the substring from start of string up to delimiter.
+        # this is the first "element" of the string.
+        file=${files%%;*}
+
+        trash-put "$(basename "$file")"
+        # if there's only one element left, set `files` to an empty string.
+        # this causes us to exit this `while` loop.
+        # else, we delete the first "element" of the string from files, and move onto the next.
+    if [ "$files" = "$file" ]; then
+        files=''
+    else
+        files="${files#*;}"
+    fi
+    done
+}}
+
+cmd clear_trash %trash-empty
+
+cmd restore_trash ${{
+    trash-restore
+}}
 
 # Binding
 map <c-p> convertpdf
@@ -94,7 +123,7 @@ map <c-l> convertlatex
 map f $lf -remote "send $id select '$(fzf)'"
 map J $lf -remote "send $id cd $(cut -d'	' -f2 ${XDG_CONFIG_HOME:-$HOME/.config}/directories | fzf)"
 map gg top
-map D delete
+map <c-d> delete
 map C copyto
 map M moveto
 map <c-n> push :mkdir<space>
@@ -104,6 +133,12 @@ map x $$f
 map X !$f
 map o &mimeopen $f
 map O $mimeopen --ask $f
+map e extract
+
+# Trash Mappings
+map D trash
+map tc clear_trash
+map tr restore_trash
 
 map A rename # at the very end
 map c push A<c-u> # new rename
@@ -127,6 +162,7 @@ map gapp cd ~/dox/111/app
 map gid cd ~/dox/111/id
 map gmml cd ~/dox/111/mml
 map gmp cd ~/dox/111/mp
+map gpr cd ~/dox/111/prob
 map gpyth cd ~/dox/111/pyth
 map gsvc cd ~/dox/111/svc
 map gw cd ~/dox/websites
@@ -146,6 +182,7 @@ map gpt cd ~/pix/wallpapers/tradwave
 map gpv cd ~/pix/wallpapers/vibrant
 
 map gv cd ~/vid
+map gf cd ~/vid/films
 map gy cd ~/vid/youtube
 
 map gcac cd ~/.cache
