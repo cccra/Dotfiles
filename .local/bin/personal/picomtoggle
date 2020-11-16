@@ -1,0 +1,4 @@
+#!/bin/sh
+
+[ "$(pidof picom)" = "" ] && picom -b --backend glx && notify-send "Picom on" && exit
+killall picom && notify-send "Picom off"

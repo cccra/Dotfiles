@@ -27,4 +27,4 @@ case $BLOCK_BUTTON in
 	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
 
-date "+%a %d %b %I:%M%p"
+date "+%a %d %b %I:%M%p "
