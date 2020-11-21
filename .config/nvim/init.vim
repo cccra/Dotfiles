@@ -52,8 +52,27 @@ call plug#end()
 "===============================================================================
 
 " Lightline
-    set noshowmode
 
+" Function for toggling the bottom statusbar:
+let s:hidden_all = 1
+function! ToggleHiddenAll()
+    if s:hidden_all  == 0
+        let s:hidden_all = 1
+        set noshowmode
+        set noruler
+        set laststatus=0
+        set noshowcmd
+    else
+        let s:hidden_all = 0
+        set showmode
+        set ruler
+        set laststatus=2
+        set noshowcmd
+    endif
+endfunction
+nnoremap <leader>h :call ToggleHiddenAll()<CR>
+
+    set laststatus=0
     let g:lightline = {
         \ 'colorscheme': 'wombat',
         \ 'active': {
@@ -113,10 +132,10 @@ call plug#end()
 	map <leader>f :Goyo \| set linebreak<CR>
 
     " Enable Goyo by default for mutt writting
-	autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
-	autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
-	autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
-	autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
+	" autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
+	" autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
+	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
+	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
 
 " Fern tree
 
@@ -150,7 +169,7 @@ call plug#end()
     let g:matchup_override_vimtex = 1
     let g:matchup_matchparen_deferred = 1
     let g:vimtex_fold_enabled = 0
-    set fillchars=fold:\ 
+    set fillchars=fold:\
 
     let  g:vimtex_fold_types = {
            \ 'preamble' : {},
@@ -160,11 +179,11 @@ call plug#end()
            \}
 
 " Vimling
-	nm <leader>d :call ToggleDeadKeys()<CR>
-	imap <leader>d <esc>:call ToggleDeadKeys()<CR>a
-	nm <leader>i :call ToggleIPA()<CR>
-	imap <leader>i <esc>:call ToggleIPA()<CR>a
-	nm <leader>q :call ToggleProse()<CR>
+	nm <leader><leader>d :call ToggleDeadKeys()<CR>
+	imap <leader><leader>d <esc>:call ToggleDeadKeys()<CR>a
+	nm <leader><leader>i :call ToggleIPA()<CR>
+	imap <leader><leader>i <esc>:call ToggleIPA()<CR>a
+	nm <leader><leader>q :call ToggleProse()<CR>
 
 " HighlightedYank
     let g:highlightedyank_highlight_duration = 300
@@ -219,6 +238,7 @@ call plug#end()
 " SOME BASICS:
 "===============================================================================
 
+    set title
 	set mouse=
 	set clipboard+=unnamedplus
 	set path=.,,**
@@ -233,6 +253,9 @@ call plug#end()
 	set foldenable
 	" set scrolloff=4
 	set linebreak
+    set noshowmode
+    set noshowcmd
+    set noruler
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
@@ -266,6 +289,9 @@ call plug#end()
 " Keep selection when indenting a visual block
 	vmap < <gv
 	vmap > >gv
+
+" Perform dot commands over visual blocks:
+	vnoremap . :normal .<CR>
 
 " Enable autocompletion:
 	set wildmode=longest,list,full
@@ -307,7 +333,7 @@ call plug#end()
 " Replace all is aliased to S.
 	nnoremap S :%s//g<Left><Left>
 
-" Clean up youtube-dl files in vidir
+" Clean up youtube-dl files (for vidir)
     nnoremap <C-S> :%s/\ *-[a-zA-Z0-9_]*\./\./g
 
 " Spell-check set to <leader>o, 'o' for 'orthography':
@@ -323,7 +349,7 @@ call plug#end()
 	map <leader>w :!wdcount <c-r>%<CR><CR>
 
 " Check file in shellcheck:
-	map <leader>s :!clear && shellcheck %<CR>
+	map <leader>s :!clear && shellcheck -x %<CR>
 
 " Open bibliography file in split
 	map <leader>b :vsp<space>$BIB<CR>
@@ -368,25 +394,25 @@ call plug#end()
 	autocmd BufRead,BufNewFile *.tex set filetype=tex
 
 " Automatically deletes all trailing whitespace and newlines at end of file on save.
-	autocmd BufWritepre * %s/\n\+\%$//e
+ 	autocmd BufWritePre * %s/\s\+$//e
+ 	autocmd BufWritePre * %s/\n\+\%$//e
 
 " Runs a script that cleans out tex build files whenever I close out of a .tex file.
 	autocmd VimLeave *.tex !texclear %
 
 " Run xrdb whenever Xdefaults or Xresources are updated.
-	autocmd BufWritePost *Xresources,*Xdefaults !xrdb %
+	autocmd BufRead,BufNewFile xresources,xdefaults set filetype=xdefaults
+	autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
 
 " Run make after editing dwmblocks config.h
-	autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid dwmblocks & }
+	autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
 
 " When shortcut files are updated, renew bash and ranger configs with new material:
-	autocmd BufWritePost files,directories !shortcuts
-
-" Update binds when sxhkdrc is updated.
-	autocmd BufWritePost *sxhkdrc !pkill -USR1 sxhkd
+	" autocmd BufWritePost files,directories !shortcuts
+ 	autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
-	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst & 
+	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
 
 " Turns off highlighting on the bits of code that are changed, so the line that is changed is highlighted but the actual text that has changed stands out on the line and is readable.
 if &diff
