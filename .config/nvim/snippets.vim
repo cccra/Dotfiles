@@ -25,10 +25,8 @@
 	autocmd Filetype tex inoremap ;su \textsuperscript{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;fi \begin{figure}[h]<Enter>\centering<Enter>\includegraphics[width=\textwidth]{<++>}<Enter>\caption{<++>}<Enter>\end{figure}<Enter><Enter><++><Esc>4k0f=a
 	autocmd Filetype tex inoremap ;wfi \begin{wrapfigure}{}{3.5in}<Enter>\centering<Enter>\includegraphics[width=3in]{<++>}<Enter>\caption{<++>}<Enter>\end{wrapfigure}<Enter><Enter><++><Esc>6k0/{}<Enter>a
-	autocmd Filetype tex inoremap ;ol \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
-	autocmd Filetype tex inoremap ;ul \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
-	autocmd Filetype tex inoremap ;li <Esc>o\item<Space>
-	autocmd Filetype tex nnoremap ;li o\item<Space>
+	autocmd Filetype tex inoremap ;lo \begin{enumerate}<Enter><Enter>\end{enumerate}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
+	autocmd Filetype tex inoremap ;lu \begin{itemize}<Enter><Enter>\end{itemize}<Enter><Enter><++><Esc>3kA<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
 	autocmd Filetype tex inoremap ;1 \section{}<Enter><Enter><++><Esc>2k$i
@@ -38,6 +36,16 @@
 	autocmd Filetype tex inoremap ;5 \subsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<Enter><Enter><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;tbl \begin{tabular}{}<Enter><Enter>\end{tabular}<Enter><Enter><++><Esc>4k$i
+    autocmd Filetype tex inoremap ;li <Esc>:call ListItem()<CR>a<Space>
+    autocmd Filetype tex nnoremap ;li :call ListItem()<CR>a<Space>
+
+    function! ListItem()
+        if getline('.') =~# "\\item.*"
+            norm! o\item
+        elseif getline('.') =~# "\s*"
+            norm! ddko\item
+        endif
+    endfunction
 
 	" Logic
 	autocmd Filetype tex inoremap ;n ${\neg}$
@@ -51,10 +59,10 @@
 
     " Maths
 	autocmd Filetype tex inoremap ;= $$<++><Esc>F$i
-	autocmd Filetype tex inoremap ;- \begin{equation}<Enter><Enter>\end{equation}<Enter><Enter><++><Esc>3kI<Tab>
-	autocmd Filetype tex inoremap ;+ \[<Enter><Enter>\]<Enter><Enter><++><Esc>3kI<Tab>
-	autocmd Filetype tex inoremap ;mat \begin{pmatrix}<Enter><Enter>\end{pmatrix}<Enter><Enter><++><Esc>3kI<Tab>
-	autocmd Filetype tex inoremap ;al \begin{align}<Enter><Enter>\end{align}<Enter><Enter><++><Esc>3kI<Tab>
+	autocmd Filetype tex inoremap ;- \begin{equation}<Enter><Enter>\end{equation}<Enter><Enter><++><Esc>3ki<Tab>
+	autocmd Filetype tex inoremap ;+ \[<Enter><Enter>\]<Enter><Enter><++><Esc>3ki<Tab>
+	autocmd Filetype tex inoremap ;mat \begin{pmatrix}<Enter><Enter>\end{pmatrix}<Enter><Enter><++><Esc>3ki<Tab>
+	autocmd Filetype tex inoremap ;al \begin{align}<Enter><Enter>\end{align}<Enter><Enter><++><Esc>3ki<Tab>
 	autocmd Filetype tex inoremap ;x \times
 	autocmd Filetype tex inoremap // \frac{}{<++>}<++><Esc>Fcla
 	autocmd Filetype tex inoremap ;si \sin

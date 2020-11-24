@@ -34,9 +34,8 @@ Plug 'takac/vim-hardtime'
 
 " Languages
 Plug 'dense-analysis/ale'
-Plug 'sheerun/vim-polyglot'
-Plug 'vim-python/python-syntax'
 Plug 'lervag/vimtex'
+Plug 'vim-python/python-syntax'
 
 " Visual
 Plug 'itchyny/lightline.vim'
@@ -161,22 +160,22 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
     augroup END
 
 " Vimtex
+    let g:vimtex_indent_enabled=0
     let g:tex_flavor='latex'
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
     set conceallevel=1
     let g:tex_conceal='abmg'
-    let g:matchup_override_vimtex = 1
-    let g:matchup_matchparen_deferred = 1
     let g:vimtex_fold_enabled = 0
-    set fillchars=fold:\
+    let g:vimtex_fold_types = {
+        \ 'preamble' : {},
+        \ 'envs' : {
+        \ 'blacklist' : ['figure', 'table'],
+        \ },
+        \}
 
-    let  g:vimtex_fold_types = {
-           \ 'preamble' : {},
-           \ 'envs' : {
-           \   'blacklist' : ['figure', 'table'],
-           \ },
-           \}
+" Matchup
+    let g:matchup_matchparen_deferred = 1
 
 " Vimling
 	nm <leader><leader>d :call ToggleDeadKeys()<CR>
@@ -235,7 +234,7 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
 	" autocmd VimEnter * HexokinaseTurnOn
 
 "===============================================================================
-" SOME BASICS:
+" SOME BASICS
 "===============================================================================
 
     set title
@@ -246,7 +245,7 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
 	set nocompatible
 	syntax enable
 	filetype plugin on
-	filetype indent on
+	filetype indent off
 	set encoding=utf-8
 	set number relativenumber
     set hidden
@@ -256,6 +255,8 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
     set noshowmode
     set noshowcmd
     set noruler
+    set swapfile
+    set autoindent
 
 " Ensure tabs are replaced with 4 spaces
 	set expandtab
@@ -413,6 +414,9 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " Restart dunst when dunstrc updated
 	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
+
+" Rename window on close
+    autocmd VimLeave * !setname
 
 " Turns off highlighting on the bits of code that are changed, so the line that is changed is highlighted but the actual text that has changed stands out on the line and is readable.
 if &diff
