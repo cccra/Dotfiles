@@ -18,8 +18,11 @@
         if getline('.') =~# "\\item.*"
             norm! o\item
         elseif getline('.') =~ "^$"
-            exe "normal" . ind . "i\<Space>"
-            norm a\item
+            if ind>0
+                exe "normal" . ind . "i\<Space>"
+            else
+                norm a\item
+            endif
         else
             norm o\item
         endif
@@ -71,6 +74,7 @@
 	autocmd Filetype tex inoremap ;- <c-o>:call<Space>ConstNewlines()<CR>\begin{equation}<CR>\end{equation}<CR><++><Esc>kO<Tab>
 	autocmd Filetype tex inoremap <Space>+ <Space>\\<CR>+
 	autocmd Filetype tex inoremap <Space>- <Space>\\<CR>-
+	autocmd Filetype tex inoremap <Space>= <Space>\\<CR>=
 	autocmd Filetype tex inoremap ;+ \[<CR><CR>\]<CR><++><Esc>3ki<Tab>
 	autocmd Filetype tex inoremap ;mat <c-o>:call<Space>ConstNewlines()<CR>\begin{pmatrix}<CR>\end{pmatrix}<CR><++><Esc>kO<Tab>
 	autocmd Filetype tex inoremap ;al <c-o>:call<Space>ConstNewlines()<CR>\begin{align}<CR>\end{align}<CR><++><Esc>kO<Tab>
