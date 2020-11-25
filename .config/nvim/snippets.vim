@@ -15,8 +15,12 @@
 
     function! ListItem()
         let ind = indent(prevnonblank('.'))
-        if getline('.') =~ "\\item.*$"
+        let cur = line('.')
+        if getline(cur) =~# "\\item\<Space>.*$"
             exe "norm o\\item\<Space>"
+        elseif string(getline(cur-1,cur)) !~# "\\item\<Space>.*$"
+            call ConstNewlines()
+            exe "norm a\\item\<Space>"
         elseif getline('.') =~ "^$"
             if ind>0
                 exe "norm" ind . "i\<Space>"
@@ -96,7 +100,11 @@
 	autocmd Filetype tex inoremap ;tf \therefore
 	autocmd Filetype tex inoremap ;im \implies
 	autocmd Filetype tex inoremap ;v \vec{}<++><Esc>F}i
-	autocmd Filetype tex inoremap ;uv \hat{\textnormal{}}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;ha \hat{}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;hi \imath
+	autocmd Filetype tex inoremap ;hj \jmath
+	autocmd Filetype tex inoremap ;do \dot{}<++><Esc>F}i
+	autocmd Filetype tex inoremap ;ddo \ddot{}<++><Esc>F}i
 	autocmd Filetype tex inoremap ;bs \pmb{}<++><Esc>F}i
 	autocmd Filetype tex inoremap ;[ \left[<Space><Space>\right]<Space><++><Esc>F[la
 
