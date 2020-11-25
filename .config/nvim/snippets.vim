@@ -9,22 +9,24 @@
         elseif cur - prev == 1
             exe "normal o\<Esc>" . ind . "i\<Space>"
         else
-            exe "normal o\<CR>\<c-o>" . ind . "i\<Space>"
+            exe "normal o\<CR>\<Esc>" . ind . "i\<Space>"
         endif
     endfunction
 
     function! ListItem()
-        let ind = indent(prevnonblank('.'))
-        if getline('.') =~# "\\item.*"
-            norm! o\item
+        let cur = line('.')
+        exe "norm ?^$\\@!.\<CR>"
+        let ind = indent('.')
+        exe cur
+        if getline('.') =~ "\\item.*$"
+            exe "norm o\\item\<Space>"
         elseif getline('.') =~ "^$"
             if ind>0
-                exe "normal" . ind . "i\<Space>"
-            else
-                norm a\item
+                exe "norm" ind . "i\<Space>"
             endif
+            exe "norm a\\item\<Space>"
         else
-            norm o\item
+            exe "norm o\\item\<Space>"
         endif
     endfunction
 
@@ -57,8 +59,8 @@
 	autocmd Filetype tex inoremap ;wf <c-o>:call<Space>ConstNewlines()<CR>\begin{wrapfigure}{}{3.5in}<CR>\centering<CR>\includegraphics[width=3in]{<++>}<CR>\caption{<++>}<CR>\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a
 	autocmd Filetype tex inoremap ;lo <c-o>:call<Space>ConstNewlines()<CR>\begin{enumerate}<CR>\end{enumerate}<CR><++><Esc>kO<Tab>\item<Space>
 	autocmd Filetype tex inoremap ;lu <c-o>:call<Space>ConstNewlines()<CR>\begin{itemize}<CR>\end{itemize}<CR><++><Esc>kO<Tab>\item<Space>
-    autocmd Filetype tex inoremap ;li <Esc>:call ListItem()<CR>A<Space>
-    autocmd Filetype tex nnoremap ;li :call ListItem()<CR>A<Space>
+    autocmd Filetype tex inoremap ;li <Esc>:call ListItem()<CR>A
+    autocmd Filetype tex nnoremap ;li :call ListItem()<CR>A
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
 	autocmd Filetype tex inoremap ;1 \section{}<CR><CR><++><Esc>2k$i
