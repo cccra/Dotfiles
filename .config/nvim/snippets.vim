@@ -14,10 +14,7 @@
     endfunction
 
     function! ListItem()
-        let cur = line('.')
-        exe "norm ?^$\\@!.\<CR>"
-        let ind = indent('.')
-        exe cur
+        let ind = indent(prevnonblank('.'))
         if getline('.') =~ "\\item.*$"
             exe "norm o\\item\<Space>"
         elseif getline('.') =~ "^$"
