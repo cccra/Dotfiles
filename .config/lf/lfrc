@@ -5,7 +5,7 @@ set shell bash
 set previewer "~/.config/lf/scope"
 set shellopts '-eu'
 set ifs "\n"
-set scrolloff 10
+set scrolloff 5
 set icons
 set drawbox true
 set period 1
@@ -69,8 +69,8 @@ cmd setbg "$1"
 cmd bulkrename $vidir
 
 cmd convertpdf ${{
-	libreoffice --headless --convert-to pdf $fx
-	# pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
+	# libreoffice --headless --convert-to pdf $fx
+	pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	printf "DELETE $fx? [y/N]"
@@ -155,7 +155,7 @@ map V push :!nvim<space>
 # Shortcuts
 
 map gD cd ~/dl
-map gt cd ~/dl/torrent
+map gtr cd ~/dl/torrent
 
 map gd cd ~/dox
 map gapp cd ~/dox/111/app
@@ -165,24 +165,25 @@ map gmp cd ~/dox/111/mp
 map gpr cd ~/dox/111/prob
 map gpyth cd ~/dox/111/pyth
 map gsvc cd ~/dox/111/svc
-map gw cd ~/dox/websites
 
 map gmu cd ~/mus
 
-map gpp cd ~/pix
+map gpi cd ~/pix
+map gpa cd ~/pix/AndroidCamera/
 map gpw cd ~/pix/wallpapers
-map gpa cd ~/pix/wallpapers/art
-map gpc cd ~/pix/wallpapers/cityscapes
-map gpd cd ~/pix/wallpapers/dark
-map gpe cd ~/pix/wallpapers/etc
-map gpf cd ~/pix/wallpapers/future
-map gpl cd ~/pix/wallpapers/landscapes
-map gps cd ~/pix/wallpapers/spacescapes
-map gpt cd ~/pix/wallpapers/tradwave
-map gpv cd ~/pix/wallpapers/vibrant
+map gwa cd ~/pix/wallpapers/art
+map gwc cd ~/pix/wallpapers/cityscapes
+map gwd cd ~/pix/wallpapers/dark
+map gwe cd ~/pix/wallpapers/etc
+map gwf cd ~/pix/wallpapers/future
+map gwl cd ~/pix/wallpapers/landscapes
+map gws cd ~/pix/wallpapers/spacescapes
+map gwt cd ~/pix/wallpapers/tradwave
+map gwv cd ~/pix/wallpapers/vibrant
 
 map gv cd ~/vid
 map gf cd ~/vid/films
+map gtv cd ~/vid/tv
 map gy cd ~/vid/youtube
 
 map gcac cd ~/.cache

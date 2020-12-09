@@ -15,7 +15,7 @@ map p print
 
 set guioptions ""
 set recolor true
-set highlight-color "#e7803d"
+set highlight-color "#ffb64d"
 set highlight-active-color "#fbf1c7"
 set recolor-lightcolor "#131111"
 set statusbar-bg "#0e0c0c"

@@ -53,23 +53,23 @@ call plug#end()
 " Lightline
 
 " Function for toggling the bottom statusbar:
-let s:hidden_all = 1
-function! ToggleHiddenAll()
-    if s:hidden_all  == 0
-        let s:hidden_all = 1
-        set noshowmode
-        set noruler
-        set laststatus=0
-        set noshowcmd
-    else
-        let s:hidden_all = 0
-        set showmode
-        set ruler
-        set laststatus=2
-        set noshowcmd
-    endif
-endfunction
-nnoremap <leader>h :call ToggleHiddenAll()<CR>
+    let s:hidden_all = 1
+    function! ToggleHiddenAll()
+        if s:hidden_all==0
+            let s:hidden_all=1
+            set noshowmode
+            set noruler
+            set laststatus=0
+            set noshowcmd
+        else
+            let s:hidden_all=0
+            set showmode
+            set ruler
+            set laststatus=2
+            set noshowcmd
+        endif
+    endfunction
+    nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
     set laststatus=0
     let g:lightline = {
@@ -165,7 +165,7 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
     set conceallevel=1
-    let g:tex_conceal='abmg'
+    let g:tex_conceal='abg'
     let g:vimtex_fold_enabled = 0
     let g:vimtex_fold_types = {
         \ 'preamble' : {},
@@ -278,7 +278,7 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
 	set termguicolors
 	set t_Co=256
 	let g:gruvbox_italic = '1'
-	colorscheme gruvbox
+	colorscheme myveryown
 
 "===============================================================================
 " FIX LITTLE NIGGLES
@@ -410,7 +410,7 @@ nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " When shortcut files are updated, renew bash and ranger configs with new material:
 	" autocmd BufWritePost files,directories !shortcuts
- 	autocmd BufWritePost bm-files,bm-dirs !shortcuts
+	autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
 	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &

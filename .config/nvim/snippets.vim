@@ -5,11 +5,19 @@
         let prev = prevnonblank('.')
         let ind = indent(prev)
         if cur - prev >= 2
-            exe "normal" . ind . "i\<Space>"
+            if ind > 0
+                exe "norm" . ind . "a\<Space>"
+            endif
         elseif cur - prev == 1
-            exe "normal o\<Esc>" . ind . "i\<Space>"
+            exe "norm o"
+            if ind > 0
+                exe "norm" . ind . "a\<Space>"
+            endif
         else
-            exe "normal o\<CR>\<Esc>" . ind . "i\<Space>"
+            exe "norm o\<CR>"
+            if ind > 0
+                exe "norm" . ind . "a\<Space>"
+            endif
         endif
     endfunction
 
@@ -18,7 +26,7 @@
         let cur = line('.')
         if getline(cur) =~# "\\item\<Space>.*$"
             exe "norm o\\item\<Space>"
-        elseif string(getline(cur-1,cur)) !~# "\\item\<Space>.*$"
+        elseif getline(cur-1) !~# "\\item\<Space>.*$" || getline(cur) !~# "^\\s*$"
             call ConstNewlines()
             exe "norm a\\item\<Space>"
         elseif getline('.') =~ "^$"
@@ -49,7 +57,7 @@
 	autocmd Filetype tex inoremap ;r \ref{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;ca \autocite{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;it \textit{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;e \emph{}<Space><++><Esc>F}i
+	autocmd Filetype tex inoremap ;em \emph{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;bf \textbf{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;un \underline{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;be <c-o>:call<Space>ConstNewlines()<CR>\begin{%DELRN%}<CR><++><CR>\end{%DELRN%}<CR><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<CR>c
@@ -63,7 +71,7 @@
     autocmd Filetype tex inoremap ;li <Esc>:call ListItem()<CR>A
     autocmd Filetype tex nnoremap ;li :call ListItem()<CR>A
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++>Esc>F}i
+	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;1 \section{}<CR><CR><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;2 \subsection{}<CR><CR><++><Esc>2k$i
 	autocmd Filetype tex inoremap ;3 \subsubsection{}<CR><CR><++><Esc>2k$i
@@ -75,9 +83,10 @@
     " Maths
 	autocmd Filetype tex inoremap ;= $$<++><Esc>F$i
 	autocmd Filetype tex inoremap ;- <c-o>:call<Space>ConstNewlines()<CR>\begin{equation}<CR>\end{equation}<CR><++><Esc>kO<Tab>
-	autocmd Filetype tex inoremap <Space>+ <Space>\\<CR>+
-	autocmd Filetype tex inoremap <Space>- <Space>\\<CR>-
-	autocmd Filetype tex inoremap <Space>= <Space>\\<CR>=
+	autocmd Filetype tex inoremap ++ <Space>\\<CR>+
+	autocmd Filetype tex inoremap -- <Space>\\<CR>-
+	autocmd Filetype tex inoremap == <Space>\\<CR>=
+	autocmd Filetype tex inoremap ;eq \equiv
 	autocmd Filetype tex inoremap ;+ \[<CR><CR>\]<CR><++><Esc>3ki<Tab>
 	autocmd Filetype tex inoremap ;mat <c-o>:call<Space>ConstNewlines()<CR>\begin{pmatrix}<CR>\end{pmatrix}<CR><++><Esc>kO<Tab>
 	autocmd Filetype tex inoremap ;al <c-o>:call<Space>ConstNewlines()<CR>\begin{align}<CR>\end{align}<CR><++><Esc>kO<Tab>
