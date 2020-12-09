@@ -1,0 +1,30 @@
+defaults
+auth	on
+tls	on
+tls_trust_file	/etc/ssl/certs/ca-certificates.crt
+logfile /home/gus/.config/msmtp/msmtp.log
+
+account ed
+host smtp.office365.com
+port 587
+from A.E.Gillick@sms.ed.ac.uk
+user s2137724@ed.ac.uk
+passwordeval "pass mutt-wizard-ed"
+
+
+account gusg
+host smtp.talktalk.net
+port 587
+from gus.gillick@talktalk.net
+user gus.gillick@talktalk.net
+passwordeval "pass mutt-wizard-gusg"
+
+
+account cccrg
+host smtp.talktalk.net
+port 587
+from cccrg@talktalk.net
+user cccrg@talktalk.net
+passwordeval "pass mutt-wizard-cccrg"
+
+

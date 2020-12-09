@@ -1,0 +1,8 @@
+#!/bin/sh
+
+while true ; do
+    if [ "$(pgrep -f /home/gus/.local/bin/personal/checkme)" = "" ] ; then
+        echo 'Gus has probably disabled Accountable2you.' | neomutt -F ~/.config/mutt/accounts/2-gusg.muttrc -s "Accountable2you ALERT" cccrg@talktalk.net && notify-send "Accountable2you dsabled. Emailed Joe."
+    fi
+    sleep 5
+done

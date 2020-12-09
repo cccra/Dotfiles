@@ -1,0 +1,27 @@
+# You can add comments to these files with #
+h	${HOME:-~/}
+d	~/dox
+phy	~/dox/phy
+phi	~/dox/phi
+dw	~/dox/websites
+D	~/dl
+m	~/mus
+mp	~/mus/podcasts
+pp	~/pix
+vv	~/vid
+vy	~/vid/youtube
+vyl	~/vid/youtube/luke-smith
+cf	${XDG_CONFIG_HOME:-$HOME/.config}
+cac ${XDG_CACHE_HOME:-$HOME/.cache}
+sc	~/.local/bin
+scs	~/.local/bin/statusbar
+scg	~/.local/bin/personal
+mn	/mnt
+r	~/.local/src
+rs	~/.local/src/st
+rd	~/.local/src/dwm
+rdb	~/.local/src/dwmblocks
+rdm	~/.local/src/dmenu
+rsh	~/.local/src/shortcuts
+rsu	~/.local/src/surf
+rdf	~/.local/src/dotfiles

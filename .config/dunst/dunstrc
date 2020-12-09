@@ -1,7 +1,7 @@
 [global]
     monitor = 0
     follow = keyboard
-    geometry = "350x5-0+15"
+    geometry = "350x5-0+14"
     indicate_hidden = yes
     shrink = yes
     transparency = 10
@@ -10,7 +10,7 @@
     padding = 3
     horizontal_padding = 8
     frame_width = 1
-    frame_color = "#e7803d"
+    frame_color = "#ffb64d"
 
     # Define a color for the separator.
     # possible values are:
@@ -24,7 +24,7 @@
     sort = yes
 
     idle_threshold = 120
-    font = Monospace 11
+    font = Monospace 10
     line_height = 0
     markup = full
 
