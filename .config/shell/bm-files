@@ -14,6 +14,7 @@ cfmb    ${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/bindings
 cfmc	${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/config
 cfd	${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc
 cfp	${XDG_CONFIG_HOME:-$HOME/.config}/picom/picom.conf
+cfpp	${XDG_CONFIG_HOME:-$HOME/.config}/picom/plain.conf
 th	/home/gus/.local/share/templates/file.html
 tg	/home/gus/.local/share/templates/article.ms
 tl	/home/gus/.local/share/templates/article.tex
