@@ -1,16 +1,16 @@
 #!/bin/sh
 
 if [ "$1" = "-f" ] ; then
-    killall picom ; picom -b --config ~/.config/picom/picom.conf --backend xrender && notify-send "Bling enabed"
+    killall picom ; picom -b --config ~/.config/picom/picom.conf && notify-send "Bling enabed"
 elif [ "$1" = "-p" ] ; then
     if [ "$(pidof picom)" = "" ] ; then
-        picom -b --config ~/.config/picom/plain.conf --backend xrender && notify-send "Picom on"
+        picom -b --config ~/.config/picom/plain.conf && notify-send "Picom on"
     else
         killall picom && notify-send "Picom off"
     fi
 else
     if [ "$(pidof picom)" = "" ] ; then
-        picom -b --config ~/.config/picom/plain.conf --backend xrender && notify-send "Picom on"
+        picom -b --config ~/.config/picom/plain.conf && notify-send "Picom on"
     else
         killall picom && notify-send "Picom off"
     fi

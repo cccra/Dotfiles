@@ -7,8 +7,8 @@
 *.foreground:   #fbf1c7
 *.background:   #131111
 *.cursorColor:  #d5eae4
-*.alpha: .9
-*.alphaUnfocused: .6
+*.alpha: .95
+*.alphaUnfocused: .7
 !! *.alphaUnfocused: 0
 
 /* *.color0: #131111 */
