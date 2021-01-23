@@ -9,10 +9,10 @@ let mapleader = ","
 
 " Auto install Vim-plug {{{
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
-	echo "Downloading junegunn/vim-plug to manage plugins..."
-	silent !mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/
-	silent !curl "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim" > ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim
-	autocmd VimEnter * PlugInstall
+    echo "Downloading junegunn/vim-plug to manage plugins..."
+    silent !mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/
+    silent !curl "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim" > ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim
+    autocmd VimEnter * PlugInstall
 endif
 " }}}
 
@@ -21,339 +21,337 @@ Plug 'lambdalisue/fern.vim'
 " {{{
 Plug 'lambdalisue/nerdfont.vim'
 Plug 'lambdalisue/fern-renderer-nerdfont.vim'
-	let g:fern#renderer = "nerdfont"
-	let g:fern#default_hidden = 1
+    let g:fern#renderer = "nerdfont"
+    let g:fern#default_hidden = 1
 
-	map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
-	function! s:init_fern() abort
+    map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
+    function! s:init_fern() abort
 		nmap <buffer> H <Plug>(fern-action-open:split)
-		nmap <buffer> V <Plug>(fern-action-open:vsplit)
-		nmap <buffer> c <Plug>(fern-action-rename)
-		nmap <buffer> d <Plug>(fern-action-move)
-		nmap <buffer> y <Plug>(fern-action-new-copy)
-		nmap <buffer> D <Plug>(fern-action-trash)
-		nmap <buffer> zh <Plug>(fern-action-hidden-toggle)
-		nmap <buffer> n <Plug>(fern-action-new-path)
-		nmap <buffer> <Space> <Plug>(fern-action-mark)
-	endfunction
+        nmap <buffer> V <Plug>(fern-action-open:vsplit)
+        nmap <buffer> c <Plug>(fern-action-rename)
+        nmap <buffer> d <Plug>(fern-action-move)
+        nmap <buffer> y <Plug>(fern-action-new-copy)
+        nmap <buffer> D <Plug>(fern-action-trash)
+        nmap <buffer> zh <Plug>(fern-action-hidden-toggle)
+        nmap <buffer> n <Plug>(fern-action-new-path)
+        nmap <buffer> <Space> <Plug>(fern-action-mark)
+    endfunction
 
-	augroup fern-custom
-		autocmd! *
-		autocmd Filetype fern call s:init_fern()
-	augroup END
+    augroup fern-custom
+        autocmd! *
+        autocmd Filetype fern call s:init_fern()
+    augroup END
 " }}}
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 " {{{
-	nnoremap <A-f> :Files<CR>
-	nnoremap <A-b> :Buffers<CR>
-	let g:fzf_preview_window = 'right:60%'
+    nnoremap <A-f> :Files<CR>
+    nnoremap <A-b> :Buffers<CR>
+    let g:fzf_preview_window = 'right:60%'
 
-	command! -bang -nargs=? -complete=dir Files
-		\ call fzf#vim#files(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
-	command! -bang -nargs=? -complete=dir GFiles
-		\ call fzf#vim#gitfiles(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
+    command! -bang -nargs=? -complete=dir Files
+        \ call fzf#vim#files(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
+    command! -bang -nargs=? -complete=dir GFiles
+        \ call fzf#vim#gitfiles(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
 " }}}
 Plug 'jreybert/vimagit'
 Plug 'vimwiki/vimwiki'
 " {{{
-	let g:vimwiki_folding='list'
+    let g:vimwiki_folding='list'
 " }}}
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-surround'
 Plug 'lukesmithxyz/vimling'
 " {{{
-	nm <leader><leader>d :call ToggleDeadKeys()<CR>
-	imap <leader><leader>d <esc>:call ToggleDeadKeys()<CR>a
-	nm <leader><leader>i :call ToggleIPA()<CR>
-	imap <leader><leader>i <esc>:call ToggleIPA()<CR>a
-	nm <leader><leader>q :call ToggleProse()<CR>
+    nm <leader><leader>d :call ToggleDeadKeys()<CR>
+    imap <leader><leader>d <esc>:call ToggleDeadKeys()<CR>a
+    nm <leader><leader>i :call ToggleIPA()<CR>
+    imap <leader><leader>i <esc>:call ToggleIPA()<CR>a
+    nm <leader><leader>q :call ToggleProse()<CR>
 " }}}
 Plug 'terryma/vim-multiple-cursors'
 Plug 'andymass/vim-matchup'
 "{{{
-	let g:matchup_matchparen_deferred = 1
+    let g:matchup_matchparen_deferred = 1
 " }}}
 Plug 'xolox/vim-misc'
 Plug 'takac/vim-hardtime'
 " {{{
-	let g:hardtime_default_on = 0 " make vim punish me for inefficient useage.
-	let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
+    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage.
+    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 " }}}
 
 " Languages
 Plug 'dense-analysis/ale'
 " {{{
-	let g:ale_enabled = 1
-	let g:ale_linters = {
-		\	'python' : ['flake8', 'pylint'],
-		\}
+    let g:ale_enabled = 1
+    let g:ale_linters = {
+        \    'python' : ['flake8', 'pylint'],
+        \}
 
-	let g:ale_fixers = {
-		\	'python': ['yapf'],
-		\}
+    let g:ale_fixers = {
+        \    'python': ['yapf'],
+        \}
 
-	nmap <F10> :ALEFix<CR>
+    nmap <F10> :ALEFix<CR>
 " }}}
 Plug 'lervag/vimtex'
 " {{{
-	let g:vimtex_indent_enabled=0
-	let g:tex_flavor='latex'
-	let g:vimtex_view_method='zathura'
-	let g:vimtex_quickfix_mode=0
-	set conceallevel=0
-	let g:tex_conceal='bg'
-	let g:vimtex_fold_enabled = 0
-	let g:vimtex_fold_types = {
-		\	'preamble' : {},
-		\	'envs' : {
-		\	'blacklist' : ['figure', 'table'],
-		\	},
-		\	}
+    let g:vimtex_indent_enabled=0
+    let g:tex_flavor='latex'
+    let g:vimtex_view_method='zathura'
+    let g:vimtex_quickfix_mode=0
+    set conceallevel=0
+    let g:tex_conceal='bg'
+    let g:vimtex_fold_enabled = 0
+    let g:vimtex_fold_types = {
+        \    'preamble' : {},
+        \    'envs' : {
+        \    'blacklist' : ['figure', 'table'],
+        \    },
+        \    }
 " }}}
 Plug 'vim-python/python-syntax'
 
 " Visual
 Plug 'junegunn/goyo.vim'
 " {{{
-	" Goyo plugin makes text more readable when writing prose:
-	let g:goyo_width=100
-	map <leader>f :Goyo \| set linebreak<CR>
+    " Goyo plugin makes text more readable when writing prose:
+    let g:goyo_width=100
+    map <leader>f :Goyo \| set linebreak<CR>
 
-	" Enable Goyo by default for mutt writting
-	" autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
-	" autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
-	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
-	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
+    " Enable Goyo by default for mutt writting
+    " autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
+    " autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
+    " autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
+    " autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
 " }}}
 Plug 'itchyny/lightline.vim'
 " {{{
-	let g:lightline = {
-		\	'colorscheme': 'wombat',
-		\	'active': {
-			\		'left': [ [ 'mode', 'paste' ],
-			\			[ 'relativepath', 'readonly' ] ],
-			\		'right': [ [ 'lineinfo' ],
-			\			[ 'percent' ],
-			\			[ 'fileformat', 'fileencoding', 'filetype' ] ]
-		\	},
-		\	'component_function': {
-			\		'relativepath': 'LightlineRelativepath',
-			\		'readonly': 'LightlineReadonly',
-			\		'fileformat': 'LightlineFileformat',
-			\		'filetype': 'LightlineFiletype',
-			\		'fileencoding': 'LightlineFileencoding',
-		\	},
-		\	'mode_map': {
-			\	'n' : 'N',
-			\	'i' : 'I',
-			\	'R' : 'R',
-			\	'v' : 'V',
-			\	'V' : 'VL',
-			\	"\<C-v>": 'VB',
-			\	'c' : 'C',
-			\	's' : 'S',
-			\	'S' : 'SL',
-			\	"\<C-s>": 'SB',
-			\	't': 'T',
-		\	},
-		\	}
+    let g:lightline = {
+        \    'colorscheme': 'wombat',
+        \    'active': {
+            \    'left': [ [ 'mode', 'paste' ],
+            \        [ 'relativepath', 'readonly' ] ],
+            \    'right': [ [ 'lineinfo' ],
+            \        [ 'percent' ],
+            \        [ 'fileformat', 'fileencoding', 'filetype' ] ]
+        \    },
+        \    'component_function': {
+            \    'relativepath': 'LightlineRelativepath',
+            \    'readonly': 'LightlineReadonly',
+            \    'fileformat': 'LightlineFileformat',
+            \    'filetype': 'LightlineFiletype',
+            \    'fileencoding': 'LightlineFileencoding',
+        \    },
+        \    'mode_map': {
+            \    'n' : 'N',
+            \    'i' : 'I',
+            \    'R' : 'R',
+            \    'v' : 'V',
+            \    'V' : 'VL',
+            \    "\<C-v>": 'VB',
+            \    'c' : 'C',
+            \    's' : 'S',
+            \    'S' : 'SL',
+            \    "\<C-s>": 'SB',
+            \    't': 'T',
+        \    },
+        \    }
 
-	function! LightlineRelativepath()
-	let relativepath = expand('%:f') !=# '' ? expand('%:f') : '[No Name]'
-	let modified = &modified ? ' [+]' : ''
-	return relativepath . modified
-	endfunction
+    function! LightlineRelativepath()
+    let relativepath = expand('%:f') !=# '' ? expand('%:f') : '[No Name]'
+    let modified = &modified ? ' [+]' : ''
+    return relativepath . modified
+    endfunction
 
-	function! LightlineReadonly()
-	return &readonly && &filetype !=# 'help' ? 'RO' : ''
-	endfunction
+    function! LightlineReadonly()
+    return &readonly && &filetype !=# 'help' ? 'RO' : ''
+    endfunction
 
-	function! LightlineFileformat()
-	return winwidth(0) > 70 ? &fileformat : ''
-	endfunction
+    function! LightlineFileformat()
+    return winwidth(0) > 70 ? &fileformat : ''
+    endfunction
 
-	function! LightlineFileencoding()
-	return winwidth(0) > 70 ? &fileencoding : ''
-	endfunction
+    function! LightlineFileencoding()
+    return winwidth(0) > 70 ? &fileencoding : ''
+    endfunction
 
-	function! LightlineFiletype()
-	return winwidth(0) > 70 ? (&filetype !=# '' ? &filetype : 'no ft') : ''
-	endfunction
+    function! LightlineFiletype()
+    return winwidth(0) > 70 ? (&filetype !=# '' ? &filetype : 'no ft') : ''
+    endfunction
 " }}}
 Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
 Plug 'flazz/vim-colorschemes'
 Plug 'cskeeters/vim-smooth-scroll'
 " {{{
-	let g:ms_per_line=4
+    let g:ms_per_line=4
 " }}}
 Plug 'machakann/vim-highlightedyank'
 " {{{
-	let g:highlightedyank_highlight_duration = 300
+    let g:highlightedyank_highlight_duration = 300
 " }}}
 Plug 'yggdroot/indentline'
 call plug#end()
 
 " Vim-vinegar
-	let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
+    let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 
 "===============================================================================
 " SOME BASICS
 "===============================================================================
 
-	set title
-	set mouse=
-	set clipboard+=unnamedplus
-	set path=.,,**
-	nnoremap c "_c
-	set nocompatible
-	syntax enable
-	filetype plugin on
-	filetype indent off
-	set encoding=utf-8
-	set number relativenumber
-	set hidden
-	set foldenable
-	set foldmethod=marker
-	" set scrolloff=4
-	set linebreak
-	set noshowmode
-	set noshowcmd
-	set noruler
-	set swapfile
-	set autoindent
-	set noexpandtab
-	set tabstop=4
-	set shiftwidth=4
+    set title
+    set mouse=
+    set clipboard+=unnamedplus
+    set path=.,,**
+    nnoremap c "_c
+    set nocompatible
+    syntax enable
+    filetype plugin on
+    filetype indent off
+    set encoding=utf-8
+    set number relativenumber
+    set hidden
+    set foldenable
+    set foldmethod=marker
+    " set scrolloff=4
+    set linebreak
+    set noshowmode
+    set noshowcmd
+    set noruler
+    set swapfile
+    set autoindent
+    set noexpandtab
+    set tabstop=4
+    set shiftwidth=4
+    set inccommand=nosplit " See the effect of the commands you type in real time
 
 " Searching
-	set ignorecase
-	set smartcase
-	set incsearch
-	set nohlsearch
-	nnoremap <F3> :set hlsearch!<CR>
-
-" See the effect of the commands you type in real time
-	set inccommand=nosplit
+    set ignorecase
+    set smartcase
+    set incsearch
+    set nohlsearch
+    nnoremap <F3> :set hlsearch!<CR>
 
 " Colors
-	set bg=dark
-	set termguicolors
-	set t_Co=256
-	let g:gruvbox_italic = '1'
-	colorscheme myveryown
+    set bg=dark
+    set termguicolors
+    set t_Co=256
+    let g:gruvbox_italic = '1'
+    colorscheme myveryown
 
 "===============================================================================
 " FIX LITTLE NIGGLES
 "===============================================================================
 
 " Fix Y so it operates form cursor to end of line, like the other capitals
-	map Y y$
+    map Y y$
 
 " Keep selection when indenting a visual block
-	vmap < <gv
-	vmap > >gv
+    vmap < <gv
+    vmap > >gv
 
 " Perform dot commands over visual blocks:
-	vnoremap . :normal .<CR>
+    vnoremap . :normal .<CR>
 
 " Enable autocompletion:
-	set wildmode=longest,list,full
-	set wildmenu
+    set wildmode=longest,list,full
+    set wildmenu
 
 " Disables automatic commenting on newline:
-	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
+    autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 "===============================================================================
 " SPLITS
 "===============================================================================
 
 " Shortcutting split navigation, saving a keypress:
-	map <C-h> <C-w>h
-	map <C-j> <C-w>j
-	map <C-k> <C-w>k
-	map <C-l> <C-w>l
+    map <C-h> <C-w>h
+    map <C-j> <C-w>j
+    map <C-k> <C-w>k
+    map <C-l> <C-w>l
 
 " Make adjusing split sizes a bit more friendly
-	noremap <silent> <C-Left> :vertical resize +3<CR>
-	noremap <silent> <C-Right> :vertical resize -3<CR>
-	noremap <silent> <C-Up> :resize +3<CR>
-	noremap <silent> <C-Down> :resize -3<CR>
+    noremap <silent> <C-Left> :vertical resize +3<CR>
+    noremap <silent> <C-Right> :vertical resize -3<CR>
+    noremap <silent> <C-Up> :resize +3<CR>
+    noremap <silent> <C-Down> :resize -3<CR>
 
 " Change 2 split windows from vert to horiz or horiz to vert
-	map <Leader>th <C-w>t<C-w>H
-	map <Leader>tk <C-w>t<C-w>K
+    map <Leader>th <C-w>t<C-w>H
+    map <Leader>tk <C-w>t<C-w>K
 
 "===============================================================================
 " BINDINGS
 "===============================================================================
 
 " Function for toggling the bottom statusbar:
-	set laststatus=2
-	let s:hidden_all = 0
-	function! ToggleHiddenAll()
-		if s:hidden_all==0
-			let s:hidden_all=1
-			set noshowmode
-			set noruler
-			set laststatus=0
-			set noshowcmd
-		else
-			let s:hidden_all=0
-			set showmode
-			set ruler
-			set laststatus=2
-			set noshowcmd
-		endif
-	endfunction
-	nnoremap <leader>h :call ToggleHiddenAll()<CR>
+    set laststatus=2
+    let s:hidden_all = 0
+    function! ToggleHiddenAll()
+        if s:hidden_all==0
+            let s:hidden_all=1
+            set noshowmode
+            set noruler
+            set laststatus=0
+            set noshowcmd
+        else
+            let s:hidden_all=0
+            set showmode
+            set ruler
+            set laststatus=2
+            set noshowcmd
+        endif
+    endfunction
+    nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " Replace all is aliased to S.
-	nnoremap S :%s//g<Left><Left>
+    nnoremap S :%s//g<Left><Left>
 
 " Clean up youtube-dl files (for vidir)
-	nnoremap <C-S> :%s/-\S*\./\./g
+    nnoremap <C-S> :%s/-\S*\./\./g
 
 " Spell-check set to <leader>o, 'o' for 'orthography':
-	map <leader>o :setlocal spell! spelllang=en_gb<CR>
+    map <leader>o :setlocal spell! spelllang=en_gb<CR>
 
 " Compile document, be it groff/LaTeX/markdown/etc.
-	map <leader>c :w! \| !compiler "<c-r>%"<CR>
+    map <leader>c :w! \| !compiler "<c-r>%"<CR>
 
 " Open corresponding .pdf/.html or preview
-	map <leader>p :!opout <c-r>%<CR><CR>
+    map <leader>p :!opout <c-r>%<CR><CR>
 
 " Word count
-	map <leader>w :!wdcount <c-r>%<CR><CR>
+    map <leader>w :!wdcount <c-r>%<CR><CR>
 
 " Check file in shellcheck:
-	map <leader>s :!clear && shellcheck -x %<CR>
+    map <leader>s :!clear && shellcheck -x %<CR>
 
 " Open bibliography file in split
-	map <leader>b :vsp<space>$BIB<CR>
-	map <leader>r :vsp<space>$REFER<CR>
+    map <leader>b :vsp<space>$BIB<CR>
+    map <leader>r :vsp<space>$REFER<CR>
 
 " Save file as sudo on files that require root permission
-	cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
+    cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
 
 " Replace ex mode with gq
-	map Q gq
+    map Q gq
 
 " Allow mistakes
-	cnoreabbrev W! w!
-	cnoreabbrev Q! q!
-	cnoreabbrev Qall! qall!
-	cnoreabbrev Wq wq
-	cnoreabbrev Wa wa
-	cnoreabbrev wQ wq
-	cnoreabbrev WQ wq
-	cnoreabbrev W w
-	cnoreabbrev Q q
-	cnoreabbrev Qall qall
+    cnoreabbrev W! w!
+    cnoreabbrev Q! q!
+    cnoreabbrev Qall! qall!
+    cnoreabbrev Wq wq
+    cnoreabbrev Wa wa
+    cnoreabbrev wQ wq
+    cnoreabbrev WQ wq
+    cnoreabbrev W w
+    cnoreabbrev Q q
+    cnoreabbrev Qall qall
 
 " Centre searches
-	" nnoremap n nzzzv
-	" nnoremap N Nzzzv
+    " nnoremap n nzzzv
+    " nnoremap N Nzzzv
 
 " inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
 " nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
@@ -363,36 +361,36 @@ call plug#end()
 "===============================================================================
 
 " Ensure files are read as what I want:
-	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
-	let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
-	autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown
-	autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
-	autocmd BufRead,BufNewFile *.tex set filetype=tex
+    let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
+    let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
+    autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown
+    autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
+    autocmd BufRead,BufNewFile *.tex set filetype=tex
 
 " Automatically deletes all trailing whitespace and newlines at end of file on save.
-	autocmd BufWritePre * %s/\s\+$//e
-	autocmd BufWritePre * %s/\n\+\%$//e
+    autocmd BufWritePre * %s/\s\+$//e
+    autocmd BufWritePre * %s/\n\+\%$//e
 
 " Runs a script that cleans out tex build files whenever I close out of a .tex file.
-	autocmd VimLeave *.tex !texclear %
+    autocmd VimLeave *.tex !texclear %
 
 " Run xrdb whenever Xdefaults or Xresources are updated.
-	autocmd BufRead,BufNewFile xresources,xdefaults set filetype=xdefaults
-	autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
+    autocmd BufRead,BufNewFile xresources,xdefaults set filetype=xdefaults
+    autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
 
 " Run make after editing dwmblocks config.h
-	autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
+    autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
 
 " When shortcut files are updated, renew bash and ranger configs with new material:
-	autocmd BufWritePost bm-files,bm-dirs !shortcuts
+    autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
-	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
+    autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
 
 " Rename window on close
-	" autocmd VimLeave * !setname
+    " autocmd VimLeave * !setname
 
 " Turns off highlighting on the bits of code that are changed, so the line that is changed is highlighted but the actual text that has changed stands out on the line and is readable.
 if &diff
-	highlight! link DiffText MatchParen
+    highlight! link DiffText MatchParen
 endif
