@@ -45,14 +45,20 @@ Plug 'lambdalisue/fern-renderer-nerdfont.vim'
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 " {{{
-    nnoremap <A-f> :Files<CR>
-    nnoremap <A-b> :Buffers<CR>
+    nnoremap <Space>ff :Files<CR>
+    nnoremap <Space>fg :GFiles<CR>
+    nnoremap <Space>fb :Buffers<CR>
+    nnoremap <Space>fr :Rg<CR>
     let g:fzf_preview_window = 'right:60%'
 
     command! -bang -nargs=? -complete=dir Files
-        \ call fzf#vim#files(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
+	    \ call fzf#vim#files(<q-args>, fzf#vim#with_preview(), <bang>0)
     command! -bang -nargs=? -complete=dir GFiles
-        \ call fzf#vim#gitfiles(<q-args>, {'options': ['--preview', 'cat {}']}, <bang>0)
+	    \ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
+	command! -bang -nargs=* Rg
+	  \ call fzf#vim#grep(
+	  \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
+	  \   fzf#vim#with_preview(), <bang>0)
 " }}}
 Plug 'jreybert/vimagit'
 Plug 'vimwiki/vimwiki'
@@ -263,7 +269,7 @@ call plug#end()
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 "===============================================================================
-" SPLITS
+" SPLITS & TABS
 "===============================================================================
 
 " Shortcutting split navigation, saving a keypress:
@@ -281,6 +287,12 @@ call plug#end()
 " Change 2 split windows from vert to horiz or horiz to vert
     map <Leader>th <C-w>t<C-w>H
     map <Leader>tk <C-w>t<C-w>K
+
+" Tabs
+    nnoremap <Space>tn :tabnew<CR>
+    nnoremap <Space>te :tabnew<CR>:Files<CR>
+    nnoremap <Space>tc :tabclose<Space>
+    nnoremap <Space>to :tabonly<CR>
 
 "===============================================================================
 " BINDINGS
