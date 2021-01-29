@@ -1,4 +1,4 @@
-let mapleader = ","
+let mapleader = " "
 
 " Source snippets file
 :so ~/.config/nvim/snippets.vim
@@ -26,7 +26,7 @@ Plug 'lambdalisue/fern-renderer-nerdfont.vim'
 
     map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
     function! s:init_fern() abort
-		nmap <buffer> H <Plug>(fern-action-open:split)
+        nmap <buffer> H <Plug>(fern-action-open:split)
         nmap <buffer> V <Plug>(fern-action-open:vsplit)
         nmap <buffer> c <Plug>(fern-action-rename)
         nmap <buffer> d <Plug>(fern-action-move)
@@ -45,20 +45,20 @@ Plug 'lambdalisue/fern-renderer-nerdfont.vim'
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 " {{{
-    nnoremap <Space>ff :Files<CR>
-    nnoremap <Space>fg :GFiles<CR>
-    nnoremap <Space>fb :Buffers<CR>
-    nnoremap <Space>fr :Rg<CR>
+    nnoremap <leader>ff :Files<CR>
+    nnoremap <leader>fg :GFiles<CR>
+    nnoremap <leader>fb :Buffers<CR>
+    nnoremap <leader>fr :Rg<CR>
     let g:fzf_preview_window = 'right:60%'
 
     command! -bang -nargs=? -complete=dir Files
-	    \ call fzf#vim#files(<q-args>, fzf#vim#with_preview(), <bang>0)
+        \ call fzf#vim#files(<q-args>, fzf#vim#with_preview(), <bang>0)
     command! -bang -nargs=? -complete=dir GFiles
-	    \ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
-	command! -bang -nargs=* Rg
-	  \ call fzf#vim#grep(
-	  \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
-	  \   fzf#vim#with_preview(), <bang>0)
+        \ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
+    command! -bang -nargs=* Rg
+      \ call fzf#vim#grep(
+      \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
+      \   fzf#vim#with_preview(), <bang>0)
 " }}}
 Plug 'jreybert/vimagit'
 Plug 'vimwiki/vimwiki'
@@ -67,17 +67,9 @@ Plug 'vimwiki/vimwiki'
 " }}}
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-surround'
-Plug 'lukesmithxyz/vimling'
-" {{{
-    nm <leader><leader>d :call ToggleDeadKeys()<CR>
-    imap <leader><leader>d <esc>:call ToggleDeadKeys()<CR>a
-    nm <leader><leader>i :call ToggleIPA()<CR>
-    imap <leader><leader>i <esc>:call ToggleIPA()<CR>a
-    nm <leader><leader>q :call ToggleProse()<CR>
-" }}}
 Plug 'terryma/vim-multiple-cursors'
 Plug 'andymass/vim-matchup'
-"{{{
+" {{{
     let g:matchup_matchparen_deferred = 1
 " }}}
 Plug 'xolox/vim-misc'
@@ -92,11 +84,12 @@ Plug 'dense-analysis/ale'
 " {{{
     let g:ale_enabled = 1
     let g:ale_linters = {
-        \    'python' : ['flake8', 'pylint'],
+        \   'python' : ['flake8', 'pylint'],
         \}
 
     let g:ale_fixers = {
-        \    'python': ['yapf'],
+        \   'python': ['prettier', 'yapf'],
+        \   'sh': ['shfmt']
         \}
 
     nmap <F10> :ALEFix<CR>
@@ -104,11 +97,20 @@ Plug 'dense-analysis/ale'
 Plug 'lervag/vimtex'
 " {{{
     let g:vimtex_indent_enabled=0
-    let g:tex_flavor='latex'
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
     set conceallevel=0
-    let g:tex_conceal='bg'
+    let g:vimtex_syntax_conceal={
+        \ 'accents': 1,
+        \ 'fancy': 0,
+        \ 'greek': 1,
+        \ 'math_bounds': 0,
+        \ 'math_delimiters': 0,
+        \ 'math_fracs': 0,
+        \ 'math_super_sub': 1,
+        \ 'math_symbols': 0,
+        \ 'styles': 0,
+        \}
     let g:vimtex_fold_enabled = 0
     let g:vimtex_fold_types = {
         \    'preamble' : {},
@@ -189,15 +191,16 @@ Plug 'itchyny/lightline.vim'
 " }}}
 Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
 Plug 'flazz/vim-colorschemes'
-Plug 'cskeeters/vim-smooth-scroll'
-" {{{
-    let g:ms_per_line=4
-" }}}
+" Plug 'cskeeters/vim-smooth-scroll'
+" " {{{
+"     let g:ms_per_line=4
+" " }}}
 Plug 'machakann/vim-highlightedyank'
 " {{{
     let g:highlightedyank_highlight_duration = 300
 " }}}
 Plug 'yggdroot/indentline'
+Plug 'ap/vim-css-color'
 call plug#end()
 
 " Vim-vinegar
@@ -221,6 +224,7 @@ call plug#end()
     set hidden
     set foldenable
     set foldmethod=marker
+    set fillchars+=fold:-
     " set scrolloff=4
     set linebreak
     set noshowmode
@@ -228,7 +232,7 @@ call plug#end()
     set noruler
     set swapfile
     set autoindent
-    set noexpandtab
+    set expandtab
     set tabstop=4
     set shiftwidth=4
     set inccommand=nosplit " See the effect of the commands you type in real time
@@ -269,39 +273,13 @@ call plug#end()
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 "===============================================================================
-" SPLITS & TABS
-"===============================================================================
-
-" Shortcutting split navigation, saving a keypress:
-    map <C-h> <C-w>h
-    map <C-j> <C-w>j
-    map <C-k> <C-w>k
-    map <C-l> <C-w>l
-
-" Make adjusing split sizes a bit more friendly
-    noremap <silent> <C-Left> :vertical resize +3<CR>
-    noremap <silent> <C-Right> :vertical resize -3<CR>
-    noremap <silent> <C-Up> :resize +3<CR>
-    noremap <silent> <C-Down> :resize -3<CR>
-
-" Change 2 split windows from vert to horiz or horiz to vert
-    map <Leader>th <C-w>t<C-w>H
-    map <Leader>tk <C-w>t<C-w>K
-
-" Tabs
-    nnoremap <Space>tn :tabnew<CR>
-    nnoremap <Space>te :tabnew<CR>:Files<CR>
-    nnoremap <Space>tc :tabclose<Space>
-    nnoremap <Space>to :tabonly<CR>
-
-"===============================================================================
 " BINDINGS
 "===============================================================================
 
 " Function for toggling the bottom statusbar:
     set laststatus=2
     let s:hidden_all = 0
-    function! ToggleHiddenAll()
+    function! ToggleHiddenAll() " {{{
         if s:hidden_all==0
             let s:hidden_all=1
             set noshowmode
@@ -315,7 +293,7 @@ call plug#end()
             set laststatus=2
             set noshowcmd
         endif
-    endfunction
+    endfunction " }}}
     nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " Replace all is aliased to S.
@@ -349,6 +327,35 @@ call plug#end()
 " Replace ex mode with gq
     map Q gq
 
+" Shortcutting split navigation, saving a keypress:
+    map <C-h> <C-w>h
+    map <C-j> <C-w>j
+    map <C-k> <C-w>k
+    map <C-l> <C-w>l
+
+" Make adjusing split sizes a bit more friendly
+    noremap <silent> <C-Left> :vertical resize +3<CR>
+    noremap <silent> <C-Right> :vertical resize -3<CR>
+    noremap <silent> <C-Up> :resize +3<CR>
+    noremap <silent> <C-Down> :resize -3<CR>
+
+" Change 2 split windows from vert to horiz or horiz to vert
+    function! LayoutToggle() " {{{
+        let layout = winlayout()[0]
+        if layout == "row"
+            windo wincmd J
+        elseif layout == "col"
+            windo wincmd H
+        endif
+    endfunction " }}}
+    nmap <leader>lt :call<Space>LayoutToggle()<CR>
+
+" Tabs
+    nnoremap <leader>tn :tabnew<CR>
+    nnoremap <leader>te :tabnew<CR>:Files<CR>
+    nnoremap <leader>tc :tabclose<Space>
+    nnoremap <leader>to :tabonly<CR>
+
 " Allow mistakes
     cnoreabbrev W! w!
     cnoreabbrev Q! q!
@@ -361,9 +368,11 @@ call plug#end()
     cnoreabbrev Q q
     cnoreabbrev Qall qall
 
-" Centre searches
-    " nnoremap n nzzzv
-    " nnoremap N Nzzzv
+" Templates
+    nnoremap <leader>tl :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap <leader>tb :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
+    nnoremap <leader>tg :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>/^\.TL<CR>ji
+    nnoremap <leader>th :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
 
 " inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
 " nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>

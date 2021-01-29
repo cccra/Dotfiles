@@ -39,18 +39,15 @@
         endif
     endfunction
 
-" Templates
-    nnoremap ;te :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
-    nnoremap ;be :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
-    nnoremap ;ms :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>2ji
-    nnoremap ;ht :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
-
 " LaTeX
-	autocmd Filetype tex nnoremap <Space><Space> /<++><CR>"_c4l
-	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><CR>"_c4l
+	autocmd Filetype tex nnoremap ;; ;
+	autocmd Filetype tex nnoremap <Space><Space> /<++><CR>"_cf>
+	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><CR>"_cf>
+	autocmd Filetype tex nnoremap <s-Space><s-Space> ?<++><CR>"_cf>
+	autocmd Filetype tex inoremap <s-Space><s-Space> <Esc>?<++><CR>"_cf>
 	autocmd Filetype tex nnoremap ;z /\\usepac<CR>}I\usepackage[backend=biber,style=mla]{biblatex}<CR>\addbibresource{$BIB}<CR><Esc>/\\end{document}<CR>O\printbibliography<Esc><c-o><c-o>
-	autocmd Filetype tex nnoremap ;up /usepackage<CR>O\usepackage{}<Esc>i
-	autocmd Filetype tex inoremap ;up \usepackage{}<Esc>i
+	autocmd Filetype tex nnoremap ;up G?usepackage<CR>o\usepackage{}<Esc>i
+	autocmd Filetype tex inoremap ;up <ESC>G?usepackage<CR>o\usepackage{}<Esc>i
 	autocmd Filetype tex inoremap ;ab <c-o>:call<Space>ConstNewlines()<CR>\begin{abstract}<CR>\end{abstract}<CR><++><Esc>kO
 	autocmd Filetype tex nnoremap ;la A\label{}<Esc>i
 	autocmd Filetype tex inoremap ;la \label{}<Esc>i
@@ -72,20 +69,20 @@
     autocmd Filetype tex nnoremap ;li :call ListItem()<CR>A
 	autocmd Filetype tex inoremap ;sc \textsc{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;tt \texttt{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;1 \section{}<CR><CR><++><Esc>2k$i
-	autocmd Filetype tex inoremap ;2 \subsection{}<CR><CR><++><Esc>2k$i
-	autocmd Filetype tex inoremap ;3 \subsubsection{}<CR><CR><++><Esc>2k$i
-	autocmd Filetype tex inoremap ;4 \subsubsubsection{}<CR><CR><++><Esc>2k$i
-	autocmd Filetype tex inoremap ;5 \subsubsubsubsection{}<CR><CR><++><Esc>2k$i
-	autocmd Filetype tex inoremap ;6 \subsubsubsubsubsection{}<CR><CR><++><Esc>2k$i
+	autocmd Filetype tex inoremap ;1 <c-o>:call<Space>ConstNewlines()<CR>\section{}<CR><++><ESC>k$i
+	autocmd Filetype tex inoremap ;2 <c-o>:call<Space>ConstNewlines()<CR>\subsection{}<CR><++><ESC>k$i
+	autocmd Filetype tex inoremap ;3 <c-o>:call<Space>ConstNewlines()<CR>\subsubsection{}<CR><++><ESC>k$i
+	autocmd Filetype tex inoremap ;4 <c-o>:call<Space>ConstNewlines()<CR>\subsubsubsection{}<CR><++><ESC>k$i
+	autocmd Filetype tex inoremap ;5 <c-o>:call<Space>ConstNewlines()<CR>\subsubsubsubsection{}<CR><++><ESC>k$i
+	autocmd Filetype tex inoremap ;6 <c-o>:call<Space>ConstNewlines()<CR>\subsubsubsubsubsection{}<CR><++><ESC>k$i
 	autocmd Filetype tex inoremap ;tbl <c-o>:call<Space>ConstNewlines()<CR>\begin{tabular}{}<CR>\end{tabular}<CR><++><Esc>kO<Tab>
+	autocmd Filetype tex inoremap ;tp <Esc>/<++><CR>C<Esc>:call<Space>ConstNewlines()<CR>i\begin{tikzpicture}[remember<Space>picture,<Space>overlay]<CR>\end{tikzpicture}<CR><++><Esc><c-o>a
+	autocmd Filetype tex inoremap ;tm \tikzmark{%DELRN%}<++><Esc>/\\end{tikzpicture}<CR>O<Tab>\node<Space>(%DELRN%ex)<Space>at<Space>(<++>,-1cm)<Space>{<++>};<CR>\draw<Space>(%DELRN%ex)<Space>to[out=90,in=270]<Space>([yshift=-1.5ex,xshift=0ex]<Space>{pic<Space>cs:%DELRN%});<Esc>k0:MultipleCursorsFind<Space>%DELRN%<CR>c
+	autocmd Filetype tex inoremap ;mc <c-o>:call<Space>ConstNewlines()<CR>\begin{multicols}{2}<CR><CR><CR>\{columnsplit}<CR><CR><++><CR><CR>\end{multicols}6ko
 
     " Maths
 	autocmd Filetype tex inoremap ;= $$<++><Esc>F$i
-	autocmd Filetype tex inoremap ;- <c-o>:call<Space>ConstNewlines()<CR>\begin{equation}<CR>\end{equation}<CR><++><Esc>kO<Tab>
-	autocmd Filetype tex inoremap ++ <Space>\\<CR>+
-	autocmd Filetype tex inoremap -- <Space>\\<CR>-
-	autocmd Filetype tex inoremap == <Space>\\<CR>=
+	autocmd Filetype tex inoremap ;- <c-o>:call<Space>ConstNewlines()<CR>\begin{equation}<CR>\end{equation}<CR><++><ESC>kO<Tab>
 	autocmd Filetype tex inoremap ;eq \equiv
 	autocmd Filetype tex inoremap ;+ \[<CR><CR>\]<CR><++><Esc>3ki<Tab>
 	autocmd Filetype tex inoremap ;mat <c-o>:call<Space>ConstNewlines()<CR>\begin{pmatrix}<CR>\end{pmatrix}<CR><++><Esc>kO<Tab>
@@ -116,6 +113,7 @@
 	autocmd Filetype tex inoremap ;ddo \ddot{}<++><Esc>F}i
 	autocmd Filetype tex inoremap ;bs \pmb{}<++><Esc>F}i
 	autocmd Filetype tex inoremap ;[ \left[<Space><Space>\right]<Space><++><Esc>F[la
+	autocmd Filetype tex inoremap ;( \left(<Space><Space>\right)<Space><++><Esc>F(la
 
     " Beamer
 	autocmd Filetype tex inoremap ;fr <c-o>:call<Space>ConstNewlines()<CR>\begin{frame}<CR>\frametitle{}<CR><CR><++><CR><CR>\end{frame}<CR><++><Esc>5k0f{a
@@ -135,15 +133,15 @@
 	autocmd Filetype tex inoremap ;te ${\exists}$
 
 " HTML
-	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_c4l
-	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_c4l
-	autocmd Filetype html inoremap ;d <div><CR>	<++><CR></div><CR><++><Esc>2k$i
+	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_cf>
+	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_cf>
+	autocmd Filetype html inoremap ;d <div><CR></div><CR><++><Esc>kO<Tab>
 	autocmd Filetype html inoremap ;e <em></em><++><Esc>F/hi
 	autocmd Filetype html inoremap ;b <strong></strong><++><Esc>F/hi
 	autocmd Filetype html inoremap ;t <title></title><++><Esc>F/hi
-	autocmd Filetype html inoremap ;p <p><CR>	<CR><Backspace></p><CR><++><Esc>2kA
-	autocmd Filetype html inoremap ;o <ol><CR>	<CR><Backspace></ol><CR><++><Esc>2kA
-	autocmd Filetype html inoremap ;u <ul><CR>	<CR><Backspace></ul><CR><++><Esc>2kA
+	autocmd Filetype html inoremap ;p <p><CR></p><CR><++><Esc>kO<Tab>
+	autocmd Filetype html inoremap ;o <ol><CR></ol><CR><++><Esc>kO<Tab>
+	autocmd Filetype html inoremap ;u <ul><CR></ul><CR><++><Esc>kO<Tab>
 	autocmd Filetype html inoremap ;l <li></li><++><Esc>F/hi
 	autocmd Filetype html inoremap ;a <a href=""><++></a><++><Esc>F"i
 	autocmd Filetype html inoremap ;i <img src="" alt="<++>"><Esc>BF"i
@@ -155,16 +153,16 @@
 	autocmd Filetype html inoremap ;6 <h6></h6><++><Esc>F/hi
 
 " Markdown
-	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_c4l
-	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_c4l
+	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_cf>
+	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_cf>
 	autocmd Filetype markdown inoremap ;i ![](<++>)<Space><++><Esc>F]i
 
 " Groff
-	autocmd Filetype groff nnoremap <Space><Space> /<++><CR>"_c4l
-	autocmd Filetype groff inoremap <Space><Space> <Esc>/<++><CR>"_c4l
+	autocmd Filetype groff nnoremap <Space><Space> /<++><CR>"_cf>
+	autocmd Filetype groff inoremap <Space><Space> <Esc>/<++><CR>"_cf>
 
 " Python
-	autocmd Filetype python nnoremap <Space><Space> /<++><CR>"_c4l
-	autocmd Filetype python inoremap <Space><Space> <Esc>/<++><CR>"_c4l
+	autocmd Filetype python nnoremap <Space><Space> /<++><CR>"_cf>
+	autocmd Filetype python inoremap <Space><Space> <Esc>/<++><CR>"_cf>
 	autocmd Filetype python inoremap ;c """<Space><Space>"""<Esc>4hi
 	autocmd Filetype python inoremap ;b """<CR>"""<Esc>O
