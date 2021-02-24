@@ -13,7 +13,8 @@ map J zoom out
 map i recolor
 map p print
 
-set guioptions ""
+set font "monospace normal 7"
+set guioptions "s"
 set recolor true
 set highlight-color "#ffb64d"
 set highlight-active-color "#fbf1c7"

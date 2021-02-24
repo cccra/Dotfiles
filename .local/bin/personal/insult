@@ -1,9 +1,6 @@
 #!/bin/bash
 print_message () {
 
-    local messages
-    local message
-
     declare -a array1=(
         "A most notable coward, an infinite and endless liar, an hourly promise breaker, the owner of no one good quality."
         "Away, you starvelling, you elf-skin, you dried neat's-tongue, bull's-pizzle, you stock-fish!"
@@ -56,9 +53,10 @@ print_message () {
         "Your brain is as dry as the remainder biscuit after voyage."
         "Villain, I have done thy mother"
     )
+
     messages=( "${array1[@]}" )
 
-    [ "$1" = "" ] || message=${messages["$1"]} ; printf "\n  $(tput bold)$(tput setaf 1)${message}$(tput sgr0)\n\n" >&2
+    [ "$@" = "" ] || message=${messages["$@"]} ; printf '\n%s%s\n' "$(tput bold)""$(tput setaf 1)" "${message}""$(tput sgr0)" >&2
     # [ "$1" = "" ] && message=${messages[${RANDOM} % ${#messages[@]}]} ; printf "\n  $(tput bold)$(tput setaf 1)${message}$(tput sgr0)\n\n" >&2 ; exit 0
 
     # # Seed RANDOM with an integer of some length

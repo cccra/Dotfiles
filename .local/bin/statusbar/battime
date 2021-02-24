@@ -1,7 +1,0 @@
-#!/bin/sh
-
-case $BLOCK_BUTTON in
-    3) notify-send " Battery timer" "Estimated battery life remaining"
-esac
-
-[ "$(cat /sys/class/power_supply/BAT0/status)" = "Discharging" ] && printf "%s %s\n" "$(acpi | cut -d " " -f 5 | cut -d ":" -f 1,2)" "hrs"

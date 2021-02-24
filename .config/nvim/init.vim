@@ -42,7 +42,6 @@ Plug 'lambdalisue/fern-renderer-nerdfont.vim'
         autocmd Filetype fern call s:init_fern()
     augroup END
 " }}}
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 " {{{
     nnoremap <leader>ff :Files<CR>
@@ -78,6 +77,7 @@ Plug 'takac/vim-hardtime'
     let g:hardtime_default_on = 0 " make vim punish me for inefficient useage.
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 " }}}
+Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } }
 
 " Languages
 Plug 'dense-analysis/ale'
@@ -99,6 +99,7 @@ Plug 'lervag/vimtex'
     let g:vimtex_indent_enabled=0
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
+    set concealcursor=
     set conceallevel=0
     let g:vimtex_syntax_conceal={
         \ 'accents': 1,
@@ -119,14 +120,13 @@ Plug 'lervag/vimtex'
         \    },
         \    }
 " }}}
-Plug 'vim-python/python-syntax'
 
 " Visual
 Plug 'junegunn/goyo.vim'
 " {{{
     " Goyo plugin makes text more readable when writing prose:
     let g:goyo_width=100
-    map <leader>f :Goyo \| set linebreak<CR>
+    map <leader>g :Goyo \| set linebreak<CR>
 
     " Enable Goyo by default for mutt writting
     " autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
@@ -190,14 +190,10 @@ Plug 'itchyny/lightline.vim'
     endfunction
 " }}}
 Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
-Plug 'flazz/vim-colorschemes'
-" Plug 'cskeeters/vim-smooth-scroll'
-" " {{{
-"     let g:ms_per_line=4
-" " }}}
 Plug 'machakann/vim-highlightedyank'
 " {{{
     let g:highlightedyank_highlight_duration = 300
+	let g:highlightedyank_max_lines = 1000
 " }}}
 Plug 'yggdroot/indentline'
 Plug 'ap/vim-css-color'
@@ -210,35 +206,35 @@ call plug#end()
 " SOME BASICS
 "===============================================================================
 
+    set encoding=utf-8
     set title
     set mouse=
     set clipboard+=unnamedplus
     set path=.,,**
-    nnoremap c "_c
     set nocompatible
     syntax enable
     filetype plugin on
     filetype indent off
-    set encoding=utf-8
+    set autoindent
+    set expandtab
+    set tabstop=4
+    set shiftwidth=4
     set number relativenumber
     set hidden
     set foldenable
     set foldmethod=marker
-    set fillchars+=fold:-
     " set scrolloff=4
     set linebreak
     set noshowmode
     set noshowcmd
     set noruler
     set swapfile
-    set autoindent
-    set expandtab
-    set tabstop=4
-    set shiftwidth=4
     set inccommand=nosplit " See the effect of the commands you type in real time
+    set wildmode=longest,list,full
+    set wildmenu
 
 " Searching
-    set ignorecase
+    " set ignorecase
     set smartcase
     set incsearch
     set nohlsearch
@@ -248,12 +244,15 @@ call plug#end()
     set bg=dark
     set termguicolors
     set t_Co=256
-    let g:gruvbox_italic = '1'
+    let g:myveryown_italic = '1'
     colorscheme myveryown
 
 "===============================================================================
 " FIX LITTLE NIGGLES
 "===============================================================================
+
+" Do not yank when 'changing'
+    nnoremap c "_c
 
 " Fix Y so it operates form cursor to end of line, like the other capitals
     map Y y$
@@ -265,10 +264,6 @@ call plug#end()
 " Perform dot commands over visual blocks:
     vnoremap . :normal .<CR>
 
-" Enable autocompletion:
-    set wildmode=longest,list,full
-    set wildmenu
-
 " Disables automatic commenting on newline:
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
@@ -278,8 +273,8 @@ call plug#end()
 
 " Function for toggling the bottom statusbar:
     set laststatus=2
-    let s:hidden_all = 0
-    function! ToggleHiddenAll() " {{{
+    let s:hidden_all=0
+    function! ToggleHiddenAll()
         if s:hidden_all==0
             let s:hidden_all=1
             set noshowmode
@@ -293,7 +288,7 @@ call plug#end()
             set laststatus=2
             set noshowcmd
         endif
-    endfunction " }}}
+    endfunction
     nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " Replace all is aliased to S.
@@ -340,14 +335,14 @@ call plug#end()
     noremap <silent> <C-Down> :resize -3<CR>
 
 " Change 2 split windows from vert to horiz or horiz to vert
-    function! LayoutToggle() " {{{
+    function! LayoutToggle()
         let layout = winlayout()[0]
         if layout == "row"
             windo wincmd J
         elseif layout == "col"
             windo wincmd H
         endif
-    endfunction " }}}
+    endfunction
     nmap <leader>lt :call<Space>LayoutToggle()<CR>
 
 " Tabs
@@ -391,6 +386,7 @@ call plug#end()
 " Automatically deletes all trailing whitespace and newlines at end of file on save.
     autocmd BufWritePre * %s/\s\+$//e
     autocmd BufWritePre * %s/\n\+\%$//e
+    autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
 " Runs a script that cleans out tex build files whenever I close out of a .tex file.
     autocmd VimLeave *.tex !texclear %

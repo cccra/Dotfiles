@@ -21,6 +21,7 @@
 :root.TridactylThemeMyquake #completions .url {
     color: #ffb64d;
 }
+
 :root.TridactylThemeMyquake #completions .focused,
 :root.TridactylThemeMyquake #completions .focused .url {
     background: var(--tridactyl-bg);
@@ -30,6 +31,7 @@
 }
 
 :root.TridactylThemeMyquake #cmdline_iframe {
+    outline-width: 0;
     position: fixed !important;
     bottom: unset;
     bottom: 0% !important;

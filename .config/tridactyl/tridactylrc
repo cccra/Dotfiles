@@ -58,8 +58,9 @@ set allowautofocus false
 " Disable all searchurls
 jsb Object.keys(tri.config.get("searchurls")).reduce((prev, u) => prev.then(_ => tri.config.set("searchurls", u, null)), Promise.resolve())
 " Add our own
-set searchurls.d https://duckduckgo.com/html?q=%s
+searchengine = "duckduckgo"
 set searchurls.s https://searx.fmac.xyz/?q=%s
+set searchurls.d https://duckduckgo.com/?q=%s
 set searchurls.qw https://www.qwant.com/?q=%s
 set searchurls.lqw https://lite.qwant.com/?q=%s
 set searchurls.g https://www.google.com/search?q=%s
@@ -74,7 +75,7 @@ set searchurls.osm https://www.openstreetmap.org/search?query=%s
 set searchurls.gmaps https://www.google.com/maps/search/%s
 
 set searchurls.sk https://www.skytorrents.lol/?query=%s
-set searchurls.pb https://pirateproxy.dev/search.php?q=%s&all=on&search=Pirate+Search&page=0&orderby=
+set searchurls.pb https://pirateproxy.dev/search.php?q=%s&all=on&search=Pirate+Search&page=0
 set searchurls.lg http://libgen.rs/search.php?req=%s&lg_topic=libgen&open=0&view=simple&res=25&phrase=1&column=def
 
 set searchurls.am https://smile.amazon.co.uk/s/ref=nb_sb_noss?filed-keyword=%s

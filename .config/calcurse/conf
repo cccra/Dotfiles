@@ -1,10 +1,9 @@
 appearance.calendarview=monthly
 appearance.compactpanels=no
-appearance.defaultpanel=todo
-appearance.layout=5
+appearance.defaultpanel=appointments
+appearance.layout=1
 appearance.notifybar=yes
-appearance.sidebarwidth=5
-appearance.theme=none
+appearance.sidebarwidth=30
 appearance.todoview=show-completed
 daemon.enable=no
 daemon.log=no

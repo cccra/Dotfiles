@@ -6,9 +6,9 @@
 
 *.foreground:   #fbf1c7
 *.background:   #131111
-*.cursorColor:  #d5eae4
-*.alpha: .95
-*.alphaUnfocused: .7
+/* *.cursorColor:  #d5eae4 */
+*.alpha: .8
+*.alphaUnfocused: .4
 !! *.alphaUnfocused: 0
 
 /* *.color0: #131111 */

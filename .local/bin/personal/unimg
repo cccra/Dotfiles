@@ -1,0 +1,9 @@
+#!/bin/sh
+
+if [ "$1" = "" ] ; then
+    term=$(dmenu -i -p 'Search Unsplash: ' <&-)
+else
+    term="$1"
+fi
+
+curl -s "https://unsplash.com/s/photos/'$term'?orientation=landscape" | grep -o 'https://unsplash.com/photos/\S*/download?force=true' | sed 's/$/\&w=1920/'

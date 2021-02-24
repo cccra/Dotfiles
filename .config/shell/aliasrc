@@ -12,7 +12,8 @@ alias \
 	yt="youtube-dl --add-metadata -i" \
 	yta="yt -x -f bestaudio/best" \
 	ffmpeg="ffmpeg -hide_banner" \
-	sxiv="sxiv -d"
+	sxiv="sxiv -d" \
+    rsync="rsync -urhvP"
 
 # Colorize commands when possible.
 alias \
@@ -38,6 +39,7 @@ alias \
 	xq="xbps-query" \
 	z="zathura" \
 	se='$EDITOR "$(fzf)"' \
+    lt='ls --human-readable --size -1 -S --classify'
 
 # Trash-cli
 alias \
@@ -50,18 +52,16 @@ alias \
 alias \
 	magit="nvim -c MagitOnly" \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/zshnameddirrc" \
-	weath="less -Sf ${XDG_DATA_HOME:-$HOME/.local/share}/weatherv2" \
+	weath="less -Sf ${XDG_DATA_HOME:-$HOME/.local/share}/weather" \
 	getwttr="curl -sf 'v2.wttr.in/$LOCATION' > ~/.local/share/weatherv2" \
 	tmux="tmux -f ${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf" \
 	abook="abook -C ~/.config/abook/abookrc --datafile ~/.config/abook/addressbook" \
     mbsync="mbsync -c "$XDG_CONFIG_HOME"/isync/mbsyncrc" \
-    # gpg="gpg2 --homedir /home/gus/.local/share/gnupg" \
+    upmysite="rsync -uvrP --delete-after ~/dox/websites/mysite/* root@gillick.xyz:/var/www/gus.gillick/" \
+
 
 # ssh
 alias \
 	homework="ssh homework@192.168.1.13" \
 	haddock="ssh haddock@192.168.1.11" \
 	vhaddock='ssh haddock@192.168.1.11 "ffmpeg  -r 14 -s 640x480 -f video4linux2 -i /dev/video0 -f matroska -" | mplayer - -idle' \
-
-alias \
-    sd="samedir &" \

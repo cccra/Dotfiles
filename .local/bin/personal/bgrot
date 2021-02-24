@@ -1,0 +1,11 @@
+#!/bin/sh
+
+setbg
+while true; do
+    if [ "$1" != "" ] ; then
+        sleep "$1"
+    else
+        sleep 300
+    fi
+    setbg ~/pix/wallpapers
+done

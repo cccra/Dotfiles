@@ -1,10 +1,4 @@
-" -----------------------------------------------------------------------------
-" File: gruvbox.vim
-" Description: Retro groove color scheme for Vim
-" Author: morhetz <morhetz@gmail.com>
-" Source: https://github.com/morhetz/gruvbox
-" Last Modified: 12 Aug 2017
-" -----------------------------------------------------------------------------
+" Put this in /usr/share/nvim/runtime/colors/ or /usr/share/vim/vimXX/colors/
 
 " Supporting code -------------------------------------------------------------
 " Initialisation: {{{
@@ -16,7 +10,7 @@ if version > 580
   endif
 endif
 
-let g:colors_name='gruvbox'
+let g:colors_name='myveryown'
 
 if !(has('termguicolors') && &termguicolors) && !has('gui_running') && &t_Co != 256
   finish
@@ -25,56 +19,56 @@ endif
 " }}}
 " Global Settings: {{{
 
-if !exists('g:gruvbox_bold')
-  let g:gruvbox_bold=1
+if !exists('g:myveryown_bold')
+  let g:myveryown_bold=1
 endif
-if !exists('g:gruvbox_italic')
+if !exists('g:myveryown_italic')
   if has('gui_running') || $TERM_ITALICS == 'true'
-    let g:gruvbox_italic=1
+    let g:myveryown_italic=1
   else
-    let g:gruvbox_italic=0
+    let g:myveryown_italic=0
   endif
 endif
-if !exists('g:gruvbox_undercurl')
-  let g:gruvbox_undercurl=1
+if !exists('g:myveryown_undercurl')
+  let g:myveryown_undercurl=1
 endif
-if !exists('g:gruvbox_underline')
-  let g:gruvbox_underline=1
+if !exists('g:myveryown_underline')
+  let g:myveryown_underline=1
 endif
-if !exists('g:gruvbox_inverse')
-  let g:gruvbox_inverse=1
-endif
-
-if !exists('g:gruvbox_guisp_fallback') || index(['fg', 'bg'], g:gruvbox_guisp_fallback) == -1
-  let g:gruvbox_guisp_fallback='NONE'
+if !exists('g:myveryown_inverse')
+  let g:myveryown_inverse=1
 endif
 
-if !exists('g:gruvbox_improved_strings')
-  let g:gruvbox_improved_strings=0
+if !exists('g:myveryown_guisp_fallback') || index(['fg', 'bg'], g:myveryown_guisp_fallback) == -1
+  let g:myveryown_guisp_fallback='NONE'
 endif
 
-if !exists('g:gruvbox_improved_warnings')
-  let g:gruvbox_improved_warnings=0
+if !exists('g:myveryown_improved_strings')
+  let g:myveryown_improved_strings=0
 endif
 
-if !exists('g:gruvbox_termcolors')
-  let g:gruvbox_termcolors=256
+if !exists('g:myveryown_improved_warnings')
+  let g:myveryown_improved_warnings=0
 endif
 
-if !exists('g:gruvbox_invert_indent_guides')
-  let g:gruvbox_invert_indent_guides=0
+if !exists('g:myveryown_termcolors')
+  let g:myveryown_termcolors=256
 endif
 
-if exists('g:gruvbox_contrast')
-  echo 'g:gruvbox_contrast is deprecated; use g:gruvbox_contrast_light and g:gruvbox_contrast_dark instead'
+if !exists('g:myveryown_invert_indent_guides')
+  let g:myveryown_invert_indent_guides=0
 endif
 
-if !exists('g:gruvbox_contrast_dark')
-  let g:gruvbox_contrast_dark='medium'
+if exists('g:myveryown_contrast')
+  echo 'g:myveryown_contrast is deprecated; use g:myveryown_contrast_light and g:myveryown_contrast_dark instead'
 endif
 
-if !exists('g:gruvbox_contrast_light')
-  let g:gruvbox_contrast_light='medium'
+if !exists('g:myveryown_contrast_dark')
+  let g:myveryown_contrast_dark='medium'
+endif
+
+if !exists('g:myveryown_contrast_light')
+  let g:myveryown_contrast_light='medium'
 endif
 
 let s:is_dark=(&background == 'dark')
@@ -136,27 +130,27 @@ let s:gb.faded_orange   = ['#af3a03', 130]     " 175-58-3
 " Setup Emphasis: {{{
 
 let s:bold = 'bold,'
-if g:gruvbox_bold == 0
+if g:myveryown_bold == 0
   let s:bold = ''
 endif
 
 let s:italic = 'italic,'
-if g:gruvbox_italic == 0
+if g:myveryown_italic == 0
   let s:italic = ''
 endif
 
 let s:underline = 'underline,'
-if g:gruvbox_underline == 0
+if g:myveryown_underline == 0
   let s:underline = ''
 endif
 
 let s:undercurl = 'undercurl,'
-if g:gruvbox_undercurl == 0
+if g:myveryown_undercurl == 0
   let s:undercurl = ''
 endif
 
 let s:inverse = 'inverse,'
-if g:gruvbox_inverse == 0
+if g:myveryown_inverse == 0
   let s:inverse = ''
 endif
 
@@ -170,9 +164,9 @@ let s:none = ['NONE', 'NONE']
 " determine relative colors
 if s:is_dark
   let s:bg0  = s:gb.dark0
-  if g:gruvbox_contrast_dark == 'soft'
+  if g:myveryown_contrast_dark == 'soft'
     let s:bg0  = s:gb.dark0_soft
-  elseif g:gruvbox_contrast_dark == 'hard'
+  elseif g:myveryown_contrast_dark == 'hard'
     let s:bg0  = s:gb.dark0_hard
   endif
 
@@ -200,9 +194,9 @@ if s:is_dark
   let s:orange = s:gb.bright_orange
 else
   let s:bg0  = s:gb.light0
-  if g:gruvbox_contrast_light == 'soft'
+  if g:myveryown_contrast_light == 'soft'
     let s:bg0  = s:gb.light0_soft
-  elseif g:gruvbox_contrast_light == 'hard'
+  elseif g:myveryown_contrast_light == 'hard'
     let s:bg0  = s:gb.light0_hard
   endif
 
@@ -231,7 +225,7 @@ else
 endif
 
 " reset to 16 colors fallback
-if g:gruvbox_termcolors == 16
+if g:myveryown_termcolors == 16
   let s:bg0[1]    = 0
   let s:fg4[1]    = 7
   let s:gray[1]   = 8
@@ -302,13 +296,13 @@ endif
 " Overload Setting: {{{
 
 let s:hls_cursor = s:orange
-if exists('g:gruvbox_hls_cursor')
-  let s:hls_cursor = get(s:gb, g:gruvbox_hls_cursor)
+if exists('g:myveryown_hls_cursor')
+  let s:hls_cursor = get(s:gb, g:myveryown_hls_cursor)
 endif
 
 let s:number_column = s:none
-if exists('g:gruvbox_number_column')
-  let s:number_column = get(s:gb, g:gruvbox_number_column)
+if exists('g:myveryown_number_column')
+  let s:number_column = get(s:gb, g:myveryown_number_column)
 endif
 
 let s:sign_column = s:bg1
@@ -319,52 +313,52 @@ if exists('g:gitgutter_override_sign_column_highlight') &&
 else
   let g:gitgutter_override_sign_column_highlight = 0
 
-  if exists('g:gruvbox_sign_column')
-    let s:sign_column = get(s:gb, g:gruvbox_sign_column)
+  if exists('g:myveryown_sign_column')
+    let s:sign_column = get(s:gb, g:myveryown_sign_column)
   endif
 endif
 
 let s:color_column = s:bg1
-if exists('g:gruvbox_color_column')
-  let s:color_column = get(s:gb, g:gruvbox_color_column)
+if exists('g:myveryown_color_column')
+  let s:color_column = get(s:gb, g:myveryown_color_column)
 endif
 
 let s:vert_split = s:bg0
-if exists('g:gruvbox_vert_split')
-  let s:vert_split = get(s:gb, g:gruvbox_vert_split)
+if exists('g:myveryown_vert_split')
+  let s:vert_split = get(s:gb, g:myveryown_vert_split)
 endif
 
 let s:invert_signs = ''
-if exists('g:gruvbox_invert_signs')
-  if g:gruvbox_invert_signs == 1
+if exists('g:myveryown_invert_signs')
+  if g:myveryown_invert_signs == 1
     let s:invert_signs = s:inverse
   endif
 endif
 
 let s:invert_selection = s:inverse
-if exists('g:gruvbox_invert_selection')
-  if g:gruvbox_invert_selection == 0
+if exists('g:myveryown_invert_selection')
+  if g:myveryown_invert_selection == 0
     let s:invert_selection = ''
   endif
 endif
 
 let s:invert_tabline = ''
-if exists('g:gruvbox_invert_tabline')
-  if g:gruvbox_invert_tabline == 1
+if exists('g:myveryown_invert_tabline')
+  if g:myveryown_invert_tabline == 1
     let s:invert_tabline = s:inverse
   endif
 endif
 
 let s:italicize_comments = s:italic
-if exists('g:gruvbox_italicize_comments')
-  if g:gruvbox_italicize_comments == 0
+if exists('g:myveryown_italicize_comments')
+  if g:myveryown_italicize_comments == 0
     let s:italicize_comments = ''
   endif
 endif
 
 let s:italicize_strings = ''
-if exists('g:gruvbox_italicize_strings')
-  if g:gruvbox_italicize_strings == 1
+if exists('g:myveryown_italicize_strings')
+  if g:myveryown_italicize_strings == 1
     let s:italicize_strings = s:italic
   endif
 endif
@@ -394,12 +388,12 @@ function! s:HL(group, fg, ...)
 
   " special fallback
   if a:0 >= 3
-    if g:gruvbox_guisp_fallback != 'NONE'
+    if g:myveryown_guisp_fallback != 'NONE'
       let fg = a:3
     endif
 
     " bg fallback mode should invert higlighting
-    if g:gruvbox_guisp_fallback == 'bg'
+    if g:myveryown_guisp_fallback == 'bg'
       let emstr .= 'inverse,'
     endif
   endif
@@ -419,42 +413,42 @@ function! s:HL(group, fg, ...)
 endfunction
 
 " }}}
-" Gruvbox Hi Groups: {{{
+" Myveryown Hi Groups: {{{
 
 " memoize common hi groups
-call s:HL('GruvboxFg0', s:fg0)
-call s:HL('GruvboxFg1', s:fg1)
-call s:HL('GruvboxFg2', s:fg2)
-call s:HL('GruvboxFg3', s:fg3)
-call s:HL('GruvboxFg4', s:fg4)
-call s:HL('GruvboxGray', s:gray)
-call s:HL('GruvboxBg0', s:bg0)
-call s:HL('GruvboxBg1', s:bg1)
-call s:HL('GruvboxBg2', s:bg2)
-call s:HL('GruvboxBg3', s:bg3)
-call s:HL('GruvboxBg4', s:bg4)
+call s:HL('MyveryownFg0', s:fg0)
+call s:HL('MyveryownFg1', s:fg1)
+call s:HL('MyveryownFg2', s:fg2)
+call s:HL('MyveryownFg3', s:fg3)
+call s:HL('MyveryownFg4', s:fg4)
+call s:HL('MyveryownGray', s:gray)
+call s:HL('MyveryownBg0', s:bg0)
+call s:HL('MyveryownBg1', s:bg1)
+call s:HL('MyveryownBg2', s:bg2)
+call s:HL('MyveryownBg3', s:bg3)
+call s:HL('MyveryownBg4', s:bg4)
 
-call s:HL('GruvboxRed', s:red)
-call s:HL('GruvboxRedBold', s:red, s:none, s:bold)
-call s:HL('GruvboxGreen', s:green)
-call s:HL('GruvboxGreenBold', s:green, s:none, s:bold)
-call s:HL('GruvboxYellow', s:yellow)
-call s:HL('GruvboxYellowBold', s:yellow, s:none, s:bold)
-call s:HL('GruvboxBlue', s:blue)
-call s:HL('GruvboxBlueBold', s:blue, s:none, s:bold)
-call s:HL('GruvboxPurple', s:purple)
-call s:HL('GruvboxPurpleBold', s:purple, s:none, s:bold)
-call s:HL('GruvboxAqua', s:aqua)
-call s:HL('GruvboxAquaBold', s:aqua, s:none, s:bold)
-call s:HL('GruvboxOrange', s:orange)
-call s:HL('GruvboxOrangeBold', s:orange, s:none, s:bold)
+call s:HL('MyveryownRed', s:red)
+call s:HL('MyveryownRedBold', s:red, s:none, s:bold)
+call s:HL('MyveryownGreen', s:green)
+call s:HL('MyveryownGreenBold', s:green, s:none, s:bold)
+call s:HL('MyveryownYellow', s:yellow)
+call s:HL('MyveryownYellowBold', s:yellow, s:none, s:bold)
+call s:HL('MyveryownBlue', s:blue)
+call s:HL('MyveryownBlueBold', s:blue, s:none, s:bold)
+call s:HL('MyveryownPurple', s:purple)
+call s:HL('MyveryownPurpleBold', s:purple, s:none, s:bold)
+call s:HL('MyveryownAqua', s:aqua)
+call s:HL('MyveryownAquaBold', s:aqua, s:none, s:bold)
+call s:HL('MyveryownOrange', s:orange)
+call s:HL('MyveryownOrangeBold', s:orange, s:none, s:bold)
 
-call s:HL('GruvboxRedSign', s:red, s:sign_column, s:invert_signs)
-call s:HL('GruvboxGreenSign', s:green, s:sign_column, s:invert_signs)
-call s:HL('GruvboxYellowSign', s:yellow, s:sign_column, s:invert_signs)
-call s:HL('GruvboxBlueSign', s:blue, s:sign_column, s:invert_signs)
-call s:HL('GruvboxPurpleSign', s:purple, s:sign_column, s:invert_signs)
-call s:HL('GruvboxAquaSign', s:aqua, s:sign_column, s:invert_signs)
+call s:HL('MyveryownRedSign', s:red, s:sign_column, s:invert_signs)
+call s:HL('MyveryownGreenSign', s:green, s:sign_column, s:invert_signs)
+call s:HL('MyveryownYellowSign', s:yellow, s:sign_column, s:invert_signs)
+call s:HL('MyveryownBlueSign', s:blue, s:sign_column, s:invert_signs)
+call s:HL('MyveryownPurpleSign', s:purple, s:sign_column, s:invert_signs)
+call s:HL('MyveryownAquaSign', s:aqua, s:sign_column, s:invert_signs)
 
 " }}}
 
@@ -466,7 +460,7 @@ call s:HL('Normal', s:fg1, s:bg0)
 
 " Correct background (see issue #7):
 " --- Problem with changing between dark and light on 256 color terminal
-" --- https://github.com/morhetz/gruvbox/issues/7
+" --- https://github.com/morhetz/myveryown/issues/7
 if s:is_dark
   set background=dark
 else
@@ -501,8 +495,8 @@ if version >= 703
   call s:HL('CursorLineNr', s:yellow, s:bg1)
 endif
 
-hi! link NonText GruvboxBg2
-hi! link SpecialKey GruvboxBg2
+hi! link NonText MyveryownBg2
+hi! link SpecialKey MyveryownBg2
 
 call s:HL('Visual',    s:none,  s:bg3, s:invert_selection)
 hi! link VisualNOS Visual
@@ -522,21 +516,21 @@ call s:HL('VertSplit', s:bg3, s:vert_split)
 call s:HL('WildMenu', s:blue, s:bg2, s:bold)
 
 " Directory names, special names in listing
-hi! link Directory GruvboxGreenBold
+hi! link Directory MyveryownGreenBold
 
 " Titles for output from :set all, :autocmd, etc.
-hi! link Title GruvboxGreenBold
+hi! link Title MyveryownGreenBold
 
 " Error messages on the command line
 call s:HL('ErrorMsg',   s:bg0, s:red, s:bold)
 " More prompt: -- More --
-hi! link MoreMsg GruvboxYellowBold
+hi! link MoreMsg MyveryownYellowBold
 " Current mode message: -- INSERT --
-hi! link ModeMsg GruvboxYellowBold
+hi! link ModeMsg MyveryownYellowBold
 " 'Press enter' prompt and yes/no questions
-hi! link Question GruvboxOrangeBold
+hi! link Question MyveryownOrangeBold
 " Warning messages
-hi! link WarningMsg GruvboxRedBold
+hi! link WarningMsg MyveryownRedBold
 
 " }}}
 " Gutter: {{{
@@ -567,8 +561,8 @@ hi! link lCursor Cursor
 " }}}
 " Syntax Highlighting: {{{
 
-if g:gruvbox_improved_strings == 0
-  hi! link Special GruvboxOrange
+if g:myveryown_improved_strings == 0
+  hi! link Special MyveryownOrange
 else
   call s:HL('Special', s:orange, s:bg1, s:italicize_strings)
 endif
@@ -578,61 +572,61 @@ call s:HL('Todo', s:vim_fg, s:vim_bg, s:bold . s:italic)
 call s:HL('Error', s:red, s:vim_bg, s:bold . s:inverse)
 
 " Generic statement
-hi! link Statement GruvboxRed
+hi! link Statement MyveryownRed
 " if, then, else, endif, swicth, etc.
-hi! link Conditional GruvboxRed
+hi! link Conditional MyveryownRed
 " for, do, while, etc.
-hi! link Repeat GruvboxRed
+hi! link Repeat MyveryownRed
 " case, default, etc.
-hi! link Label GruvboxRed
+hi! link Label MyveryownRed
 " try, catch, throw
-hi! link Exception GruvboxRed
+hi! link Exception MyveryownRed
 " sizeof, "+", "*", etc.
 hi! link Operator Normal
 " Any other keyword
-hi! link Keyword GruvboxRed
+hi! link Keyword MyveryownRed
 
 " Variable name
-hi! link Identifier GruvboxBlue
+hi! link Identifier MyveryownBlue
 " Function name
-hi! link Function GruvboxGreenBold
+hi! link Function MyveryownGreenBold
 
 " Generic preprocessor
-hi! link PreProc GruvboxAqua
+hi! link PreProc MyveryownAqua
 " Preprocessor #include
-hi! link Include GruvboxAqua
+hi! link Include MyveryownAqua
 " Preprocessor #define
-hi! link Define GruvboxAqua
+hi! link Define MyveryownAqua
 " Same as Define
-hi! link Macro GruvboxAqua
+hi! link Macro MyveryownAqua
 " Preprocessor #if, #else, #endif, etc.
-hi! link PreCondit GruvboxAqua
+hi! link PreCondit MyveryownAqua
 
 " Generic constant
-hi! link Constant GruvboxPurple
+hi! link Constant MyveryownPurple
 " Character constant: 'c', '/n'
-hi! link Character GruvboxPurple
+hi! link Character MyveryownPurple
 " String constant: "this is a string"
-if g:gruvbox_improved_strings == 0
+if g:myveryown_improved_strings == 0
   call s:HL('String',  s:green, s:none, s:italicize_strings)
 else
   call s:HL('String',  s:fg1, s:bg1, s:italicize_strings)
 endif
 " Boolean constant: TRUE, false
-hi! link Boolean GruvboxPurple
+hi! link Boolean MyveryownPurple
 " Number constant: 234, 0xff
-hi! link Number GruvboxPurple
+hi! link Number MyveryownPurple
 " Floating point constant: 2.3e10
-hi! link Float GruvboxPurple
+hi! link Float MyveryownPurple
 
 " Generic type
-hi! link Type GruvboxYellow
+hi! link Type MyveryownYellow
 " static, register, volatile, etc
-hi! link StorageClass GruvboxOrange
+hi! link StorageClass MyveryownOrange
 " struct, union, enum, etc.
-hi! link Structure GruvboxAqua
+hi! link Structure MyveryownAqua
 " typedef
-hi! link Typedef GruvboxYellow
+hi! link Typedef MyveryownYellow
 
 " }}}
 " Completion Menu: {{{
@@ -665,7 +659,7 @@ call s:HL('DiffText',   s:yellow, s:bg0, s:inverse)
 
 if has("spell")
   " Not capitalised word, or compile warnings
-  if g:gruvbox_improved_warnings == 0
+  if g:myveryown_improved_warnings == 0
     call s:HL('SpellCap',   s:none, s:none, s:undercurl, s:red)
   else
     call s:HL('SpellCap',   s:green, s:none, s:bold . s:italic)
@@ -689,25 +683,8 @@ hi! link EasyMotionShade Comment
 " }}}
 " Sneak: {{{
 
-autocmd ColorScheme gruvbox hi! link Sneak Search
-autocmd ColorScheme gruvbox hi! link SneakLabel Search
-
-" }}}
-" Indent Guides: {{{
-
-if !exists('g:indent_guides_auto_colors')
-  let g:indent_guides_auto_colors = 0
-endif
-
-if g:indent_guides_auto_colors == 0
-  if g:gruvbox_invert_indent_guides == 0
-    call s:HL('IndentGuidesOdd', s:vim_bg, s:bg2)
-    call s:HL('IndentGuidesEven', s:vim_bg, s:bg1)
-  else
-    call s:HL('IndentGuidesOdd', s:vim_bg, s:bg2, s:inverse)
-    call s:HL('IndentGuidesEven', s:vim_bg, s:bg3, s:inverse)
-  endif
-endif
+autocmd ColorScheme myveryown hi! link Sneak Search
+autocmd ColorScheme myveryown hi! link SneakLabel Search
 
 " }}}
 " IndentLine: {{{
@@ -720,118 +697,12 @@ if !exists('g:indentLine_color_gui')
 endif
 
 " }}}
-" Rainbow Parentheses: {{{
-
-if !exists('g:rbpt_colorpairs')
-  let g:rbpt_colorpairs =
-    \ [
-      \ ['blue', '#458588'], ['magenta', '#b16286'],
-      \ ['red',  '#cc241d'], ['166',     '#d65d0e']
-    \ ]
-endif
-
-let g:rainbow_guifgs = [ '#d65d0e', '#cc241d', '#b16286', '#458588' ]
-let g:rainbow_ctermfgs = [ '166', 'red', 'magenta', 'blue' ]
-
-if !exists('g:rainbow_conf')
-   let g:rainbow_conf = {}
-endif
-if !has_key(g:rainbow_conf, 'guifgs')
-   let g:rainbow_conf['guifgs'] = g:rainbow_guifgs
-endif
-if !has_key(g:rainbow_conf, 'ctermfgs')
-   let g:rainbow_conf['ctermfgs'] = g:rainbow_ctermfgs
-endif
-
-let g:niji_dark_colours = g:rbpt_colorpairs
-let g:niji_light_colours = g:rbpt_colorpairs
-
-"}}}
 " GitGutter: {{{
 
-hi! link GitGutterAdd GruvboxGreenSign
-hi! link GitGutterChange GruvboxAquaSign
-hi! link GitGutterDelete GruvboxRedSign
-hi! link GitGutterChangeDelete GruvboxAquaSign
-
-" }}}
-" GitCommit: "{{{
-
-hi! link gitcommitSelectedFile GruvboxGreen
-hi! link gitcommitDiscardedFile GruvboxRed
-
-" }}}
-" Signify: {{{
-
-hi! link SignifySignAdd GruvboxGreenSign
-hi! link SignifySignChange GruvboxAquaSign
-hi! link SignifySignDelete GruvboxRedSign
-
-" }}}
-" Syntastic: {{{
-
-call s:HL('SyntasticError', s:none, s:none, s:undercurl, s:red)
-call s:HL('SyntasticWarning', s:none, s:none, s:undercurl, s:yellow)
-
-hi! link SyntasticErrorSign GruvboxRedSign
-hi! link SyntasticWarningSign GruvboxYellowSign
-
-" }}}
-" Signature: {{{
-hi! link SignatureMarkText   GruvboxBlueSign
-hi! link SignatureMarkerText GruvboxPurpleSign
-
-" }}}
-" ShowMarks: {{{
-
-hi! link ShowMarksHLl GruvboxBlueSign
-hi! link ShowMarksHLu GruvboxBlueSign
-hi! link ShowMarksHLo GruvboxBlueSign
-hi! link ShowMarksHLm GruvboxBlueSign
-
-" }}}
-" CtrlP: {{{
-
-hi! link CtrlPMatch GruvboxYellow
-hi! link CtrlPNoEntries GruvboxRed
-hi! link CtrlPPrtBase GruvboxBg2
-hi! link CtrlPPrtCursor GruvboxBlue
-hi! link CtrlPLinePre GruvboxBg2
-
-call s:HL('CtrlPMode1', s:blue, s:bg2, s:bold)
-call s:HL('CtrlPMode2', s:bg0, s:blue, s:bold)
-call s:HL('CtrlPStats', s:fg4, s:bg2, s:bold)
-
-" }}}
-" Startify: {{{
-
-hi! link StartifyBracket GruvboxFg3
-hi! link StartifyFile GruvboxFg1
-hi! link StartifyNumber GruvboxBlue
-hi! link StartifyPath GruvboxGray
-hi! link StartifySlash GruvboxGray
-hi! link StartifySection GruvboxYellow
-hi! link StartifySpecial GruvboxBg2
-hi! link StartifyHeader GruvboxOrange
-hi! link StartifyFooter GruvboxBg2
-
-" }}}
-" Vimshell: {{{
-
-let g:vimshell_escape_colors = [
-  \ s:bg4[0], s:red[0], s:green[0], s:yellow[0],
-  \ s:blue[0], s:purple[0], s:aqua[0], s:fg4[0],
-  \ s:bg0[0], s:red[0], s:green[0], s:orange[0],
-  \ s:blue[0], s:purple[0], s:aqua[0], s:fg0[0]
-  \ ]
-
-" }}}
-" BufTabLine: {{{
-
-call s:HL('BufTabLineCurrent', s:bg0, s:fg4)
-call s:HL('BufTabLineActive', s:fg4, s:bg2)
-call s:HL('BufTabLineHidden', s:bg4, s:bg1)
-call s:HL('BufTabLineFill', s:bg0, s:bg0)
+hi! link GitGutterAdd MyveryownGreenSign
+hi! link GitGutterChange MyveryownAquaSign
+hi! link GitGutterDelete MyveryownRedSign
+hi! link GitGutterChangeDelete MyveryownAquaSign
 
 " }}}
 " Asynchronous Lint Engine: {{{
@@ -840,48 +711,23 @@ call s:HL('ALEError', s:none, s:none, s:undercurl, s:red)
 call s:HL('ALEWarning', s:none, s:none, s:undercurl, s:yellow)
 call s:HL('ALEInfo', s:none, s:none, s:undercurl, s:blue)
 
-hi! link ALEErrorSign GruvboxRedSign
-hi! link ALEWarningSign GruvboxYellowSign
-hi! link ALEInfoSign GruvboxBlueSign
-
-" }}}
-" Dirvish: {{{
-
-hi! link DirvishPathTail GruvboxAqua
-hi! link DirvishArg GruvboxYellow
+hi! link ALEErrorSign MyveryownRedSign
+hi! link ALEWarningSign MyveryownYellowSign
+hi! link ALEInfoSign MyveryownBlueSign
 
 " }}}
 " Netrw: {{{
 
-hi! link netrwDir GruvboxAqua
-hi! link netrwClassify GruvboxAqua
-hi! link netrwLink GruvboxGray
-hi! link netrwSymLink GruvboxFg1
-hi! link netrwExe GruvboxYellow
-hi! link netrwComment GruvboxGray
-hi! link netrwList GruvboxBlue
-hi! link netrwHelpCmd GruvboxAqua
-hi! link netrwCmdSep GruvboxFg3
-hi! link netrwVersion GruvboxGreen
-
-" }}}
-" NERDTree: {{{
-
-hi! link NERDTreeDir GruvboxAqua
-hi! link NERDTreeDirSlash GruvboxAqua
-
-hi! link NERDTreeOpenable GruvboxOrange
-hi! link NERDTreeClosable GruvboxOrange
-
-hi! link NERDTreeFile GruvboxFg1
-hi! link NERDTreeExecFile GruvboxYellow
-
-hi! link NERDTreeUp GruvboxGray
-hi! link NERDTreeCWD GruvboxGreen
-hi! link NERDTreeHelp GruvboxFg1
-
-hi! link NERDTreeToggleOn GruvboxGreen
-hi! link NERDTreeToggleOff GruvboxRed
+hi! link netrwDir MyveryownAqua
+hi! link netrwClassify MyveryownAqua
+hi! link netrwLink MyveryownGray
+hi! link netrwSymLink MyveryownFg1
+hi! link netrwExe MyveryownYellow
+hi! link netrwComment MyveryownGray
+hi! link netrwList MyveryownBlue
+hi! link netrwHelpCmd MyveryownAqua
+hi! link netrwCmdSep MyveryownFg3
+hi! link netrwVersion MyveryownGreen
 
 " }}}
 " Vim Multiple Cursors: {{{
@@ -894,31 +740,31 @@ call s:HL('multiple_cursors_visual', s:none, s:bg2)
 " Filetype specific -----------------------------------------------------------
 " Diff: {{{
 
-hi! link diffAdded GruvboxGreen
-hi! link diffRemoved GruvboxRed
-hi! link diffChanged GruvboxAqua
+hi! link diffAdded MyveryownGreen
+hi! link diffRemoved MyveryownRed
+hi! link diffChanged MyveryownAqua
 
-hi! link diffFile GruvboxOrange
-hi! link diffNewFile GruvboxYellow
+hi! link diffFile MyveryownOrange
+hi! link diffNewFile MyveryownYellow
 
-hi! link diffLine GruvboxBlue
+hi! link diffLine MyveryownBlue
 
 " }}}
 " Html: {{{
 
-hi! link htmlTag GruvboxBlue
-hi! link htmlEndTag GruvboxBlue
+hi! link htmlTag MyveryownBlue
+hi! link htmlEndTag MyveryownBlue
 
-hi! link htmlTagName GruvboxAquaBold
-hi! link htmlArg GruvboxAqua
+hi! link htmlTagName MyveryownAquaBold
+hi! link htmlArg MyveryownAqua
 
-hi! link htmlScriptTag GruvboxPurple
-hi! link htmlTagN GruvboxFg1
-hi! link htmlSpecialTagName GruvboxAquaBold
+hi! link htmlScriptTag MyveryownPurple
+hi! link htmlTagN MyveryownFg1
+hi! link htmlSpecialTagName MyveryownAquaBold
 
 call s:HL('htmlLink', s:fg4, s:none, s:underline)
 
-hi! link htmlSpecialChar GruvboxOrange
+hi! link htmlSpecialChar MyveryownOrange
 
 call s:HL('htmlBold', s:vim_fg, s:vim_bg, s:bold)
 call s:HL('htmlBoldUnderline', s:vim_fg, s:vim_bg, s:bold . s:underline)
@@ -932,403 +778,403 @@ call s:HL('htmlItalic', s:vim_fg, s:vim_bg, s:italic)
 " }}}
 " Xml: {{{
 
-hi! link xmlTag GruvboxBlue
-hi! link xmlEndTag GruvboxBlue
-hi! link xmlTagName GruvboxBlue
-hi! link xmlEqual GruvboxBlue
-hi! link docbkKeyword GruvboxAquaBold
+hi! link xmlTag MyveryownBlue
+hi! link xmlEndTag MyveryownBlue
+hi! link xmlTagName MyveryownBlue
+hi! link xmlEqual MyveryownBlue
+hi! link docbkKeyword MyveryownAquaBold
 
-hi! link xmlDocTypeDecl GruvboxGray
-hi! link xmlDocTypeKeyword GruvboxPurple
-hi! link xmlCdataStart GruvboxGray
-hi! link xmlCdataCdata GruvboxPurple
-hi! link dtdFunction GruvboxGray
-hi! link dtdTagName GruvboxPurple
+hi! link xmlDocTypeDecl MyveryownGray
+hi! link xmlDocTypeKeyword MyveryownPurple
+hi! link xmlCdataStart MyveryownGray
+hi! link xmlCdataCdata MyveryownPurple
+hi! link dtdFunction MyveryownGray
+hi! link dtdTagName MyveryownPurple
 
-hi! link xmlAttrib GruvboxAqua
-hi! link xmlProcessingDelim GruvboxGray
-hi! link dtdParamEntityPunct GruvboxGray
-hi! link dtdParamEntityDPunct GruvboxGray
-hi! link xmlAttribPunct GruvboxGray
+hi! link xmlAttrib MyveryownAqua
+hi! link xmlProcessingDelim MyveryownGray
+hi! link dtdParamEntityPunct MyveryownGray
+hi! link dtdParamEntityDPunct MyveryownGray
+hi! link xmlAttribPunct MyveryownGray
 
-hi! link xmlEntity GruvboxOrange
-hi! link xmlEntityPunct GruvboxOrange
+hi! link xmlEntity MyveryownOrange
+hi! link xmlEntityPunct MyveryownOrange
 " }}}
 " Vim: {{{
 
 call s:HL('vimCommentTitle', s:fg4_256, s:none, s:bold . s:italicize_comments)
 
-hi! link vimNotation GruvboxOrange
-hi! link vimBracket GruvboxOrange
-hi! link vimMapModKey GruvboxOrange
-hi! link vimFuncSID GruvboxFg3
-hi! link vimSetSep GruvboxFg3
-hi! link vimSep GruvboxFg3
-hi! link vimContinue GruvboxFg3
+hi! link vimNotation MyveryownOrange
+hi! link vimBracket MyveryownOrange
+hi! link vimMapModKey MyveryownOrange
+hi! link vimFuncSID MyveryownFg3
+hi! link vimSetSep MyveryownFg3
+hi! link vimSep MyveryownFg3
+hi! link vimContinue MyveryownFg3
 
 " }}}
 " Clojure: {{{
 
-hi! link clojureKeyword GruvboxBlue
-hi! link clojureCond GruvboxOrange
-hi! link clojureSpecial GruvboxOrange
-hi! link clojureDefine GruvboxOrange
+hi! link clojureKeyword MyveryownBlue
+hi! link clojureCond MyveryownOrange
+hi! link clojureSpecial MyveryownOrange
+hi! link clojureDefine MyveryownOrange
 
-hi! link clojureFunc GruvboxYellow
-hi! link clojureRepeat GruvboxYellow
-hi! link clojureCharacter GruvboxAqua
-hi! link clojureStringEscape GruvboxAqua
-hi! link clojureException GruvboxRed
+hi! link clojureFunc MyveryownYellow
+hi! link clojureRepeat MyveryownYellow
+hi! link clojureCharacter MyveryownAqua
+hi! link clojureStringEscape MyveryownAqua
+hi! link clojureException MyveryownRed
 
-hi! link clojureRegexp GruvboxAqua
-hi! link clojureRegexpEscape GruvboxAqua
+hi! link clojureRegexp MyveryownAqua
+hi! link clojureRegexpEscape MyveryownAqua
 call s:HL('clojureRegexpCharClass', s:fg3, s:none, s:bold)
 hi! link clojureRegexpMod clojureRegexpCharClass
 hi! link clojureRegexpQuantifier clojureRegexpCharClass
 
-hi! link clojureParen GruvboxFg3
-hi! link clojureAnonArg GruvboxYellow
-hi! link clojureVariable GruvboxBlue
-hi! link clojureMacro GruvboxOrange
+hi! link clojureParen MyveryownFg3
+hi! link clojureAnonArg MyveryownYellow
+hi! link clojureVariable MyveryownBlue
+hi! link clojureMacro MyveryownOrange
 
-hi! link clojureMeta GruvboxYellow
-hi! link clojureDeref GruvboxYellow
-hi! link clojureQuote GruvboxYellow
-hi! link clojureUnquote GruvboxYellow
+hi! link clojureMeta MyveryownYellow
+hi! link clojureDeref MyveryownYellow
+hi! link clojureQuote MyveryownYellow
+hi! link clojureUnquote MyveryownYellow
 
 " }}}
 " C: {{{
 
-hi! link cOperator GruvboxPurple
-hi! link cStructure GruvboxOrange
+hi! link cOperator MyveryownPurple
+hi! link cStructure MyveryownOrange
 
 " }}}
 " Python: {{{
 
-hi! link pythonBuiltin GruvboxOrange
-hi! link pythonBuiltinObj GruvboxOrange
-hi! link pythonBuiltinFunc GruvboxOrange
-hi! link pythonFunction GruvboxAqua
-hi! link pythonDecorator GruvboxRed
-hi! link pythonInclude GruvboxBlue
-hi! link pythonImport GruvboxBlue
-hi! link pythonRun GruvboxBlue
-hi! link pythonCoding GruvboxBlue
-hi! link pythonOperator GruvboxRed
-hi! link pythonException GruvboxRed
-hi! link pythonExceptions GruvboxPurple
-hi! link pythonBoolean GruvboxPurple
-hi! link pythonDot GruvboxFg3
-hi! link pythonConditional GruvboxRed
-hi! link pythonRepeat GruvboxRed
-hi! link pythonDottedName GruvboxGreenBold
+hi! link pythonBuiltin MyveryownOrange
+hi! link pythonBuiltinObj MyveryownOrange
+hi! link pythonBuiltinFunc MyveryownOrange
+hi! link pythonFunction MyveryownAqua
+hi! link pythonDecorator MyveryownRed
+hi! link pythonInclude MyveryownBlue
+hi! link pythonImport MyveryownBlue
+hi! link pythonRun MyveryownBlue
+hi! link pythonCoding MyveryownBlue
+hi! link pythonOperator MyveryownRed
+hi! link pythonException MyveryownRed
+hi! link pythonExceptions MyveryownPurple
+hi! link pythonBoolean MyveryownPurple
+hi! link pythonDot MyveryownFg3
+hi! link pythonConditional MyveryownRed
+hi! link pythonRepeat MyveryownRed
+hi! link pythonDottedName MyveryownGreenBold
 
 " }}}
 " CSS: {{{
 
-hi! link cssBraces GruvboxBlue
-hi! link cssFunctionName GruvboxYellow
-hi! link cssIdentifier GruvboxOrange
-hi! link cssClassName GruvboxGreen
-hi! link cssColor GruvboxBlue
-hi! link cssSelectorOp GruvboxBlue
-hi! link cssSelectorOp2 GruvboxBlue
-hi! link cssImportant GruvboxGreen
-hi! link cssVendor GruvboxFg1
+hi! link cssBraces MyveryownBlue
+hi! link cssFunctionName MyveryownYellow
+hi! link cssIdentifier MyveryownOrange
+hi! link cssClassName MyveryownGreen
+hi! link cssColor MyveryownBlue
+hi! link cssSelectorOp MyveryownBlue
+hi! link cssSelectorOp2 MyveryownBlue
+hi! link cssImportant MyveryownGreen
+hi! link cssVendor MyveryownFg1
 
-hi! link cssTextProp GruvboxAqua
-hi! link cssAnimationProp GruvboxAqua
-hi! link cssUIProp GruvboxYellow
-hi! link cssTransformProp GruvboxAqua
-hi! link cssTransitionProp GruvboxAqua
-hi! link cssPrintProp GruvboxAqua
-hi! link cssPositioningProp GruvboxYellow
-hi! link cssBoxProp GruvboxAqua
-hi! link cssFontDescriptorProp GruvboxAqua
-hi! link cssFlexibleBoxProp GruvboxAqua
-hi! link cssBorderOutlineProp GruvboxAqua
-hi! link cssBackgroundProp GruvboxAqua
-hi! link cssMarginProp GruvboxAqua
-hi! link cssListProp GruvboxAqua
-hi! link cssTableProp GruvboxAqua
-hi! link cssFontProp GruvboxAqua
-hi! link cssPaddingProp GruvboxAqua
-hi! link cssDimensionProp GruvboxAqua
-hi! link cssRenderProp GruvboxAqua
-hi! link cssColorProp GruvboxAqua
-hi! link cssGeneratedContentProp GruvboxAqua
+hi! link cssTextProp MyveryownAqua
+hi! link cssAnimationProp MyveryownAqua
+hi! link cssUIProp MyveryownYellow
+hi! link cssTransformProp MyveryownAqua
+hi! link cssTransitionProp MyveryownAqua
+hi! link cssPrintProp MyveryownAqua
+hi! link cssPositioningProp MyveryownYellow
+hi! link cssBoxProp MyveryownAqua
+hi! link cssFontDescriptorProp MyveryownAqua
+hi! link cssFlexibleBoxProp MyveryownAqua
+hi! link cssBorderOutlineProp MyveryownAqua
+hi! link cssBackgroundProp MyveryownAqua
+hi! link cssMarginProp MyveryownAqua
+hi! link cssListProp MyveryownAqua
+hi! link cssTableProp MyveryownAqua
+hi! link cssFontProp MyveryownAqua
+hi! link cssPaddingProp MyveryownAqua
+hi! link cssDimensionProp MyveryownAqua
+hi! link cssRenderProp MyveryownAqua
+hi! link cssColorProp MyveryownAqua
+hi! link cssGeneratedContentProp MyveryownAqua
 
 " }}}
 " JavaScript: {{{
 
-hi! link javaScriptBraces GruvboxFg1
-hi! link javaScriptFunction GruvboxAqua
-hi! link javaScriptIdentifier GruvboxRed
-hi! link javaScriptMember GruvboxBlue
-hi! link javaScriptNumber GruvboxPurple
-hi! link javaScriptNull GruvboxPurple
-hi! link javaScriptParens GruvboxFg3
+hi! link javaScriptBraces MyveryownFg1
+hi! link javaScriptFunction MyveryownAqua
+hi! link javaScriptIdentifier MyveryownRed
+hi! link javaScriptMember MyveryownBlue
+hi! link javaScriptNumber MyveryownPurple
+hi! link javaScriptNull MyveryownPurple
+hi! link javaScriptParens MyveryownFg3
 
 " }}}
 " YAJS: {{{
 
-hi! link javascriptImport GruvboxAqua
-hi! link javascriptExport GruvboxAqua
-hi! link javascriptClassKeyword GruvboxAqua
-hi! link javascriptClassExtends GruvboxAqua
-hi! link javascriptDefault GruvboxAqua
+hi! link javascriptImport MyveryownAqua
+hi! link javascriptExport MyveryownAqua
+hi! link javascriptClassKeyword MyveryownAqua
+hi! link javascriptClassExtends MyveryownAqua
+hi! link javascriptDefault MyveryownAqua
 
-hi! link javascriptClassName GruvboxYellow
-hi! link javascriptClassSuperName GruvboxYellow
-hi! link javascriptGlobal GruvboxYellow
+hi! link javascriptClassName MyveryownYellow
+hi! link javascriptClassSuperName MyveryownYellow
+hi! link javascriptGlobal MyveryownYellow
 
-hi! link javascriptEndColons GruvboxFg1
-hi! link javascriptFuncArg GruvboxFg1
-hi! link javascriptGlobalMethod GruvboxFg1
-hi! link javascriptNodeGlobal GruvboxFg1
-hi! link javascriptBOMWindowProp GruvboxFg1
-hi! link javascriptArrayMethod GruvboxFg1
-hi! link javascriptArrayStaticMethod GruvboxFg1
-hi! link javascriptCacheMethod GruvboxFg1
-hi! link javascriptDateMethod GruvboxFg1
-hi! link javascriptMathStaticMethod GruvboxFg1
+hi! link javascriptEndColons MyveryownFg1
+hi! link javascriptFuncArg MyveryownFg1
+hi! link javascriptGlobalMethod MyveryownFg1
+hi! link javascriptNodeGlobal MyveryownFg1
+hi! link javascriptBOMWindowProp MyveryownFg1
+hi! link javascriptArrayMethod MyveryownFg1
+hi! link javascriptArrayStaticMethod MyveryownFg1
+hi! link javascriptCacheMethod MyveryownFg1
+hi! link javascriptDateMethod MyveryownFg1
+hi! link javascriptMathStaticMethod MyveryownFg1
 
-" hi! link javascriptProp GruvboxFg1
-hi! link javascriptURLUtilsProp GruvboxFg1
-hi! link javascriptBOMNavigatorProp GruvboxFg1
-hi! link javascriptDOMDocMethod GruvboxFg1
-hi! link javascriptDOMDocProp GruvboxFg1
-hi! link javascriptBOMLocationMethod GruvboxFg1
-hi! link javascriptBOMWindowMethod GruvboxFg1
-hi! link javascriptStringMethod GruvboxFg1
+" hi! link javascriptProp MyveryownFg1
+hi! link javascriptURLUtilsProp MyveryownFg1
+hi! link javascriptBOMNavigatorProp MyveryownFg1
+hi! link javascriptDOMDocMethod MyveryownFg1
+hi! link javascriptDOMDocProp MyveryownFg1
+hi! link javascriptBOMLocationMethod MyveryownFg1
+hi! link javascriptBOMWindowMethod MyveryownFg1
+hi! link javascriptStringMethod MyveryownFg1
 
-hi! link javascriptVariable GruvboxOrange
-" hi! link javascriptVariable GruvboxRed
-" hi! link javascriptIdentifier GruvboxOrange
-" hi! link javascriptClassSuper GruvboxOrange
-hi! link javascriptIdentifier GruvboxOrange
-hi! link javascriptClassSuper GruvboxOrange
+hi! link javascriptVariable MyveryownOrange
+" hi! link javascriptVariable MyveryownRed
+" hi! link javascriptIdentifier MyveryownOrange
+" hi! link javascriptClassSuper MyveryownOrange
+hi! link javascriptIdentifier MyveryownOrange
+hi! link javascriptClassSuper MyveryownOrange
 
-" hi! link javascriptFuncKeyword GruvboxOrange
-" hi! link javascriptAsyncFunc GruvboxOrange
-hi! link javascriptFuncKeyword GruvboxAqua
-hi! link javascriptAsyncFunc GruvboxAqua
-hi! link javascriptClassStatic GruvboxOrange
+" hi! link javascriptFuncKeyword MyveryownOrange
+" hi! link javascriptAsyncFunc MyveryownOrange
+hi! link javascriptFuncKeyword MyveryownAqua
+hi! link javascriptAsyncFunc MyveryownAqua
+hi! link javascriptClassStatic MyveryownOrange
 
-hi! link javascriptOperator GruvboxRed
-hi! link javascriptForOperator GruvboxRed
-hi! link javascriptYield GruvboxRed
-hi! link javascriptExceptions GruvboxRed
-hi! link javascriptMessage GruvboxRed
+hi! link javascriptOperator MyveryownRed
+hi! link javascriptForOperator MyveryownRed
+hi! link javascriptYield MyveryownRed
+hi! link javascriptExceptions MyveryownRed
+hi! link javascriptMessage MyveryownRed
 
-hi! link javascriptTemplateSB GruvboxAqua
-hi! link javascriptTemplateSubstitution GruvboxFg1
+hi! link javascriptTemplateSB MyveryownAqua
+hi! link javascriptTemplateSubstitution MyveryownFg1
 
-" hi! link javascriptLabel GruvboxBlue
-" hi! link javascriptObjectLabel GruvboxBlue
-" hi! link javascriptPropertyName GruvboxBlue
-hi! link javascriptLabel GruvboxFg1
-hi! link javascriptObjectLabel GruvboxFg1
-hi! link javascriptPropertyName GruvboxFg1
+" hi! link javascriptLabel MyveryownBlue
+" hi! link javascriptObjectLabel MyveryownBlue
+" hi! link javascriptPropertyName MyveryownBlue
+hi! link javascriptLabel MyveryownFg1
+hi! link javascriptObjectLabel MyveryownFg1
+hi! link javascriptPropertyName MyveryownFg1
 
-hi! link javascriptLogicSymbols GruvboxFg1
-hi! link javascriptArrowFunc GruvboxYellow
+hi! link javascriptLogicSymbols MyveryownFg1
+hi! link javascriptArrowFunc MyveryownYellow
 
-hi! link javascriptDocParamName GruvboxFg4
-hi! link javascriptDocTags GruvboxFg4
-hi! link javascriptDocNotation GruvboxFg4
-hi! link javascriptDocParamType GruvboxFg4
-hi! link javascriptDocNamedParamType GruvboxFg4
+hi! link javascriptDocParamName MyveryownFg4
+hi! link javascriptDocTags MyveryownFg4
+hi! link javascriptDocNotation MyveryownFg4
+hi! link javascriptDocParamType MyveryownFg4
+hi! link javascriptDocNamedParamType MyveryownFg4
 
-hi! link javascriptBrackets GruvboxFg1
-hi! link javascriptDOMElemAttrs GruvboxFg1
-hi! link javascriptDOMEventMethod GruvboxFg1
-hi! link javascriptDOMNodeMethod GruvboxFg1
-hi! link javascriptDOMStorageMethod GruvboxFg1
-hi! link javascriptHeadersMethod GruvboxFg1
+hi! link javascriptBrackets MyveryownFg1
+hi! link javascriptDOMElemAttrs MyveryownFg1
+hi! link javascriptDOMEventMethod MyveryownFg1
+hi! link javascriptDOMNodeMethod MyveryownFg1
+hi! link javascriptDOMStorageMethod MyveryownFg1
+hi! link javascriptHeadersMethod MyveryownFg1
 
-hi! link javascriptAsyncFuncKeyword GruvboxRed
-hi! link javascriptAwaitFuncKeyword GruvboxRed
+hi! link javascriptAsyncFuncKeyword MyveryownRed
+hi! link javascriptAwaitFuncKeyword MyveryownRed
 
 " }}}
 " PanglossJS: {{{
 
-hi! link jsClassKeyword GruvboxAqua
-hi! link jsExtendsKeyword GruvboxAqua
-hi! link jsExportDefault GruvboxAqua
-hi! link jsTemplateBraces GruvboxAqua
-hi! link jsGlobalNodeObjects GruvboxFg1
-hi! link jsGlobalObjects GruvboxFg1
-hi! link jsFunction GruvboxAqua
-hi! link jsFuncParens GruvboxFg3
-hi! link jsParens GruvboxFg3
-hi! link jsNull GruvboxPurple
-hi! link jsUndefined GruvboxPurple
-hi! link jsClassDefinition GruvboxYellow
+hi! link jsClassKeyword MyveryownAqua
+hi! link jsExtendsKeyword MyveryownAqua
+hi! link jsExportDefault MyveryownAqua
+hi! link jsTemplateBraces MyveryownAqua
+hi! link jsGlobalNodeObjects MyveryownFg1
+hi! link jsGlobalObjects MyveryownFg1
+hi! link jsFunction MyveryownAqua
+hi! link jsFuncParens MyveryownFg3
+hi! link jsParens MyveryownFg3
+hi! link jsNull MyveryownPurple
+hi! link jsUndefined MyveryownPurple
+hi! link jsClassDefinition MyveryownYellow
 
 " }}}
 " TypeScript: {{{
 
-hi! link typeScriptReserved GruvboxAqua
-hi! link typeScriptLabel GruvboxAqua
-hi! link typeScriptFuncKeyword GruvboxAqua
-hi! link typeScriptIdentifier GruvboxOrange
-hi! link typeScriptBraces GruvboxFg1
-hi! link typeScriptEndColons GruvboxFg1
-hi! link typeScriptDOMObjects GruvboxFg1
-hi! link typeScriptAjaxMethods GruvboxFg1
-hi! link typeScriptLogicSymbols GruvboxFg1
+hi! link typeScriptReserved MyveryownAqua
+hi! link typeScriptLabel MyveryownAqua
+hi! link typeScriptFuncKeyword MyveryownAqua
+hi! link typeScriptIdentifier MyveryownOrange
+hi! link typeScriptBraces MyveryownFg1
+hi! link typeScriptEndColons MyveryownFg1
+hi! link typeScriptDOMObjects MyveryownFg1
+hi! link typeScriptAjaxMethods MyveryownFg1
+hi! link typeScriptLogicSymbols MyveryownFg1
 hi! link typeScriptDocSeeTag Comment
 hi! link typeScriptDocParam Comment
 hi! link typeScriptDocTags vimCommentTitle
-hi! link typeScriptGlobalObjects GruvboxFg1
-hi! link typeScriptParens GruvboxFg3
-hi! link typeScriptOpSymbols GruvboxFg3
-hi! link typeScriptHtmlElemProperties GruvboxFg1
-hi! link typeScriptNull GruvboxPurple
-hi! link typeScriptInterpolationDelimiter GruvboxAqua
+hi! link typeScriptGlobalObjects MyveryownFg1
+hi! link typeScriptParens MyveryownFg3
+hi! link typeScriptOpSymbols MyveryownFg3
+hi! link typeScriptHtmlElemProperties MyveryownFg1
+hi! link typeScriptNull MyveryownPurple
+hi! link typeScriptInterpolationDelimiter MyveryownAqua
 
 " }}}
 " PureScript: {{{
 
-hi! link purescriptModuleKeyword GruvboxAqua
-hi! link purescriptModuleName GruvboxFg1
-hi! link purescriptWhere GruvboxAqua
-hi! link purescriptDelimiter GruvboxFg4
-hi! link purescriptType GruvboxFg1
-hi! link purescriptImportKeyword GruvboxAqua
-hi! link purescriptHidingKeyword GruvboxAqua
-hi! link purescriptAsKeyword GruvboxAqua
-hi! link purescriptStructure GruvboxAqua
-hi! link purescriptOperator GruvboxBlue
+hi! link purescriptModuleKeyword MyveryownAqua
+hi! link purescriptModuleName MyveryownFg1
+hi! link purescriptWhere MyveryownAqua
+hi! link purescriptDelimiter MyveryownFg4
+hi! link purescriptType MyveryownFg1
+hi! link purescriptImportKeyword MyveryownAqua
+hi! link purescriptHidingKeyword MyveryownAqua
+hi! link purescriptAsKeyword MyveryownAqua
+hi! link purescriptStructure MyveryownAqua
+hi! link purescriptOperator MyveryownBlue
 
-hi! link purescriptTypeVar GruvboxFg1
-hi! link purescriptConstructor GruvboxFg1
-hi! link purescriptFunction GruvboxFg1
-hi! link purescriptConditional GruvboxOrange
-hi! link purescriptBacktick GruvboxOrange
+hi! link purescriptTypeVar MyveryownFg1
+hi! link purescriptConstructor MyveryownFg1
+hi! link purescriptFunction MyveryownFg1
+hi! link purescriptConditional MyveryownOrange
+hi! link purescriptBacktick MyveryownOrange
 
 " }}}
 " CoffeeScript: {{{
 
-hi! link coffeeExtendedOp GruvboxFg3
-hi! link coffeeSpecialOp GruvboxFg3
-hi! link coffeeCurly GruvboxOrange
-hi! link coffeeParen GruvboxFg3
-hi! link coffeeBracket GruvboxOrange
+hi! link coffeeExtendedOp MyveryownFg3
+hi! link coffeeSpecialOp MyveryownFg3
+hi! link coffeeCurly MyveryownOrange
+hi! link coffeeParen MyveryownFg3
+hi! link coffeeBracket MyveryownOrange
 
 " }}}
 " Ruby: {{{
 
-hi! link rubyStringDelimiter GruvboxGreen
-hi! link rubyInterpolationDelimiter GruvboxAqua
+hi! link rubyStringDelimiter MyveryownGreen
+hi! link rubyInterpolationDelimiter MyveryownAqua
 
 " }}}
 " ObjectiveC: {{{
 
-hi! link objcTypeModifier GruvboxRed
-hi! link objcDirective GruvboxBlue
+hi! link objcTypeModifier MyveryownRed
+hi! link objcDirective MyveryownBlue
 
 " }}}
 " Go: {{{
 
-hi! link goDirective GruvboxAqua
-hi! link goConstants GruvboxPurple
-hi! link goDeclaration GruvboxRed
-hi! link goDeclType GruvboxBlue
-hi! link goBuiltins GruvboxOrange
+hi! link goDirective MyveryownAqua
+hi! link goConstants MyveryownPurple
+hi! link goDeclaration MyveryownRed
+hi! link goDeclType MyveryownBlue
+hi! link goBuiltins MyveryownOrange
 
 " }}}
 " Lua: {{{
 
-hi! link luaIn GruvboxRed
-hi! link luaFunction GruvboxAqua
-hi! link luaTable GruvboxOrange
+hi! link luaIn MyveryownRed
+hi! link luaFunction MyveryownAqua
+hi! link luaTable MyveryownOrange
 
 " }}}
 " MoonScript: {{{
 
-hi! link moonSpecialOp GruvboxFg3
-hi! link moonExtendedOp GruvboxFg3
-hi! link moonFunction GruvboxFg3
-hi! link moonObject GruvboxYellow
+hi! link moonSpecialOp MyveryownFg3
+hi! link moonExtendedOp MyveryownFg3
+hi! link moonFunction MyveryownFg3
+hi! link moonObject MyveryownYellow
 
 " }}}
 " Java: {{{
 
-hi! link javaAnnotation GruvboxBlue
-hi! link javaDocTags GruvboxAqua
+hi! link javaAnnotation MyveryownBlue
+hi! link javaDocTags MyveryownAqua
 hi! link javaCommentTitle vimCommentTitle
-hi! link javaParen GruvboxFg3
-hi! link javaParen1 GruvboxFg3
-hi! link javaParen2 GruvboxFg3
-hi! link javaParen3 GruvboxFg3
-hi! link javaParen4 GruvboxFg3
-hi! link javaParen5 GruvboxFg3
-hi! link javaOperator GruvboxOrange
+hi! link javaParen MyveryownFg3
+hi! link javaParen1 MyveryownFg3
+hi! link javaParen2 MyveryownFg3
+hi! link javaParen3 MyveryownFg3
+hi! link javaParen4 MyveryownFg3
+hi! link javaParen5 MyveryownFg3
+hi! link javaOperator MyveryownOrange
 
-hi! link javaVarArg GruvboxGreen
+hi! link javaVarArg MyveryownGreen
 
 " }}}
 " Elixir: {{{
 
 hi! link elixirDocString Comment
 
-hi! link elixirStringDelimiter GruvboxGreen
-hi! link elixirInterpolationDelimiter GruvboxAqua
+hi! link elixirStringDelimiter MyveryownGreen
+hi! link elixirInterpolationDelimiter MyveryownAqua
 
-hi! link elixirModuleDeclaration GruvboxYellow
+hi! link elixirModuleDeclaration MyveryownYellow
 
 " }}}
 " Scala: {{{
 
 " NB: scala vim syntax file is kinda horrible
-hi! link scalaNameDefinition GruvboxFg1
-hi! link scalaCaseFollowing GruvboxFg1
-hi! link scalaCapitalWord GruvboxFg1
-hi! link scalaTypeExtension GruvboxFg1
+hi! link scalaNameDefinition MyveryownFg1
+hi! link scalaCaseFollowing MyveryownFg1
+hi! link scalaCapitalWord MyveryownFg1
+hi! link scalaTypeExtension MyveryownFg1
 
-hi! link scalaKeyword GruvboxRed
-hi! link scalaKeywordModifier GruvboxRed
+hi! link scalaKeyword MyveryownRed
+hi! link scalaKeywordModifier MyveryownRed
 
-hi! link scalaSpecial GruvboxAqua
-hi! link scalaOperator GruvboxFg1
+hi! link scalaSpecial MyveryownAqua
+hi! link scalaOperator MyveryownFg1
 
-hi! link scalaTypeDeclaration GruvboxYellow
-hi! link scalaTypeTypePostDeclaration GruvboxYellow
+hi! link scalaTypeDeclaration MyveryownYellow
+hi! link scalaTypeTypePostDeclaration MyveryownYellow
 
-hi! link scalaInstanceDeclaration GruvboxFg1
-hi! link scalaInterpolation GruvboxAqua
+hi! link scalaInstanceDeclaration MyveryownFg1
+hi! link scalaInterpolation MyveryownAqua
 
 " }}}
 " Markdown: {{{
 
 call s:HL('markdownItalic', s:fg3, s:none, s:italic)
 
-hi! link markdownH1 GruvboxGreenBold
-hi! link markdownH2 GruvboxGreenBold
-hi! link markdownH3 GruvboxYellowBold
-hi! link markdownH4 GruvboxYellowBold
-hi! link markdownH5 GruvboxYellow
-hi! link markdownH6 GruvboxYellow
+hi! link markdownH1 MyveryownGreenBold
+hi! link markdownH2 MyveryownGreenBold
+hi! link markdownH3 MyveryownYellowBold
+hi! link markdownH4 MyveryownYellowBold
+hi! link markdownH5 MyveryownYellow
+hi! link markdownH6 MyveryownYellow
 
-hi! link markdownCode GruvboxAqua
-hi! link markdownCodeBlock GruvboxAqua
-hi! link markdownCodeDelimiter GruvboxAqua
+hi! link markdownCode MyveryownAqua
+hi! link markdownCodeBlock MyveryownAqua
+hi! link markdownCodeDelimiter MyveryownAqua
 
-hi! link markdownBlockquote GruvboxGray
-hi! link markdownListMarker GruvboxGray
-hi! link markdownOrderedListMarker GruvboxGray
-hi! link markdownRule GruvboxGray
-hi! link markdownHeadingRule GruvboxGray
+hi! link markdownBlockquote MyveryownGray
+hi! link markdownListMarker MyveryownGray
+hi! link markdownOrderedListMarker MyveryownGray
+hi! link markdownRule MyveryownGray
+hi! link markdownHeadingRule MyveryownGray
 
-hi! link markdownUrlDelimiter GruvboxFg3
-hi! link markdownLinkDelimiter GruvboxFg3
-hi! link markdownLinkTextDelimiter GruvboxFg3
+hi! link markdownUrlDelimiter MyveryownFg3
+hi! link markdownLinkDelimiter MyveryownFg3
+hi! link markdownLinkTextDelimiter MyveryownFg3
 
-hi! link markdownHeadingDelimiter GruvboxOrange
-hi! link markdownUrl GruvboxPurple
-hi! link markdownUrlTitleDelimiter GruvboxGreen
+hi! link markdownHeadingDelimiter MyveryownOrange
+hi! link markdownUrl MyveryownPurple
+hi! link markdownUrlTitleDelimiter MyveryownGreen
 
 call s:HL('markdownLinkText', s:gray, s:none, s:underline)
 hi! link markdownIdDeclaration markdownLinkText
@@ -1336,44 +1182,44 @@ hi! link markdownIdDeclaration markdownLinkText
 " }}}
 " Haskell: {{{
 
-" hi! link haskellType GruvboxYellow
-" hi! link haskellOperators GruvboxOrange
-" hi! link haskellConditional GruvboxAqua
-" hi! link haskellLet GruvboxOrange
+" hi! link haskellType MyveryownYellow
+" hi! link haskellOperators MyveryownOrange
+" hi! link haskellConditional MyveryownAqua
+" hi! link haskellLet MyveryownOrange
 "
-hi! link haskellType GruvboxFg1
-hi! link haskellIdentifier GruvboxFg1
-hi! link haskellSeparator GruvboxFg1
-hi! link haskellDelimiter GruvboxFg4
-hi! link haskellOperators GruvboxBlue
+hi! link haskellType MyveryownFg1
+hi! link haskellIdentifier MyveryownFg1
+hi! link haskellSeparator MyveryownFg1
+hi! link haskellDelimiter MyveryownFg4
+hi! link haskellOperators MyveryownBlue
 "
-hi! link haskellBacktick GruvboxOrange
-hi! link haskellStatement GruvboxOrange
-hi! link haskellConditional GruvboxOrange
+hi! link haskellBacktick MyveryownOrange
+hi! link haskellStatement MyveryownOrange
+hi! link haskellConditional MyveryownOrange
 
-hi! link haskellLet GruvboxAqua
-hi! link haskellDefault GruvboxAqua
-hi! link haskellWhere GruvboxAqua
-hi! link haskellBottom GruvboxAqua
-hi! link haskellBlockKeywords GruvboxAqua
-hi! link haskellImportKeywords GruvboxAqua
-hi! link haskellDeclKeyword GruvboxAqua
-hi! link haskellDeriving GruvboxAqua
-hi! link haskellAssocType GruvboxAqua
+hi! link haskellLet MyveryownAqua
+hi! link haskellDefault MyveryownAqua
+hi! link haskellWhere MyveryownAqua
+hi! link haskellBottom MyveryownAqua
+hi! link haskellBlockKeywords MyveryownAqua
+hi! link haskellImportKeywords MyveryownAqua
+hi! link haskellDeclKeyword MyveryownAqua
+hi! link haskellDeriving MyveryownAqua
+hi! link haskellAssocType MyveryownAqua
 
-hi! link haskellNumber GruvboxPurple
-hi! link haskellPragma GruvboxPurple
+hi! link haskellNumber MyveryownPurple
+hi! link haskellPragma MyveryownPurple
 
-hi! link haskellString GruvboxGreen
-hi! link haskellChar GruvboxGreen
+hi! link haskellString MyveryownGreen
+hi! link haskellChar MyveryownGreen
 
 " }}}
 " Json: {{{
 
-hi! link jsonKeyword GruvboxGreen
-hi! link jsonQuote GruvboxGreen
-hi! link jsonBraces GruvboxFg1
-hi! link jsonString GruvboxFg1
+hi! link jsonKeyword MyveryownGreen
+hi! link jsonQuote MyveryownGreen
+hi! link jsonBraces MyveryownFg1
+hi! link jsonString MyveryownFg1
 
 " }}}
 
@@ -1381,11 +1227,11 @@ hi! link jsonString GruvboxFg1
 " Functions -------------------------------------------------------------------
 " Search Highlighting Cursor {{{
 
-function! GruvboxHlsShowCursor()
+function! MyveryownHlsShowCursor()
   call s:HL('Cursor', s:bg0, s:hls_cursor)
 endfunction
 
-function! GruvboxHlsHideCursor()
+function! MyveryownHlsHideCursor()
   call s:HL('Cursor', s:none, s:none, s:inverse)
 endfunction
 

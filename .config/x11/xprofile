@@ -1,13 +1,16 @@
 #!/bin/sh
 
-pidof -s runit &&
-	pidof -s ! pidof -s pulseaudio >/dev/null 2>&1 &&
-	setsid -f pulseaudio --start --exit-idle-time=-1 >/dev/null 2>&1
+# pidof -s runit &&
+ 	# ! pidof -s pulseaudio >/dev/null 2>&1 &&
+# 	setsid -f pulseaudio --start --exit-idle-time=-1 >/dev/null 2>&1
+
+systemctl --user start mpd.service &
 
 # dbus-update-activation-environment --systemd DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY # Add this when you include flatpak in your system
-mpd &			# music player daemon-you might prefer it as a service though
+# mpd &			# music player daemon-you might prefer it as a service though
 remaps &		# run the remaps script, switching caps/esc and more; check it for more info
-bgrot 300 &			# set the background with the `setbg` script
+# bgrot 300 &			# set the background with the `setbg` script
+setbg ~/.local/share/bg &
 # wal -R
 xrdb ~/.config/x11/xresources &
 # picom -b --backend xrender

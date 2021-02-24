@@ -1,10 +1,10 @@
-# You can add comments to these files with #
 h	${HOME:-~/}
 d	~/dox
 phy	~/dox/phy
 phi	~/dox/phi
 dw	~/dox/websites
 D	~/dl
+Dt	~/dl/torrent
 m	~/mus
 mp	~/mus/podcasts
 pp	~/pix

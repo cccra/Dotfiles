@@ -1,6 +1,7 @@
 # Enable colors and change prompt:
 autoload -U colors && colors	# Load colors
 PS1="%B%{$fg[red]%}%~ %{$fg[yellow]%}% $ %b"
+
 setopt autocd		# Automatically cd into typed directory.
 stty stop undef		# Disable ctrl-s to freeze terminal.
 setopt interactive_comments
@@ -19,7 +20,7 @@ setopt SHARE_HISTORY
 # History search with arrows
 bindkey "^[[A" history-substring-search-up # Up
 bindkey "^[[B" history-substring-search-down # Down
-bindkey '^R'    history-incremental-search-backward
+bindkey '^R'   history-incremental-search-backward
 
 # Alternative very simple history searching
 # autoload -U up-line-or-beginning-search
@@ -73,16 +74,11 @@ bindkey -M menuselect 'j' vi-down-line-or-history
 bindkey -v '^?' backward-delete-char
 
 # Change cursor shape for different vi modes.
-function zle-keymap-select {
-  if [[ ${KEYMAP} == vicmd ]] ||
-     [[ $1 = 'block' ]]; then
-    echo -ne '\e[1 q'
-  elif [[ ${KEYMAP} == main ]] ||
-       [[ ${KEYMAP} == viins ]] ||
-       [[ ${KEYMAP} = '' ]] ||
-       [[ $1 = 'beam' ]]; then
-    echo -ne '\e[5 q'
-  fi
+function zle-keymap-select () {
+    case $KEYMAP in
+        vicmd) echo -ne '\e[1 q';;      # block
+        viins|main) echo -ne '\e[5 q';; # beam
+    esac
 }
 zle -N zle-keymap-select
 zle-line-init() {
@@ -105,8 +101,10 @@ lfcd () {
 }
 bindkey -s '^o' 'lfcd\n'
 
+# Ctrl-a for calculator
 bindkey -s '^a' 'bc -ql\n'
 
+# Ctrl-f to fuzzy cd
 bindkey -s '^f' 'cd "$(dirname "$(fzf)")"\n'
 
 bindkey '^[[P' delete-char

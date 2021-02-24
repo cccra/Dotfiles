@@ -57,7 +57,7 @@
 	autocmd Filetype tex inoremap ;em \emph{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;bf \textbf{}<Space><++><Esc>F}i
 	autocmd Filetype tex inoremap ;un \underline{}<Space><++><Esc>F}i
-	autocmd Filetype tex inoremap ;be <c-o>:call<Space>ConstNewlines()<CR>\begin{%DELRN%}<CR><++><CR>\end{%DELRN%}<CR><++><Esc>4kfR:MultipleCursorsFind<Space>%DELRN%<CR>c
+	autocmd Filetype tex inoremap ;be <c-o>:call<Space>ConstNewlines()<CR>\begin{%DELRN%}<CR><++><CR>\end{%DELRN%}<CR><++><Esc>4k:MultipleCursorsFind<Space>%DELRN%<CR>c
 	autocmd Filetype tex inoremap ;ap <Esc>vip>{jO<Backspace>\begin{%DELRN%}<Esc>}ko<Backspace>\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c
 	autocmd Filetype tex nnoremap ;ap vip>{jO<Backspace>\begin{%DELRN%}<Esc>}ko<Backspace>\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c
 	autocmd Filetype tex inoremap ;su \textsuperscript{}<Space><++><Esc>F}i

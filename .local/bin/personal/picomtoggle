@@ -1,17 +1,9 @@
 #!/bin/sh
 
-if [ "$1" = "-f" ] ; then
-    killall picom ; picom -b --config ~/.config/picom/picom.conf && notify-send "Bling enabed"
+if [ "$1" = "-j" ] ; then
+        picom -b --config ~/.config/picom/juicy.conf && notify-send " Juiciness enabled "
 elif [ "$1" = "-p" ] ; then
-    if [ "$(pidof picom)" = "" ] ; then
         picom -b --config ~/.config/picom/plain.conf && notify-send "Picom on"
-    else
-        killall picom && notify-send "Picom off"
-    fi
 else
-    if [ "$(pidof picom)" = "" ] ; then
         picom -b --config ~/.config/picom/plain.conf && notify-send "Picom on"
-    else
-        killall picom && notify-send "Picom off"
-    fi
 fi

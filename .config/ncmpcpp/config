@@ -14,9 +14,9 @@ header_text_scrolling = "yes"
 
 # Visulaiser
 visualizer_type = "spectrum"
-visualizer_fifo_path = "/tmp/mpd.fifo"
+visualizer_data_source = "/tmp/mpd.fifo"
 visualizer_output_name = "Visualizer feed"
-visualizer_sync_interval = "60" 
+visualizer_sync_interval = "30"
 visualizer_in_stereo = "yes"
 # visualizer_look = "●●"
 # visualizer_look = "██"
@@ -39,7 +39,6 @@ progressbar_look = ──-
 media_library_primary_tag = album_artist
 media_library_albums_split_by_date = no
 startup_screen = "media_library"
-# startup_screen = "playlist"
 display_volume_level = no
 ignore_leading_the = yes
 external_editor = nvim
@@ -55,4 +54,4 @@ user_interface = alternative
 
 # Misc
 display_bitrate = "yes"
-enable_window_title = "yes"
+enable_window_title = "no"
