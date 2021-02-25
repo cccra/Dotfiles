@@ -1,9 +1,9 @@
 # Enable colors and change prompt:
-autoload -U colors && colors    # Load colors
+autoload -U colors && colors # Load colors
 PS1="%B%{$fg[red]%}%~ %{$fg[yellow]%}% $ %b"
 
-setopt autocd        # Automatically cd into typed directory.
-stty stop undef        # Disable ctrl-s to freeze terminal.
+setopt autocd # Automatically cd into typed directory.
+stty stop undef # Disable ctrl-s to freeze terminal.
 setopt interactive_comments
 
 # History in cache directory:
@@ -20,7 +20,7 @@ setopt SHARE_HISTORY
 # History search with arrows
 bindkey "^[[A" history-substring-search-up # Up
 bindkey "^[[B" history-substring-search-down # Down
-bindkey '^R'   history-incremental-search-backward
+bindkey '^R' history-incremental-search-backward
 
 # Alternative very simple history searching
 # autoload -U up-line-or-beginning-search
@@ -60,7 +60,7 @@ autoload -U compinit
 zstyle ':completion:*' menu select
 zmodload zsh/complist
 compinit
-_comp_options+=(globdots)        # Include hidden files.
+_comp_options+=(globdots) # Include hidden files.
 
 # vi mode
 bindkey -v
@@ -76,7 +76,7 @@ bindkey -v '^?' backward-delete-char
 # Change cursor shape for different vi modes.
 function zle-keymap-select () {
     case $KEYMAP in
-        vicmd) echo -ne '\e[1 q';;      # block
+        vicmd) echo -ne '\e[1 q';; # block
         viins|main) echo -ne '\e[5 q';; # beam
     esac
 }

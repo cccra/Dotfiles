@@ -228,10 +228,10 @@ call plug#end()
     set noshowmode
     set noshowcmd
     set noruler
-    set swapfile
     set inccommand=nosplit " See the effect of the commands you type in real time
     set wildmode=longest,list,full
     set wildmenu
+    set autoread
 
 " Searching
     " set ignorecase
@@ -246,6 +246,22 @@ call plug#end()
     set t_Co=256
     let g:myveryown_italic = '1'
     colorscheme myveryown
+
+" Persistent undo
+    let vimDir = '$HOME/.config/nvim'
+
+    " vimDir is not on runtimepath, add it
+    if stridx(&runtimepath, expand(vimDir)) == -1
+        let &runtimepath.=','.vimDir
+    endif
+
+    " Keep undo history across sessions by storing it in a file
+    if has('persistent_undo')
+        let myUndoDir = expand(vimDir . '/undodir')
+        call system('mkdir -p' . myUndoDir)
+        let &undodir = myUndoDir
+        set undofile
+    endif
 
 "===============================================================================
 " FIX LITTLE NIGGLES
@@ -278,13 +294,13 @@ call plug#end()
         if s:hidden_all==0
             let s:hidden_all=1
             set showmode
-            set noruler
+            set ruler
             set laststatus=0
             set noshowcmd
         else
             let s:hidden_all=0
             set noshowmode
-            set ruler
+            set noruler
             set laststatus=2
             set noshowcmd
         endif
