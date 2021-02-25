@@ -54,7 +54,6 @@ alias \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/zshnameddirrc" \
 	weath="less -Sf ${XDG_DATA_HOME:-$HOME/.local/share}/weather" \
 	getwttr="curl -sf 'v2.wttr.in/$LOCATION' > ~/.local/share/weatherv2" \
-	tmux="tmux -f ${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf" \
 	abook="abook -C ~/.config/abook/abookrc --datafile ~/.config/abook/addressbook" \
     mbsync="mbsync -c "$XDG_CONFIG_HOME"/isync/mbsyncrc" \
     upmysite="rsync -uvrP --delete-after ~/dox/websites/mysite/* root@gillick.xyz:/var/www/gus.gillick/" \

@@ -1,9 +1,9 @@
 # Enable colors and change prompt:
-autoload -U colors && colors	# Load colors
+autoload -U colors && colors    # Load colors
 PS1="%B%{$fg[red]%}%~ %{$fg[yellow]%}% $ %b"
 
-setopt autocd		# Automatically cd into typed directory.
-stty stop undef		# Disable ctrl-s to freeze terminal.
+setopt autocd        # Automatically cd into typed directory.
+stty stop undef        # Disable ctrl-s to freeze terminal.
 setopt interactive_comments
 
 # History in cache directory:
@@ -35,24 +35,24 @@ export YSU_MESSAGE_POSITION="after"
 
 # Search for missing packages when commnd is not found
 command_not_found_handler() {
-	local pkgs cmd="$1" files=()
-	printf 'zsh: command not found: %s...' "$cmd" # print command not found asap, then search for packages
-	files=(${(f)"$(pacman -F --machinereadable -- "/usr/bin/${cmd}")"})
-	if (( ${#files[@]} )); then
-		printf '\r%s may be found in the following packages:\n' "$cmd"
-		local res=() repo package version file
-		for file in "$files[@]"; do
-			res=("${(0)file}")
-			repo="$res[1]"
-			package="$res[2]"
-			version="$res[3]"
-			file="$res[4]"
-			printf '  %s/%s %s: /%s\n' "$repo" "$package" "$version" "$file"
-		done
-	else
-		printf '\n'
-	fi
-	return 127
+    local pkgs cmd="$1" files=()
+    printf 'zsh: command not found: %s...' "$cmd" # print command not found asap, then search for packages
+    files=(${(f)"$(pacman -F --machinereadable -- "/usr/bin/${cmd}")"})
+    if (( ${#files[@]} )); then
+        printf '\r%s may be found in the following packages:\n' "$cmd"
+        local res=() repo package version file
+        for file in "$files[@]"; do
+            res=("${(0)file}")
+            repo="$res[1]"
+            package="$res[2]"
+            version="$res[3]"
+            file="$res[4]"
+            printf '  %s/%s %s: /%s\n' "$repo" "$package" "$version" "$file"
+        done
+    else
+        printf '\n'
+    fi
+    return 127
 }
 
 # Basic auto/tab complete:
@@ -60,7 +60,7 @@ autoload -U compinit
 zstyle ':completion:*' menu select
 zmodload zsh/complist
 compinit
-_comp_options+=(globdots)		# Include hidden files.
+_comp_options+=(globdots)        # Include hidden files.
 
 # vi mode
 bindkey -v
