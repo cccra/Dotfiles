@@ -5,6 +5,7 @@ PS1="%B%{$fg[red]%}%~ %{$fg[yellow]%}% $ %b"
 setopt autocd # Automatically cd into typed directory.
 stty stop undef # Disable ctrl-s to freeze terminal.
 setopt interactive_comments
+zstyle ':completion:*' matcher-list '' 'm:{a-z}={A-Z}' '+m:{A-Z}={a-z}'
 
 # History in cache directory:
 HISTSIZE=10000000
