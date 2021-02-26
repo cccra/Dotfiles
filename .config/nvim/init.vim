@@ -85,6 +85,7 @@ Plug 'dense-analysis/ale'
     let g:ale_enabled = 1
     let g:ale_linters = {
         \   'python' : ['flake8', 'pylint'],
+        \   'latex' : ['chktex']
         \}
 
     let g:ale_fixers = {
@@ -219,7 +220,7 @@ call plug#end()
     set expandtab
     set tabstop=4
     set shiftwidth=4
-    set number " relativenumber
+    set number relativenumber
     set hidden
     set foldenable
     set foldmethod=marker
@@ -263,6 +264,9 @@ call plug#end()
         let &undodir = myUndoDir
         set undofile
     endif
+
+" Auto resize splits on terminal window resize
+    autocmd VimResized * wincmd =
 
 "========================================
 " FIX LITTLE NIGGLES
@@ -330,8 +334,8 @@ call plug#end()
     map <leader>s :!clear && shellcheck -x %<CR>
 
 " Open bibliography file in split
-    map <leader>b :vsp<space>$BIB<CR>
-    map <leader>r :vsp<space>$REFER<CR>
+    map <leader>bb :vsp<space>$BIB<CR>
+    map <leader>br :vsp<space>$REFER<CR>
 
 " Save file as sudo on files that require root permission
     cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
@@ -363,10 +367,10 @@ call plug#end()
     nmap <leader>lt :call<Space>LayoutToggle()<CR>
 
 " Tabs
-    nnoremap <leader>tn :tabnew<CR>
-    nnoremap <leader>te :tabnew<CR>:Files<CR>
-    nnoremap <leader>tc :tabclose<Space>
-    nnoremap <leader>to :tabonly<CR>
+    nnoremap <leader><Tab>n :tabnew<CR>
+    nnoremap <leader><Tab>e :tabnew<CR>:Files<CR>
+    nnoremap <leader><Tab>c :tabclose<Space>
+    nnoremap <leader><Tab>o :tabonly<CR>
 
 " Allow mistakes
     cnoreabbrev W! w!
@@ -389,13 +393,16 @@ call plug#end()
 " inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
 " nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
 
-" Match parenthesis
-    inoremap ( ()<Left>
-    inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
-    inoremap [ []<Left>
-    inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
-    inoremap { {}<Left>
-    inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
+" " Match parenthesis
+"     inoremap ( ()<Left>
+"     inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
+"     inoremap [ []<Left>
+"     inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
+"     inoremap { {}<Left>
+"     inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
+
+" Reload config
+    nnoremap <leader>r :so $MYVIMRC<CR>
 
 "========================================
 " MAKE VIM DO STUFF AUTOMATICALLY
