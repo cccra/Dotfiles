@@ -292,7 +292,7 @@ call plug#end()
     set laststatus=2
     let s:hidden_all=0
     function! ToggleHiddenAll()
-        if s:hidden_all=0
+        if s:hidden_all==0
             let s:hidden_all=1
             set showmode
             set ruler
@@ -354,9 +354,9 @@ call plug#end()
 " Change 2 split windows from vert to horiz or horiz to vert
     function! LayoutToggle()
         let layout = winlayout()[0]
-        if layout = "row"
+        if layout == "row"
             windo wincmd J
-        elseif layout = "col"
+        elseif layout == "col"
             windo wincmd H
         endif
     endfunction
