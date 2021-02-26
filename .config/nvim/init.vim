@@ -3,9 +3,9 @@ let mapleader = " "
 " Source snippets file
 :so ~/.config/nvim/snippets.vim
 
-"===============================================================================
+"========================================
 " PLUGINS
-"===============================================================================
+"========================================
 
 " Auto install Vim-plug {{{
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
@@ -202,9 +202,9 @@ call plug#end()
 " Vim-vinegar
     let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 
-"===============================================================================
+"========================================
 " SOME BASICS
-"===============================================================================
+"========================================
 
     set encoding=utf-8
     set title
@@ -219,7 +219,7 @@ call plug#end()
     set expandtab
     set tabstop=4
     set shiftwidth=4
-    set number relativenumber
+    set number " relativenumber
     set hidden
     set foldenable
     set foldmethod=marker
@@ -231,13 +231,14 @@ call plug#end()
     set inccommand=nosplit " See the effect of the commands you type in real time
     set wildmode=longest,list,full
     set wildmenu
-    set autoread
+    set cursorline
 
 " Searching
     " set ignorecase
     set smartcase
     set incsearch
-    set nohlsearch
+    " set nohlsearch
+    nnoremap <Esc> :noh<CR><Esc>
     nnoremap <F3> :set hlsearch!<CR>
 
 " Colors
@@ -263,9 +264,9 @@ call plug#end()
         set undofile
     endif
 
-"===============================================================================
+"========================================
 " FIX LITTLE NIGGLES
-"===============================================================================
+"========================================
 
 " Do not yank when 'changing'
     nnoremap c "_c
@@ -283,15 +284,15 @@ call plug#end()
 " Disables automatic commenting on newline:
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
-"===============================================================================
+"========================================
 " BINDINGS
-"===============================================================================
+"========================================
 
 " Function for toggling the bottom statusbar:
     set laststatus=2
     let s:hidden_all=0
     function! ToggleHiddenAll()
-        if s:hidden_all==0
+        if s:hidden_all=0
             let s:hidden_all=1
             set showmode
             set ruler
@@ -353,9 +354,9 @@ call plug#end()
 " Change 2 split windows from vert to horiz or horiz to vert
     function! LayoutToggle()
         let layout = winlayout()[0]
-        if layout == "row"
+        if layout = "row"
             windo wincmd J
-        elseif layout == "col"
+        elseif layout = "col"
             windo wincmd H
         endif
     endfunction
@@ -388,9 +389,17 @@ call plug#end()
 " inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
 " nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
 
-"===============================================================================
+" Match parenthesis
+    inoremap ( ()<Left>
+    inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
+    inoremap [ []<Left>
+    inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
+    inoremap { {}<Left>
+    inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
+
+"========================================
 " MAKE VIM DO STUFF AUTOMATICALLY
-"===============================================================================
+"========================================
 
 " Ensure files are read as what I want:
     let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}

@@ -1,4 +1,10 @@
-" Put this in /usr/share/nvim/runtime/colors/ or /usr/share/vim/vimXX/colors/
+" -----------------------------------------------------------------------------
+" File: myveryown.vim
+" Description: Retro groove color scheme for Vim
+" Author: morhetz <morhetz@gmail.com>
+" Source: https://github.com/morhetz/myveryown
+" Last Modified: 12 Aug 2017
+" -----------------------------------------------------------------------------
 
 " Supporting code -------------------------------------------------------------
 " Initialisation: {{{
@@ -82,10 +88,10 @@ let s:gb = {}
 " fill it with absolute colors
 let s:gb.dark0_hard  = ['#1d2021', 234]     " 29-32-33
 " let s:gb.dark0       = ['#282828', 235]     " 40-40-40
-let s:gb.dark0       = ['#000000', 235]     " 40-40-40
-let s:gb.dark0_soft  = ['#32302f', 236]     " 50-48-47
-let s:gb.dark1       = ['#3c3836', 237]     " 60-56-54
-let s:gb.dark2       = ['#504945', 239]     " 80-73-69
+let s:gb.dark0       = ['#191717', 235]     " 40-40-40
+let s:gb.dark0_soft  = ['#222020', 236]     " 50-48-47
+let s:gb.dark1       = ['#292727', 237]     " 60-56-54
+let s:gb.dark2       = ['#484646', 239]     " 80-73-69
 let s:gb.dark3       = ['#665c54', 241]     " 102-92-84
 let s:gb.dark4       = ['#7c6f64', 243]     " 124-111-100
 let s:gb.dark4_256   = ['#7c6f64', 243]     " 124-111-100
@@ -323,7 +329,7 @@ if exists('g:myveryown_color_column')
   let s:color_column = get(s:gb, g:myveryown_color_column)
 endif
 
-let s:vert_split = s:bg0
+let s:vert_split = s:bg1
 if exists('g:myveryown_vert_split')
   let s:vert_split = get(s:gb, g:myveryown_vert_split)
 endif
@@ -469,7 +475,7 @@ endif
 
 if version >= 700
   " Screen line that the cursor is
-  call s:HL('CursorLine',   s:none, s:bg1)
+  call s:HL('CursorLine',   s:none, s:bg0)
   " Screen column that the cursor is
   hi! link CursorColumn CursorLine
 
@@ -481,7 +487,7 @@ if version >= 700
   hi! link TabLine TabLineFill
 
   " Match paired bracket under the cursor
-  call s:HL('MatchParen', s:none, s:bg3, s:bold)
+  call s:HL('MatchParen', s:red, s:bg0, s:bold)
 endif
 
 if version >= 703
@@ -492,7 +498,7 @@ if version >= 703
   call s:HL('Conceal', s:blue, s:none)
 
   " Line number of CursorLine
-  call s:HL('CursorLineNr', s:yellow, s:bg1)
+  call s:HL('CursorLineNr', s:yellow, s:bg1, s:bold)
 endif
 
 hi! link NonText MyveryownBg2
