@@ -195,7 +195,7 @@ Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassur
 " }}}
 Plug 'yggdroot/indentline' " Visual indicator of indent level
 Plug 'ap/vim-css-color' " Highlight colours in the colour that they represent
-Plug 'tpope/vim-vinegar'
+Plug 'dhruvasagar/vim-vinegar' " Make netrw a little better
 " {{{
     let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 " }}}
@@ -224,6 +224,7 @@ call plug#end()
     set hidden
     set foldenable
     set foldmethod=marker
+    set fillchars=fold:~
     " set scrolloff=4
     set linebreak
     set noshowmode
