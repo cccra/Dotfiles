@@ -1,4 +1,4 @@
-let mapleader = " "
+let mapleader = " " " This is the key that precedes most of my custom shortcuts
 
 " Source snippets file
 :so ~/.config/nvim/snippets.vim
@@ -7,7 +7,7 @@ let mapleader = " "
 " PLUGINS
 "========================================
 
-" Auto install Vim-plug {{{
+" Auto install Vim-plug to manage plugins {{{
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
     echo "Downloading junegunn/vim-plug to manage plugins..."
     silent !mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/
@@ -17,11 +17,8 @@ endif
 " }}}
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
-Plug 'lambdalisue/fern.vim'
+Plug 'lambdalisue/fern.vim' " Visual file tree (<leader>n)
 " {{{
-Plug 'lambdalisue/nerdfont.vim'
-Plug 'lambdalisue/fern-renderer-nerdfont.vim'
-    let g:fern#renderer = "nerdfont"
     let g:fern#default_hidden = 1
 
     map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
@@ -42,7 +39,7 @@ Plug 'lambdalisue/fern-renderer-nerdfont.vim'
         autocmd Filetype fern call s:init_fern()
     augroup END
 " }}}
-Plug 'junegunn/fzf.vim'
+Plug 'junegunn/fzf.vim' " fuzzy find files (<leader>ff)
 " {{{
     nnoremap <leader>ff :Files<CR>
     nnoremap <leader>fg :GFiles<CR>
@@ -59,28 +56,27 @@ Plug 'junegunn/fzf.vim'
       \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
       \   fzf#vim#with_preview(), <bang>0)
 " }}}
-Plug 'jreybert/vimagit'
-Plug 'vimwiki/vimwiki'
+Plug 'jreybert/vimagit' " manage git within Vim
+Plug 'vimwiki/vimwiki' " Vim for note taking and outlining (similar to Org mode in Emacs)
 " {{{
     let g:vimwiki_folding='list'
 " }}}
-Plug 'tpope/vim-commentary'
-Plug 'tpope/vim-surround'
-Plug 'terryma/vim-multiple-cursors'
-Plug 'andymass/vim-matchup'
+Plug 'tpope/vim-commentary' " Language-aware automatic commenting (gcc)
+Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
+Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
+Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
 " {{{
     let g:matchup_matchparen_deferred = 1
 " }}}
-Plug 'xolox/vim-misc'
-Plug 'takac/vim-hardtime'
+Plug 'takac/vim-hardtime' " disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
 " {{{
-    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage.
+    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage
     let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
 " }}}
-Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } }
+Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " In combination with a browser add-on, this turns text boxes on web pages into Vim instances
 
 " Languages
-Plug 'dense-analysis/ale'
+Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
 " {{{
     let g:ale_enabled = 1
     let g:ale_linters = {
@@ -95,7 +91,7 @@ Plug 'dense-analysis/ale'
 
     nmap <F10> :ALEFix<CR>
 " }}}
-Plug 'lervag/vimtex'
+Plug 'lervag/vimtex' " Lots of useful LaTeX things
 " {{{
     let g:vimtex_indent_enabled=0
     let g:vimtex_view_method='zathura'
@@ -123,9 +119,9 @@ Plug 'lervag/vimtex'
 " }}}
 
 " Visual
-Plug 'junegunn/goyo.vim'
+Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
 " {{{
-    " Goyo plugin makes text more readable when writing prose:
+    " Goyo plugin makes text more readable when writing prose
     let g:goyo_width=100
     map <leader>g :Goyo \| set linebreak<CR>
 
@@ -135,7 +131,7 @@ Plug 'junegunn/goyo.vim'
     " autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
     " autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
 " }}}
-Plug 'itchyny/lightline.vim'
+Plug 'itchyny/lightline.vim' " The status bar at the bottom (<leader>h)
 " {{{
     let g:lightline = {
         \    'colorscheme': 'wombat',
@@ -190,14 +186,14 @@ Plug 'itchyny/lightline.vim'
     return winwidth(0) > 70 ? (&filetype !=# '' ? &filetype : 'no ft') : ''
     endfunction
 " }}}
-Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'}
-Plug 'machakann/vim-highlightedyank'
+Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'} " Extended python syntax highlighting
+Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassurance
 " {{{
     let g:highlightedyank_highlight_duration = 300
 	let g:highlightedyank_max_lines = 1000
 " }}}
-Plug 'yggdroot/indentline'
-Plug 'ap/vim-css-color'
+Plug 'yggdroot/indentline' " Visual indicator of indent level
+Plug 'ap/vim-css-color' " Highlight colours in the colour that they represent
 call plug#end()
 
 " Vim-vinegar
@@ -206,6 +202,8 @@ call plug#end()
 "========================================
 " SOME BASICS
 "========================================
+
+" Press K over any of these to learn what they do
 
     set encoding=utf-8
     set title
@@ -240,6 +238,7 @@ call plug#end()
     set incsearch
     " set nohlsearch
     nnoremap <Esc> :noh<CR><Esc>
+    " Toggle highlighting of search results with <F3>
     nnoremap <F3> :set hlsearch!<CR>
 
 " Colors
@@ -251,12 +250,10 @@ call plug#end()
 
 " Persistent undo
     let vimDir = '$HOME/.config/nvim'
-
-    " vimDir is not on runtimepath, add it
+    " Add vimDir to runtimepath
     if stridx(&runtimepath, expand(vimDir)) == -1
         let &runtimepath.=','.vimDir
     endif
-
     " Keep undo history across sessions by storing it in a file
     if has('persistent_undo')
         let myUndoDir = expand(vimDir . '/undodir')
@@ -265,7 +262,7 @@ call plug#end()
         set undofile
     endif
 
-" Auto resize splits on terminal window resize
+" Auto resize splits when terminal window is resized
     autocmd VimResized * wincmd =
 
 "========================================
@@ -275,27 +272,27 @@ call plug#end()
 " Do not yank when 'changing'
     nnoremap c "_c
 
-" Fix Y so it operates form cursor to end of line, like the other capitals
+" Fix Y so it operates from cursor to end of line, like the other capitals
     map Y y$
 
 " Keep selection when indenting a visual block
     vmap < <gv
     vmap > >gv
 
-" Perform dot commands over visual blocks:
+" Perform dot commands over visual blocks
     vnoremap . :normal .<CR>
 
-" Disables automatic commenting on newline:
+" Disables automatic commenting on newline
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 "========================================
 " BINDINGS
 "========================================
 
-" Function for toggling the bottom statusbar:
+" Toggle the bottom statusbar
     set laststatus=2
     let s:hidden_all=0
-    function! ToggleHiddenAll()
+    function! ToggleHiddenAll() " {{{
         if s:hidden_all==0
             let s:hidden_all=1
             set showmode
@@ -309,32 +306,34 @@ call plug#end()
             set laststatus=2
             set noshowcmd
         endif
-    endfunction
+    endfunction "}}}
     nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
-" Replace all is aliased to S.
+" Replace all is aliased to S
     nnoremap S :%s//g<Left><Left>
 
-" Clean up youtube-dl files (for vidir)
+" Clean up youtube-dl filenames (for use with vidir)
     nnoremap <C-S> :%s/-\S*\./\./g
 
-" Spell-check set to <leader>o, 'o' for 'orthography':
+" Spell-check set to <leader>o, 'o' for 'orthography'
     map <leader>o :setlocal spell! spelllang=en_gb<CR>
 
-" Compile document, be it groff/LaTeX/markdown/etc.
+" Compile document, be it groff/LaTeX/markdown/etc. (External script required.)
     map <leader>c :w! \| !compiler "<c-r>%"<CR>
 
-" Open corresponding .pdf/.html or preview
+" Open corresponding .pdf/.html. (External script required.)
     map <leader>p :!opout <c-r>%<CR><CR>
 
-" Word count
+" notify-send word count. (External script required.)
     map <leader>w :!wdcount <c-r>%<CR><CR>
 
-" Check file in shellcheck:
+" Check file with shellcheck
     map <leader>s :!clear && shellcheck -x %<CR>
 
-" Open bibliography file in split
+" Open LaTeX bibliography file in split
     map <leader>bb :vsp<space>$BIB<CR>
+
+" Open groff bibliography file in split
     map <leader>br :vsp<space>$REFER<CR>
 
 " Save file as sudo on files that require root permission
@@ -343,27 +342,27 @@ call plug#end()
 " Replace ex mode with gq
     map Q gq
 
-" Shortcutting split navigation, saving a keypress:
+" Shorter split navigation, saving a keypress
     map <C-h> <C-w>h
     map <C-j> <C-w>j
     map <C-k> <C-w>k
     map <C-l> <C-w>l
 
-" Make adjusing split sizes a bit more friendly
+" Make adjusting split sizes a bit more friendly (but still unintuitive)
     noremap <silent> <C-Left> :vertical resize +3<CR>
     noremap <silent> <C-Right> :vertical resize -3<CR>
     noremap <silent> <C-Up> :resize +3<CR>
     noremap <silent> <C-Down> :resize -3<CR>
 
-" Change 2 split windows from vert to horiz or horiz to vert
-    function! LayoutToggle()
+" Change 2 split windows from vertical to horizontal or horizontal to vertical
+    function! LayoutToggle() " {{{
         let layout = winlayout()[0]
         if layout == "row"
             windo wincmd J
         elseif layout == "col"
             windo wincmd H
         endif
-    endfunction
+    endfunction " }}}
     nmap <leader>lt :call<Space>LayoutToggle()<CR>
 
 " Tabs
@@ -384,7 +383,7 @@ call plug#end()
     cnoreabbrev Q q
     cnoreabbrev Qall qall
 
-" Templates
+" Import a template
     nnoremap <leader>tl :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
     nnoremap <leader>tb :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
     nnoremap <leader>tg :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>/^\.TL<CR>ji
@@ -408,38 +407,35 @@ call plug#end()
 " MAKE VIM DO STUFF AUTOMATICALLY
 "========================================
 
-" Ensure files are read as what I want:
+" Ensure files are read as what I want
     let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
     let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
     autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown
     autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
     autocmd BufRead,BufNewFile *.tex set filetype=tex
 
-" Automatically deletes all trailing whitespace and newlines at end of file on save.
+" Automatically deletes all trailing whitespace and blank lines at end of file on save
     autocmd BufWritePre * %s/\s\+$//e
     autocmd BufWritePre * %s/\n\+\%$//e
     autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
-" Runs a script that cleans out tex build files whenever I close out of a .tex file.
+" Runs a script that cleans out tex build files whenever I close out of a .tex file. (Requires external script.)
     autocmd VimLeave *.tex !texclear %
 
-" Run xrdb whenever Xdefaults or Xresources are updated.
+" Run xrdb whenever Xdefaults or Xresources are updated
     autocmd BufRead,BufNewFile xresources,xdefaults set filetype=xdefaults
     autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
 
 " Run make after editing dwmblocks config.h
     autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
 
-" When shortcut files are updated, renew bash and ranger configs with new material:
+" When shortcut files are updated, renew bash and ranger configs with new material. (Requires external script.)
     autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
     autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
 
-" Rename window on close
-    " autocmd VimLeave * !setname
-
-" Turns off highlighting on the bits of code that are changed, so the line that is changed is highlighted but the actual text that has changed stands out on the line and is readable.
+" Turns off highlighting on changed code, so the changed line is highlighted but the changed text stands out on the line and is readable
 if &diff
     highlight! link DiffText MatchParen
 endif
