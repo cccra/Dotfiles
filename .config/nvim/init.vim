@@ -1,4 +1,5 @@
-let mapleader = " " " This is the key that precedes most of my custom shortcuts
+" This is the key that precedes most of my custom shortcuts
+let mapleader = " "
 
 " Source snippets file
 :so ~/.config/nvim/snippets.vim
@@ -194,10 +195,11 @@ Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassur
 " }}}
 Plug 'yggdroot/indentline' " Visual indicator of indent level
 Plug 'ap/vim-css-color' " Highlight colours in the colour that they represent
-call plug#end()
-
-" Vim-vinegar
+Plug 'tpope/vim-vinegar'
+" {{{
     let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
+" }}}
+call plug#end()
 
 "========================================
 " SOME BASICS
