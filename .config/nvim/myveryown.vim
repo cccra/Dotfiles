@@ -703,6 +703,10 @@ if !exists('g:indentLine_color_gui')
 endif
 
 " }}}
+" Indentguides: {{{
+hi IndentGuidesOdd  guibg=#272525 ctermbg=1
+hi IndentGuidesEven guibg=#1d1b1b ctermbg=2
+" }}}
 " GitGutter: {{{
 
 hi! link GitGutterAdd MyveryownGreenSign

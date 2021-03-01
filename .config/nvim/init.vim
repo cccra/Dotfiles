@@ -1,13 +1,15 @@
-" This is the key that precedes most of my custom shortcuts
+" This is the key that precedes most of my custom shortcuts. I have it set to <Space>.
 let mapleader = " "
 
-" Source snippets file
+" Source snippets file. I type a few letters, vim types hundreds. Mostly for LaTeX.
 :so ~/.config/nvim/snippets.vim
 
 "========================================
 " PLUGINS
 "========================================
 
+" If you're new, line 13 is a `fold`. Folds are used to hide lines for the sake of readability.
+" Type `za` on a fold to toggle it open or closed. Type `:h zf` for more.
 " Auto install Vim-plug to manage plugins {{{
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
     echo "Downloading junegunn/vim-plug to manage plugins..."
@@ -18,7 +20,42 @@ endif
 " }}}
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
-Plug 'lambdalisue/fern.vim' " Visual file tree (<leader>n)
+Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
+" {{{
+    nnoremap <leader>ff :Files<CR>
+    nnoremap <leader>fg :GFiles<CR>
+    nnoremap <leader>fb :Buffers<CR>
+    nnoremap <leader>fr :Rg<CR>
+    let g:fzf_preview_window = 'right:60%'
+
+    command! -bang -nargs=? -complete=dir Files
+        \ call fzf#vim#files(<q-args>, fzf#vim#with_preview(), <bang>0)
+    command! -bang -nargs=? -complete=dir GFiles
+        \ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
+    command! -bang -nargs=* Rg
+      \ call fzf#vim#grep(
+      \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
+      \   fzf#vim#with_preview(), <bang>0)
+" }}}
+Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
+Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
+" {{{
+    let g:vimwiki_folding='list'
+" }}}
+Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
+Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
+Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
+Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
+" {{{
+    let g:matchup_matchparen_deferred = 1
+" }}}
+Plug 'takac/vim-hardtime' " Disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
+" {{{
+    let g:hardtime_default_on = 0 " Make vim punish me for inefficient useage
+    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
+" }}}
+Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " Puts Vim in all text boxes on the interweb (need browser add-on)
+Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
 " {{{
     let g:fern#default_hidden = 1
 
@@ -40,53 +77,20 @@ Plug 'lambdalisue/fern.vim' " Visual file tree (<leader>n)
         autocmd Filetype fern call s:init_fern()
     augroup END
 " }}}
-Plug 'junegunn/fzf.vim' " fuzzy find files (<leader>ff)
-" {{{
-    nnoremap <leader>ff :Files<CR>
-    nnoremap <leader>fg :GFiles<CR>
-    nnoremap <leader>fb :Buffers<CR>
-    nnoremap <leader>fr :Rg<CR>
-    let g:fzf_preview_window = 'right:60%'
-
-    command! -bang -nargs=? -complete=dir Files
-        \ call fzf#vim#files(<q-args>, fzf#vim#with_preview(), <bang>0)
-    command! -bang -nargs=? -complete=dir GFiles
-        \ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
-    command! -bang -nargs=* Rg
-      \ call fzf#vim#grep(
-      \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
-      \   fzf#vim#with_preview(), <bang>0)
-" }}}
-Plug 'jreybert/vimagit' " manage git within Vim
-Plug 'vimwiki/vimwiki' " Vim for note taking and outlining (similar to Org mode in Emacs)
-" {{{
-    let g:vimwiki_folding='list'
-" }}}
-Plug 'tpope/vim-commentary' " Language-aware automatic commenting (gcc)
-Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
-Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
-Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
-" {{{
-    let g:matchup_matchparen_deferred = 1
-" }}}
-Plug 'takac/vim-hardtime' " disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
-" {{{
-    let g:hardtime_default_on = 0 " make vim punish me for inefficient useage
-    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
-" }}}
-Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " In combination with a browser add-on, this turns text boxes on web pages into Vim instances
+Plug 'dhruvasagar/vim-vinegar' " Make netrw (built in [bad] file viewer) a little better. You really don't need a file viewer anyway.
 
 " Languages
 Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
 " {{{
     let g:ale_enabled = 1
+     " Run `pip install flake8 pylint yapf`
     let g:ale_linters = {
         \   'python' : ['flake8', 'pylint'],
         \   'latex' : ['chktex']
         \}
 
     let g:ale_fixers = {
-        \   'python': ['prettier', 'yapf'],
+        \   'python': ['yapf'],
         \   'sh': ['shfmt']
         \}
 
@@ -98,7 +102,7 @@ Plug 'lervag/vimtex' " Lots of useful LaTeX things
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
     set concealcursor=
-    set conceallevel=0
+    set conceallevel=2
     let g:vimtex_syntax_conceal={
         \ 'accents': 1,
         \ 'fancy': 0,
@@ -193,11 +197,15 @@ Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassur
     let g:highlightedyank_highlight_duration = 300
 	let g:highlightedyank_max_lines = 1000
 " }}}
-Plug 'yggdroot/indentline' " Visual indicator of indent level
-Plug 'ap/vim-css-color' " Highlight colours in the colour that they represent
-Plug 'dhruvasagar/vim-vinegar' " Make netrw a little better
+Plug 'ap/vim-css-color' " Highlight colour codes in the colour that they represent
 " {{{
     let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
+" }}}
+Plug 'nathanaelkane/vim-indent-guides' " Visual indentation guide (<leader>ig)
+" {{{
+let g:indent_guides_enable_on_vim_startup = 1
+let g:indent_guides_start_level = 2
+let g:indent_guides_auto_colors = 0
 " }}}
 call plug#end()
 
@@ -230,14 +238,14 @@ call plug#end()
     set noshowmode
     set noshowcmd
     set noruler
-    set inccommand=nosplit " See the effect of the commands you type in real time
+    set inccommand=nosplit
     set wildmode=longest,list,full
     set wildmenu
     set cursorline
 
 " Searching
     " set ignorecase
-    set smartcase
+    " set smartcase
     set incsearch
     " set nohlsearch
     nnoremap <Esc> :noh<CR><Esc>
@@ -251,7 +259,7 @@ call plug#end()
     let g:myveryown_italic = '1'
     colorscheme myveryown
 
-" Persistent undo
+" Persistent undo between vim sessions
     let vimDir = '$HOME/.config/nvim'
     " Add vimDir to runtimepath
     if stridx(&runtimepath, expand(vimDir)) == -1
@@ -293,6 +301,7 @@ call plug#end()
 "========================================
 
 " Toggle the bottom statusbar
+    nnoremap <leader>h :call ToggleHiddenAll()<CR>
     set laststatus=2
     let s:hidden_all=0
     function! ToggleHiddenAll() " {{{
@@ -310,7 +319,6 @@ call plug#end()
             set noshowcmd
         endif
     endfunction "}}}
-    nnoremap <leader>h :call ToggleHiddenAll()<CR>
 
 " Replace all is aliased to S
     nnoremap S :%s//g<Left><Left>
@@ -327,7 +335,7 @@ call plug#end()
 " Open corresponding .pdf/.html. (External script required.)
     map <leader>p :!opout <c-r>%<CR><CR>
 
-" notify-send word count. (External script required.)
+" Notify-send word count. (External script required.)
     map <leader>w :!wdcount <c-r>%<CR><CR>
 
 " Check file with shellcheck
@@ -392,18 +400,15 @@ call plug#end()
     nnoremap <leader>tg :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>/^\.TL<CR>ji
     nnoremap <leader>th :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
 
-" inoremap <C-f> <Esc>: silent exec '.!inkscape-figures create "'.getline('.').'" "'.b:vimtex.root.'/figures/"'<CR><CR>:w<CR>
-" nnoremap <C-f> : silent exec '!inkscape-figures edit "'.b:vimtex.root.'/figures/" > /dev/null 2>&1 &'<CR><CR>:redraw!<CR>
+" Automatically add closing parentheses. I find this annoying, but you might like it
+    " inoremap ( ()<Left>
+    " inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
+    " inoremap [ []<Left>
+    " inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
+    " inoremap { {}<Left>
+    " inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
 
-" " Match parenthesis
-"     inoremap ( ()<Left>
-"     inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
-"     inoremap [ []<Left>
-"     inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
-"     inoremap { {}<Left>
-"     inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
-
-" Reload config
+" Reload Vim config
     nnoremap <leader>r :so $MYVIMRC<CR>
 
 "========================================
