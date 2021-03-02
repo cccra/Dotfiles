@@ -256,7 +256,8 @@ call plug#end()
     set bg=dark
     set termguicolors
     set t_Co=256
-    let g:myveryown_italic = '1'
+    let g:myveryown_italic = 1
+    let g:myveryown_clearbg = 1
     colorscheme myveryown
 
 " Persistent undo between vim sessions

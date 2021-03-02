@@ -1,11 +1,3 @@
-" -----------------------------------------------------------------------------
-" File: myveryown.vim
-" Description: Retro groove color scheme for Vim
-" Author: morhetz <morhetz@gmail.com>
-" Source: https://github.com/morhetz/myveryown
-" Last Modified: 12 Aug 2017
-" -----------------------------------------------------------------------------
-
 " Supporting code -------------------------------------------------------------
 " Initialisation: {{{
 
@@ -86,7 +78,7 @@ let s:is_dark=(&background == 'dark')
 let s:gb = {}
 
 " fill it with absolute colors
-let s:gb.dark0_hard  = ['#1d2021', 234]     " 29-32-33
+let s:gb.dark0_hard  = ['#131111', 234]     " 29-32-33
 " let s:gb.dark0       = ['#282828', 235]     " 40-40-40
 let s:gb.dark0       = ['#191717', 235]     " 40-40-40
 let s:gb.dark0_soft  = ['#222020', 236]     " 50-48-47
@@ -176,6 +168,7 @@ if s:is_dark
     let s:bg0  = s:gb.dark0_hard
   endif
 
+  let s:bgbg = s:gb.dark0_hard
   let s:bg1  = s:gb.dark1
   let s:bg2  = s:gb.dark2
   let s:bg3  = s:gb.dark3
@@ -273,7 +266,7 @@ let s:gb.orange = s:orange
 " Setup Terminal Colors For Neovim: {{{
 
 if has('nvim')
-  let g:terminal_color_0 = s:bg0[0]
+  let g:terminal_color_0 = s:bgbg[0]
   let g:terminal_color_8 = s:gray[0]
 
   let g:terminal_color_1 = s:gb.neutral_red[0]
@@ -462,11 +455,11 @@ call s:HL('MyveryownAquaSign', s:aqua, s:sign_column, s:invert_signs)
 " General UI: {{{
 
 " Normal text
-call s:HL('Normal', s:fg1, s:bg0)
+call s:HL('Normal', s:fg1, s:bgbg)
 
 " Correct background (see issue #7):
 " --- Problem with changing between dark and light on 256 color terminal
-" --- https://github.com/morhetz/myveryown/issues/7
+" --- https://github.com/morhetz/gruvbox/issues/7
 if s:is_dark
   set background=dark
 else
@@ -1248,5 +1241,8 @@ endfunction
 " }}}
 
 " vim: set sw=2 ts=2 sts=2 et tw=80 ft=vim fdm=marker:
-highlight Normal ctermbg=NONE
-highlight Normal guibg=NONE
+
+if g:myveryown_clearbg == 1
+    highlight Normal ctermbg=NONE
+    highlight Normal guibg=NONE
+endif
