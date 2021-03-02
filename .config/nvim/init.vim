@@ -242,6 +242,8 @@ call plug#end()
     set wildmode=longest,list,full
     set wildmenu
     set cursorline
+    set splitbelow
+    set splitright
 
 " Searching
     " set ignorecase

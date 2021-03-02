@@ -1242,7 +1242,10 @@ endfunction
 
 " vim: set sw=2 ts=2 sts=2 et tw=80 ft=vim fdm=marker:
 
-if g:myveryown_clearbg == 1
-    highlight Normal ctermbg=NONE
-    highlight Normal guibg=NONE
+
+if exists('g:myveryown_clearbg')
+    if g:myveryown_clearbg == 1
+        highlight Normal ctermbg=NONE
+        highlight Normal guibg=NONE
+    endif
 endif
