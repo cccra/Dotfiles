@@ -153,9 +153,9 @@
 	autocmd Filetype html inoremap ;6 <h6></h6><++><Esc>F/hi
 
 " Markdown
-	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_cf>
-	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_cf>
-	autocmd Filetype markdown inoremap ;i ![](<++>)<Space><++><Esc>F]i
+	" autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_cf>
+	" autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_cf>
+	" autocmd Filetype markdown inoremap ;i ![](<++>)<Space><++><Esc>F]i
 
 " Groff
 	autocmd Filetype groff nnoremap <Space><Space> /<++><CR>"_cf>
