@@ -115,6 +115,8 @@ cmd trash ${{
     done
 }}
 
+cmd terminal ${{ setsid samedir & }}
+
 # Binding
 map <c-p> convertpdf
 map <c-l> convertlatex
@@ -132,6 +134,7 @@ map X !$f
 map o &mimeopen $f
 map O $mimeopen --ask $f
 map e $ext $fx
+map T terminal
 
 # Trash Mappings
 map D trash
