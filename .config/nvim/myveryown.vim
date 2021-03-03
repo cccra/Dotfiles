@@ -79,7 +79,7 @@ let s:gb = {}
 
 " fill it with absolute colors
 let s:gb.dark0_hard  = ['#131111', 234]     " 29-32-33
-" let s:gb.dark0       = ['#282828', 235]     " 40-40-40
+" let s:gb.dark0       = ['#282626', 235]     " 40-40-40
 let s:gb.dark0       = ['#191717', 235]     " 40-40-40
 let s:gb.dark0_soft  = ['#222020', 236]     " 50-48-47
 let s:gb.dark1       = ['#292727', 237]     " 60-56-54
@@ -449,6 +449,7 @@ call s:HL('MyveryownBlueSign', s:blue, s:sign_column, s:invert_signs)
 call s:HL('MyveryownPurpleSign', s:purple, s:sign_column, s:invert_signs)
 call s:HL('MyveryownAquaSign', s:aqua, s:sign_column, s:invert_signs)
 
+call s:HL('MyveryownAquaUL', s:aqua, s:none, s:underline)
 " }}}
 
 " Vanilla colorscheme ---------------------------------------------------------

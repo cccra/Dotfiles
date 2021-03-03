@@ -40,15 +40,16 @@ Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
 Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
 Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
 " {{{
-    let g:vimwiki_folding='list'
+    let g:vimwiki_folding='syntax'
     autocmd BufRead,BufNewFile *.md set concealcursor=n
-    hi! link VimwikiHeader1 MyveryownGreenBold
-    hi! link VimwikiHeader2 MyveryownYellowBold
+    hi! link VimwikiHeader1 MyveryownYellowBold
+    hi! link VimwikiHeader2 MyveryownGreenBold
     hi! link VimwikiHeader3 MyveryownRedBold
     hi! link VimwikiHeader4 MyveryownAquaBold
     hi! link VimwikiHeader5 MyveryownPurpleBold
     hi! link VimwikiHeader6 MyveryownOrangeBold
     hi! link VimwikiHeaderChar MyveryownBg2
+    hi! link VimwikiLink MyveryownAquaUL
 " }}}
 Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
 Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
@@ -147,7 +148,7 @@ Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
 Plug 'itchyny/lightline.vim' " The status bar at the bottom (<leader>h)
 " {{{
     let g:lightline = {
-        \    'colorscheme': 'wombat',
+        \    'colorscheme': 'mylightline',
         \    'active': {
             \    'left': [ [ 'mode', 'paste' ],
             \        [ 'relativepath', 'readonly' ] ],
