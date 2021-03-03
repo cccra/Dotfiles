@@ -159,16 +159,12 @@ map gD cd ~/dl
 map gtr cd ~/dl/torrent
 
 map gd cd ~/dox
-map guap cd ~/dox/111/app
-map guid cd ~/dox/111/id
-map gumml cd ~/dox/111/mml
-map gump cd ~/dox/111/mp
-map gupr cd ~/dox/111/prob
-map gupyth cd ~/dox/111/pyth
-map gusvc cd ~/dox/111/svc
+map guu cd ~/dox/111
 map gufw cd ~/dox/111/fw
 map gufp cd ~/dox/111/fpm
 map gukr cd ~/dox/111/kr
+map gupm cd ~/dox/111/pm
+map gut1 cd ~/dox/111/term1
 
 map gmu cd ~/mus
 
