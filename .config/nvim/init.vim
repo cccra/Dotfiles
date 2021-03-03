@@ -41,6 +41,14 @@ Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
 Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
 " {{{
     let g:vimwiki_folding='list'
+    autocmd BufRead,BufNewFile *.md set concealcursor=n
+    hi! link VimwikiHeader1 MyveryownGreenBold
+    hi! link VimwikiHeader2 MyveryownYellowBold
+    hi! link VimwikiHeader3 MyveryownRedBold
+    hi! link VimwikiHeader4 MyveryownAquaBold
+    hi! link VimwikiHeader5 MyveryownPurpleBold
+    hi! link VimwikiHeader6 MyveryownOrangeBold
+    hi! link VimwikiHeaderChar MyveryownBg2
 " }}}
 Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
 Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
@@ -204,7 +212,7 @@ Plug 'ap/vim-css-color' " Highlight colour codes in the colour that they represe
 Plug 'nathanaelkane/vim-indent-guides' " Visual indentation guide (<leader>ig)
 " {{{
 let g:indent_guides_enable_on_vim_startup = 1
-let g:indent_guides_start_level = 2
+" let g:indent_guides_start_level = 2
 let g:indent_guides_auto_colors = 0
 " }}}
 call plug#end()
