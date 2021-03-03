@@ -12,11 +12,10 @@ query="$(sed 's/ /+/g' <<<$query)"
 echo $query
 
 notify-send "⬇️ Downloading wallpapers 🖼️"
-for i in $(seq 1 5);
-do
-  curl -s https://wallhaven.cc/api/v1/search\?atleast\=1920x1080\&sorting\=$sorting\&q\=$query\&page\=$i > tmp.txt
-  page=$(cat tmp.txt | jq '.' | grep -Eoh "https:\/\/w\.wallhaven.cc\/full\/.*(jpg|png)\b")
-  wget -nc -P $walldir $page
+for i in $(seq 1 5); do
+    curl -s https://wallhaven.cc/api/v1/search\?atleast\=1920x1080\&sorting\=$sorting\&q\=$query\&page\=$i >tmp.txt
+    page=$(cat tmp.txt | jq '.' | grep -Eoh "https:\/\/w\.wallhaven.cc\/full\/.*(jpg|png)\b")
+    wget -nc -P $walldir $page
 done
 rm tmp.txt
 notify-send "😊 Download finish ✅"
