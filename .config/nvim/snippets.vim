@@ -1,6 +1,6 @@
 " FUNCTIONS
 
-    function! ConstNewlines()
+    function! ConstNewlines() "{{{
         let cur = line('.')
         let prev = prevnonblank('.')
         let ind = indent(prev)
@@ -19,9 +19,9 @@
                 exe "norm" . ind . "a\<Space>"
             endif
         endif
-    endfunction
+    endfunction "}}}
 
-    function! ListItem()
+    function! ListItem() "{{{
         let ind = indent(prevnonblank('.'))
         let cur = line('.')
         if getline(cur) =~# "\\item\<Space>.*$"
@@ -31,13 +31,50 @@
             exe "norm a\\item\<Space>"
         elseif getline('.') =~ "^$"
             if ind>0
-                exe "norm" ind . "i\<Space>"
+                exe "norm" . ind . "i\<Space>"
             endif
             exe "norm a\\item\<Space>"
         else
             exe "norm o\\item\<Space>"
         endif
-    endfunction
+    endfunction "}}}
+
+    function! AutoTikz() "{{{
+        let save_pos = getpos(".")
+        let nxtblank = search('^$')
+        call setpos('.', save_pos)
+        call inputsave()
+        let id = input('Identifier: ')
+        let note = input('Annotation: ')
+        let position = input('Below or Side? ')
+        if position =~# 'B\|b.*'
+            let horiz = input('HORIZONTAL Displacement: ')
+            let vert = string(-0.7)
+            let out = string(90)
+            let in = string(270)
+            let yshift = string(-0.8)
+            let xshift = string(-1)
+        else
+            let horiz = string(13)
+            let vert = input('VERTICAL Displacement: ')
+            let out = string(180)
+            let in = string(0)
+            let yshift = string(0.5)
+            let xshift = string(0)
+        endif
+        call inputrestore()
+        exe "norm a \\tikzmark{".id."}"
+        if getline(nxtblank+1) !~# '.*\\begin{tikzpicture}.*'
+            exe append(nxtblank, '\begin{tikzpicture}[remember picture, overlay]')
+            exe append(nxtblank+1, '\end{tikzpicture}')
+            exe append(nxtblank+2, '')
+        endif
+        let endtikz = search('\\end{tikzpicture}')
+        exe append(endtikz-1, '    \node ('.id.'ex) at ('.horiz.'cm,'.vert.'cm) {'.note.'};')
+        exe append(endtikz, '    \draw ('.id.'ex) to[out='.out.',in='.in.'] ([yshift='.yshift.'ex,xshift='.xshift.'ex] {pic cs:'.id.'});')
+        exe "norm `^"
+    endfunction "}}}
+
 
 " LaTeX
 	autocmd Filetype tex nnoremap ;; ;
@@ -76,8 +113,7 @@
 	autocmd Filetype tex inoremap ;5 <c-o>:call<Space>ConstNewlines()<CR>\subsubsubsubsection{}<CR><++><ESC>k$i
 	autocmd Filetype tex inoremap ;6 <c-o>:call<Space>ConstNewlines()<CR>\subsubsubsubsubsection{}<CR><++><ESC>k$i
 	autocmd Filetype tex inoremap ;tbl <c-o>:call<Space>ConstNewlines()<CR>\begin{tabular}{}<CR>\end{tabular}<CR><++><Esc>kO<Tab>
-	autocmd Filetype tex inoremap ;tp <Esc>/<++><CR>C<Esc>:call<Space>ConstNewlines()<CR>i\begin{tikzpicture}[remember<Space>picture,<Space>overlay]<CR>\end{tikzpicture}<CR><++><Esc><c-o>a
-	autocmd Filetype tex inoremap ;tm \tikzmark{%DELRN%}<++><Esc>/\\end{tikzpicture}<CR>O<Tab>\node<Space>(%DELRN%ex)<Space>at<Space>(<++>,-1cm)<Space>{<++>};<CR>\draw<Space>(%DELRN%ex)<Space>to[out=90,in=270]<Space>([yshift=-1.5ex,xshift=0ex]<Space>{pic<Space>cs:%DELRN%});<Esc>k0:MultipleCursorsFind<Space>%DELRN%<CR>c
+	autocmd Filetype tex inoremap ;tm <Esc>:call AutoTikz()<CR>a
 	autocmd Filetype tex inoremap ;mc <c-o>:call<Space>ConstNewlines()<CR>\begin{multicols}{2}<CR><CR><CR>\{columnsplit}<CR><CR><++><CR><CR>\end{multicols}6ko
 
     " Maths
