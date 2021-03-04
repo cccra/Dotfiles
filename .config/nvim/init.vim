@@ -354,6 +354,9 @@ call plug#end()
 " Save file as sudo on files that require root permission
     cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
 
+" Run the current line as an EX command
+    nnoremap <leader>e :exe getline('.')<CR>
+
 " Replace ex mode with gq
     map Q gq
 
