@@ -161,14 +161,8 @@ let s:none = ['NONE', 'NONE']
 
 " determine relative colors
 if s:is_dark
-  let s:bg0  = s:gb.dark0
-  if g:gruvpops_contrast_dark == 'soft'
-    let s:bg0  = s:gb.dark0_soft
-  elseif g:gruvpops_contrast_dark == 'hard'
-    let s:bg0  = s:gb.dark0_hard
-  endif
-
-  let s:bgbg = s:gb.dark0_hard
+  let s:bg0  = s:gb.dark0_hard
+  let s:bg01 = s:gb.dark0
   let s:bg1  = s:gb.dark1
   let s:bg2  = s:gb.dark2
   let s:bg3  = s:gb.dark3
@@ -199,6 +193,7 @@ else
     let s:bg0  = s:gb.light0_hard
   endif
 
+  let s:bg01  = s:gb.light1
   let s:bg1  = s:gb.light1
   let s:bg2  = s:gb.light2
   let s:bg3  = s:gb.light3
@@ -266,7 +261,7 @@ let s:gb.orange = s:orange
 " Setup Terminal Colors For Neovim: {{{
 
 if has('nvim')
-  let g:terminal_color_0 = s:bgbg[0]
+  let g:terminal_color_0 = s:bg0[0]
   let g:terminal_color_8 = s:gray[0]
 
   let g:terminal_color_1 = s:gb.neutral_red[0]
@@ -456,7 +451,7 @@ call s:HL('GruvpopsAquaUL', s:aqua, s:none, s:underline)
 " General UI: {{{
 
 " Normal text
-call s:HL('Normal', s:fg1, s:bgbg)
+call s:HL('Normal', s:fg1, s:bg0)
 
 " Correct background (see issue #7):
 " --- Problem with changing between dark and light on 256 color terminal
@@ -469,7 +464,7 @@ endif
 
 if version >= 700
   " Screen line that the cursor is
-  call s:HL('CursorLine',   s:none, s:bg0)
+  call s:HL('CursorLine',   s:none, s:bg01)
   " Screen column that the cursor is
   hi! link CursorColumn CursorLine
 
