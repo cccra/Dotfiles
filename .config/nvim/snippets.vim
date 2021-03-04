@@ -47,7 +47,7 @@
         let id = input('Identifier: ')
         let note = input('Annotation: ')
         let position = input('Below or Side? ')
-        if position =~# 'B\|b.*'
+        if position =~? 'b.*'
             let horiz = input('HORIZONTAL Displacement: ')
             let vert = string(-0.7)
             let out = string(90)
