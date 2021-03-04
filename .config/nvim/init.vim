@@ -113,7 +113,7 @@ Plug 'lervag/vimtex' " Lots of useful LaTeX things
         \ 'math_fracs': 0,
         \ 'math_super_sub': 1,
         \ 'math_symbols': 0,
-        \ 'styles': 0,
+        \ 'styles': 1,
         \}
     let g:vimtex_fold_enabled = 0
     let g:vimtex_fold_types = {
