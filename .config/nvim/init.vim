@@ -42,14 +42,6 @@ Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<le
 " {{{
     let g:vimwiki_folding='syntax'
     autocmd BufRead,BufNewFile *.md set concealcursor=n
-    hi! link VimwikiHeader1 MyveryownYellowBold
-    hi! link VimwikiHeader2 MyveryownGreenBold
-    hi! link VimwikiHeader3 MyveryownRedBold
-    hi! link VimwikiHeader4 MyveryownAquaBold
-    hi! link VimwikiHeader5 MyveryownPurpleBold
-    hi! link VimwikiHeader6 MyveryownOrangeBold
-    hi! link VimwikiHeaderChar MyveryownBg2
-    hi! link VimwikiLink MyveryownAquaUL
 " }}}
 Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
 Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc

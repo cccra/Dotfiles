@@ -1,3 +1,5 @@
+" This is my lightline (status bar) theme, made to match my custom theme, 'gruvpops'.
+" After installing lightline, place this file in .config/nvim/plugged/lightline.vim/autoload/lightline/colorscheme/
 let s:bw1 = [ '#262424', 235 ]
 let s:bw2 = [ '#323030', 238 ]
 let s:bw3 = [ '#494747', 240 ]
@@ -21,4 +23,4 @@ let s:p.inactive.right =  [ [ s:bw5, s:bw1 ], [ s:bw5, s:bw1 ] ]
 let s:p.normal.error =    [ [ s:bw1, s:red ] ]
 let s:p.normal.warning =  [ [ s:bw1, s:yel ] ]
 
-let g:lightline#colorscheme#mylightline#palette =  lightline#colorscheme#flatten(s:p)
+let g:lightline#colorscheme#gruvpops#palette =  lightline#colorscheme#flatten(s:p)

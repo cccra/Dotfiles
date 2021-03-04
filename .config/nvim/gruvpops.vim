@@ -735,6 +735,18 @@ call s:HL('multiple_cursors_cursor', s:none, s:none, s:inverse)
 call s:HL('multiple_cursors_visual', s:none, s:bg2)
 
 " }}}
+" Vimwiki: {{{
+
+hi! link VimwikiHeader1 GruvpopsYellowBold
+hi! link VimwikiHeader2 GruvpopsGreenBold
+hi! link VimwikiHeader3 GruvpopsRedBold
+hi! link VimwikiHeader4 GruvpopsAquaBold
+hi! link VimwikiHeader5 GruvpopsPurpleBold
+hi! link VimwikiHeader6 GruvpopsOrangeBold
+hi! link VimwikiHeaderChar GruvpopsBg2
+hi! link VimwikiLink GruvpopsAquaUL
+
+" }}}
 
 " Filetype specific -----------------------------------------------------------
 " Diff: {{{
