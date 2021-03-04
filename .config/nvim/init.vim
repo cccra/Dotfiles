@@ -148,7 +148,7 @@ Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
 Plug 'itchyny/lightline.vim' " The status bar at the bottom (<leader>h)
 " {{{
     let g:lightline = {
-        \    'colorscheme': 'mylightline',
+        \    'colorscheme': 'gruvpops',
         \    'active': {
             \    'left': [ [ 'mode', 'paste' ],
             \        [ 'relativepath', 'readonly' ] ],
@@ -267,9 +267,9 @@ call plug#end()
     set bg=dark
     set termguicolors
     set t_Co=256
-    let g:myveryown_italic = 1
-    let g:myveryown_clearbg = 1
-    colorscheme myveryown
+    let g:gruvpops_italic = 1
+    let g:gruvpops_clearbg = 1
+    colorscheme gruvpops
 
 " Persistent undo between vim sessions
     let vimDir = '$HOME/.config/nvim'
