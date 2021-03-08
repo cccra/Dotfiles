@@ -1,6 +1,6 @@
 " FUNCTIONS
 
-    function! ConstNewlines() "{{{
+    function! ConstNewlines() "{{{ Inteligent line breaks for new environments
         let cur = line('.')
         let prev = prevnonblank('.')
         let ind = indent(prev)
@@ -21,7 +21,7 @@
         endif
     endfunction "}}}
 
-    function! ListItem() "{{{
+    function! ListItem() "{{{ Add list item with correct indentation and where I probably want it based on surrounding lines
         let ind = indent(prevnonblank('.'))
         let cur = line('.')
         if getline(cur) =~# "\\item\<Space>.*$"
@@ -39,15 +39,15 @@
         endif
     endfunction "}}}
 
-    function! AutoTikz() "{{{
+    function! AutoTikz() "{{{ Automate adding Tikzmarks in LaTeX
         let save_pos = getpos(".")
         let nxtblank = search('^$')
         call setpos('.', save_pos)
         call inputsave()
         let id = input('Identifier: ')
         let note = input('Annotation: ')
-        let position = input('Below or Side? ')
-        if position =~? 'b.*'
+        let position = getchar('Below [b] or Beside [s]? ')
+        if position == 'b'
             let horiz = input('HORIZONTAL Displacement: ')
             let vert = string(-0.7)
             let out = string(90)
@@ -55,11 +55,11 @@
             let yshift = string(-0.8)
             let xshift = string(-1)
         else
-            let horiz = string(13)
+            let horiz = string(14)
             let vert = input('VERTICAL Displacement: ')
             let out = string(180)
             let in = string(0)
-            let yshift = string(0.5)
+            let yshift = string(1)
             let xshift = string(0)
         endif
         call inputrestore()
@@ -69,11 +69,17 @@
             exe append(nxtblank+1, '\end{tikzpicture}')
             exe append(nxtblank+2, '')
         endif
-        let endtikz = search('\\end{tikzpicture}')
+        let endtikz = search('\\end{tikzpicture}', 'n')
         exe append(endtikz-1, '    \node ('.id.'ex) at ('.horiz.'cm,'.vert.'cm) {'.note.'};')
         exe append(endtikz, '    \draw ('.id.'ex) to[out='.out.',in='.in.'] ([yshift='.yshift.'ex,xshift='.xshift.'ex] {pic cs:'.id.'});')
         exe "norm `^"
     endfunction "}}}
+
+    function! SurrEnv() "{{{ Returns the surrounding LaTeX environment
+        let BeginLine = getline(search('^\\begin{', 'bnW'))
+        let Env = matchstr(BeginLine, '{\zs.*\ze}')
+        return Env
+    endfunction " }}}
 
 
 " LaTeX
@@ -169,6 +175,7 @@
 	autocmd Filetype tex inoremap ;te ${\exists}$
 
 " HTML
+
 	autocmd Filetype html nnoremap <Space><Space> /<++><CR>"_cf>
 	autocmd Filetype html inoremap <Space><Space> <Esc>/<++><CR>"_cf>
 	autocmd Filetype html inoremap ;d <div><CR></div><CR><++><Esc>kO<Tab>
