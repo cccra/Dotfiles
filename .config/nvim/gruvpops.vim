@@ -106,7 +106,7 @@ let s:gb.bright_yellow  = ['#ffb64d', 214]     " 250-189-47
 let s:gb.bright_blue    = ['#6b97b6', 109]     " 131-165-152
 let s:gb.bright_purple  = ['#bd7ed8', 175]     " 211-134-155
 let s:gb.bright_aqua    = ['#67c9bc', 108]     " 142-192-124
-let s:gb.bright_orange  = ['#fe8019', 208]     " 254-128-25
+let s:gb.bright_orange  = ['#ff8c1f', 208]     " 254-128-25
 
 let s:gb.neutral_red    = ['#cc241d', 124]     " 204-36-29
 let s:gb.neutral_green  = ['#aee486', 106]     " 152-151-26
@@ -124,6 +124,12 @@ let s:gb.faded_purple   = ['#ce99de', 96]      " 143-63-113
 let s:gb.faded_aqua     = ['#427b58', 66]      " 66-123-88
 let s:gb.faded_orange   = ['#af3a03', 130]     " 175-58-3
 
+let s:gb.header_1  = ['#ffb64d', 167]     " 251-73-52
+let s:gb.header_2  = ['#f38b35', 142]     " 184-187-38
+let s:gb.header_3  = ['#ee5634', 214]     " 250-189-47
+let s:gb.header_4  = ['#e24b81', 109]     " 131-165-152
+let s:gb.header_5  = ['#e25ad1', 175]     " 211-134-155
+let s:gb.header_6  = ['#bd7ed8', 108]     " 142-192-124
 " }}}
 " Setup Emphasis: {{{
 
@@ -185,6 +191,14 @@ if s:is_dark
   let s:purple = s:gb.bright_purple
   let s:aqua   = s:gb.bright_aqua
   let s:orange = s:gb.bright_orange
+
+
+  let s:mdh1 = s:gb.header_1
+  let s:mdh2 = s:gb.header_2
+  let s:mdh3 = s:gb.header_3
+  let s:mdh4 = s:gb.header_4
+  let s:mdh5 = s:gb.header_5
+  let s:mdh6 = s:gb.header_6
 else
   let s:bg0  = s:gb.light0
   if g:gruvpops_contrast_light == 'soft'
@@ -445,6 +459,13 @@ call s:HL('GruvpopsPurpleSign', s:purple, s:sign_column, s:invert_signs)
 call s:HL('GruvpopsAquaSign', s:aqua, s:sign_column, s:invert_signs)
 
 call s:HL('GruvpopsAquaUL', s:aqua, s:none, s:underline)
+
+call s:HL('GruvpopsHeader1', s:mdh1, s:none, s:bold)
+call s:HL('GruvpopsHeader2', s:mdh2, s:none, s:bold)
+call s:HL('GruvpopsHeader3', s:mdh3, s:none, s:bold)
+call s:HL('GruvpopsHeader4', s:mdh4, s:none, s:bold)
+call s:HL('GruvpopsHeader5', s:mdh5, s:none, s:bold)
+call s:HL('GruvpopsHeader6', s:mdh6, s:none, s:bold)
 " }}}
 
 " Vanilla colorscheme ---------------------------------------------------------
@@ -737,14 +758,15 @@ call s:HL('multiple_cursors_visual', s:none, s:bg2)
 " }}}
 " Vimwiki: {{{
 
-hi! link VimwikiHeader1 GruvpopsYellowBold
-hi! link VimwikiHeader2 GruvpopsGreenBold
-hi! link VimwikiHeader3 GruvpopsRedBold
-hi! link VimwikiHeader4 GruvpopsAquaBold
-hi! link VimwikiHeader5 GruvpopsPurpleBold
-hi! link VimwikiHeader6 GruvpopsOrangeBold
+hi! link VimwikiHeader1 GruvpopsHeader1
+hi! link VimwikiHeader2 GruvpopsHeader2
+hi! link VimwikiHeader3 GruvpopsHeader3
+hi! link VimwikiHeader4 GruvpopsHeader4
+hi! link VimwikiHeader5 GruvpopsHeader5
+hi! link VimwikiHeader6 GruvpopsHeader6
 hi! link VimwikiHeaderChar GruvpopsBg2
 hi! link VimwikiLink GruvpopsAquaUL
+hi! link VimwikiCode GruvpopsGreen
 
 " }}}
 
