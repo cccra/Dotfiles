@@ -1,7 +1,7 @@
 " This is the key that precedes most of my custom shortcuts. I have it set to <Space>.
 let mapleader = " "
 
-" Source snippets file. I type a few letters, vim types hundreds. Mostly for LaTeX.
+" Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 :so ~/.config/nvim/snippets.vim
 
 "========================================
@@ -140,35 +140,35 @@ Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
 Plug 'itchyny/lightline.vim' " The status bar at the bottom (<leader>h)
 " {{{
     let g:lightline = {
-        \    'colorscheme': 'gruvpops',
-        \    'active': {
-            \    'left': [ [ 'mode', 'paste' ],
-            \        [ 'relativepath', 'readonly' ] ],
-            \    'right': [ [ 'lineinfo' ],
-            \        [ 'percent' ],
-            \        [ 'fileformat', 'fileencoding', 'filetype' ] ]
-        \    },
-        \    'component_function': {
-            \    'relativepath': 'LightlineRelativepath',
-            \    'readonly': 'LightlineReadonly',
-            \    'fileformat': 'LightlineFileformat',
-            \    'filetype': 'LightlineFiletype',
-            \    'fileencoding': 'LightlineFileencoding',
-        \    },
-        \    'mode_map': {
-            \    'n' : 'N',
-            \    'i' : 'I',
-            \    'R' : 'R',
-            \    'v' : 'V',
-            \    'V' : 'VL',
-            \    "\<C-v>": 'VB',
-            \    'c' : 'C',
-            \    's' : 'S',
-            \    'S' : 'SL',
-            \    "\<C-s>": 'SB',
-            \    't': 'T',
-        \    },
-        \    }
+        \   'colorscheme': 'gruvpops',
+        \   'active': {
+            \   'left': [ [ 'mode', 'paste' ],
+            \       [ 'relativepath', 'readonly' ] ],
+            \   'right': [ [ 'lineinfo' ],
+            \       [ 'percent' ],
+            \       [ 'fileformat', 'fileencoding', 'filetype' ] ]
+        \   },
+        \   'component_function': {
+            \   'readonly': 'LightlineReadonly',
+            \   'fileformat': 'LightlineFileformat',
+            \   'filetype': 'LightlineFiletype',
+            \   'fileencoding': 'LightlineFileencoding',
+        \   },
+        \   'component': { 'relativepath': '%<%{LightlineRelativepath()}', },
+        \   'mode_map': {
+            \   'n' : 'N',
+            \   'i' : 'I',
+            \   'R' : 'R',
+            \   'v' : 'V',
+            \   'V' : 'VL',
+            \   "\<C-v>": 'VB',
+            \   'c' : 'C',
+            \   's' : 'S',
+            \   'S' : 'SL',
+            \   "\<C-s>": 'SB',
+            \   't': 'T',
+        \   },
+        \   }
 
     function! LightlineRelativepath()
     let relativepath = expand('%:f') !=# '' ? expand('%:f') : '[No Name]'
@@ -237,7 +237,6 @@ call plug#end()
     " set scrolloff=4
     set linebreak
     set noshowmode
-    set noshowcmd
     set noruler
     set inccommand=nosplit
     set wildmode=longest,list,full
@@ -245,6 +244,7 @@ call plug#end()
     set cursorline
     set splitbelow
     set splitright
+    set history=100
 
 " Searching
     " set ignorecase
@@ -314,13 +314,11 @@ call plug#end()
             set showmode
             set ruler
             set laststatus=0
-            set noshowcmd
         else
             let s:hidden_all=0
             set noshowmode
             set noruler
             set laststatus=2
-            set noshowcmd
         endif
     endfunction "}}}
 
@@ -357,6 +355,7 @@ call plug#end()
 " Run text object as an EX command.  I use this in Vimwiki to link non-
 " markdown files by adding a line like 'tabedit ~/path/to/tex/file' and
 " using <leader>ee execute the current line.
+
     function! s:DoAction(algorithm,type) "{{{
         " backup settings that we will change
         let sel_save = &selection
@@ -497,7 +496,7 @@ call plug#end()
 " Automatically deletes all trailing whitespace and blank lines at end of file on save
     autocmd BufWritePre * %s/\s\+$//e
     autocmd BufWritePre * %s/\n\+\%$//e
-    autocmd BufWritePre *.[ch] %s/\%$/\r/e
+    " autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
 " Runs a script that cleans out tex build files whenever I close out of a .tex file. (Requires external script.)
     autocmd VimLeave *.tex !texclear %
