@@ -676,14 +676,14 @@ call s:HL('DiffText',   s:yellow, s:bg0, s:inverse)
 if has("spell")
   " Not capitalised word, or compile warnings
   if g:gruvpops_improved_warnings == 0
-    call s:HL('SpellCap',   s:none, s:none, s:undercurl, s:red)
+    call s:HL('SpellCap',   s:bg0, s:blue, s:bold, s:red)
   else
-    call s:HL('SpellCap',   s:green, s:none, s:bold . s:italic)
+    call s:HL('SpellCap',   s:bg0, s:blue, s:bold . s:italic)
   endif
   " Not recognized word
   call s:HL('SpellBad',   s:bg0, s:red, s:bold, s:blue)
   " Wrong spelling for selected region
-  call s:HL('SpellLocal', s:bg0, s:red, s:bold, s:aqua)
+  call s:HL('SpellLocal', s:bg0, s:green, s:bold, s:aqua)
   " Rare word
   call s:HL('SpellRare',  s:none, s:none, s:undercurl, s:purple)
 endif
@@ -1184,20 +1184,20 @@ hi! link scalaInterpolation GruvpopsAqua
 
 call s:HL('markdownItalic', s:fg3, s:none, s:italic)
 
-hi! link markdownH1 GruvpopsGreenBold
-hi! link markdownH2 GruvpopsGreenBold
-hi! link markdownH3 GruvpopsYellowBold
-hi! link markdownH4 GruvpopsYellowBold
-hi! link markdownH5 GruvpopsYellow
-hi! link markdownH6 GruvpopsYellow
+hi! link markdownH1 GruvpopsHeader1
+hi! link markdownH2 GruvpopsHeader2
+hi! link markdownH3 GruvpopsHeader3
+hi! link markdownH4 GruvpopsHeader4
+hi! link markdownH5 GruvpopsHeader5
+hi! link markdownH6 GruvpopsHeader6
 
-hi! link markdownCode GruvpopsAqua
-hi! link markdownCodeBlock GruvpopsAqua
-hi! link markdownCodeDelimiter GruvpopsAqua
+hi! link markdownCode GruvpopsGreen
+hi! link markdownCodeBlock GruvpopsGreen
+hi! link markdownCodeDelimiter GruvpopsGreen
 
 hi! link markdownBlockquote GruvpopsGray
-hi! link markdownListMarker GruvpopsGray
-hi! link markdownOrderedListMarker GruvpopsGray
+hi! link markdownListMarker GruvpopsBlue
+hi! link markdownOrderedListMarker GruvpopsBlue
 hi! link markdownRule GruvpopsGray
 hi! link markdownHeadingRule GruvpopsGray
 
@@ -1205,11 +1205,11 @@ hi! link markdownUrlDelimiter GruvpopsFg3
 hi! link markdownLinkDelimiter GruvpopsFg3
 hi! link markdownLinkTextDelimiter GruvpopsFg3
 
-hi! link markdownHeadingDelimiter GruvpopsOrange
+hi! link markdownHeadingDelimiter GruvpopsBg2
 hi! link markdownUrl GruvpopsPurple
 hi! link markdownUrlTitleDelimiter GruvpopsGreen
 
-call s:HL('markdownLinkText', s:gray, s:none, s:underline)
+call s:HL('markdownLinkText', s:aqua, s:none, s:underline)
 hi! link markdownIdDeclaration markdownLinkText
 
 " }}}
