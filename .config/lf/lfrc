@@ -24,7 +24,7 @@ cmd open ${{
         image/svg+xml) display -- $f ;;
         image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\|ico\)\(_large\)*$" | sxiv -aiod 2>/dev/null | lf-select ;;
         audio/*) mpv --audio-display=no $f ;;
-        video/*) setsid mpv --fs $f -quiet >/dev/null 2>&1 & ;;
+        video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;
         image/*) rotdir $f | setsid sxiv -aiod 2>/dev/null | lf-select & ;;
         application/pdf) setsid zathura $fx >/dev/null 2>&1 & ;;
         application/epub+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
