@@ -16,4 +16,4 @@ case $BLOCK_BUTTON in
 esac
 
 [ "$num" != "0(0)" ] &&
-	echo "ﮧ$num"
+	echo "ﮧ $num"

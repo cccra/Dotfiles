@@ -8,10 +8,10 @@ case $BLOCK_BUTTON in
 	1) "$TERMINAL" -e nmtui; pkill -RTMIN+4 dwmblocks ;;
     2) "$TERMINAL" -e sudo bandwhich ;;
 	3) notify-send " Internet module" "\- Click to connect
-睊: no wifi connection
-: wifi connection with quality
-: ethernet working
-: vpn is active
+睊 : no wifi connection
+ : wifi connection with quality
+ : ethernet working
+ : vpn is active
 " ;;
 	6) "$TERMINAL" -e "$EDITOR" "$0" ;;
 esac
