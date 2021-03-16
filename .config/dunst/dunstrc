@@ -4,7 +4,7 @@
     geometry = "350x5-0+15"
     indicate_hidden = yes
     shrink = yes
-    transparency = 15
+    transparency = 10
     notification_height = 0
     separator_height = 1
     padding = 3
@@ -84,11 +84,11 @@
 [urgency_normal]
     background = "#131111"
     foreground = "#fbf1c7"
-    timeout = 5
+    timeout = 7
 
 [urgency_critical]
-    background = "#d55353"
-    foreground = "#ffb64d"
+    background = "#ee5634"
+    foreground = "#131111"
     frame_color = "#ffb64d"
     timeout = 0
 
