@@ -1,4 +1,4 @@
-let mapleader = ' ' " This is the key that precedes most of my custom shortcuts. I have it set to <Space>.
+let mapleader = ' ' " This is the key that precedes most custom shortcuts. I have it set to <Space>.
 
 :so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 
@@ -64,6 +64,7 @@ Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
         autocmd Filetype fern call s:init_fern()
     augroup END " }}}
 Plug 'dhruvasagar/vim-vinegar' " Make netrw (built in [bad] file viewer) a little better. You really don't need a file viewer anyway.
+    let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 
 " Languages
 Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
@@ -121,7 +122,6 @@ Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassur
     let g:highlightedyank_highlight_duration = 300 " {{{
 	let g:highlightedyank_max_lines = 1000 " }}}
 Plug 'ap/vim-css-color' " Highlight colour codes in the colour that they represent
-    let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
 Plug 'nathanaelkane/vim-indent-guides' " Visual indentation guide (<leader>ig)
 let g:indent_guides_enable_on_vim_startup = 1 " {{{
 " let g:indent_guides_start_level = 2
@@ -236,7 +236,7 @@ set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
             set noruler
             set laststatus=2
         endif
-    endfunction "}}}
+    endfunction " }}}
 
 " Replace all is aliased to S
     nnoremap S :%s//g<Left><Left>
@@ -247,13 +247,13 @@ set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
 " Spell-check set to <leader>o, 'o' for 'orthography'
     map <leader>o :setlocal spell! spelllang=en_gb<CR>
 
-" Compile document, be it groff/LaTeX/markdown/etc. (External script required.)
+" Compile document, be it groff/LaTeX/markdown/etc (requires external script)
     map <leader>c :w! \| !compiler "<c-r>%"<CR>
 
-" Open corresponding .pdf/.html. (External script required.)
+" Open corresponding .pdf/.html (requires external script)
     map <leader>p :!opout <c-r>%<CR><CR>
 
-" Notify-send word count. (External script required.)
+" Notify-send word count (requires external script)
     map <leader>w :!wdcount <c-r>%<CR><CR>
 
 " Check file with shellcheck
@@ -334,7 +334,7 @@ set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
     endfunction
     function! s:ExecString(str)
         exe a:str
-    endfunction "}}}
+    endfunction " }}}
     call MapAction('ExecString', '<leader>e')
 
 " Replace ex mode with gq
@@ -400,7 +400,7 @@ set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
     autocmd BufWritePre * %s/\n\+\%$//e
     " autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
-" Runs a script that cleans out tex build files whenever I close out of a .tex file. (Requires external script.)
+" Runs a script that cleans out tex build files whenever I close out of a .tex file (requires external script)
     autocmd VimLeave *.tex !texclear %
 
 " Run xrdb whenever Xdefaults or Xresources are updated
@@ -410,7 +410,7 @@ set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
 " Run make after editing dwmblocks config.h
     autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
 
-" When shortcut files are updated, renew bash and ranger configs with new material. (Requires external script.)
+" Update shortcuts when shortcut files are updated (requires external script)
     autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
