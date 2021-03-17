@@ -1,15 +1,10 @@
-" This is the key that precedes most of my custom shortcuts. I have it set to <Space>.
-let mapleader = " "
+let mapleader = ' ' " This is the key that precedes most of my custom shortcuts. I have it set to <Space>.
 
-" Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
-:so ~/.config/nvim/snippets.vim
+:so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 
-"========================================
-" PLUGINS
-"========================================
+" ===== PLUGINS ======================================
 
-" If you're new, line 13 is a `fold`. Folds are used to hide lines for the sake of readability.
-" Type `za` on a fold to toggle it open or closed. Type `:h zf` for more.
+" Type `za` on a fold like the one below to toggle it open or closed. Type `:h zf` for more.
 " Auto install Vim-plug to manage plugins {{{
 if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
     echo "Downloading junegunn/vim-plug to manage plugins..."
@@ -21,8 +16,7 @@ endif
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
 Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
-" {{{
-    nnoremap <leader>ff :Files<CR>
+    nnoremap <leader>ff :Files<CR> " {{{
     nnoremap <leader>fg :GFiles<CR>
     nnoremap <leader>fb :Buffers<CR>
     nnoremap <leader>fr :Rg<CR>
@@ -35,30 +29,22 @@ Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
     command! -bang -nargs=* Rg
       \ call fzf#vim#grep(
       \   'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
-      \   fzf#vim#with_preview(), <bang>0)
-" }}}
+      \   fzf#vim#with_preview(), <bang>0) " }}}
 Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
 Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
-" {{{
-    let g:vimwiki_folding='syntax'
-    autocmd BufRead,BufNewFile *.md set concealcursor=n
-" }}}
+    let g:vimwiki_folding='syntax' " {{{
+    autocmd BufRead,BufNewFile *.md set concealcursor=n " }}}
 Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
 Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
 Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
 Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
-" {{{
     let g:matchup_matchparen_deferred = 1
-" }}}
 Plug 'takac/vim-hardtime' " Disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
-" {{{
-    let g:hardtime_default_on = 0 " Make vim punish me for inefficient useage
-    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse
-" }}}
+    let g:hardtime_default_on = 0 " Make vim punish me for inefficient useage " {{{
+    let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse " }}}
 Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " Puts Vim in all text boxes on the interweb (need browser add-on)
 Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
-" {{{
-    let g:fern#default_hidden = 1
+    let g:fern#default_hidden = 1 " {{{
 
     map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
     function! s:init_fern() abort
@@ -76,14 +62,12 @@ Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
     augroup fern-custom
         autocmd! *
         autocmd Filetype fern call s:init_fern()
-    augroup END
-" }}}
+    augroup END " }}}
 Plug 'dhruvasagar/vim-vinegar' " Make netrw (built in [bad] file viewer) a little better. You really don't need a file viewer anyway.
 
 " Languages
 Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
-" {{{
-    let g:ale_enabled = 1
+    let g:ale_enabled = 1 " {{{
      " Run `pip install flake8 pylint yapf`
     let g:ale_linters = {
         \   'python' : ['flake8', 'pylint'],
@@ -95,11 +79,9 @@ Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and w
         \   'sh': ['shfmt']
         \}
 
-    nmap <F10> :ALEFix<CR>
-" }}}
+    nmap <F10> :ALEFix<CR> " }}}
 Plug 'lervag/vimtex' " Lots of useful LaTeX things
-" {{{
-    let g:vimtex_indent_enabled=0
+    let g:vimtex_indent_enabled=0 " {{{
     let g:vimtex_view_method='zathura'
     let g:vimtex_quickfix_mode=0
     set concealcursor=
@@ -121,101 +103,34 @@ Plug 'lervag/vimtex' " Lots of useful LaTeX things
         \    'envs' : {
         \    'blacklist' : ['figure', 'table'],
         \    },
-        \    }
-" }}}
+        \    } " }}}
 
 " Visual
 Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
-" {{{
-    " Goyo plugin makes text more readable when writing prose
-    let g:goyo_width=100
-    map <leader>g :Goyo \| set linebreak<CR>
+    " Goyo plugin makes text more readable when writing prose " {{{
+    let g:goyo_width=110
+    map <leader>g :Goyo<CR>
 
     " Enable Goyo by default for mutt writting
     " autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
     " autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
     " autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
-    " autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
-" }}}
-Plug 'itchyny/lightline.vim' " The status bar at the bottom (<leader>h)
-" {{{
-    let g:lightline = {
-        \   'colorscheme': 'gruvpops',
-        \   'active': {
-            \   'left': [ [ 'mode', 'paste' ],
-            \       [ 'relativepath', 'readonly' ] ],
-            \   'right': [ [ 'lineinfo' ],
-            \       [ 'percent' ],
-            \       [ 'fileformat', 'fileencoding', 'filetype' ] ]
-        \   },
-        \   'component_function': {
-            \   'readonly': 'LightlineReadonly',
-            \   'fileformat': 'LightlineFileformat',
-            \   'filetype': 'LightlineFiletype',
-            \   'fileencoding': 'LightlineFileencoding',
-        \   },
-        \   'component': { 'relativepath': '%<%{LightlineRelativepath()}', },
-        \   'mode_map': {
-            \   'n' : 'N',
-            \   'i' : 'I',
-            \   'R' : 'R',
-            \   'v' : 'V',
-            \   'V' : 'VL',
-            \   "\<C-v>": 'VB',
-            \   'c' : 'C',
-            \   's' : 'S',
-            \   'S' : 'SL',
-            \   "\<C-s>": 'SB',
-            \   't': 'T',
-        \   },
-        \   }
-
-    function! LightlineRelativepath()
-    let relativepath = expand('%:f') !=# '' ? expand('%:f') : '[No Name]'
-    let modified = &modified ? ' [+]' : ''
-    return relativepath . modified
-    endfunction
-
-    function! LightlineReadonly()
-    return &readonly && &filetype !=# 'help' ? 'RO' : ''
-    endfunction
-
-    function! LightlineFileformat()
-    return winwidth(0) > 70 ? &fileformat : ''
-    endfunction
-
-    function! LightlineFileencoding()
-    return winwidth(0) > 70 ? &fileencoding : ''
-    endfunction
-
-    function! LightlineFiletype()
-    return winwidth(0) > 70 ? (&filetype !=# '' ? &filetype : 'no ft') : ''
-    endfunction
-" }}}
+    " autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR> " }}}
 Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'} " Extended python syntax highlighting
 Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassurance
-" {{{
-    let g:highlightedyank_highlight_duration = 300
-	let g:highlightedyank_max_lines = 1000
-" }}}
+    let g:highlightedyank_highlight_duration = 300 " {{{
+	let g:highlightedyank_max_lines = 1000 " }}}
 Plug 'ap/vim-css-color' " Highlight colour codes in the colour that they represent
-" {{{
     let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
-" }}}
 Plug 'nathanaelkane/vim-indent-guides' " Visual indentation guide (<leader>ig)
-" {{{
-let g:indent_guides_enable_on_vim_startup = 1
+let g:indent_guides_enable_on_vim_startup = 1 " {{{
 " let g:indent_guides_start_level = 2
-let g:indent_guides_auto_colors = 0
-" }}}
+let g:indent_guides_auto_colors = 0 " }}}
 call plug#end()
 
-"========================================
-" SOME BASICS
-"========================================
+" ===== SOME BASICS ===================================
 
 " Press K over any of these to learn what they do
-
     set encoding=utf-8
     set title
     set mouse=
@@ -237,6 +152,7 @@ call plug#end()
     " set scrolloff=4
     set linebreak
     set noshowmode
+    set noshowcmd
     set noruler
     set inccommand=nosplit
     set wildmode=longest,list,full
@@ -280,9 +196,11 @@ call plug#end()
 " Auto resize splits when terminal window is resized
     autocmd VimResized * wincmd =
 
-"========================================
-" FIX LITTLE NIGGLES
-"========================================
+" Set the content of the Statusline (:h statusline for more)
+set statusline=%#CursorLineNr#\ %{mode()}\ %#StatusLineNC#\ %F\ %m\ %r
+set statusline+=%=\ %<%y%(\ %3.3p%%\ %3.3c\ %)
+
+" ===== FIX LITTLE NIGGLES ============================
 
 " Do not yank when 'changing'
     nnoremap c "_c
@@ -300,9 +218,7 @@ call plug#end()
 " Disables automatic commenting on newline
     autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
-"========================================
-" BINDINGS
-"========================================
+" ===== BINDINGS ======================================
 
 " Toggle the bottom statusbar
     nnoremap <leader>h :call ToggleHiddenAll()<CR>
@@ -453,18 +369,6 @@ call plug#end()
     nnoremap <leader><Tab>c :tabclose<Space>
     nnoremap <leader><Tab>o :tabonly<CR>
 
-" Allow mistakes
-    cnoreabbrev W! w!
-    cnoreabbrev Q! q!
-    cnoreabbrev Qall! qall!
-    cnoreabbrev Wq wq
-    cnoreabbrev Wa wa
-    cnoreabbrev wQ wq
-    cnoreabbrev WQ wq
-    cnoreabbrev W w
-    cnoreabbrev Q q
-    cnoreabbrev Qall qall
-
 " Import a template
     nnoremap <leader>tl :-1read<Space>$HOME/.local/share/templates/article.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
     nnoremap <leader>tb :-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\title<CR>f{a
@@ -482,9 +386,7 @@ call plug#end()
 " Reload Vim config
     nnoremap <leader>r :so $MYVIMRC<CR>
 
-"========================================
-" MAKE VIM DO STUFF AUTOMATICALLY
-"========================================
+" ===== MAKE VIM DO STUFF AUTOMATICALLY ===============
 
 " Ensure files are read as what I want
     let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
