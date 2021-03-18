@@ -2,7 +2,7 @@ let mapleader = ' ' " This is the key that precedes most custom shortcuts. I hav
 
 :so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 
-" ===== PLUGINS ======================================
+" ========== PLUGINS ==========
 
 " Type `za` on a fold like the one below to toggle it open or closed. Type `:h zf` for more.
 " Auto install Vim-plug to manage plugins {{{
@@ -40,8 +40,8 @@ Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations
 Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
 	let g:matchup_matchparen_deferred = 1
 Plug 'takac/vim-hardtime' " Disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
-	let g:hardtime_default_on = 0 " Make vim punish me for inefficient useage " {{{
-	let g:hardtime_maxcount = 2 " 2j vs jj is not a saving. It's actually worse " }}}
+	let g:hardtime_default_on = 0 " {{{
+	let g:hardtime_maxcount = 2 " 2j vs jj is not a saving " }}}
 Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " Puts Vim in all text boxes on the interweb (need browser add-on)
 Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
 	let g:fern#default_hidden = 1 " {{{
@@ -80,7 +80,7 @@ Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and w
 		\	'sh': ['shfmt']
 		\}
 
-	nmap <F10> :ALEFix<CR> " }}}
+	nmap <F4> :ALEFix<CR> " }}}
 Plug 'lervag/vimtex' " Lots of useful LaTeX things
 	let g:vimtex_indent_enabled=0 " {{{
 	let g:vimtex_view_method='zathura'
@@ -127,12 +127,12 @@ let g:indent_guides_enable_on_vim_startup = 1 " {{{
 let g:indent_guides_auto_colors = 0 " }}}
 call plug#end()
 
-" ===== SOME BASICS ===================================
+" ========== SOME BASICS ==========
 
 " Press K over any of these to learn what they do
 	set encoding=utf-8
 	set clipboard+=unnamedplus
-	set path=.,,**
+	set path+=**
 	syntax enable
 	filetype plugin on
 	filetype indent off
@@ -143,62 +143,45 @@ call plug#end()
 	set smarttab
 	set number relativenumber
 	set hidden
+	set undofile
 	set foldenable
 	set foldmethod=marker
 	set fillchars=fold:~
 	" set scrolloff=4
 	set linebreak
-	set noshowcmd
 	set inccommand=nosplit
-	set wildmode=longest,list,full
-	set wildmenu
+	set wildmode=longest,full
 	set cursorline
 	set splitbelow
 	set splitright
 	set history=1000
-	set laststatus=2
-	set noruler
-	set noshowmode
+	set ruler
+	set laststatus=1
 
 " Searching
-	" set ignorecase
-	" set smartcase
 	set incsearch
-	" set nohlsearch
+	" press <Esc> to temporarily unhighlight search results
 	nnoremap <Esc> :noh<CR><Esc>
-	" Toggle highlighting of search results with <F3>
-	nnoremap <F3> :set hlsearch!<CR>
+	" Toggle highlighting of search results
+	nnoremap <F3> :set hlsearch! <bar> :set hlsearch?<CR>
+	" Toggle case sensitivity
+	nnoremap <F2> :set ignorecase! <bar> :set smartcase! <bar> :set ignorecase?<CR>
 
 " Colors
 	set bg=dark
-	set termguicolors
 	set t_Co=256
+	set termguicolors
 	let g:gruvpops_italic = 1
 	let g:gruvpops_clearbg = 1
 	colorscheme gruvpops
 
-" Persistent undo between vim sessions
-	let vimDir = '$HOME/.config/nvim'
-	" Add vimDir to runtimepath
-	if stridx(&runtimepath, expand(vimDir)) == -1
-		let &runtimepath.=','.vimDir
-	endif
-	" Keep undo history across sessions by storing it in a file
-	if has('persistent_undo')
-		let myUndoDir = expand(vimDir . '/undodir')
-		call system('mkdir -p' . myUndoDir)
-		let &undodir = myUndoDir
-		set undofile
-	endif
-
-" Auto resize splits when terminal window is resized
-	autocmd VimResized * wincmd =
-
 " Set the content of the Statusline (:h statusline for more)
-set statusline=\ %{mode()}\ \ %<%F\ %m\ %r
-set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
+set statusline=\ %<%F\ %r\ %m
+set statusline+=%=\ %y\ %3.3p%%\ %3.3c%(\ %)
+" Set the content of the ruler
+set rulerformat=%=%m\ %3.3p%%\ %3.3c
 
-" ===== FIX LITTLE NIGGLES ============================
+" ========== FIX LITTLE ANNOYANCES ==========
 
 " Do not yank when 'changing'
 	nnoremap c "_c
@@ -216,20 +199,18 @@ set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
 " Disables automatic commenting on newline
 	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
-" ===== BINDINGS ======================================
+" ========== BINDINGS ==========
 
 " Toggle the bottom statusbar
 	nnoremap <leader>h :call ToggleHiddenAll()<CR>
-	let s:hidden_all=0
+	let s:hidden_all=1
 	function! ToggleHiddenAll() " {{{
 		if s:hidden_all==0
 			let s:hidden_all=1
-			set showmode
 			set ruler
-			set laststatus=0
+			set laststatus=1
 		else
 			let s:hidden_all=0
-			set noshowmode
 			set noruler
 			set laststatus=2
 		endif
@@ -265,74 +246,12 @@ set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
 " Save file as sudo on files that require root permission
 	cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
 
-" Run text object as an EX command.  I use this in Vimwiki to link non-
-" markdown files by adding a line like 'tabedit ~/path/to/tex/file' and
-" using <leader>ee execute the current line.
+" Run current line as an EX command.  I use this in Vimwiki to link non-markdown
+" files by adding a line like 'tabedit ~/path/to/file'
+	nnoremap <leader>e :exe getline('.')<CR>
 
-	function! s:DoAction(algorithm,type) "{{{
-		" backup settings that we will change
-		let sel_save = &selection
-		let cb_save = &clipboard
-		" make selection and clipboard work the way we need
-		set selection=inclusive clipboard-=unnamed clipboard-=unnamedplus
-		" backup the unnamed register, which we will be yanking into
-		let reg_save = @@
-		" yank the relevant text, and also set the visual selection (which will be reused if the text
-		" needs to be replaced)
-		if a:type =~ '^\d\+$'
-		" if type is a number, then select that many lines
-		silent exe 'normal! V'.a:type.'$y'
-		elseif a:type =~ '^.$'
-		" if type is 'v', 'V', or '<C-V>' (i.e. 0x16) then reselect the visual region
-		silent exe "normal! `<" . a:type . "`>y"
-		elseif a:type == 'line'
-		" line-based text motion
-		silent exe "normal! '[V']y"
-		elseif a:type == 'block'
-		" block-based text motion
-		silent exe "normal! `[\<C-V>`]y"
-		else
-		" char-based text motion
-		silent exe "normal! `[v`]y"
-		endif
-		" call the user-defined function, passing it the contents of the unnamed register
-		let repl = s:{a:algorithm}(@@)
-		" if the function returned a value, then replace the text
-		if type(repl) == 1
-		" put the replacement text into the unnamed register, and also set it to be a
-		" characterwise, linewise, or blockwise selection, based upon the selection type of the
-		" yank we did above
-		call setreg('@', repl, getregtype('@'))
-		" relect the visual region and paste
-		normal! gvp
-		endif
-		" restore saved settings and register value
-		let @@ = reg_save
-		let &selection = sel_save
-		let &clipboard = cb_save
-	endfunction
-
-	function! s:ActionOpfunc(type)
-		return s:DoAction(s:encode_algorithm, a:type)
-	endfunction
-
-	function! s:ActionSetup(algorithm)
-		let s:encode_algorithm = a:algorithm
-		let &opfunc = matchstr(expand('<sfile>'), '<SNR>\d\+_').'ActionOpfunc'
-	endfunction
-
-	function! MapAction(algorithm, key)
-		exe 'nnoremap <silent> <Plug>actions'	.a:algorithm.' :<C-U>call <SID>ActionSetup("'.a:algorithm.'")<CR>g@'
-		exe 'xnoremap <silent> <Plug>actions'	.a:algorithm.' :<C-U>call <SID>DoAction("'.a:algorithm.'",visualmode())<CR>'
-		exe 'nnoremap <silent> <Plug>actionsLine'.a:algorithm.' :<C-U>call <SID>DoAction("'.a:algorithm.'",v:count1)<CR>'
-		exe 'nmap '.a:key.'  <Plug>actions'.a:algorithm
-		exe 'xmap '.a:key.'  <Plug>actions'.a:algorithm
-		exe 'nmap '.a:key.a:key[strlen(a:key)-1].' <Plug>actionsLine'.a:algorithm
-	endfunction
-	function! s:ExecString(str)
-		exe a:str
-	endfunction " }}}
-	call MapAction('ExecString', '<leader>e')
+" Reload Vim config
+	nnoremap <leader>r :so $MYVIMRC<CR>
 
 " Replace ex mode with gq
 	map Q gq
@@ -374,16 +293,18 @@ set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
 
 " Automatically add closing parentheses. I find this annoying, but you might like it
 	" inoremap ( ()<Left>
-	" inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) = ")" ? "\<Right>" : ")"
+	" inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) == ")" ? "\<Right>" : ")"
 	" inoremap [ []<Left>
-	" inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) = "]" ? "\<Right>" : "]"
+	" inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) == "]" ? "\<Right>" : "]"
 	" inoremap { {}<Left>
-	" inoremap <expr> } strpart(getline('.'), col('.')-1, 1) = "}" ? "\<Right>" : "}"
+	" inoremap <expr> } strpart(getline('.'), col('.')-1, 1) == "}" ? "\<Right>" : "}"
+	" inoremap ' ''<Left>
+	" inoremap <expr> ' strpart(getline('.'), col('.')-1, 1) == "\'" ? "\<Right>" : "\'\'\<Left>"
 
-" Reload Vim config
-	nnoremap <leader>r :so $MYVIMRC<CR>
+" ========== MAKE VIM DO STUFF AUTOMATICALLY ==========
 
-" ===== MAKE VIM DO STUFF AUTOMATICALLY ===============
+" Auto resize splits when terminal window is resized
+	autocmd VimResized * wincmd =
 
 " Ensure files are read as what I want
 	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
@@ -395,9 +316,8 @@ set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
 " Automatically deletes all trailing whitespace and blank lines at end of file on save
 	autocmd BufWritePre * %s/\s\+$//e
 	autocmd BufWritePre * %s/\n\+\%$//e
-	" autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
-" Runs a script that cleans out tex build files whenever I close out of a .tex file (requires external script)
+" Cleans out tex build files whenever I close out of a .tex file (requires external script)
 	autocmd VimLeave *.tex !texclear %
 
 " Run xrdb whenever Xdefaults or Xresources are updated
@@ -405,15 +325,10 @@ set statusline+=%=\ %y%(\ %3.3p%%\ %3.3c\ %)
 	autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
 
 " Run make after editing dwmblocks config.h
-	autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/; sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
+	autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/;sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }
 
 " Update shortcuts when shortcut files are updated (requires external script)
 	autocmd BufWritePost bm-files,bm-dirs !shortcuts
 
 " Restart dunst when dunstrc updated
 	autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &
-
-" Turns off highlighting on changed code, so the changed line is highlighted but the changed text stands out on the line and is readable
-if &diff
-	highlight! link DiffText MatchParen
-endif
