@@ -58,7 +58,7 @@ export TDESKTOP_I_KNOW_ABOUT_GTK_INCOMPATIBILITY="true"
 export DICS="/usr/share/stardict/dic/"
 export SUDO_ASKPASS="$HOME/.local/bin/dmenupass"
 export FZF_DEFAULT_OPTS="--layout=reverse --height 60%"
-export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow --exclude .git --exclude .gnupg --exclude .ssh --exclude .nordnm --exclude .pki"
+export FZF_DEFAULT_COMMAND="fd --type f -H -I --follow --exclude .mozilla --exclude .audacity-data --exclude .dbus --exclude .gitignore --exclude .cache --exclude .git --exclude .gnupg --exclude .ssh --exclude .nordnm --exclude .pki"
 export LESS=-R
 export LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"
 export LESS_TERMCAP_md="$(printf '%b' '[1;36m')"
