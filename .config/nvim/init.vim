@@ -16,7 +16,8 @@ endif
 
 call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
 Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
-	nnoremap <leader>ff :Files<CR> " {{{
+	" {{{
+	nnoremap <leader>ff :Files<CR>
 	nnoremap <leader>fg :GFiles<CR>
 	nnoremap <leader>fb :Buffers<CR>
 	nnoremap <leader>fr :Rg<CR>
@@ -28,11 +29,13 @@ Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
 		\ call fzf#vim#gitfiles(<q-args>, fzf#vim#with_preview(), <bang>0)
 	command! -bang -nargs=* Rg
 	  \ call fzf#vim#grep(
-	  \	'rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
+	  \	'rg * --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
 	  \	fzf#vim#with_preview(), <bang>0) " }}}
 Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
 Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
 	let g:vimwiki_folding='syntax' " {{{
+	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
+	let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
 	autocmd BufRead,BufNewFile *.md set concealcursor=n " }}}
 Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
 Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
@@ -150,13 +153,14 @@ call plug#end()
 	" set scrolloff=4
 	set linebreak
 	set inccommand=nosplit
-	set wildmode=longest,full
+	set wildmode=longest:list,full
 	set cursorline
 	set splitbelow
 	set splitright
 	set history=1000
 	set ruler
 	set laststatus=1
+	set shortmess=flmnrwx
 
 " Searching
 	set incsearch
@@ -176,7 +180,7 @@ call plug#end()
 	colorscheme gruvpops
 
 " Set the content of the Statusline (:h statusline for more)
-set statusline=\ %<%F\ %r\ %m
+set statusline=\ %<%f\ %r\ %m
 set statusline+=%=\ %y\ %3.3p%%\ %3.3c%(\ %)
 " Set the content of the ruler
 set rulerformat=%=%m\ %3.3p%%\ %3.3c
@@ -307,8 +311,6 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 	autocmd VimResized * wincmd =
 
 " Ensure files are read as what I want
-	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
-	let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
 	autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown
 	autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
 	autocmd BufRead,BufNewFile *.tex set filetype=tex
