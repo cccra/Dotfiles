@@ -714,8 +714,8 @@ endif
 
 " }}}
 " Indentguides: {{{
-hi IndentGuidesOdd  guibg=#272525 ctermbg=1
-hi IndentGuidesEven guibg=#1d1b1b ctermbg=2
+hi IndentGuidesOdd  guibg=#1d1b1b ctermbg=2
+hi IndentGuidesEven guibg=#272525 ctermbg=1
 " }}}
 " GitGutter: {{{
 
