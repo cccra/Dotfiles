@@ -3,6 +3,9 @@ d	~/dox
 phy	~/dox/phy
 phi	~/dox/phi
 dw	~/dox/websites
+wm	~/dox/websites/mysite
+ws	~/dox/websites/startpage
+wp	~/dox/websites/prayers
 D	~/dl
 Dt	~/dl/torrent
 m	~/mus
@@ -13,9 +16,9 @@ vy	~/vid/youtube
 vyl	~/vid/youtube/luke-smith
 cf	${XDG_CONFIG_HOME:-$HOME/.config}
 cac ${XDG_CACHE_HOME:-$HOME/.cache}
-sc	~/.local/bin
-scs	~/.local/bin/statusbar
-scg	~/.local/bin/personal
+s	~/.local/bin
+ss	~/.local/bin/statusbar
+sg	~/.local/bin/personal
 mn	/mnt
 r	~/.local/src
 rs	~/.local/src/st
