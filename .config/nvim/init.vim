@@ -4,19 +4,10 @@ let mapleader = ' ' " This is the key that precedes most custom shortcuts. I hav
 
 " ========== PLUGINS ==========
 
-" Type `za` on a fold like the one below to toggle it open or closed. Type `:h zf` for more.
-" Auto install Vim-plug to manage plugins {{{
-if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim"'))
-	echo "Downloading junegunn/vim-plug to manage plugins..."
-	silent !mkdir -p ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/
-	silent !curl "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim" > ${XDG_CONFIG_HOME:-$HOME/.config}/nvim/autoload/plug.vim
-	autocmd VimEnter * PlugInstall
-endif
-" }}}
+lua require('plugins')
 
-call plug#begin(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugged"'))
-Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
-	" {{{
+" Plugin Settings {{{
+" JUNEGUNN/FZF.VIM : Fuzzy find files (<leader>ff)
 	nnoremap <leader>ff :Files<CR>
 	nnoremap <leader>fg :GFiles<CR>
 	nnoremap <leader>fb :Buffers<CR>
@@ -30,63 +21,152 @@ Plug 'junegunn/fzf.vim' " Fuzzy find files (<leader>ff)
 	command! -bang -nargs=* Rg
 	  \ call fzf#vim#grep(
 	  \	'rg * --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
-	  \	fzf#vim#with_preview(), <bang>0) " }}}
-Plug 'jreybert/vimagit' " Manage git within Vim (:Magit)
-Plug 'vimwiki/vimwiki' " Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
-	let g:vimwiki_folding='syntax' " {{{
+	  \	fzf#vim#with_preview(), <bang>0)
+
+" VIMWIKI/VIMWIKI : Vim for note-taking (<leader>ww or `nvim -c VimwikiIndex` from terminal)
+	let g:vimwiki_folding='syntax'
 	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
 	let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
-	autocmd BufRead,BufNewFile *.md set concealcursor=n " }}}
-Plug 'tpope/vim-commentary' " Filetype-aware automatic commenting (gcc)
-Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quotation marks, etc
-Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
-Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
-	let g:matchup_matchparen_deferred = 1
-Plug 'takac/vim-hardtime' " Disable scrolling with hjlk, to force you to learn to move efficiently. Disabled by default
-	let g:hardtime_default_on = 0 " {{{
-	let g:hardtime_maxcount = 2 " 2j vs jj is not a saving " }}}
-Plug 'glacambre/firenvim', { 'do': { _ -> firenvim#install(0) } } " Puts Vim in all text boxes on the interweb (need browser add-on)
-Plug 'lambdalisue/fern.vim' " Visual file viewer (<leader>n)
-	let g:fern#default_hidden = 1 " {{{
+	autocmd BufRead,BufNewFile *.md set concealcursor=n
 
-	map <leader>n :Fern<Space>.<Space>-drawer<Space>-toggle<CR>
-	function! s:init_fern() abort
-		nmap <buffer> H <Plug>(fern-action-open:split)
-		nmap <buffer> V <Plug>(fern-action-open:vsplit)
-		nmap <buffer> c <Plug>(fern-action-rename)
-		nmap <buffer> d <Plug>(fern-action-move)
-		nmap <buffer> y <Plug>(fern-action-new-copy)
-		nmap <buffer> D <Plug>(fern-action-trash)
-		nmap <buffer> zh <Plug>(fern-action-hidden-toggle)
-		nmap <buffer> n <Plug>(fern-action-new-path)
-		nmap <buffer> <Space> <Plug>(fern-action-mark)
-	endfunction
+" ANDYMASS/VIM-MATCHUP : Extends Vim's ability to highlight matching parentheses
+	" let g:matchup_matchparen_deferred = 1
+	let g:matchup_matchparen_offscreen = {}
 
-	augroup fern-custom
-		autocmd! *
-		autocmd Filetype fern call s:init_fern()
-	augroup END " }}}
-Plug 'dhruvasagar/vim-vinegar' " Make netrw (built in [bad] file viewer) a little better. You really don't need a file viewer anyway.
-	let g:netrw_list_hide = '\(^\|\s\s\)\zs\.\S\+'
+" KYAZDANI42/NVIM-TREE.LUA
+	map <leader>n :NvimTreeToggle<CR>
+	map <leader>N :NvimTreeFindFile<CR>
+	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd' ]
+	let g:nvim_tree_auto_close = 1
+	let g:nvim_tree_root_folder_modifier = ':~'
+	let g:nvim_tree_indent_markers = 1
 
-" Languages
-Plug 'dense-analysis/ale' " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
-	let g:ale_enabled = 1 " {{{
-	 " Run `pip install flake8 pylint yapf`
+lua << EOF
+	local tree_cb = require'nvim-tree.config'.nvim_tree_callback
+	vim.g.nvim_tree_bindings = {
+		["<CR>"] = ":YourVimFunction()<cr>",
+		["u"] = ":lua require'some_module'.some_function()<cr>",
+		["l"]              = tree_cb("edit"),
+		["o"]              = tree_cb("edit"),
+		["<2-LeftMouse>"]  = tree_cb("edit"),
+		["<2-RightMouse>"] = tree_cb("cd"),
+		["<C-]>"]          = tree_cb("cd"),
+		["V"]              = tree_cb("vsplit"),
+		["H"]              = tree_cb("split"),
+		["T"]              = tree_cb("tabnew"),
+		["h"]              = tree_cb("close_node"),
+		["<S-CR>"]         = tree_cb("close_node"),
+		["<Tab>"]          = tree_cb("preview"),
+		["I"]              = tree_cb("toggle_ignored"),
+		["zh"]             = tree_cb("toggle_dotfiles"),
+		["R"]              = tree_cb("refresh"),
+		["a"]              = tree_cb("create"),
+		["D"]              = tree_cb("remove"),
+		["c"]              = tree_cb("rename"),
+		["<C-r>"]          = tree_cb("full_rename"),
+		["d"]              = tree_cb("cut"),
+		["y"]              = tree_cb("copy"),
+		["p"]              = tree_cb("paste"),
+		["[c"]             = tree_cb("prev_git_item"),
+		["]c"]             = tree_cb("next_git_item"),
+		["-"]              = tree_cb("dir_up"),
+		["q"]              = tree_cb("close"),
+	}
+EOF
+
+" DENSE-ANALYSIS/ALE : Linting and fixing
+	let g:ale_enabled = 1
 	let g:ale_linters = {
 		\	'python' : ['flake8', 'pylint'],
 		\	'latex' : ['chktex']
 		\}
-
 	let g:ale_fixers = {
 		\	'python': ['yapf'],
 		\	'sh': ['shfmt']
 		\}
 
-	nmap <F4> :ALEFix<CR> " }}}
-Plug 'lervag/vimtex' " Lots of useful LaTeX things
-	let g:vimtex_indent_enabled=0 " {{{
-	let g:vimtex_view_method='zathura'
+	nmap <F4> :ALEFix<CR>
+
+" NEOVIM/NVIM-LSPCONFIG
+
+lua << EOF
+require'lspconfig'.pyright.setup{}
+require'lspconfig'.texlab.setup{
+	settings = {
+		latex = {
+			lint = { onChange = true }
+			}
+		}
+	}
+EOF
+
+" HRSH7TH/NVIM-COMPE
+lua << EOF
+	vim.o.completeopt = 'menuone,noselect'
+	require'compe'.setup {
+	  enabled = true;
+	  autocomplete = true;
+	  debug = false;
+	  min_length = 1;
+	  preselect = 'enable';
+	  throttle_time = 80;
+	  source_timeout = 200;
+	  incomplete_delay = 400;
+	  max_abbr_width = 100;
+	  max_kind_width = 100;
+	  max_menu_width = 100;
+	  documentation = true;
+	  source = {
+		path = true;
+		buffer = true;
+		calc = true;
+		nvim_lsp = true;
+		nvim_lua = true;
+		treesitter = flase;
+	  };
+	}
+
+		local t = function(str)
+	  return vim.api.nvim_replace_termcodes(str, true, true, true)
+	end
+
+	local check_back_space = function()
+		local col = vim.fn.col('.') - 1
+		if col == 0 or vim.fn.getline('.'):sub(col, col):match('%s') then
+			return true
+		else
+			return false
+		end
+	end
+
+	-- Use (s-)tab to:
+	--- move to prev/next item in completion menuone
+	--- jump to prev/next snippet's placeholder
+	_G.tab_complete = function()
+	  if vim.fn.pumvisible() == 1 then
+		return t '<C-n>'
+	  elseif check_back_space() then
+		return t '<Tab>'
+	  else
+		return vim.fn['compe#complete']()
+	  end
+	end
+	_G.s_tab_complete = function()
+	  if vim.fn.pumvisible() == 1 then
+		return t '<C-p>'
+	  else
+		return t '<S-Tab>'
+	  end
+	end
+
+--	vim.api.nvim_set_keymap('i', '<Tab>', 'v:lua.tab_complete()', {expr = true})
+--	vim.api.nvim_set_keymap('s', '<Tab>', 'v:lua.tab_complete()', {expr = true})
+--	vim.api.nvim_set_keymap('i', '<S-Tab>', 'v:lua.s_tab_complete()', {expr = true})
+--	vim.api.nvim_set_keymap('s', '<S-Tab>', 'v:lua.s_tab_complete()', {expr = true})
+EOF
+
+" LERVAG/VIMTEX " Lots of useful LaTeX things
+	let g:vimtex_indent_enabled=0
 	let g:vimtex_quickfix_mode=0
 	set concealcursor=
 	set conceallevel=2
@@ -101,17 +181,8 @@ Plug 'lervag/vimtex' " Lots of useful LaTeX things
 		\	'math_symbols': 0,
 		\	'styles': 1,
 		\}
-	let g:vimtex_fold_enabled = 0
-	let g:vimtex_fold_types = {
-		\	'preamble' : {},
-		\	'envs' : {
-		\	'blacklist' : ['figure', 'table'],
-		\	},
-		\	} " }}}
 
-" Visual
-Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
-	" Goyo plugin makes text more readable when writing prose " {{{
+" JUNEGUNN/GOYO.VIM : Distraction-free mode (<leader>g)
 	let g:goyo_width=110
 	map <leader>g :Goyo<CR>
 
@@ -119,16 +190,16 @@ Plug 'junegunn/goyo.vim' " Distraction-free mode (<leader>g)
 	" autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
 	" autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
 	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
-	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR> " }}}
-Plug 'numirias/semshi', {'do': ':UpdateRemotePlugins'} " Extended python syntax highlighting
-Plug 'machakann/vim-highlightedyank' " Briefly highlight yanked text for reassurance
-	let g:highlightedyank_highlight_duration = 300 " {{{
-	let g:highlightedyank_max_lines = 1000 " }}}
-Plug 'ap/vim-css-color' " Highlight colour codes in the colour that they represent
-Plug 'nathanaelkane/vim-indent-guides' " Visual indentation guide (<leader>ig)
-let g:indent_guides_enable_on_vim_startup = 1 " {{{
-let g:indent_guides_auto_colors = 0 " }}}
-call plug#end()
+	" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
+
+" MACHAKANN/VIM-HIGHLIGHTEDYANK : Briefly highlight yanked text for reassurance
+	let g:highlightedyank_highlight_duration = 300
+	let g:highlightedyank_max_lines = 1000
+
+" NATHANAELKANE/VIM-INDENT-GUIDES : Visual indentation guide (<leader>ig)
+let g:indent_guides_enable_on_vim_startup = 1
+let g:indent_guides_auto_colors = 0
+" }}}
 
 " ========== SOME BASICS ==========
 
@@ -153,7 +224,7 @@ call plug#end()
 	" set scrolloff=4
 	set linebreak
 	set inccommand=nosplit
-	set wildmode=longest:list,full
+	set wildmode=longest,list,full
 	set cursorline
 	set splitbelow
 	set splitright
@@ -204,21 +275,6 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
 
 " ========== BINDINGS ==========
-
-" Toggle the bottom statusbar
-	nnoremap <leader>h :call ToggleHiddenAll()<CR>
-	let s:hidden_all=1
-	function! ToggleHiddenAll() " {{{
-		if s:hidden_all==0
-			let s:hidden_all=1
-			set ruler
-			set laststatus=1
-		else
-			let s:hidden_all=0
-			set noruler
-			set laststatus=2
-		endif
-	endfunction " }}}
 
 " Replace all is aliased to S
 	nnoremap S :%s//g<Left><Left>
