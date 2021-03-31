@@ -42,48 +42,56 @@ Plug 'tpope/vim-surround' " Quickly surround text objects with parentheses, quot
 Plug 'terryma/vim-multiple-cursors' " Synchronised cursors at multiple locations. I use this with some snippets
 Plug 'andymass/vim-matchup' " Extends Vim's ability to highlight matching parentheses
 	let g:matchup_matchparen_deferred = 1
-Plug 'kyazdani42/nvim-tree.lua'
-	" {{{
-	map <leader>n :NvimTreeToggle<CR>
-	map <leader>N :NvimTreeFindFile<CR>
-	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd' ]
-	let g:nvim_tree_auto_close = 1
-	let g:nvim_tree_root_folder_modifier = ':~'
-	let g:nvim_tree_indent_markers = 1
+" Plug 'kyazdani42/nvim-tree.lua'
+" 	" {{{
+" 	map <leader>n :NvimTreeToggle<CR>
+" 	map <leader>N :NvimTreeFindFile<CR>
+" 	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd' ]
+" 	let g:nvim_tree_auto_close = 1
+" 	let g:nvim_tree_root_folder_modifier = ':~'
+" 	let g:nvim_tree_indent_markers = 1
 
-lua << EOF
-	local tree_cb = require'nvim-tree.config'.nvim_tree_callback
-	vim.g.nvim_tree_bindings = {
-		["<CR>"] = ":YourVimFunction()<cr>",
-		["u"] = ":lua require'some_module'.some_function()<cr>",
-		["l"]              = tree_cb("edit"),
-		["o"]              = tree_cb("edit"),
-		["<2-LeftMouse>"]  = tree_cb("edit"),
-		["<2-RightMouse>"] = tree_cb("cd"),
-		["<C-]>"]          = tree_cb("cd"),
-		["V"]              = tree_cb("vsplit"),
-		["H"]              = tree_cb("split"),
-		["T"]              = tree_cb("tabnew"),
-		["h"]              = tree_cb("close_node"),
-		["<S-CR>"]         = tree_cb("close_node"),
-		["<Tab>"]          = tree_cb("preview"),
-		["I"]              = tree_cb("toggle_ignored"),
-		["zh"]             = tree_cb("toggle_dotfiles"),
-		["R"]              = tree_cb("refresh"),
-		["a"]              = tree_cb("create"),
-		["D"]              = tree_cb("remove"),
-		["c"]              = tree_cb("rename"),
-		["<C-r>"]          = tree_cb("full_rename"),
-		["d"]              = tree_cb("cut"),
-		["y"]              = tree_cb("copy"),
-		["p"]              = tree_cb("paste"),
-		["[c"]             = tree_cb("prev_git_item"),
-		["]c"]             = tree_cb("next_git_item"),
-		["-"]              = tree_cb("dir_up"),
-		["q"]              = tree_cb("close"),
-	}
-EOF
-" }}}
+" lua << EOF
+" 	local tree_cb = require'nvim-tree.config'.nvim_tree_callback
+" 	vim.g.nvim_tree_bindings = {
+" 		["<CR>"] = ":YourVimFunction()<cr>",
+" 		["u"] = ":lua require'some_module'.some_function()<cr>",
+" 		["l"]              = tree_cb("edit"),
+" 		["o"]              = tree_cb("edit"),
+" 		["<2-LeftMouse>"]  = tree_cb("edit"),
+" 		["<2-RightMouse>"] = tree_cb("cd"),
+" 		["<C-]>"]          = tree_cb("cd"),
+" 		["V"]              = tree_cb("vsplit"),
+" 		["H"]              = tree_cb("split"),
+" 		["T"]              = tree_cb("tabnew"),
+" 		["h"]              = tree_cb("close_node"),
+" 		["<S-CR>"]         = tree_cb("close_node"),
+" 		["<Tab>"]          = tree_cb("preview"),
+" 		["I"]              = tree_cb("toggle_ignored"),
+" 		["zh"]             = tree_cb("toggle_dotfiles"),
+" 		["R"]              = tree_cb("refresh"),
+" 		["a"]              = tree_cb("create"),
+" 		["D"]              = tree_cb("remove"),
+" 		["c"]              = tree_cb("rename"),
+" 		["<C-r>"]          = tree_cb("full_rename"),
+" 		["d"]              = tree_cb("cut"),
+" 		["y"]              = tree_cb("copy"),
+" 		["p"]              = tree_cb("paste"),
+" 		["[c"]             = tree_cb("prev_git_item"),
+" 		["]c"]             = tree_cb("next_git_item"),
+" 		["-"]              = tree_cb("dir_up"),
+" 		["q"]              = tree_cb("close"),
+" 	}
+" EOF
+" " }}}
+" TPOPE/VIM-VINEGAR
+" {{{
+	nnoremap <leader>n :Lexplore<CR>
+	set wildignore=snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.fzf
+	let g:netrw_winsize = -25
+	let g:netrw_liststyle = 3
+	autocmd FileType netrw setl bufhidden=wipe " }}}
+
 
 " Languages
 Plug 'dense-analysis/ale', {'for': ['sh', 'zsh', 'bash', 'c', 'cpp', 'cmake', 'html', 'python']} " Linting and fixing. Responsible for the errors and warnings in the gutter on the extreme left
@@ -100,19 +108,19 @@ Plug 'dense-analysis/ale', {'for': ['sh', 'zsh', 'bash', 'c', 'cpp', 'cmake', 'h
 		\}
 
 	nmap <F4> :ALEFix<CR> " }}}
-Plug 'neovim/nvim-lspconfig'
-" {{{
-lua << EOF
-require'lspconfig'.pyright.setup{}
-require'lspconfig'.texlab.setup{
-	settings = {
-			latex = {
-				lint = { onChange = true }
-				}
-			}
-		}
-EOF
-" }}}
+" Plug 'neovim/nvim-lspconfig'
+" " {{{
+" lua << EOF
+" require'lspconfig'.pyright.setup{}
+" require'lspconfig'.texlab.setup{
+" 	settings = {
+" 			latex = {
+" 				lint = { onChange = true }
+" 				}
+" 			}
+" 		}
+" EOF
+" " }}}
 Plug 'hrsh7th/nvim-compe'
 " {{{
 lua << EOF
@@ -272,7 +280,7 @@ call plug#end()
 	set termguicolors
 	let g:gruvpops_italic = 1
 	let g:gruvpops_clearbg = 1
-	so gruvpops.vim
+	so ~/.config/nvim/gruvpops.vim
 
 " Set the content of the Statusline (:h statusline for more)
 set statusline=\ %<%f\ %r\ %m
