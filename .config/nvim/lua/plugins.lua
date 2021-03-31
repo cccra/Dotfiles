@@ -22,15 +22,12 @@ use 'tpope/vim-commentary'
 use 'tpope/vim-surround'
 -- Synchronised cursors at multiple locations. I use this with some snippets
 use 'terryma/vim-multiple-cursors'
--- Extends Vim's ability to highlight matching parentheses
-use {'andymass/vim-matchup', event = 'VimEnter'}
+-- Extends Vim's ability to recognise matching parentheses
+use 'andymass/vim-matchup'
 -- File tree
-use 'kyazdani42/nvim-tree.lua'
+-- use 'kyazdani42/nvim-tree.lua'
+use 'tpope/vim-vinegar'
 -- Linting and fixing
-use {'dense-analysis/ale',
-	ft = {'sh', 'zsh', 'bash', 'c', 'cpp', 'cmake', 'html', 'python'},
-	cmd = 'ALEEnable',
-	config = 'vim.cmd[[ALEEnable]]'}
 use 'neovim/nvim-lspconfig'
 -- Autocompletion
 use 'hrsh7th/nvim-compe'
