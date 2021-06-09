@@ -31,25 +31,6 @@ autocmd BufRead,BufNewFile *.md set concealcursor=n
 let g:matchup_matchparen_deferred = 1
 let g:matchup_matchparen_offscreen = {}
 
-" " KYAZDANI42/NVIM-TREE.LUA
-" 	map <leader>n :NvimTreeToggle<CR>
-" 	map <leader>N :NvimTreeFindFile<CR>
-" 	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd' ]
-" 	let g:nvim_tree_hijack_netrw = 1
-" 	let g:nvim_tree_disable_netrw = 1
-" 	let g:nvim_tree_auto_close = 1
-" 	let g:nvim_tree_root_folder_modifier = ':~'
-" 	let g:nvim_tree_indent_markers = 1
-
-" lua require('nvim-tree')
-
-" TPOPE/VIM-VINEGAR
-	nnoremap <leader>n :Lexplore<CR>
-	set wildignore=snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.fzf
-	let g:netrw_winsize = -25
-	let g:netrw_liststyle = 3
-	autocmd FileType netrw setl bufhidden=wipe
-
 " NEOVIM/NVIM-LSPCONFIG
 lua require('nvim-lspconfig')
 
