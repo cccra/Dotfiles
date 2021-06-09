@@ -104,6 +104,7 @@ let g:indent_guides_auto_colors = 0
 	set ruler
 	set laststatus=1
 	set shortmess=flmnrwx
+	set ignorecase smartcase
 
 " Searching
 	set incsearch
