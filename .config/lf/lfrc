@@ -135,6 +135,7 @@ map o &mimeopen $f
 map O $mimeopen --ask $f
 map e $ext $fx
 map T terminal
+map <esc> clear
 
 # Trash Mappings
 map D trash
@@ -166,20 +167,23 @@ map gukr cd ~/dox/111/kr
 map gupm cd ~/dox/111/pm
 map gut1 cd ~/dox/111/term1
 
-map gmu cd ~/mus
+map gmu cd ~/aud/mus
 
 map gpi cd ~/pix
 map gpa cd ~/pix/AndroidCamera/
 map gpw cd ~/pix/wallpapers
 map gwa cd ~/pix/wallpapers/art
-map gwc cd ~/pix/wallpapers/cityscapes
-map gwd cd ~/pix/wallpapers/dark
+map gwc cd ~/pix/wallpapers/christian
+map gwd cd ~/pix/wallpapers/dystopia
 map gwe cd ~/pix/wallpapers/etc
-map gwf cd ~/pix/wallpapers/future
+map gwf cd ~/pix/wallpapers/fantasy
 map gwl cd ~/pix/wallpapers/landscapes
+map gwm cd ~/pix/wallpapers/muted
+map gwr cd ~/pix/wallpapers/retro
 map gws cd ~/pix/wallpapers/spacescapes
 map gwt cd ~/pix/wallpapers/tradwave
 map gwv cd ~/pix/wallpapers/vibrant
+map gww cd ~/pix/wallpapers/writing
 
 map gv cd ~/vid
 map gf cd ~/vid/films
