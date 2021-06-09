@@ -179,15 +179,8 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 " Save file as sudo on files that require root permission
 	cnoremap w!! execute 'silent! write !sudo tee % >/dev/null' <bar> edit!
 
-" Run current line as an EX command.  I use this in Vimwiki to link non-markdown
-" files by adding a line like 'tabedit ~/path/to/file'
-	nnoremap <leader>e :exe getline('.')<CR>
-
 " Reload Vim config
 	nnoremap <leader>r :so $MYVIMRC<CR>
-
-" Replace ex mode with gq
-	map Q gq
 
 " Shorter split navigation, saving a keypress
 	map <C-h> <C-w>h
