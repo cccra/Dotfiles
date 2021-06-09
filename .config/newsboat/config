@@ -1,5 +1,5 @@
 #show-read-feeds no
-# auto-reload yes
+auto-reload yes
 
 external-url-viewer "urlscan -dc -r 'linkhandler {}'"
 
@@ -32,7 +32,7 @@ browser linkhandler
 macro , open-in-browser
 macro t set browser "qndl" ; open-in-browser ; set browser linkhandler
 macro a set browser "tsp youtube-dl --add-metadata -xic -f bestaudio/best" ; open-in-browser ; set browser linkhandler
-macro v set browser "setsid mpv" ; open-in-browser ; set browser linkhandler
+macro v set browser "setsid mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" ; open-in-browser ; set browser linkhandler
 macro w set browser "elinks" ; open-in-browser ; set browser linkhandler
 macro d set browser "dmenuhandler" ; open-in-browser ; set browser linkhandler
 macro c set browser "xsel -b <<<" ; open-in-browser ; set browser linkhandler
