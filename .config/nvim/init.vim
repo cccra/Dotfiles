@@ -218,16 +218,6 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 	nnoremap <leader>tg :-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>/^\.TL<CR>ji
 	nnoremap <leader>th :-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a
 
-" Automatically add closing parentheses. I find this annoying, but you might like it
-	" inoremap ( ()<Left>
-	" inoremap <expr> ) strpart(getline('.'), col('.')-1, 1) == ")" ? "\<Right>" : ")"
-	" inoremap [ []<Left>
-	" inoremap <expr> ] strpart(getline('.'), col('.')-1, 1) == "]" ? "\<Right>" : "]"
-	" inoremap { {}<Left>
-	" inoremap <expr> } strpart(getline('.'), col('.')-1, 1) == "}" ? "\<Right>" : "}"
-	" inoremap ' ''<Left>
-	" inoremap <expr> ' strpart(getline('.'), col('.')-1, 1) == "\'" ? "\<Right>" : "\'\'\<Left>"
-
 " ========== MAKE VIM DO STUFF AUTOMATICALLY ==========
 
 " Auto resize splits when terminal window is resized
