@@ -2,10 +2,14 @@
 
 setbg
 while true; do
-    if [ "$1" != "" ] ; then
-        sleep "$1"
+    if [ "$2" != "" ] ; then
+        sleep "$2"
     else
         sleep 300
     fi
-    setbg ~/pix/wallpapers
+	if [ "$1" != "" ] ; then
+    setbg ~/pix/wallpapers/"$1"
+	else
+		setbg ~/pix/wallpapers
+	fi
 done
