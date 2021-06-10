@@ -1,7 +1,7 @@
 [global]
     monitor = 0
     follow = keyboard
-    geometry = "350x5-0+15"
+    geometry = "350x5-0+14"
     indicate_hidden = yes
     shrink = yes
     transparency = 10

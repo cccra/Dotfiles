@@ -16,7 +16,7 @@ unsetopt PROMPT_SP
 # Default programs:
 export EDITOR="nvim"
 export TERMINAL="st"
-export BROWSER="brave"
+export BROWSER="surf-launch"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # ~/ Clean-up:
@@ -232,6 +232,7 @@ ex=:\
 *.wav=:\
 *.WAV=:\
 *.webm=:\
+*.webp=:\
 *.wim=:\
 *.wma=:\
 *.wmv=:\
@@ -253,7 +254,7 @@ ex=:\
 
 if pacman -Qs libxft-bgra >/dev/null 2>&1; then
     # Start graphical server on user's current tty if not already running.
-	[[ -n "$(tty)" && -z $(pgrep -u $USER "\bXorg$") ]] && exec startx
+	[[ "$(who | cut -d' ' -f7)" = "tty1" && -z $(pgrep -u $USER "\bXorg$") ]] && exec startx
 else
 	echo "\033[31mIMPORTANT\033[0m: Note that \033[32m\`libxft-bgra\`\033[0m must be installed for this build of dwm.
 Please run:

@@ -207,7 +207,7 @@ else
     let s:bg0  = s:gb.light0_hard
   endif
 
-  let s:bg01  = s:gb.light1
+  let s:bg01 = s:gb.light1
   let s:bg1  = s:gb.light1
   let s:bg2  = s:gb.light2
   let s:bg3  = s:gb.light3

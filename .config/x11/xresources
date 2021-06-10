@@ -1,14 +1,8 @@
-!! Set a default font and font size as below:
-/* *.font: monospace:pixelsize=11 */
-/* *.font: monospace:pixelsize=12:antialias=true:autohint=true */
-
-/* rofi.font: Noto Sans Mono 9 */
-
 *.foreground:   #fbf1c7
 *.background:   #131111
 /* *.cursorColor:  #d5eae4 */
-*.alpha: .8
-*.alphaUnfocused: .4
+*.alpha: .9
+*.alphaUnfocused: .7
 !! *.alphaUnfocused: 0
 
 /* *.color0: #131111 */
