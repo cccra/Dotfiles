@@ -23,3 +23,5 @@ rsc ~/.local/src/st/config.h
 rdc ~/.local/src/dwm/config.h
 rdbc	~/.local/src/dwmblocks/config.h
 rdmc	~/.local/src/dmenu/config.h
+rsuc	~/.local/src/dmenu/config.h
+rtc	~/.local/src/dmenu/config.h
