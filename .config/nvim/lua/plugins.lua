@@ -24,13 +24,12 @@ use 'tpope/vim-surround'
 use 'terryma/vim-multiple-cursors'
 -- Extends Vim's ability to recognise matching parentheses
 use 'andymass/vim-matchup'
--- File tree
--- use 'kyazdani42/nvim-tree.lua'
-use 'tpope/vim-vinegar'
 -- Linting and fixing
 use 'neovim/nvim-lspconfig'
 -- Autocompletion
 use 'hrsh7th/nvim-compe'
+-- File tree
+use 'kyazdani42/nvim-tree.lua'
 -- Lots of useful LaTeX things
 use {'lervag/vimtex', ft = 'tex'}
 -- Extended python syntax highlighting
@@ -43,4 +42,6 @@ use 'machakann/vim-highlightedyank'
 use 'ap/vim-css-color'
 -- Visual indentation guide (<leader>ig)
 use 'nathanaelkane/vim-indent-guides'
+-- Graphical undo
+use 'sjl/gundo.vim'
 end)
