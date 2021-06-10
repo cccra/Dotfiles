@@ -37,6 +37,49 @@ lua require('nvim-lspconfig')
 " HRSH7TH/NVIM-COMPE
 lua require('nvim-compe')
 
+" KYAZDANI42/NVIM-TREE.LUA
+	map <leader>n :NvimTreeToggle<CR>
+	map <leader>N :NvimTreeFindFile<CR>
+	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd', '.mozilla' ]
+	let g:nvim_tree_hijack_netrw = 1
+	let g:nvim_tree_disable_netrw = 1
+	let g:nvim_tree_auto_close = 1
+	let g:nvim_tree_root_folder_modifier = ':~'
+	let g:nvim_tree_indent_markers = 1
+
+lua <<EOF
+    local tree_cb = require'nvim-tree.config'.nvim_tree_callback
+	vim.g.nvim_tree_bindings = {
+		["l"]              = tree_cb("edit"),
+		["o"]              = tree_cb("edit"),
+		["<2-LeftMouse>"]  = tree_cb("edit"),
+		["<2-RightMouse>"] = tree_cb("cd"),
+		["<C-]>"]          = tree_cb("cd"),
+		["V"]              = tree_cb("vsplit"),
+		["H"]              = tree_cb("split"),
+		["T"]              = tree_cb("tabnew"),
+		["h"]              = tree_cb("close_node"),
+		["<S-CR>"]         = tree_cb("close_node"),
+		["<Tab>"]          = tree_cb("preview"),
+		["I"]              = tree_cb("toggle_ignored"),
+		["zh"]             = tree_cb("toggle_dotfiles"),
+		["R"]              = tree_cb("refresh"),
+		["a"]              = tree_cb("create"),
+		["D"]              = tree_cb("remove"),
+		["c"]              = tree_cb("rename"),
+		["<C-r>"]          = tree_cb("full_rename"),
+		["d"]              = tree_cb("cut"),
+		["y"]              = tree_cb("copy"),
+		["p"]              = tree_cb("paste"),
+		["[c"]             = tree_cb("prev_git_item"),
+		["]c"]             = tree_cb("next_git_item"),
+		["-"]              = tree_cb("dir_up"),
+		["q"]              = tree_cb("close"),
+	}
+EOF
+
+" lua require('nvim-tree')
+
 " LERVAG/VIMTEX " Lots of useful LaTeX things
 let g:vimtex_indent_enabled=0
 let g:vimtex_quickfix_mode=0
