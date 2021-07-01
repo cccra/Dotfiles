@@ -83,6 +83,8 @@
 
 
 " LaTeX
+	autocmd Filetype tex inoremap <silent> ; <Esc>:WhichKey ';'<CR>
+	autocmd Filetype tex nnoremap <silent> ; :WhichKey ';'<CR>
 	autocmd Filetype tex nnoremap ;; ;
 	autocmd Filetype tex nnoremap <Space><Space> /<++><CR>"_cf>
 	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><CR>"_cf>

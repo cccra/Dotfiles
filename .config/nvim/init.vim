@@ -2,12 +2,22 @@ let mapleader = ' ' " This is the key that precedes most custom shortcuts. I hav
 
 so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 
+" Type `za` on a fold like the one below to toggle it open or closed. Type `:h zf` for more.
+" Auto install Packer to manage plugins {{{
+if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugin/packer_compiled.vim"'))
+	echo "Downloading wbthomason/packer.nvim to manage plugins..."
+	silent ! git clone https://github.com/wbthomason/packer.nvim ~/.local/share/nvim/site/pack/packer/start/packer.nvim
+	autocmd VimEnter * PackerSync
+endif
+" }}}
+
 " ========== PLUGINS ==========
 
 lua require('plugins')
 
-" Plugin Settings {{{
-" JUNEGUNN/FZF.VIM : Fuzzy find files (<leader>ff)
+" Plugin Settings
+
+" JUNEGUNN/FZF.VIM - Fuzzy find files (<leader>ff){{{
 nnoremap <leader>ff :Files<CR>
 nnoremap <leader>fg :GFiles<CR>
 nnoremap <leader>fb :Buffers<CR>
@@ -20,67 +30,31 @@ command! -bang -nargs=* Rg
 			\ call fzf#vim#grep(
 			\	'rg * --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1,
 			\	fzf#vim#with_preview(), <bang>0)
+"}}}
 
-" VIMWIKI/VIMWIKI : Vim for note-taking (<leader>ww or `nvim -c VimwikiIndex` from terminal)
-let g:vimwiki_folding='syntax'
+" VIMWIKI/VIMWIKI - Note-taking (<leader>ww){{{
+let g:vimwiki_folding='expr'
 let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
 let g:vimwiki_list = [{'path': '~/dox/.vimwiki', 'syntax': 'markdown', 'ext': '.md', 'custom_wiki2html': 'vimwiki_markdown'}]
 autocmd BufRead,BufNewFile *.md set concealcursor=n
+"}}}
 
-" ANDYMASS/VIM-MATCHUP : Extends Vim's ability to highlight matching parentheses
+" ANDYMASS/VIM-MATCHUP - Extends Vim's ability to highlight matching parentheses{{{
 let g:matchup_matchparen_deferred = 1
 let g:matchup_matchparen_offscreen = {}
+"}}}
 
-" NEOVIM/NVIM-LSPCONFIG
-lua require('nvim-lspconfig')
-
-" HRSH7TH/NVIM-COMPE
-lua require('nvim-compe')
-
-" KYAZDANI42/NVIM-TREE.LUA
+" KYAZDANI42/NVIM-TREE.LUA - File tree (<leader>n){{{
 	map <leader>n :NvimTreeToggle<CR>
 	map <leader>N :NvimTreeFindFile<CR>
 	let g:nvim_tree_ignore = [ 'snap', '.git', '.npm', '.cache', '.dbus', '.nordnm', '.android', '.audacity-data', '.pki', '.pylint.d', '.rnd', '.mozilla' ]
-	let g:nvim_tree_hijack_netrw = 1
 	let g:nvim_tree_disable_netrw = 1
 	let g:nvim_tree_auto_close = 1
 	let g:nvim_tree_root_folder_modifier = ':~'
 	let g:nvim_tree_indent_markers = 1
+"}}}
 
-lua <<EOF
-    local tree_cb = require'nvim-tree.config'.nvim_tree_callback
-	vim.g.nvim_tree_bindings = {
-		["l"]              = tree_cb("edit"),
-		["o"]              = tree_cb("edit"),
-		["<2-LeftMouse>"]  = tree_cb("edit"),
-		["<2-RightMouse>"] = tree_cb("cd"),
-		["<C-]>"]          = tree_cb("cd"),
-		["V"]              = tree_cb("vsplit"),
-		["H"]              = tree_cb("split"),
-		["T"]              = tree_cb("tabnew"),
-		["h"]              = tree_cb("close_node"),
-		["<S-CR>"]         = tree_cb("close_node"),
-		["<Tab>"]          = tree_cb("preview"),
-		["I"]              = tree_cb("toggle_ignored"),
-		["zh"]             = tree_cb("toggle_dotfiles"),
-		["R"]              = tree_cb("refresh"),
-		["a"]              = tree_cb("create"),
-		["D"]              = tree_cb("remove"),
-		["c"]              = tree_cb("rename"),
-		["<C-r>"]          = tree_cb("full_rename"),
-		["d"]              = tree_cb("cut"),
-		["y"]              = tree_cb("copy"),
-		["p"]              = tree_cb("paste"),
-		["[c"]             = tree_cb("prev_git_item"),
-		["]c"]             = tree_cb("next_git_item"),
-		["-"]              = tree_cb("dir_up"),
-		["q"]              = tree_cb("close"),
-	}
-EOF
-
-" lua require('nvim-tree')
-
-" LERVAG/VIMTEX " Lots of useful LaTeX things
+" LERVAG/VIMTEX " Lots of useful LaTeX things{{{
 let g:vimtex_indent_enabled=0
 let g:vimtex_quickfix_mode=0
 set concealcursor=
@@ -96,8 +70,9 @@ let g:vimtex_syntax_conceal={
 			\	'math_symbols': 0,
 			\	'styles': 1,
 			\}
+"}}}
 
-" JUNEGUNN/GOYO.VIM : Distraction-free mode (<leader>g)
+" JUNEGUNN/GOYO.VIM - Distraction-free mode (<leader>g){{{
 let g:goyo_width=110
 map <leader>g :Goyo<CR>
 
@@ -106,17 +81,18 @@ map <leader>g :Goyo<CR>
 " autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
 " autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
 " autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
+"}}}
 
-" MACHAKANN/VIM-HIGHLIGHTEDYANK : Briefly highlight yanked text for reassurance
+" MACHAKANN/VIM-HIGHLIGHTEDYANK - Briefly highlight yanked text for reassurance{{{
 let g:highlightedyank_highlight_duration = 300
 let g:highlightedyank_max_lines = 1000
+"}}}
 
-" NATHANAELKANE/VIM-INDENT-GUIDES : Visual indentation guide (<leader>ig)
-let g:indent_guides_enable_on_vim_startup = 1
-let g:indent_guides_auto_colors = 0
-" }}}
+" MUNDO - graphical undo tree (<leader>u){{{
+nnoremap <leader>u :MundoToggle<CR>
+"}}}
 
-" ========== SOME BASICS ==========
+" ========== BASIC SETTINGS ==========
 
 " Press K over any of these to learn what they do
 	set encoding=utf-8
@@ -142,12 +118,13 @@ let g:indent_guides_auto_colors = 0
 	set wildmode=longest,list,full
 	set cursorline
 	set splitbelow
-	set splitright
+	set  splitright
 	set history=1000
 	set ruler
 	set laststatus=1
 	set shortmess=flmnrwx
 	set ignorecase smartcase
+	set title
 
 " Searching
 	set incsearch
@@ -165,7 +142,7 @@ let g:indent_guides_auto_colors = 0
 	set termguicolors
 	let g:gruvpops_italic = 1
 	let g:gruvpops_clearbg = 1
-	so ~/.config/nvim/gruvpops.vim
+	colorscheme gruvpops
 
 " Set the content of the Statusline (:h statusline for more)
 set statusline=\ %<%f\ %r\ %m
@@ -209,7 +186,7 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 	map <leader>p :!opout <c-r>%<CR><CR>
 
 " Notify-send word count (requires external script)
-	map <leader>w :!wdcount <c-r>%<CR><CR>
+	map <leader>W :!wdcount <c-r>%<CR><CR>
 
 " Check file with shellcheck
 	map <leader>s :!clear && shellcheck -x %<CR>
@@ -271,15 +248,23 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 	autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff
 	autocmd BufRead,BufNewFile *.tex set filetype=tex
 
+" Auto-load my latex template for new latex files
+	autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | silent exec search('^\\title') | norm $
+	autocmd BufNewFile *.ms,*.me,*.mom,*.man silent -1read $HOME/.local/share/templates/article.ms | silent exec search('^\\title') | norm 2j
+
+
+	" autocmd BufRead,BufNewFile *.md nnoremap <Tab> za
+
 " Automatically deletes all trailing whitespace and blank lines at end of file on save
 	autocmd BufWritePre * %s/\s\+$//e
 	autocmd BufWritePre * %s/\n\+\%$//e
+	autocmd BufWritePre *.[ch] %s/\%$/\r/e
 
 " Cleans out tex build files whenever I close out of a .tex file (requires external script)
 	autocmd VimLeave *.tex !texclear %
 
 " Run xrdb whenever Xdefaults or Xresources are updated
-	autocmd BufRead,BufNewFile xresources,xdefaults set filetype=xdefaults
+	autocmd BufRead,BufNewFile Xresources,Xdefaults,xresources,xdefaults set filetype=xdefaults
 	autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
 
 " Run make after editing dwmblocks config.h

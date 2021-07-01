@@ -83,7 +83,7 @@ let s:gb.dark0_hard  = ['#131111', 234]     " 29-32-33
 let s:gb.dark0       = ['#191717', 235]     " 40-40-40
 let s:gb.dark0_soft  = ['#222020', 236]     " 50-48-47
 let s:gb.dark1       = ['#292727', 237]     " 60-56-54
-let s:gb.dark2       = ['#484646', 239]     " 80-73-69
+let s:gb.dark2       = ['#443c39', 239]     " 80-73-69
 let s:gb.dark3       = ['#665c54', 241]     " 102-92-84
 let s:gb.dark4       = ['#7c6f64', 243]     " 124-111-100
 let s:gb.dark4_256   = ['#7c6f64', 243]     " 124-111-100
@@ -558,9 +558,9 @@ call s:HL('LineNr', s:bg4, s:number_column)
 call s:HL('SignColumn', s:none, s:sign_column)
 
 " Line used for closed folds
-call s:HL('Folded', s:bg3, s:none, s:italic)
+call s:HL('Folded', s:fg3, s:none, s:italic)
 " Column where folds are displayed
-call s:HL('FoldColumn', s:gray, s:bg1)
+call s:HL('FoldColumn', s:fg3, s:none, s:italic)
 
 " }}}
 " Cursor: {{{
@@ -649,13 +649,13 @@ hi! link Typedef GruvpopsYellow
 
 if version >= 700
   " Popup menu: normal item
-  call s:HL('Pmenu', s:fg1, s:bg2)
+  call s:HL('Pmenu', s:fg1, s:bg1)
   " Popup menu: selected item
   call s:HL('PmenuSel', s:bg2, s:blue, s:bold)
   " Popup menu: scrollbar
-  call s:HL('PmenuSbar', s:none, s:bg2)
+  call s:HL('PmenuSbar', s:gray, s:bg1)
   " Popup menu: scrollbar thumb
-  call s:HL('PmenuThumb', s:none, s:bg4)
+  call s:HL('PmenuThumb', s:none, s:bg2)
 endif
 
 " }}}
@@ -713,9 +713,8 @@ if !exists('g:indentLine_color_gui')
 endif
 
 " }}}
-" Indentguides: {{{
-hi IndentGuidesOdd  guibg=#1d1b1b ctermbg=2
-hi IndentGuidesEven guibg=#272525 ctermbg=1
+" IndentBlankLine: {{{
+hi IndentBlanklineChar guifg=#484646 gui=nocombine
 " }}}
 " GitGutter: {{{
 
