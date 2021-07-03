@@ -1,15 +1,6 @@
 let mapleader = ' ' " This is the key that precedes most custom shortcuts. I have it set to <Space>.
 
-so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
-
-" Type `za` on a fold like the one below to toggle it open or closed. Type `:h zf` for more.
-" Auto install Packer to manage plugins {{{
-if ! filereadable(system('echo -n "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/plugin/packer_compiled.vim"'))
-	echo "Downloading wbthomason/packer.nvim to manage plugins..."
-	silent ! git clone https://github.com/wbthomason/packer.nvim ~/.local/share/nvim/site/pack/packer/start/packer.nvim
-	autocmd VimEnter * PackerSync
-endif
-" }}}
+autocmd BufRead,BufNewFile *.tex,*.html,*.ms so ~/.config/nvim/snippets.vim " Source snippets file. I type a few letters, Vim types hundreds. Mostly for LaTeX.
 
 " ========== PLUGINS ==========
 
@@ -17,7 +8,8 @@ lua require('plugins')
 
 " Plugin Settings
 
-" JUNEGUNN/FZF.VIM - Fuzzy find files (<leader>ff){{{
+" JUNEGUNN/FZF.VIM - Fuzzy find files (<lEader>ff){{{
+let g:fzf_layout = { 'window': { 'width': 0.9, 'height': 0.9, 'relative': v:true } }
 nnoremap <leader>ff :Files<CR>
 nnoremap <leader>fg :GFiles<CR>
 nnoremap <leader>fb :Buffers<CR>
@@ -72,15 +64,13 @@ let g:vimtex_syntax_conceal={
 			\}
 "}}}
 
-" JUNEGUNN/GOYO.VIM - Distraction-free mode (<leader>g){{{
-let g:goyo_width=110
-map <leader>g :Goyo<CR>
+" FOLKE/ZEN-MODE.NVIM - Distraction-free mode (<leader>g){{{
+map <leader>g :ZenMode<CR>
 
-" Enable Goyo by default for mutt writting
-" autocmd BufRead,BufNewFile /tmp/neomutt* let g:goyo_width=100
-" autocmd BufRead,BufNewFile /tmp/neomutt* :Goyo | set bg=dark
-" autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :Goyo\|x!<CR>
-" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :Goyo\|q!<CR>
+" Enable ZenMode by default for mutt writting
+" autocmd BufRead,BufNewFile /tmp/neomutt* :ZenMode
+" autocmd BufRead,BufNewFile /tmp/neomutt* map ZZ :ZenMode\|x!<CR>
+" autocmd BufRead,BufNewFile /tmp/neomutt* map ZQ :ZenMode\|q!<CR>
 "}}}
 
 " MACHAKANN/VIM-HIGHLIGHTEDYANK - Briefly highlight yanked text for reassurance{{{
@@ -89,8 +79,11 @@ let g:highlightedyank_max_lines = 1000
 "}}}
 
 " MUNDO - graphical undo tree (<leader>u){{{
+let g:mundo_width = 60
 nnoremap <leader>u :MundoToggle<CR>
 "}}}
+
+let g:surround_mappings_style = 'surround'
 
 " ========== BASIC SETTINGS ==========
 
@@ -251,9 +244,6 @@ set rulerformat=%=%m\ %3.3p%%\ %3.3c
 " Auto-load my latex template for new latex files
 	autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | silent exec search('^\\title') | norm $
 	autocmd BufNewFile *.ms,*.me,*.mom,*.man silent -1read $HOME/.local/share/templates/article.ms | silent exec search('^\\title') | norm 2j
-
-
-	" autocmd BufRead,BufNewFile *.md nnoremap <Tab> za
 
 " Automatically deletes all trailing whitespace and blank lines at end of file on save
 	autocmd BufWritePre * %s/\s\+$//e
