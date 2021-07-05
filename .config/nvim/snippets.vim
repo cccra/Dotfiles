@@ -83,8 +83,6 @@
 
 
 " LaTeX
-	autocmd Filetype tex inoremap <silent> ; <Esc>:WhichKey ';'<CR>
-	autocmd Filetype tex nnoremap <silent> ; :WhichKey ';'<CR>
 	autocmd Filetype tex nnoremap ;; ;
 	autocmd Filetype tex nnoremap <Space><Space> /<++><CR>"_cf>
 	autocmd Filetype tex inoremap <Space><Space> <Esc>/<++><CR>"_cf>
@@ -205,9 +203,3 @@
 " Groff
 	autocmd Filetype groff nnoremap <Space><Space> /<++><CR>"_cf>
 	autocmd Filetype groff inoremap <Space><Space> <Esc>/<++><CR>"_cf>
-
-" Python
-	autocmd Filetype python nnoremap <Space><Space> /<++><CR>"_cf>
-	autocmd Filetype python inoremap <Space><Space> <Esc>/<++><CR>"_cf>
-	autocmd Filetype python inoremap ;c """<Space><Space>"""<Esc>4hi
-	autocmd Filetype python inoremap ;b """<CR>"""<Esc>O

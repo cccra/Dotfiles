@@ -1,0 +1,7 @@
+require('keymaps')
+require('plugins')
+require('settings')
+require('autocmds')
+vim.cmd("autocmd BufRead,BufNewFile,BufEnter *.tex lua require('snippets.tex')")
+vim.cmd("autocmd BufRead,BufNewFile,BufEnter *.html lua require('snippets.html')")
+vim.cmd("autocmd BufRead,BufNewFile,BufEnter *.ms lua require('snippets.ms')")

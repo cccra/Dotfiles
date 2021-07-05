@@ -1,0 +1,35 @@
+-- Auto resize splits when terminal window is resized
+	vim.cmd("autocmd VimResized * wincmd =")
+
+-- Ensure files are read as what I want
+	vim.cmd("autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown")
+	vim.cmd("autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff")
+	vim.cmd("autocmd BufRead,BufNewFile *.tex set filetype=tex")
+
+-- Auto-load my latex template for new latex files
+	vim.cmd("autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | silent exec search('^\\title') | norm $")
+	vim.cmd("autocmd BufNewFile *.ms,*.me,*.mom,*.man silent -1read $HOME/.local/share/templates/article.ms | silent exec search('^\\title') | norm 2j")
+
+-- Automatically deletes all trailing whitespace and blank lines at end of file on save
+	vim.cmd("autocmd BufWritePre * %s/\\s\\+$//e")
+	vim.cmd("autocmd BufWritePre * %s/\\n\\+\\%$//e")
+	vim.cmd("autocmd BufWritePre *.[ch] %s/\\%$/\\r/e")
+
+-- Cleans out tex build files whenever I close out of a .tex file (requires external script)
+	vim.cmd("autocmd VimLeave *.tex !texclear %")
+
+-- Run xrdb whenever Xdefaults or Xresources are updated
+	vim.cmd("autocmd BufRead,BufNewFile Xresources,Xdefaults,xresources,xdefaults set filetype=xdefaults")
+	vim.cmd("autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %")
+
+-- Run make after editing dwmblocks config.h
+	vim.cmd("autocmd BufWritePost ~/.local/src/dwmblocks/config.h !cd ~/.local/src/dwmblocks/;sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }")
+
+-- Update shortcuts when shortcut files are updated (requires external script)
+	vim.cmd("autocmd BufWritePost bm-files,bm-dirs !shortcuts")
+
+-- Restart dunst when dunstrc updated
+	vim.cmd("autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &")
+
+-- Recompile packer on save
+	vim.cmd("autocmd BufWritePost ~/.config/nvim/lua/plugins.lua so | PackerCompile")
