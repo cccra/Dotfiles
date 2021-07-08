@@ -32,4 +32,4 @@
 	vim.cmd("autocmd BufWritePost dunstrc !killall -q dunst;setsid dunst &")
 
 -- Recompile packer on save
-	vim.cmd("autocmd BufWritePost ~/.config/nvim/lua/plugins.lua so | PackerCompile")
+	vim.cmd("autocmd BufWritePost ~/.config/nvim/lua/plugins.lua so | PackerCompile | lua print('Recompiled')")
