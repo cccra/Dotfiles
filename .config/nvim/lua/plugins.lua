@@ -22,6 +22,7 @@ use {'junegunn/fzf'}
 -- use {'TimUntersberger/neogit', cmd = 'Neogit'}
 use {'jreybert/vimagit', cmd = 'Magit'}
 -- Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
+use {'vimwiki/vimwiki', ft = 'markdown'}
 use {'vhyrro/neorg',
 	event = 'Bufread,BufNewFile *.norg',
 	after = 'plenary.nvim',

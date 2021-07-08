@@ -63,7 +63,7 @@ require("which-key").setup {
 	require("which-key").register({ c = "Compile" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ g = "Toggle Goyo" },
+	require("which-key").register({ z = "Distraction free mode" },
 	{ prefix = "<leader>" }),
 
 	require("which-key").register({ i = "which_key_ignore" },

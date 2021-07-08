@@ -21,8 +21,6 @@
 	vim.o.inccommand = 'nosplit'
 	vim.o.wildmode = 'longest:list,full'
 	vim.o.cursorline = true
-	vim.o.splitbelow = true
-	vim.o.splitright = true
 	vim.o.history = 1000
 	vim.o.ruler = true
 	vim.o.laststatus = 1

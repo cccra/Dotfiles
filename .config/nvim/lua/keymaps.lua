@@ -129,4 +129,4 @@ vim.api.nvim_set_keymap('n', 'c', '"_c', { noremap = true, silent = true })
 	vim.api.nvim_set_keymap('v', '>', '>gv', { silent = true })
 
 -- Perform dot commands over visual blocks
-	vim.api.nvim_set_keymap('n', '.', ':normal .<CR>', { noremap = true, silent = true })
+	vim.api.nvim_set_keymap('v', '.', ':normal .<CR>', { noremap = true, silent = true })
