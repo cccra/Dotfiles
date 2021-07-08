@@ -95,5 +95,4 @@ require("which-key").setup {
 
 	require("which-key").register({ W = "Word count" },
 	{ prefix = "<leader>" }),
-
-	}
+}

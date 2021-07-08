@@ -115,3 +115,18 @@ vim.api.nvim_set_keymap('n', '<leader>tl', ':-1read<Space>$HOME/.local/share/tem
 vim.api.nvim_set_keymap('n', '<leader>tb', ':-1read<Space>$HOME/.local/share/templates/beamer.tex<CR>:set<Space>filetype=tex<CR>/^\\\\title<CR>f{a', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>tg', ':-1read<Space>$HOME/.local/share/templates/article.ms<CR>:set<Space>filetype=groff<CR>/^\\.TL<CR>ji', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>th', ':-1read<Space>$HOME/.local/share/templates/file.html<CR>:set<Space>filetype=html<CR>3jf>a', { noremap = true, silent = true })
+
+-- Fix annoyances
+
+-- Do not yank when 'changing'
+vim.api.nvim_set_keymap('n', 'c', '"_c', { noremap = true, silent = true })
+
+-- Fix Y so it operates from cursor to end of line, like the other capitals
+	vim.api.nvim_set_keymap('n', 'Y', 'y$', { noremap = true, silent = true })
+
+-- Keep selection when indenting a visual block
+	vim.api.nvim_set_keymap('v', '<', '<gv', { silent = true })
+	vim.api.nvim_set_keymap('v', '>', '>gv', { silent = true })
+
+-- Perform dot commands over visual blocks
+	vim.api.nvim_set_keymap('n', '.', ':normal .<CR>', { noremap = true, silent = true })

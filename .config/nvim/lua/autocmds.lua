@@ -33,3 +33,6 @@
 
 -- Recompile packer on save
 	vim.cmd("autocmd BufWritePost ~/.config/nvim/lua/plugins.lua so | PackerCompile | lua print('Recompiled')")
+
+-- Disables automatic commenting on newline
+	vim.cmd("autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o")
