@@ -1,6 +1,7 @@
 	vim.cmd('syntax enable')
 	vim.cmd('filetype plugin on')
 	vim.cmd('filetype indent on')
+	vim.o.mouse = 'a'
 	vim.o.encoding = 'utf-8'
 	vim.o.clipboard = vim.o.clipboard .. 'unnamedplus'
 	vim.o.path = vim.o.path .. '**'
