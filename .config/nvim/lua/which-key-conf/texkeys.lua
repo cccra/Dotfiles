@@ -11,7 +11,7 @@ require("which-key").setup {
 
  		-- styles
  		require("which-key").register({ s = {
- 			name = "Text Styles",
+ 			name = "Text styles",
  			e = "Emphasis",
  			i = "Italic",
  			b = "Bold",
@@ -25,8 +25,8 @@ require("which-key").setup {
  		-- environments
  		require("which-key").register({ e = {
  			name = "Environments",
- 			n = "New Environment",
- 			p = "New Environment around para",
+ 			n = "New environment",
+ 			p = "New environment around para",
  			o = "Numbered list",
  			u = "Bullet-point list",
  			f = "Figure",
@@ -40,7 +40,7 @@ require("which-key").setup {
  		}, { prefix = ";", mode = 'i' }),
  		require("which-key").register({ e = {
  			name = "Environments",
- 			p = "New Environment around para",
+ 			p = "New environment around para",
  			},
  		}, { prefix = ";" }),
 
@@ -52,22 +52,32 @@ require("which-key").setup {
  		}, { prefix = ";", mode = 'i' }),
  		require("which-key").register({ p = {
  			name = "Packages",
- 			a = "New Environment around para",
+ 			a = "New environment around para",
  			b = "Add bibliography",
  			},
  		}, { prefix = ";" }),
 
  		-- lists
+ 		require("which-key").register({ i = "Add list item" },
+ 		{ prefix = ";", mode = 'i' }),
+ 		require("which-key").register({ i = "Add list item" },
+ 		{ prefix = ";" }),
+
+		-- labels
  		require("which-key").register({ l = {
- 			name = "Lists",
- 			i = "Add list item",
+ 			name = "Labels",
+ 			a = "Add new label",
+ 			r = "Refer to a label",
  			},
  		}, { prefix = ";", mode = 'i' }),
- 		require("which-key").register({ l = {
- 			name = "Lists",
- 			i = "Add list item",
- 			},
- 		}, { prefix = ";" }),
+
+		-- annotate
+ 		require("which-key").register({ a = "Annotate at this point" },
+ 		{ prefix = ";", mode = 'i' }),
+
+		-- citation
+ 		require("which-key").register({ c = "Add citation" },
+ 		{ prefix = ";", mode = 'i' }),
 
  		-- maths
  		require("which-key").register({ m = {
@@ -101,7 +111,7 @@ require("which-key").setup {
  			},
  		}, { prefix = ";m", mode = 'i' }),
  		require("which-key").register({ n = {
- 			name = "Number Sets",
+ 			name = "Number sets",
  			N = "Natural number",
  			Z = "Integer",
  			Q = "Rational number",
@@ -112,8 +122,8 @@ require("which-key").setup {
  		}, { prefix = ";m", mode = 'i' }),
 
  		-- logic
- 		require("which-key").register({ l = {
- 			name = "Logical Symbols",
+ 		require("which-key").register({ L = {
+ 			name = "Logical symbols",
  			n = "Not",
  			o = "Or",
  			["&"] = "And",
@@ -121,7 +131,7 @@ require("which-key").setup {
  			b = "Is implied by",
  			f = "Iff",
  			a = "For all",
- 			e = "There Exists",
+ 			e = "There exists",
  			},
  		}, { prefix = ";", mode = 'i' }),
 
