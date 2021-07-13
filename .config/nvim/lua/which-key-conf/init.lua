@@ -29,6 +29,15 @@ require("which-key").setup {
 	show_help = true, -- show help message on the command line when the popup is visible
 	triggers = auto, -- automatically setup triggers
 
+	require("which-key").register({ ["<Tab>"] = {
+    	name = "Tabs",
+    	c = "Close current tab",
+    	e = "Fuzzy find file in new tab",
+    	n = "New tab",
+    	o = "Close all other tabs",
+    	},
+	}, { prefix = "<leader>" }),
+
 	require("which-key").register({ b = {
     	name = "Bibliographies",
     	b = "LaTeX Bibliography",
@@ -95,4 +104,7 @@ require("which-key").setup {
 
 	require("which-key").register({ W = "Word count" },
 	{ prefix = "<leader>" }),
+
+	-- require("which-key").register({ ["^I"] = "which_key_ignore" },
+	-- { prefix = "<leader>" }),
 }
