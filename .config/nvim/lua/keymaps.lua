@@ -107,7 +107,7 @@ vim.api.nvim_set_keymap('n', '<leader>lt', ':call<Space>LayoutToggle()<CR>', { n
 -- Tabs
 vim.api.nvim_set_keymap('n', '<leader><Tab>n', ':tabnew<CR>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader><Tab>e', ':tabnew<CR>:Files<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('n', '<leader><Tab>c', ':tabclose<Space>', { noremap = true, silent = true })
+vim.api.nvim_set_keymap('n', '<leader><Tab>c', ':tabclose<Space><CR>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader><Tab>o', ':tabonly<CR>', { noremap = true, silent = true })
 
 -- Import a template
