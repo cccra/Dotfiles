@@ -1,0 +1,5 @@
+#!/bin/sh
+
+mpv -vo null "/home/gus/aud/mus/New College Choir, Oxford/Agnus Dei- Music of Inner Harmony/01 Agnus Dei (arr. from 2nd mvt. of String Quartet), for chorus & organ-piano, Op. 11.wma"
+episode="$(printf '%s%s\n' "/home/gus/aud/podcasts/Bible In A year/" "$(ls '/home/gus/aud/podcasts/Bible In A year/' | grep Day | head -n1)")"
+mpv --start=+60 --no-video -vo null "$episode" && mv "$episode" '/home/gus/aud/podcasts/Bible In A year/played/'
