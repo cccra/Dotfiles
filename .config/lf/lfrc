@@ -1,5 +1,3 @@
-# Luke's lf settings
-
 # Basic vars
 set shell bash
 set previewer "~/.config/lf/scope"
@@ -26,10 +24,8 @@ cmd open ${{
         audio/*) mpv --audio-display=no $f ;;
         video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;
         image/*) rotdir $f | setsid sxiv -aiod 2>/dev/null | lf-select & ;;
-        application/pdf) setsid zathura $fx >/dev/null 2>&1 & ;;
-        application/epub+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
-        application/vnd.comicbook+zip) setsid zathura $fx >/dev/null 2>&1 & ;;
-        application/vnd.comicbook-rar) setsid zathura $fx >/dev/null 2>&1 & ;;
+		application/pdf|application/vnd*|application/epub*) setsid -f zathura $fx >/dev/null 2>&1 ;;
+		application/pgp-encrypted) $EDITOR $fx ;;
         *) for f in $fx; do setsid -f $OPENER $f >/dev/null 2>&1; done;;
 	esac
 }}
@@ -76,6 +72,17 @@ cmd copyto ${{
 	notify-send "File(s) copied." "File(s) copies to $dest."
 }}
 
+cmd linkto ${{
+	clear; tput cup $(($(tput lines)/3)); tput bold
+	set -f
+	clear; echo "Link to where?"
+	dest="$(ls -R /home/gus | grep ':$' | sed 's/:/\//g' | fzf | sed 's|~|$HOME|' )" &&
+	for x in $fx; do
+		eval ln -srf \"$x\" \"$dest\"
+	done &&
+	notify-send "File(s) linked." "File(s) linked to $dest."
+}}
+
 cmd convertpdf ${{
 	libreoffice --headless --convert-to pdf $fx
 	# pandoc $fx -o $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').pdf
@@ -115,7 +122,8 @@ cmd trash ${{
     done
 }}
 
-cmd terminal ${{ setsid samedir & }}
+# Source Bookmarks
+source "~/.config/lf/shortcutrc"
 
 # Binding
 map <c-p> convertpdf
@@ -126,15 +134,17 @@ map <c-d> delete
 map <c-c> chmod
 map M moveto
 map C copyto
+map L linkto
 map <c-n> push :mkdir<space>
 map <c-r> reload
+map <c-s> set hidden!
 map <enter> shell
 map x $$f
 map X !$f
 map o &mimeopen $f
 map O $mimeopen --ask $f
 map e $ext $fx
-map T terminal
+map T $setsid samedir &
 map <esc> clear
 
 # Trash Mappings
