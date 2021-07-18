@@ -119,7 +119,8 @@ vim.api.nvim_set_keymap('n', '<leader>th', ':-1read<Space>$HOME/.local/share/tem
 -- Fix annoyances
 
 -- Do not yank when 'changing'
-vim.api.nvim_set_keymap('n', 'c', '"_c', { noremap = true, silent = true })
+	vim.api.nvim_set_keymap('n', 'c', '"_c', { noremap = true })
+	vim.api.nvim_set_keymap('n', 'C', '"_C', { noremap = true })
 
 -- Fix Y so it operates from cursor to end of line, like the other capitals
 	vim.api.nvim_set_keymap('n', 'Y', 'y$', { noremap = true, silent = true })
