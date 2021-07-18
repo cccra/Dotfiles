@@ -10,7 +10,6 @@ end
 
 return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
-use 'nvim-lua/plenary.nvim'
 -- Fuzzy find files (<leader>ff)
 use {'junegunn/fzf.vim',
 	cmd = {'Files', 'GFiles', 'Buffers', 'Rg'},
