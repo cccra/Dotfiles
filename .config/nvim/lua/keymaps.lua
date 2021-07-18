@@ -38,7 +38,7 @@ vim.api.nvim_set_keymap('n', '<leader>z', ':ZenMode<CR>', { noremap = true, sile
 -- mundo
 vim.api.nvim_set_keymap('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 -- neogit
-vim.api.nvim_set_keymap('n', '<leader>G', ':Neogit<CR>',  { noremap = true, silent = true })
+vim.api.nvim_set_keymap('n', '<leader>G', ':Magit<CR>',  { noremap = true, silent = true })
 
 
 -- BINDINGS
