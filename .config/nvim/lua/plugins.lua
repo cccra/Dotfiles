@@ -23,31 +23,6 @@ use {'junegunn/fzf'}
 use {'jreybert/vimagit', cmd = 'Magit'}
 -- Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
 use {'vimwiki/vimwiki', ft = 'markdown', branch = 'dev'}
-use {'vhyrro/neorg',
-	event = 'Bufread,BufNewFile *.norg',
-	after = 'plenary.nvim',
-    config = function()
-        require('neorg').setup {
-            -- Tell Neorg what modules to load
-            load = {
-                ['core.defaults'] = {}, -- Load all the default modules
-				['core.keybinds'] = { -- Configure core.keybinds
-                    config = {
-                        default_keybinds = true, -- Generate the default keybinds
-                        neorg_leader = '<Leader>w'
-                    }
-                },
-                ['core.norg.concealer'] = {}, -- Allows for use of icons
-                ['core.norg.dirman'] = { -- Manage your directories with Neorg
-                    config = {
-                        workspaces = {
-                            my_workspace = '~/dox/.notes'
-                        }
-                    }
-                }
-            },
-        }
-    end }
 -- Filetype-aware automatic commenting (gcc)
 use {'terrortylor/nvim-comment',
 	keys = 'gc',
