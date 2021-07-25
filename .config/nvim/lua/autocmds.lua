@@ -6,8 +6,9 @@
 	vim.cmd("autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff")
 	vim.cmd("autocmd BufRead,BufNewFile *.tex set filetype=tex")
 
--- Auto-load my latex template for new latex files
+-- Auto-load my templates for relevant new files
 	vim.cmd("autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | exec search('^\\\\title') | norm $")
+	vim.cmd("autocmd BufNewFile *.html silent -1read $HOME/.local/share/templates/file.html | exec search('title') | norm f<")
 	vim.cmd("autocmd BufNewFile *.ms,*.me,*.mom,*.man silent -1read $HOME/.local/share/templates/article.ms | norm 2j")
 
 -- Automatically deletes all trailing whitespace and blank lines at end of file on save
