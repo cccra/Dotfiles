@@ -16,7 +16,9 @@ use {'junegunn/fzf.vim',
 	config = function()
 		require('fzf-conf')
 	end }
-use {'junegunn/fzf'}
+use {'junegunn/fzf',
+	cmd = {'Files', 'GFiles', 'Buffers', 'Rg'},
+	}
 -- Manage git within Vim (:Neogit)
 -- use {'TimUntersberger/neogit', cmd = 'Neogit'}
 use {'jreybert/vimagit', cmd = 'Magit'}
