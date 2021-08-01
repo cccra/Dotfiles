@@ -18,7 +18,7 @@
 		calc = true;
 		nvim_lsp = true;
 		nvim_lua = true;
-		treesitter = flase;
+		treesitter = true;
 	  };
 	}
 

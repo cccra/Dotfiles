@@ -88,6 +88,7 @@ use {'folke/zen-mode.nvim',
 -- Highlight colour codes in the colour that they represent
 use {'norcalli/nvim-colorizer.lua',
 	ft = 'css',
+	cmd = 'ColorizerAttachToBuffer',
 	config = function()
 		require('colorizer').setup{'css';}
 	end }
