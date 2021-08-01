@@ -26,14 +26,13 @@ vim.api.nvim_set_keymap('v', '.', ':normal .<CR>', { noremap = true, silent = tr
 
 -- Undo break points
 vim.api.nvim_set_keymap('i', ',', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', '.', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', '?', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', '!', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', ';', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', ':', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', '"', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', '(', ',<c-g>u', { noremap = true })
-vim.api.nvim_set_keymap('i', ')', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '.', '.<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '?', '?<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '!', '!<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', ':', ':<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '"', '"<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '(', '(<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', ')', ')<c-g>u', { noremap = true })
 
 -- PLUGIN BINDINGS
 -- nvim-tree
