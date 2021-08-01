@@ -24,6 +24,17 @@ vim.api.nvim_set_keymap('v', '>', '>gv', { silent = true })
 -- Perform dot commands over visual blocks
 vim.api.nvim_set_keymap('v', '.', ':normal .<CR>', { noremap = true, silent = true })
 
+-- Undo break points
+vim.api.nvim_set_keymap('i', ',', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '.', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '?', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '!', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', ';', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', ':', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '"', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', '(', ',<c-g>u', { noremap = true })
+vim.api.nvim_set_keymap('i', ')', ',<c-g>u', { noremap = true })
+
 -- PLUGIN BINDINGS
 -- nvim-tree
 vim.api.nvim_set_keymap('n', '<leader>n', ':NvimTreeToggle<CR>', { noremap = true, silent = true })
