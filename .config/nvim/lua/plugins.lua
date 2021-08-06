@@ -16,14 +16,12 @@ use {'junegunn/fzf.vim',
 	config = function()
 		require('fzf-conf')
 	end }
-use {'junegunn/fzf',
-	cmd = {'Files', 'GFiles', 'Buffers', 'Rg'},
-	}
+use {'junegunn/fzf'}
 -- Manage git within Vim (:Neogit)
 -- use {'TimUntersberger/neogit', cmd = 'Neogit'}
 use {'jreybert/vimagit', cmd = 'Magit'}
 -- Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
-use {'vimwiki/vimwiki', ft = 'markdown', branch = 'dev'}
+use {'vimwiki/vimwiki', ft = 'markdown'}
 -- Filetype-aware automatic commenting (gcc)
 use {'terrortylor/nvim-comment',
 	keys = 'gc',
