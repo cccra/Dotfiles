@@ -41,7 +41,7 @@
 	vim.o.bg = 'dark'
 	vim.g.t_Co=256
 	vim.o.termguicolors = true
-	vim.api.nvim_command('let g:gruvpops_italic = 1')
+	vim.cmd('let g:gruvpops_italic = 1')
 	vim.cmd('let g:gruvpops_clearbg = 1')
 	vim.cmd('colorscheme gruvpops')
 

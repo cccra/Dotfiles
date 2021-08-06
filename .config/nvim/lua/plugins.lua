@@ -1,4 +1,4 @@
-local execute = vim.api.nvim_command
+local execute = vim.cmd
 local fn = vim.fn
 
 local install_path = fn.stdpath('data')..'/site/pack/packer/start/packer.nvim'
