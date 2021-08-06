@@ -6,6 +6,11 @@
 	vim.cmd("autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff")
 	vim.cmd("autocmd BufRead,BufNewFile *.tex set filetype=tex")
 
+-- Load snippets
+	vim.cmd("autocmd Filetype tex lua require('snippets.tex') require('which-key-conf.texkeys')")
+	vim.cmd("autocmd Filetype html lua require('snippets.html') require('which-key-conf.htmlkeys')")
+	vim.cmd("autocmd Filetype groff lua require('snippets.ms') require('which-key-conf.groffkeys')")
+
 -- Auto-load my templates for relevant new files
 	vim.cmd("autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | exec search('^\\\\title') | norm $")
 	vim.cmd("autocmd BufNewFile *.html silent -1read $HOME/.local/share/templates/file.html | exec search('title') | norm f<")
