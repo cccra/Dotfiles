@@ -19,13 +19,13 @@
 	vim.o.scrolloff = 2
 	vim.o.linebreak = true
 	vim.o.inccommand = 'nosplit'
-	vim.o.wildmode = 'longest:list,full'
+	vim.o.wildmode = 'longest:full'
 	vim.o.cursorline = true
 	vim.o.history = 1000
 	vim.o.ruler = true
 	vim.o.laststatus = 1
 	vim.o.shortmess = 'flmnrwx'
-	vim.o.completeopt = 'menuone,noselect'
+	vim.o.completeopt = 'menuone,preview,noselect,noinsert'
 	vim.o.concealcursor = ''
 	vim.o.conceallevel = 2
 	vim.o.ignorecase = true
