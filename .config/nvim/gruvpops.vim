@@ -100,13 +100,13 @@ let s:gb.light3      = ['#bdae93', 248]     " 189-174-147
 let s:gb.light4      = ['#a89984', 246]     " 168-153-132
 let s:gb.light4_256  = ['#a89984', 246]     " 168-153-132
 
-let s:gb.bright_red     = ['#ee5634', 167]     " 251-73-52
+let s:gb.bright_red     = ['#ea6962', 167]     " 251-73-52
 let s:gb.bright_green   = ['#7cd87c', 142]     " 184-187-38
 let s:gb.bright_yellow  = ['#ffb64d', 214]     " 250-189-47
-let s:gb.bright_blue    = ['#6b97b6', 109]     " 131-165-152
-let s:gb.bright_purple  = ['#bd7ed8', 175]     " 211-134-155
-let s:gb.bright_aqua    = ['#67c9bc', 108]     " 142-192-124
-let s:gb.bright_orange  = ['#ff8c1f', 208]     " 254-128-25
+let s:gb.bright_blue    = ['#7daea3', 109]     " 131-165-152
+let s:gb.bright_purple  = ['#d3869b', 175]     " 211-134-155
+let s:gb.bright_aqua    = ['#89b482', 108]     " 142-192-124
+let s:gb.bright_orange  = ['#f28534', 208]     " 254-128-25
 
 let s:gb.neutral_red    = ['#cc241d', 124]     " 204-36-29
 let s:gb.neutral_green  = ['#aee486', 106]     " 152-151-26
@@ -691,18 +691,6 @@ endif
 " }}}
 
 " Plugin specific -------------------------------------------------------------
-" EasyMotion: {{{
-
-hi! link EasyMotionTarget Search
-hi! link EasyMotionShade Comment
-
-" }}}
-" Sneak: {{{
-
-autocmd ColorScheme gruvpops hi! link Sneak Search
-autocmd ColorScheme gruvpops hi! link SneakLabel Search
-
-" }}}
 " IndentBlankLine: {{{
 hi IndentBlanklineChar guifg=#484646 gui=nocombine
 " }}}
@@ -750,6 +738,28 @@ hi! link VimwikiCode GruvpopsGreen
 " Illuminate: {{{
 call s:HL('illuminatedWord', s:yellow, s:bg1, s:bold)
 call s:HL('illuminatedCurWord', s:none, s:none)
+" }}}
+" ft_begin: NvimTree {{{
+" https://github.com/kyazdani42/nvim-tree.lua
+highlight! link NvimTreeSymlink GruvpopsFg1
+highlight! link NvimTreeFolderName GruvpopsGreen
+highlight! link NvimTreeRootFolder GruvpopsGrey
+highlight! link NvimTreeFolderIcon GruvpopsOrange
+highlight! link NvimTreeEmptyFolderName GruvpopsGreen
+highlight! link NvimTreeOpenedFolderName GruvpopsGreen
+highlight! link NvimTreeExecFile GruvpopsFg1
+highlight! link NvimTreeOpenedFile GruvpopsFg1
+highlight! link NvimTreeSpecialFile GruvpopsFg1
+highlight! link NvimTreeImageFile GruvpopsFg1
+highlight! link NvimTreeMarkdownFile GruvpopsFg1
+highlight! link NvimTreeIndentMarker GruvpopsGrey
+highlight! link NvimTreeGitDirty GruvpopsYellow
+highlight! link NvimTreeGitStaged GruvpopsBlue
+highlight! link NvimTreeGitMerge GruvpopsOrange
+highlight! link NvimTreeGitRenamed GruvpopsPurple
+highlight! link NvimTreeGitNew GruvpopsAqua
+highlight! link NvimTreeGitDeleted GruvpopsRed
+" ft_end }}}
 
 " Functions -------------------------------------------------------------------
 " Search Highlighting Cursor {{{
