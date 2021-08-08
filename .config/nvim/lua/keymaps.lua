@@ -44,7 +44,7 @@ vim.api.nvim_set_keymap('n', '<leader>fg', ':GFiles<CR>', { noremap = true, sile
 vim.api.nvim_set_keymap('n', '<leader>fb', ':Buffers<CR>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>fr', ':Rg<CR>', { noremap = true, silent = true })
 -- zen-mode
-vim.api.nvim_set_keymap('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true } )
+vim.api.nvim_set_keymap('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true })
 -- mundo
 vim.api.nvim_set_keymap('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 -- neogit
@@ -52,6 +52,9 @@ vim.api.nvim_set_keymap('n', '<leader>G', ':Magit<CR>',  { noremap = true, silen
 
 
 -- BINDINGS
+
+-- Change surrent word changed to ss to avoid vim-sandwich conflict
+vim.api.nvim_set_keymap('n', 'ss', 's', { noremap = true })
 
 -- Replace all is aliased to S
 vim.api.nvim_set_keymap('n', 'S', ':%s//g<Left><Left>', { noremap = true })
