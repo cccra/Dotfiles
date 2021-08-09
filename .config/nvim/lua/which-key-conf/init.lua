@@ -56,7 +56,7 @@ require("which-key").setup {
 
 	require("which-key").register({ l = {
     	name = "Layout",
-    	b = "Switch horizontal-vertical",
+    	t = "Switch horizontal-vertical",
     	},
 	}, { prefix = "<leader>" }),
 
@@ -78,8 +78,12 @@ require("which-key").setup {
 	require("which-key").register({ i = "which_key_ignore" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ G = "Manage git with Neogit" },
-	{ prefix = "<leader>" }),
+	require("which-key").register({ g = {
+    	name = "Manage git with Magit",
+    	g = "Open Magit in a new tab",
+    	p = "Git push",
+    	},
+	}, { prefix = "<leader>" }),
 
 	require("which-key").register({ n = "Toggle file tree" },
 	{ prefix = "<leader>" }),

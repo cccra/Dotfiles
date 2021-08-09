@@ -1,6 +1,5 @@
 	vim.cmd('syntax enable')
-	vim.cmd('filetype plugin on')
-	vim.cmd('filetype indent on')
+	vim.cmd('filetype indent off')
 	vim.o.encoding = 'utf-8'
 	vim.o.clipboard = vim.o.clipboard .. 'unnamedplus'
 	vim.o.path = vim.o.path .. '**'
@@ -48,3 +47,8 @@
 	vim.o.statusline = ' %<%f %r %m %= %y %3.3p%% %3.3c%( %)'
 -- Set the content of the ruler
 	vim.o.rulerformat = '%= %m %3.3p%% %3.3c'
+
+-- Netrw
+	vim.cmd('let g:netrw_banner = 0')
+	vim.cmd("let g:netrw_list_hide = 'snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.mozilla'")
+	vim.cmd('let g:netrw_hide = 1')

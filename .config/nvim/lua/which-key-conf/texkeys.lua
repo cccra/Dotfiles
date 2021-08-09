@@ -1,7 +1,7 @@
 require("which-key").setup {
 
-	require("which-key").register({ [" "] = "Jump to next marker" }, { prefix = " ", mode = "i" }),
-	require("which-key").register({ [" "] = "Jump to next marker" }, { prefix = " ", mode = "n" }),
+	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "i" }),
+	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "n" }),
 
 	-- sections
 	require("which-key").register({ ["1"] = "New section" }, { prefix = ";", mode = "i" }),

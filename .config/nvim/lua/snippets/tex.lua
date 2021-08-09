@@ -127,7 +127,7 @@ bind('i', ';eo', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{enumerate}<CR>\\en
 bind('i', ';eu', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemize}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
 bind('i', ';ef', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>4k0f=a', { noremap = true, silent = true } )
 bind('i', ';ew', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{wrapfigure}{}{3.5in}<CR>\\centering<CR>\\includegraphics[width=3in]{<++>}<CR>\\caption{<++>}<CR>\\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a', { noremap = true, silent = true } )
-bind('i', ';et', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{tabular}{}<CR>\\end{tabular}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )
+bind('i', ';et', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{tabular}{}<CR><++><CR>\\end{tabular}<CR><++><Esc>3k$i', { noremap = true, silent = true } )
 bind('i', ';ec', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\{columnsplit}<CR><CR><++><CR><CR>\\end{multicols}6ko', { noremap = true, silent = true } )
 bind('i', ';ei', '$$<++><Esc>F$i', { noremap = true, silent = true } )
 bind('i', ';ee', '<c-o>:call<Space>ConstNewlines()<CR>\\begin{equation}<CR>\\end{equation}<CR><++><ESC>kO<Tab>', { noremap = true, silent = true } )
