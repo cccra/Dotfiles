@@ -7,8 +7,11 @@
 	vim.cmd("autocmd BufRead,BufNewFile *.tex set filetype=tex")
 
 -- Load snippets
+	vim.cmd("autocmd Filetype tex PackerLoad which-key.nvim ")
 	vim.cmd("autocmd Filetype tex lua require('snippets.tex') require('which-key-conf.texkeys')")
+	vim.cmd("autocmd Filetype html PackerLoad which-key.nvim ")
 	vim.cmd("autocmd Filetype html lua require('snippets.html') require('which-key-conf.htmlkeys')")
+	vim.cmd("autocmd Filetype groff PackerLoad which-key.nvim ")
 	vim.cmd("autocmd Filetype groff lua require('snippets.ms') require('which-key-conf.groffkeys')")
 
 -- Auto-load my templates for relevant new files
@@ -19,7 +22,7 @@
 -- Automatically deletes all trailing whitespace and blank lines at end of file on save
 	vim.cmd("autocmd BufWritePre * %s/\\s\\+$//e")
 	vim.cmd("autocmd BufWritePre * %s/\\n\\+\\%$//e")
-	vim.cmd("autocmd BufWritePre *.[ch] %s/\\%$/\\r/e")
+	-- vim.cmd("autocmd BufWritePre *.[ch] %s/\\%$/\\r/e")
 
 -- Cleans out tex build files whenever I close out of a .tex file (requires external script)
 	vim.cmd("autocmd VimLeave *.tex !texclear %")
