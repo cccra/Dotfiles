@@ -25,11 +25,13 @@
 	vim.o.laststatus = 1
 	vim.o.shortmess = 'flmnrwx'
 	vim.o.completeopt = 'menuone,preview,noselect,noinsert'
+	vim.g.completion_matching_strategy_list = {'exact', 'substring', 'fuzzy'}
 	vim.o.concealcursor = ''
 	vim.o.conceallevel = 2
 	vim.o.ignorecase = true
 	vim.o.smartcase = true
 	vim.cmd('autocmd TextYankPost * silent! lua vim.highlight.on_yank {higroup="IncSearch", timeout=200}')
+	vim.o.timeoutlen = 300
 
 -- Searching
 	vim.o.incsearch = true
