@@ -8,8 +8,8 @@ require("which-key").setup {
 			operators = false, -- adds help for operators like d, y, ... and registers them for motion / text object completion
 			motions = false, -- adds help for motions
 			text_objects = false, -- help for text objects triggered after entering an operator
-			windows = true, -- default bindings on <c-w>
-			nav = true, -- misc bindings to work with windows
+			windows = false, -- default bindings on <c-w>
+			nav = false, -- misc bindings to work with windows
 			z = true, -- bindings for folds, spelling and others prefixed with z
 			g = true, -- bindings for prefixed with g
 		},
@@ -109,6 +109,9 @@ require("which-key").setup {
 	require("which-key").register({ W = "Word count" },
 	{ prefix = "<leader>" }),
 
-	-- require("which-key").register({ ["^I"] = "which_key_ignore" },
-	-- { prefix = "<leader>" }),
+	require("which-key").register({ w = "which_key_ignore" },
+	{ prefix = '', mode = "c" }),
+
+	require("which-key").register({ h = "which_key_ignore" },
+	{ prefix = '', mode = "c" }),
 }
