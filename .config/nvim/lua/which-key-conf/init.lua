@@ -46,11 +46,12 @@ require("which-key").setup {
 	}, { prefix = "<leader>" }),
 
 	require("which-key").register({ f = {
-    	name = "Fuzzy-search",
-    	b = "Buffers",
+    	name = "Telescope fuzzy finder",
+    	b = "Open vim buffers",
     	f = "Files",
-    	r = "All file contents",
-    	g = "Tracked with git",
+    	r = "Grep for string",
+    	R = "Live grep",
+    	e = "Edit vim config",
     	},
 	}, { prefix = "<leader>" }),
 
@@ -81,7 +82,6 @@ require("which-key").setup {
 	require("which-key").register({ g = {
     	name = "Manage git with Magit",
     	g = "Open Magit in a new tab",
-    	p = "Git push",
     	},
 	}, { prefix = "<leader>" }),
 
