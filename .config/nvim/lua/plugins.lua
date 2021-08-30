@@ -1,112 +1,115 @@
-local execute = vim.cmd
-local fn = vim.fn
+local install_path = vim.fn.stdpath('data')..'/site/pack/packer/start/packer.nvim'
 
-local install_path = fn.stdpath('data')..'/site/pack/packer/start/packer.nvim'
-
-if fn.empty(fn.glob(install_path)) > 0 then
-  execute('!git clone https://github.com/wbthomason/packer.nvim '..install_path)
-  execute 'packadd packer.nvim'
+if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
+  vim.cmd('!git clone https://github.com/wbthomason/packer.nvim '..install_path)
+  vim.cmd('packadd packer.nvim')
 end
 
 return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
--- Fuzzy find files (<leader>ff)
-use {'junegunn/fzf.vim',
-	cmd = {'Files', 'GFiles', 'Buffers', 'Rg'},
+use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
 	config = function()
-		require('fzf-conf')
-	end }
-use {'junegunn/fzf'}
--- Manage git within Vim (:Neogit)
--- use {'TimUntersberger/neogit', cmd = 'Neogit'}
-use {'jreybert/vimagit', cmd = 'Magit'}
--- Vim for note-taking (similar to Org mode in Emacs) (<leader>ww or `nvim -c VimwikiIndex` from terminal)
-use {'vimwiki/vimwiki', ft = 'markdown'}
--- Filetype-aware automatic commenting (gcc)
-use {'terrortylor/nvim-comment',
+		require('telescope-conf')
+	end,
+	requires = {'nvim-lua/plenary.nvim', 'nvim-lua/popup.nvim'}
+}
+use {'nvim-telescope/telescope-fzy-native.nvim'}
+use {'TimUntersberger/neogit',-- Manage git within Vim
+	cmd = 'Neogit',
+	config = function()
+		require('neogit-conf')
+	end
+}
+use {'vimwiki/vimwiki',-- Vim for note-taking
+	ft = 'markdown'
+}
+use {'terrortylor/nvim-comment',-- Filetype-aware automatic commenting (gcc)
 	keys = 'gc',
 	cmd = 'CommentToggle',
 	config = function()
 	    require('nvim_comment').setup()
-	end }
--- Quickly surround text objects with parentheses, quotation marks, etc
-use {'machakann/vim-sandwich', 	keys = {'sa', 'sd', 'sr'}}
--- Synchronised cursors at multiple locations. I use this with some snippets
-use {'terryma/vim-multiple-cursors', cmd = 'MultipleCursorsFind'}
--- Extends Vim's ability to recognise matching parentheses
-use {'RRethy/vim-illuminate',
+	end
+}
+use {'machakann/vim-sandwich',-- Quickly surround text objects with parentheses, etc.
+	keys = {'sa', 'sd', 'sr'}
+}
+use {'RRethy/vim-illuminate',-- Extends Vim's ability to recognise matching parentheses
 	config = function()
 		require('illuminate-conf')
-	end }
--- Language server linting and fixing
-use {'neovim/nvim-lspconfig',
-	ft = {'python', 'sh', 'tex'},
+	end
+}
+use {'neovim/nvim-lspconfig',-- Language server linting and fixing
+	ft = {'python', 'sh', 'bash', 'tex', 'lua'},
+	cmd = {'LspInstall', 'LspUninstall'},
 	config = function()
 		require('lspconfig-conf')
-	end }
--- Autocompletion
-use {'hrsh7th/nvim-compe',
-	event = 'InsertEnter',
+	end
+}
+use {'kabouzeid/nvim-lspinstall',
+	cmd = {'LspInstall', 'LspUninstall'},
+	after = 'nvim-lspconfig',
 	config = function()
-		require('compe-conf')
-	end }
--- File tree
-use { 'kyazdani42/nvim-tree.lua',
+		require('nvim-lspinstall-conf')
+	end
+}
+use {'hrsh7th/nvim-cmp',-- Autocompletion
+	requires = {
+		'hrsh7th/cmp-buffer',
+		'hrsh7th/cmp-nvim-lsp',
+		'hrsh7th/cmp-nvim-lua',
+		'hrsh7th/cmp-path',
+	},
+	config = function()
+		require('cmp-conf')
+	end
+}
+use {'kyazdani42/nvim-tree.lua',-- File tree
 	cmd = {'NvimTreeToggle', 'NvimTreeFindFile'},
 	config = function()
-	    require('tree-conf')
-	end }
--- Lots of useful LaTeX things
-use {'lervag/vimtex',
+	    require('nvim-tree-conf')
+	end
+}
+use {'lervag/vimtex',-- Lots of useful LaTeX things
 	ft = 'tex',
 	config = function()
 		require('vimtex-conf')
-	end }
--- Extended syntax highlighting
-use { 'nvim-treesitter/nvim-treesitter',
+	end
+}
+use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
 	config = function()
-		require'nvim-treesitter.configs'.setup {
-			highlight = {
-				enable = true,
-			},
-			indent = {
-				enable = false,
-			},
-		}
-	end }
--- Distraction-free mode (<leader>g)
-use {'folke/zen-mode.nvim',
+		require('treesitter-conf')
+	end
+}
+use {'folke/zen-mode.nvim',-- Distraction-free mode (<leader>g)
 	cmd = 'ZenMode',
 	config = function()
 		require('zen-mode-conf')
-	end }
--- Briefly highlight yanked text for reassurance
--- use {'machakann/vim-highlightedyank', keys = 'y'}
--- Highlight colour codes in the colour that they represent
-use {'norcalli/nvim-colorizer.lua',
+	end
+}
+use {'norcalli/nvim-colorizer.lua',-- Highlight colour codes
 	ft = 'css',
 	cmd = 'ColorizerAttachToBuffer',
 	config = function()
-		require('colorizer').setup{'css';}
-	end }
--- Visual indentation guide
-use {'lukas-reineke/indent-blankline.nvim',
+		require('colorizer').setup{'css'}
+	end
+}
+use {'lukas-reineke/indent-blankline.nvim',-- Visual indentation guide
 	event = 'BufRead',
-	keys = {'i', '<Tab>'},
 	config = function()
 		require('indent-blankline-conf')
-	end }
--- Graphical undo
-use {'simnalamburt/vim-mundo',
-	ft = 'mundo',
+	end
+}
+use {'simnalamburt/vim-mundo',-- Graphical undo
 	cmd = 'MundoToggle',
 	config = function()
 		require('mundo-conf')
-	end }
--- Key binding hints
-use {'folke/which-key.nvim',
+	end
+}
+use {'folke/which-key.nvim',-- Key binding hints
+	keys = {'<leader>', '`', "'", '"', 'z', 'g'},
 	config = function()
 		require('which-key-conf')
-	end }
+	end
+}
 end)

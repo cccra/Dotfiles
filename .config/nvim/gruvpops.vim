@@ -760,6 +760,13 @@ highlight! link NvimTreeGitRenamed GruvpopsPurple
 highlight! link NvimTreeGitNew GruvpopsAqua
 highlight! link NvimTreeGitDeleted GruvpopsRed
 " ft_end }}}
+" Neogit: {{{
+call s:HL('NeogitDiffAddHighlight', s:none, s:bg01, s:bold)
+call s:HL('NeogitDiffDeleteHighlight', s:none, s:bg01, s:bold)
+call s:HL('NeogitDiffContextHighlight', s:none, s:bg01)
+call s:HL('NeogitHunkHeader', s:yellow, s:bg1)
+call s:HL('NeogitHunkHeaderHighlight', s:yellow, s:bg1, s:bold)
+" }}}
 
 " Functions -------------------------------------------------------------------
 " Search Highlighting Cursor {{{
