@@ -43,7 +43,6 @@
 	vim.o.termguicolors = true
 	vim.cmd('let g:gruvpops_italic = 1')
 	vim.cmd('let g:gruvpops_clearbg = 1')
-	vim.cmd('colorscheme gruvpops')
 
 -- Set the content of the statusline
 	vim.o.statusline = ' %<%f %r %m %= %y %3.3p%% %3.3c%( %)'
