@@ -31,7 +31,7 @@
 	vim.o.ignorecase = true
 	vim.o.smartcase = true
 	vim.cmd('autocmd TextYankPost * silent! lua vim.highlight.on_yank {higroup="IncSearch", timeout=200}')
-	vim.o.timeoutlen = 300
+	vim.o.timeoutlen = 400
 
 -- Searching
 	vim.o.incsearch = true
