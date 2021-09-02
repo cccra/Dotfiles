@@ -8,12 +8,13 @@ end
 return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
+	event = 'CmdlineEnter',
 	config = function()
 		require('telescope-conf')
 	end,
-	requires = {'nvim-lua/plenary.nvim', 'nvim-lua/popup.nvim'}
+	after = {'plenary.nvim', 'popup.nvim', 'telescope-fzy-native.nvim'},
+	requires = {'nvim-lua/plenary.nvim', 'nvim-lua/popup.nvim', 'nvim-telescope/telescope-fzy-native.nvim'}
 }
-use {'nvim-telescope/telescope-fzy-native.nvim'}
 use {'TimUntersberger/neogit',-- Manage git within Vim
 	cmd = 'Neogit',
 	config = function()
@@ -31,7 +32,7 @@ use {'terrortylor/nvim-comment',-- Filetype-aware automatic commenting (gcc)
 	end
 }
 use {'machakann/vim-sandwich',-- Quickly surround text objects with parentheses, etc.
-	keys = {'sa', 'sd', 'sr'}
+	keys = 's'
 }
 use {'RRethy/vim-illuminate',-- Extends Vim's ability to recognise matching parentheses
 	config = function()
@@ -53,16 +54,15 @@ use {'kabouzeid/nvim-lspinstall',
 	end
 }
 use {'hrsh7th/nvim-cmp',-- Autocompletion
-	requires = {
-		'hrsh7th/cmp-buffer',
-		'hrsh7th/cmp-nvim-lsp',
-		'hrsh7th/cmp-nvim-lua',
-		'hrsh7th/cmp-path',
-	},
+	event = 'InsertEnter',
 	config = function()
 		require('cmp-conf')
 	end
 }
+use {'hrsh7th/cmp-buffer', after = 'nvim-cmp'}
+use {'hrsh7th/cmp-nvim-lsp', after = 'nvim-cmp'}
+use {'hrsh7th/cmp-nvim-lua', after = 'nvim-cmp'}
+use {'hrsh7th/cmp-path', after = 'nvim-cmp'}
 use {'kyazdani42/nvim-tree.lua',-- File tree
 	cmd = {'NvimTreeToggle', 'NvimTreeFindFile'},
 	config = function()
@@ -77,6 +77,7 @@ use {'lervag/vimtex',-- Lots of useful LaTeX things
 }
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html'},
 	config = function()
 		require('treesitter-conf')
 	end
@@ -95,7 +96,7 @@ use {'norcalli/nvim-colorizer.lua',-- Highlight colour codes
 	end
 }
 use {'lukas-reineke/indent-blankline.nvim',-- Visual indentation guide
-	event = 'BufRead',
+	event = 'BufReadPre',
 	config = function()
 		require('indent-blankline-conf')
 	end
