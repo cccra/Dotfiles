@@ -148,7 +148,7 @@ highlight('SpellLocal', colors.green, colors.bg0, 'bold,inverse', nil)
 highlight('SpellRare', nil, nil, 'undercurl', nil)
 --}}}
 -- TreeSitter {{{
-highlight('TSError', colors.red, nil, nil, nil)
+-- highlight('TSError', colors.red, nil, nil, nil)
 highlight('TSPunctDelimiter', colors.orange, nil, nil, nil)
 highlight('TSPunctBracket', colors.orange, nil, nil, nil)
 highlight('TSPunctSpecial', colors.orange, nil, nil, nil)
