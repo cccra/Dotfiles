@@ -108,10 +108,4 @@ require("which-key").setup {
 
 	require("which-key").register({ W = "Word count" },
 	{ prefix = "<leader>" }),
-
-	require("which-key").register({ [""] = "which_key_ignore" },
-	{ prefix = "w", mode = "c" }),
-
-	require("which-key").register({ [""] = "which_key_ignore" },
-	{ prefix = "h", mode = "c" }),
 }
