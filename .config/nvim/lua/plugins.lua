@@ -12,8 +12,8 @@ use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
 	config = function()
 		require('telescope-conf')
 	end,
-	after = {'plenary.nvim', 'popup.nvim', 'telescope-fzy-native.nvim'},
-	requires = {'nvim-lua/plenary.nvim', 'nvim-lua/popup.nvim', 'nvim-telescope/telescope-fzy-native.nvim'}
+	after = {'plenary.nvim', 'popup.nvim'},
+	requires = {'nvim-lua/plenary.nvim', 'nvim-lua/popup.nvim'}
 }
 use {'TimUntersberger/neogit',-- Manage git within Vim
 	cmd = 'Neogit',
