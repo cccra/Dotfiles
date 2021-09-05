@@ -14,11 +14,11 @@
 .config/Element
 .config/gaupol
 .config/GIMP*
-.config/gtk
+.config/gtk*
 .config/jellyfin.org
 .config/libreoffice
 watch_later
-.config/olivevdeoeditor.org
+.config/olivevideoeditor.org
 .config/pipewire
 .config/procps
 .config/pulse
