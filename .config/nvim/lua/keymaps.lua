@@ -112,8 +112,8 @@ map('n', '<leader>br', ':vsp<space>$REFER<CR>', { silent = true })
 -- Save file as sudo on files that require root permission
 map('c', 'w!!', 'execute \'silent! write !sudo tee % >/dev/null\' <bar> edit!', { noremap = true })
 
--- Reload Vim config
-map('n', '<leader>r', ':so $MYVIMRC<CR>', { noremap = true, silent = true })
+-- -- Reload Vim config
+-- map('n', '<leader>r', ':so $MYVIMRC<CR>', { noremap = true, silent = true })
 
 -- Replace ex mode with gq
 map('n', 'Q', 'gq', { silent = true })

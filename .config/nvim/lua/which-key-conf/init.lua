@@ -97,8 +97,8 @@ require("which-key").setup {
 	require("which-key").register({ p = "Open compiled output" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ r = "Reload configuration" },
-	{ prefix = "<leader>" }),
+	-- require("which-key").register({ r = "Reload configuration" },
+	-- { prefix = "<leader>" }),
 
 	require("which-key").register({ s = "Shellcheck" },
 	{ prefix = "<leader>" }),
