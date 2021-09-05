@@ -47,7 +47,7 @@ function HelpfulHelp()
 		end
 	end
 end
-map('c', 'h ', 'lua HelpfulHelp()<cr>', { noremap = true })
+map('c', 'h ', 'lua HelpfulHelp()<CR>', { noremap = true })
 
 -- Close help buffer with q
 vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
@@ -64,11 +64,11 @@ function EditConfig()
 		vim.cmd("tabnew | lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})")
 	end
 end
-map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({no_ignore = true})<CR>", { noremap = true, silent = true })
-map('n', '<leader>fb', ":lua require('telescope.builtin').buffers()<cr>", { noremap = true, silent = true })
-map('n', '<leader>fr', ":lua require('telescope.builtin').grep_string({cwd = vim.fn.input('Search In: ')})<cr>", { noremap = true, silent = true })
-map('n', '<leader>fR', ":lua require('telescope.builtin').grep_string()<cr>", { noremap = true, silent = true })
-map('n', '<leader>fe', ":lua EditConfig()<cr>", { noremap = true, silent = true })
+map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/telescope-conf/ignore'}})<CR>", { noremap = true, silent = true })
+map('n', '<leader>fb', ":lua require('telescope.builtin').buffers()<CR>", { noremap = true, silent = true })
+map('n', '<leader>fr', ":lua require('telescope.builtin').grep_string({cwd = vim.fn.input('Search In: ')})<CR>", { noremap = true, silent = true })
+map('n', '<leader>fR', ":lua require('telescope.builtin').grep_string()<CR>", { noremap = true, silent = true })
+map('n', '<leader>fe', ":lua EditConfig()<CR>", { noremap = true, silent = true })
 -- zen-mode
 map('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true })
 -- mundo
