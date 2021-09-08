@@ -45,9 +45,11 @@ pix
 vid
 not_used
 *.pdf
+*.epub
 *.jpg
 *.jpeg
 *.png
+*.odt
 *.doc
 *.docx
 *.indd
