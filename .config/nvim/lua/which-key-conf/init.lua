@@ -100,10 +100,13 @@ require("which-key").setup {
 	-- require("which-key").register({ r = "Reload configuration" },
 	-- { prefix = "<leader>" }),
 
-	require("which-key").register({ s = "Shellcheck" },
+	require("which-key").register({ s = "Update Plugins" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ u = "Toggle visual undo" },
+	require("which-key").register({ S = "Shellcheck" },
+	{ prefix = "<leader>" }),
+
+	require("which-key").register({ U = "Toggle visual undo" },
 	{ prefix = "<leader>" }),
 
 	require("which-key").register({ W = "Word count" },

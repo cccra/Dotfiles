@@ -62,7 +62,7 @@ map('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 -- magit
 map('n', '<leader>g', ':Neogit<CR>',  { noremap = true, silent = true })
 -- packer
-map('n', '<leader>r', ':PackerSync<CR>', { noremap = true, silent = true })
+map('n', '<leader>s', ':PackerSync<CR>', { noremap = true, silent = true })
 
 
 -- BINDINGS
@@ -89,7 +89,7 @@ map('n', '<leader>p', ':!opout <c-r>%<CR><CR>', { silent = true })
 map('n', '<leader>W', ':!wdcount <c-r>%<CR><CR>', { silent = true })
 
 -- Check file with shellcheck
-map('n', '<leader>s', ':!clear && shellcheck -x %<CR>', { silent = true })
+map('n', '<leader>S', ':!clear && shellcheck -x %<CR>', { silent = true })
 
 -- Open LaTeX bibliography file in split
 map('n', '<leader>bb', ':vsp<space>$BIB<CR>', { silent = true })
@@ -101,7 +101,7 @@ map('n', '<leader>br', ':vsp<space>$REFER<CR>', { silent = true })
 map('c', 'w!!', 'execute \'silent! write !sudo tee % >/dev/null\' <bar> edit!', { noremap = true })
 
 -- -- Reload Vim config
--- map('n', '<leader>r', ':so $MYVIMRC<CR>', { noremap = true, silent = true })
+map('n', '<leader>r', ':luafile $MYVIMRC<CR>', { noremap = true, silent = true })
 
 -- Replace ex mode with gq
 map('n', 'Q', 'gq', { silent = true })
