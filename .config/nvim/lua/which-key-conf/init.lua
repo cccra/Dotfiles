@@ -100,7 +100,7 @@ require("which-key").setup {
 	-- require("which-key").register({ r = "Reload configuration" },
 	-- { prefix = "<leader>" }),
 
-	require("which-key").register({ s = "Update Plugins" },
+	require("which-key").register({ s = "Update plugins" },
 	{ prefix = "<leader>" }),
 
 	require("which-key").register({ S = "Shellcheck" },
