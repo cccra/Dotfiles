@@ -58,7 +58,7 @@ alias \
     alias trm='trash-rm'
 
 alias \
-	ng="nvim -c Neogit" \
+	ng="nvim -c Neogit -s <(echo ':tabonly')" \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc" \
 	weath="less -Sf ${XDG_DATA_HOME:-$HOME/.local/share}/weather" \
 	getwttr="curl -sf 'v2.wttr.in/$LOCATION' > ~/.local/share/weatherv2" \
