@@ -1,6 +1,9 @@
 -- Auto resize splits when terminal window is resized
 	vim.cmd("autocmd VimResized * wincmd =")
 
+-- Vertical help
+	vim.cmd("autocmd FileType help wincmd L | vert res 90")
+
 -- Ensure files are read as what I want
 	vim.cmd("autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown")
 	vim.cmd("autocmd BufRead,BufNewFile *.ms,*.me,*.mom,*.man set filetype=groff")

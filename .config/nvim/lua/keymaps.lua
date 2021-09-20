@@ -35,20 +35,6 @@ map('i', '"', '"<c-g>u', { noremap = true })
 map('i', '(', '(<c-g>u', { noremap = true })
 map('i', ')', ')<c-g>u', { noremap = true })
 
--- Vertical help
-function HelpfulHelp()
-	local width = vim.fn.winwidth(0)
-	local term = vim.fn.input(':h ', '', 'help')
-	if not (term == '') then
-		if width < 160 then
-				vim.cmd("h " .. term)
-		else
-				vim.cmd("vert h " .. term)
-		end
-	end
-end
-map('c', 'h ', 'lua HelpfulHelp()<CR>', { noremap = true })
-
 -- Close help buffer with q
 vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
 
