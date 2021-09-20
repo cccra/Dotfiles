@@ -42,9 +42,6 @@ use {'RRethy/vim-illuminate',-- Extends Vim's ability to recognise matching pare
 use {'neovim/nvim-lspconfig',-- Language server linting and fixing
 	ft = {'python', 'sh', 'bash', 'tex', 'lua'},
 	cmd = {'LspInstall', 'LspUninstall'},
-	config = function()
-		require('lspconfig-conf')
-	end
 }
 use {'kabouzeid/nvim-lspinstall',
 	cmd = {'LspInstall', 'LspUninstall'},
