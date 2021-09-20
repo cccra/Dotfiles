@@ -61,6 +61,8 @@ map('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true })
 map('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 -- magit
 map('n', '<leader>g', ':Neogit<CR>',  { noremap = true, silent = true })
+-- packer
+map('n', '<leader>r', ':PackerSync<CR>', { noremap = true, silent = true })
 
 
 -- BINDINGS
