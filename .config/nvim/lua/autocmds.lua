@@ -2,7 +2,13 @@
 	vim.cmd("autocmd VimResized * wincmd =")
 
 -- Vertical help
-	vim.cmd("autocmd FileType help wincmd L | vert res 90")
+	function HelpfulHelp()
+		local width = vim.fn.winwidth(0)
+		if width >= 160 then
+		vim.cmd("wincmd L | vert res 90")
+		end
+	end
+	vim.cmd("autocmd FileType help lua HelpfulHelp()")
 
 -- Ensure files are read as what I want
 	vim.cmd("autocmd BufRead,BufNewFile /tmp/calcurse*,~/.calcurse/notes/* set filetype=markdown")
