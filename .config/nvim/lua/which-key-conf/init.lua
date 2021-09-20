@@ -106,7 +106,7 @@ require("which-key").setup {
 	require("which-key").register({ S = "Shellcheck" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ U = "Toggle visual undo" },
+	require("which-key").register({ u = "Toggle visual undo" },
 	{ prefix = "<leader>" }),
 
 	require("which-key").register({ W = "Word count" },
