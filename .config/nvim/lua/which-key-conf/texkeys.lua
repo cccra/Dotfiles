@@ -1,15 +1,15 @@
 require("which-key").setup {
 
-	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "i" }),
-	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "n" }),
+	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "i", buffer = 0 }),
+	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "n", buffer = 0 }),
 
 	-- sections
-	require("which-key").register({ ["1"] = "New section" }, { prefix = ";", mode = "i" }),
-	require("which-key").register({ ["2"] = "New subsection" }, { prefix = ";", mode = "i" }),
-	require("which-key").register({ ["3"] = "New subsubsection" }, { prefix = ";", mode = "i" }),
-	require("which-key").register({ ["4"] = "New subsubsubsection" }, { prefix = ";", mode = "i" }),
-	require("which-key").register({ ["5"] = "New subsubsubsubsection" }, { prefix = ";", mode = "i" }),
-	require("which-key").register({ ["6"] = "New subsubsubsubsubsection" }, { prefix = ";", mode = "i" }),
+	require("which-key").register({ ["1"] = "New section" }, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ ["2"] = "New subsection" }, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ ["3"] = "New subsubsection" }, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ ["4"] = "New subsubsubsection" }, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ ["5"] = "New subsubsubsubsection" }, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ ["6"] = "New subsubsubsubsubsection" }, { prefix = ";", mode = "i", buffer = 0 }),
 
 	-- styles
 	require("which-key").register({ s = {
@@ -22,7 +22,7 @@ require("which-key").setup {
 		c = "Code",
 		["^"] = "Superscript",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 
 	-- environments
 	require("which-key").register({ e = {
@@ -39,7 +39,7 @@ require("which-key").setup {
 		e = "Equation",
 		a = "Aligned",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ e = {
 		name = "Environments",
 		p = "New environment around para",
@@ -51,7 +51,7 @@ require("which-key").setup {
 		name = "Packages",
 		a = "Add new package",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ p = {
 		name = "Packages",
 		a = "New environment around para",
@@ -61,7 +61,7 @@ require("which-key").setup {
 
 	-- lists
 	require("which-key").register({ i = "Add list item" },
-	{ prefix = ";", mode = 'i' }),
+	{ prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ i = "Add list item" },
 	{ prefix = ";" }),
 
@@ -71,15 +71,15 @@ require("which-key").setup {
 		a = "Add new label",
 		r = "Refer to a label",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 
 	-- annotate
 	require("which-key").register({ a = "Annotate at this point" },
-	{ prefix = ";", mode = 'i' }),
+	{ prefix = ";", mode = "i", buffer = 0 }),
 
 	-- citation
 	require("which-key").register({ c = "Add citation" },
-	{ prefix = ";", mode = 'i' }),
+	{ prefix = ";", mode = "i", buffer = 0 }),
 
 	-- maths
 	require("which-key").register({ m = {
@@ -101,7 +101,7 @@ require("which-key").setup {
 		["["] = "Left and right square brackets",
 		["("] = "Left and right round brackets",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ t = {
 		name = "Trigonometry",
 		s = "sin",
@@ -111,7 +111,7 @@ require("which-key").setup {
 		t = "tan",
 		T = "arctan",
 		},
-	}, { prefix = ";m", mode = 'i' }),
+	}, { prefix = ";m", mode = "i", buffer = 0 }),
 	require("which-key").register({ n = {
 		name = "Number sets",
 		N = "Natural number",
@@ -121,7 +121,7 @@ require("which-key").setup {
 		C = "Complex number",
 		I = "Imaginary number",
 		},
-	}, { prefix = ";m", mode = 'i' }),
+	}, { prefix = ";m", mode = "i", buffer = 0 }),
 
 	-- logic
 	require("which-key").register({ L = {
@@ -135,7 +135,7 @@ require("which-key").setup {
 		a = "For all",
 		e = "There exists",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 
 	-- beamer
 	require("which-key").register({ b = {
@@ -145,7 +145,7 @@ require("which-key").setup {
 		c = "New column",
 		C = "double columns",
 		},
-	}, { prefix = ";", mode = 'i' }),
+	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ b = {
 		name = "Beamer",
 		p = "Add pause",
