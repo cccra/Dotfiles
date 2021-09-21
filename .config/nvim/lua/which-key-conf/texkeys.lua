@@ -38,6 +38,8 @@ require("which-key").setup {
 		i = "Inline equation",
 		e = "Equation",
 		a = "Aligned",
+		s = "Substitute environment",
+		["*"] = "Toggle * on environment",
 		},
 	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ e = {
