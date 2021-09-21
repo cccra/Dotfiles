@@ -66,12 +66,6 @@ use {'kyazdani42/nvim-tree.lua',-- File tree
 	    require('nvim-tree-conf')
 	end
 }
-use {'lervag/vimtex',-- Lots of useful LaTeX things
-	ft = 'tex',
-	config = function()
-		require('vimtex-conf')
-	end
-}
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
 	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html'},
