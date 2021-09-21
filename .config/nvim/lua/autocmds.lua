@@ -1,11 +1,8 @@
--- Auto resize splits when terminal window is resized
-	vim.cmd("autocmd VimResized * wincmd =")
-
 -- Vertical help
 	function HelpfulHelp()
 		local width = vim.fn.winwidth(0)
 		if width >= 160 then
-		vim.cmd("wincmd L | vert res 90")
+		vim.cmd("wincmd L | vert res 80")
 		end
 	end
 	vim.cmd("autocmd FileType help lua HelpfulHelp()")
