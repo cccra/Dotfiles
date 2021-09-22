@@ -112,10 +112,11 @@ local map = vim.api.nvim_buf_set_keymap
 		local env = vim.fn.expand('<cword>')
 		if env == '' then
 			vim.fn.inputsave()
-			local env = vim.fn.input('Environment type: ')
+			env = vim.fn.input('Environment type: ')
 			vim.fn.inputrestore()
-		end
+		else
 			vim.cmd('norm daw')
+		end
 			ConstNewlines()
 			vim.cmd('norm a\\begin{'..env..'}')
 			vim.cmd('norm o\\end{'..env..'}')
@@ -125,26 +126,21 @@ local map = vim.api.nvim_buf_set_keymap
 
 --Change environmnet{{{
 	function ChangeEnv(env)
-		if not ( env == nil ) then
-			local BeginLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'bn')[1]
-			local BeginLineContent = vim.fn.getline(BeginLine)
-			local EndLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'n')[1]
-			local EndLineContent = vim.fn.getline(EndLine)
-			local CurEnv = SurrEnv()
-			vim.fn.setline(BeginLine, vim.fn.substitute(BeginLineContent, CurEnv, env, ''))
-			vim.fn.setline(EndLine, vim.fn.substitute(EndLineContent, CurEnv, env, ''))
+		if env == nil then
+			vim.fn.inputsave()
+			env = vim.fn.input("Change environment to: ")
+			vim.fn.inputrestore()
 		end
+		local BeginLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'bn')[1]
+		local BeginLineContent = vim.fn.getline(BeginLine)
+		local EndLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'n')[1]
+		local EndLineContent = vim.fn.getline(EndLine)
+		local CurEnv = SurrEnv()
+		vim.fn.setline(BeginLine, vim.fn.substitute(BeginLineContent, CurEnv, env, ''))
+		vim.fn.setline(EndLine, vim.fn.substitute(EndLineContent, CurEnv, env, ''))
 	end--}}}
 
---Substitute Environment{{{
-	function SubEnv()
-		vim.fn.inputsave()
-		local NewEnv = vim.fn.input("Change environment to: ")
-		vim.fn.inputrestore()
-		ChangeEnv(NewEnv)
-	end--}}}
-
---Toggle * on Environment{{{
+--Toggle * on environment{{{
 	function ToggleStarEnv()
 		CurEnv = SurrEnv()
 		if CurEnv == ".*\\*" then
@@ -183,7 +179,7 @@ map(0, 'i', ';6', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsubsection{}<CR><+
 
 -- environments
 map(0, 'i', ';en', '<c-o>:lua NewEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'i', ';es', '<c-o>:lua SubEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'i', ';es', '<c-o>:lua ChangeEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
 -- map(0, 'i', ';ep', '<Esc>vip>{jO<Backspace>\\begin{%DELRN%}<Esc>}ko<Backspace>\\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c', { noremap = true, silent = true } )
 -- map(0, 'n', ';ep', 'vip>{jO<Backspace>\\begin{%DELRN%}<Esc>}ko<Backspace>\\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c', { noremap = true, silent = true } )
