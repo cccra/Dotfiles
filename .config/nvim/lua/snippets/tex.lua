@@ -46,17 +46,13 @@ local map = vim.api.nvim_buf_set_keymap
 			vim.cmd("norm o\\item ")
 		elseif (string.match(vim.fn.getline(cur), "\\begin{enumerate}") or string.match(vim.fn.getline(cur), "\\begin{itemize}")) then
 			vim.cmd("norm o\t\\item ")
+		-- elseif string.match(vim.fn.getline(cur), "^\\s*$") and (string.match(vim.fn.getline(cur-1), "\\begin{enumerate}") or string.match(vim.fn.getline(cur-1), "\\begin{itemize}")) then
+		-- 	vim.cmd("norm A\\item")
 		elseif not (string.match(vim.fn.getline(cur-1), "\\item .*$") or string.match(vim.fn.getline(cur), "^\\s*$")) then
 			ConstNewlines()
 			vim.cmd("norm a\\item ")
 		elseif string.match(vim.fn.getline(cur), "^$") then
-			if ind>0 then
-				local i = 1
-				while i <= ind do
-					vim.cmd('norm A\t')
-					i = i + 1
-				end
-			end
+			vim.cmd("norm "..ind.."A\t")
 			vim.cmd("norm a\\item ")
 		else
 			vim.cmd("norm o\\item ")

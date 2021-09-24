@@ -242,14 +242,13 @@ highlight('netrwHelpCmd', colors.aqua, nil, nil, nil)
 highlight('netrwCmdSep', colors.fg1, nil, nil, nil)
 highlight('netrwVersion', colors.green, nil, nil, nil)
 --}}}
--- Vimwiki {{{
-highlight('VimwikiHeader1', colors.h1, nil, 'bold', nil)
-highlight('VimwikiHeader2', colors.h2, nil, 'bold', nil)
-highlight('VimwikiHeader3', colors.h3, nil, 'bold', nil)
-highlight('VimwikiHeader4', colors.h4, nil, 'bold', nil)
-highlight('VimwikiHeader5', colors.h5, nil, 'bold', nil)
-highlight('VimwikiHeader6', colors.h6, nil, 'bold', nil)
-highlight('VimwikiHeaderChar', colors.bg3, nil, 'bold', nil)
+-- Neorg {{{
+highlight('Heading1', colors.h1, nil, 'bold', nil)
+highlight('Heading2', colors.h2, nil, 'bold', nil)
+highlight('Heading3', colors.h3, nil, 'bold', nil)
+highlight('Heading4', colors.h4, nil, 'bold', nil)
+highlight('Heading5', colors.h5, nil, 'bold', nil)
+highlight('Heading6', colors.h6, nil, 'bold', nil)
 highlight('VimwikiLink', colors.aqua, nil, 'underline', nil)
 highlight('VimwikiCode', colors.green, nil, nil, nil)
 --}}}

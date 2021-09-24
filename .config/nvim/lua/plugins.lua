@@ -9,6 +9,7 @@ return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
 	event = 'CmdlineEnter',
+	ft = 'norg',
 	config = function()
 		require('telescope-conf')
 	end,
@@ -21,9 +22,9 @@ use {'TimUntersberger/neogit',-- Manage git within Vim
 		require('neogit-conf')
 	end
 }
-use {'vimwiki/vimwiki',-- Vim for note-taking
-	ft = 'markdown'
-}
+-- use {'vimwiki/vimwiki',-- Vim for note-taking
+-- 	ft = 'markdown'
+-- }
 use {'terrortylor/nvim-comment',-- Filetype-aware automatic commenting (gcc)
 	keys = 'gc',
 	cmd = 'CommentToggle',
@@ -52,6 +53,7 @@ use {'kabouzeid/nvim-lspinstall',
 }
 use {'hrsh7th/nvim-cmp',-- Autocompletion
 	event = 'InsertEnter',
+	ft = 'norg',
 	config = function()
 		require('cmp-conf')
 	end
@@ -68,7 +70,7 @@ use {'kyazdani42/nvim-tree.lua',-- File tree
 }
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
-	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html'},
+	-- ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html', 'css', 'norg'},
 	config = function()
 		require('treesitter-conf')
 	end
@@ -103,5 +105,12 @@ use {'folke/which-key.nvim',-- Key binding hints
 	config = function()
 		require('which-key-conf')
 	end
+}
+use {'nvim-neorg/neorg',
+    config = function()
+		require('neorg-conf')
+    end,
+    requires = {'nvim-lua/plenary.nvim', 'vhyrro/neorg-telescope'},
+	after = {'nvim-treesitter', 'nvim-cmp', 'telescope.nvim'},
 }
 end)
