@@ -20,8 +20,6 @@
 	vim.cmd("autocmd FileType html lua require('snippets.html') require('which-key-conf.htmlkeys')")
 	vim.cmd("autocmd FileType groff PackerLoad which-key.nvim ")
 	vim.cmd("autocmd FileType groff lua require('snippets.ms') require('which-key-conf.groffkeys')")
-	vim.cmd("autocmd FileType norg lua require('snippets.norg')")
-	vim.cmd("autocmd FileType norg nnoremap <enter> :lua NorgFollowLink()<cr>")
 	vim.cmd("autocmd BufRead *.tex syntax enable")
 	vim.cmd("autocmd InsertEnter *.tex syntax off")
 	vim.cmd("autocmd InsertLeave *.tex syntax enable")
