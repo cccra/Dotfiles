@@ -14,15 +14,12 @@
 	vim.cmd("autocmd BufRead,BufNewFile *.norg set filetype=norg")
 
 -- Load snippets
-	vim.cmd("autocmd FileType tex PackerLoad which-key.nvim ")
 	vim.cmd("autocmd FileType tex lua require('snippets.tex') require('which-key-conf.texkeys')")
-	vim.cmd("autocmd FileType html PackerLoad which-key.nvim ")
 	vim.cmd("autocmd FileType html lua require('snippets.html') require('which-key-conf.htmlkeys')")
-	vim.cmd("autocmd FileType groff PackerLoad which-key.nvim ")
 	vim.cmd("autocmd FileType groff lua require('snippets.ms') require('which-key-conf.groffkeys')")
 	vim.cmd("autocmd BufRead *.tex syntax enable")
-	vim.cmd("autocmd InsertEnter *.tex syntax off")
-	vim.cmd("autocmd InsertLeave *.tex syntax enable")
+	vim.cmd("autocmd InsertEnter *.tex set conceallevel=0")
+	vim.cmd("autocmd InsertLeave *.tex set conceallevel=2")
 
 -- Auto-load my templates for relevant new files
 	vim.cmd("autocmd BufNewFile *.tex silent -1read $HOME/.local/share/templates/article.tex | %foldo | exec search('^\\\\title') | norm $")

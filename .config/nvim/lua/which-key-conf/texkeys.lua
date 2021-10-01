@@ -1,3 +1,4 @@
+vim.cmd("PackerLoad which-key.nvim")
 require("which-key").setup {
 
 	require("which-key").register({ [" "] = "which_key_ignore" }, { prefix = " ", mode = "i", buffer = 0 }),
