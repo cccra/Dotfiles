@@ -85,12 +85,6 @@ require("which-key").setup {
     	},
 	}, { prefix = "<leader>" }),
 
-	require("which-key").register({ n = "Toggle file tree" },
-	{ prefix = "<leader>" }),
-
-	require("which-key").register({ N = "Focus current file in tree" },
-	{ prefix = "<leader>" }),
-
 	require("which-key").register({ o = "Toggle spellcheck" },
 	{ prefix = "<leader>" }),
 

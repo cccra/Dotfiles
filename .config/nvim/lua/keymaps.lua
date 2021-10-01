@@ -39,9 +39,6 @@ map('i', ')', ')<c-g>u', { noremap = true })
 vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
 
 -- PLUGIN BINDINGS
--- nvim-tree
-map('n', '<leader>n', ':NvimTreeToggle<CR>', { noremap = true, silent = true })
-map('n', '<leader>N', ':NvimTreeFindFile<CR>', { noremap = true, silent = true })
 -- Telescope
 function EditConfig()
 	if (vim.fn.bufname() == "") then
