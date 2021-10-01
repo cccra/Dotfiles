@@ -1,44 +1,30 @@
 	vim.cmd('syntax enable')
 	vim.cmd('filetype indent off')
-	vim.o.encoding = 'utf-8'
 	vim.o.clipboard = vim.o.clipboard .. 'unnamedplus'
 	vim.o.path = vim.o.path .. '**'
-	vim.o.autoindent = true
-	vim.o.expandtab = false
 	vim.o.tabstop = 4
 	vim.o.shiftwidth = 4
-	vim.o.smarttab = true
 	vim.wo.number = true
 	vim.wo.relativenumber = true
 	vim.o.hidden = true
 	vim.o.undofile = true
-	vim.o.foldenable = true
 	vim.o.foldmethod = 'marker'
-	vim.o.fillchars = 'fold:~'
-	vim.o.scrolloff = 2
 	vim.o.linebreak = true
 	vim.o.inccommand = 'nosplit'
 	vim.o.wildmode = 'longest:full'
 	vim.o.cursorline = true
-	vim.o.history = 1000
-	vim.o.ruler = true
 	vim.o.laststatus = 1
-	vim.o.shortmess = 'flmnrwx'
 	vim.o.completeopt = 'menuone,preview,noselect,noinsert'
 	vim.g.completion_matching_strategy_list = {'exact', 'substring', 'fuzzy'}
-	vim.o.concealcursor = ''
-	vim.o.conceallevel = 2
 	vim.o.ignorecase = true
 	vim.o.smartcase = true
 	vim.cmd('autocmd TextYankPost * silent! lua vim.highlight.on_yank {higroup="IncSearch", timeout=200}')
 	vim.o.timeoutlen = 400
 
 -- Searching
-	vim.o.incsearch = true
 	vim.o.hlsearch = false
 
 -- Colors
-	vim.o.bg = 'dark'
 	vim.g.t_Co=256
 	vim.o.termguicolors = true
 	vim.cmd('let g:gruvpops_italic = 1')
