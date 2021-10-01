@@ -62,12 +62,6 @@ use {'hrsh7th/cmp-buffer', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-nvim-lsp', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-nvim-lua', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-path', after = 'nvim-cmp'}
-use {'kyazdani42/nvim-tree.lua',-- File tree
-	cmd = {'NvimTreeToggle', 'NvimTreeFindFile'},
-	config = function()
-	    require('nvim-tree-conf')
-	end
-}
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
 	-- ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html', 'css', 'norg'},
