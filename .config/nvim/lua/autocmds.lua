@@ -17,7 +17,7 @@
 	vim.cmd("autocmd FileType tex lua require('snippets.tex') require('which-key-conf.texkeys')")
 	vim.cmd("autocmd FileType html lua require('snippets.html') require('which-key-conf.htmlkeys')")
 	vim.cmd("autocmd FileType groff lua require('snippets.ms') require('which-key-conf.groffkeys')")
-	vim.cmd("autocmd BufRead *.tex syntax enable | set conceallevel=2")
+	vim.cmd("autocmd BufRead *.tex syntax enable")
 	vim.cmd("autocmd InsertEnter *.tex set conceallevel=0")
 	vim.cmd("autocmd InsertLeave *.tex set conceallevel=2")
 
