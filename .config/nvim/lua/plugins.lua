@@ -22,9 +22,6 @@ use {'TimUntersberger/neogit',-- Manage git within Vim
 		require('neogit-conf')
 	end
 }
--- use {'vimwiki/vimwiki',-- Vim for note-taking
--- 	ft = 'markdown'
--- }
 use {'terrortylor/nvim-comment',-- Filetype-aware automatic commenting (gcc)
 	keys = 'gc',
 	cmd = 'CommentToggle',
@@ -41,7 +38,7 @@ use {'RRethy/vim-illuminate',-- Extends Vim's ability to recognise matching pare
 	end
 }
 use {'neovim/nvim-lspconfig',-- Language server linting and fixing
-	ft = {'python', 'sh', 'bash', 'tex', 'lua'},
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'css', 'html'},
 	cmd = {'LspInstall', 'LspUninstall'},
 }
 use {'kabouzeid/nvim-lspinstall',
