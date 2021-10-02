@@ -1,5 +1,4 @@
 require('neorg').setup {
-	-- Tell Neorg what modules to load
 	load = {
 		["core.defaults"] = {}, -- Load all the default modules
 		["core.norg.concealer"] = {}, -- Allows for use of icons
@@ -43,7 +42,7 @@ require('neorg').setup {
 						["6"] = {
 							title = "+Heading6",
 							prefix = "+Heading6",
-						},
+						}
 					},
 					asdf = "guifg=#fff",
                 }
@@ -52,11 +51,8 @@ require('neorg').setup {
 	},
 }
 
-local neorg_callbacks = require('neorg.callbacks')
+require('neorg.callbacks').on_event("core.keybinds.events.enable_keybinds", function(_, keybinds)
 
-neorg_callbacks.on_event("core.keybinds.events.enable_keybinds", function(_, keybinds)
-
-    -- Map all the below keybinds only when the "norg" mode is active
     keybinds.map_event_to_mode("norg", {
         n = { -- Bind keys in normal mode
             { "<C-s>", "core.integrations.telescope.find_linkable" },
