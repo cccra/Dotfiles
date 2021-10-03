@@ -197,7 +197,7 @@ map(0, 'n', ';pa', 'gg/usepackage<CR>}O\\usepackage{}<Esc>i', { noremap = true, 
 map(0, 'i', ';pa', '<ESC>G?usepackage<CR>o\\usepackage{}<Esc>i', { noremap = true, silent = true } )
 
 -- lists
-map(0, 'i', ';i', '<Esc>:lua ListItem()<CR>A', { noremap = true, silent = true } )
+map(0, 'i', ';i', '<c-o>:lua ListItem()<CR>', { noremap = true, silent = true } )
 map(0, 'n', ';i', ':lua ListItem()<CR>A', { noremap = true, silent = true } )
 
 -- labels
@@ -207,7 +207,7 @@ map(0, 'i', ';lr', '\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true
 map(0, 'n', ';lr', 'A\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
 
 -- annotate
-map(0, 'i', ';a', '<Esc>:lua AutoTikz()<CR>a', { noremap = true, silent = true } )
+map(0, 'i', ';a', '<c-o>:lua AutoTikz()<CR>', { noremap = true, silent = true } )
 
 -- citation
 map(0, 'i', ';c', '\\autocite{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
