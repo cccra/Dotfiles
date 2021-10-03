@@ -128,9 +128,9 @@ local map = vim.api.nvim_buf_set_keymap
 			env = vim.fn.input("Change environment to: ")
 			vim.fn.inputrestore()
 		end
-		local BeginLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'bn')[1]
+		local BeginLine = vim.fn.searchpairpos('\\\\begin', '', '\\\\end', 'bn')[1]
 		local BeginLineContent = vim.fn.getline(BeginLine)
-		local EndLine = vim.fn.searchpairpos('^\\\\begin', '', '^\\\\end', 'n')[1]
+		local EndLine = vim.fn.searchpairpos('\\\\begin', '', '\\\\end', 'n')[1]
 		local EndLineContent = vim.fn.getline(EndLine)
 		local CurEnv = SurrEnv()
 		vim.fn.setline(BeginLine, vim.fn.substitute(BeginLineContent, CurEnv, env, ''))
