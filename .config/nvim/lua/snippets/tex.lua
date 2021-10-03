@@ -1,53 +1,40 @@
 local map = vim.api.nvim_buf_set_keymap
 -- FUNCTIONS
 
---Inteligent line breaks for new environments (Yes, that's deliberately spelled wrong){{{
-	function ConstNewlines()
-		local cur = vim.fn.line('.')
+--Get current indent{{{
+	function CurrentIndent()
 		local prev = vim.fn.prevnonblank('.')
 		local spaces = vim.fn.indent(prev)
 		local ShiftWidth = vim.inspect(vim.opt.shiftwidth:get())
 		local ind = spaces / ShiftWidth
-		local i = 1
+		return ind
+	end--}}}
+
+--Inteligent line breaks for new environments (Yes, that's deliberately spelled wrong){{{
+	function ConstNewlines()
+		local cur = vim.fn.line('.')
+		local prev = vim.fn.prevnonblank('.')
+		local ind = CurrentIndent()
 		if cur - prev >= 2 then
-			if ind > 0 then
-				while i <= ind do
-					vim.cmd("norm A\t")
-					i = i + 1
-				end
-			end
+			vim.cmd("norm "..ind.."A\t")
 		elseif cur - prev == 1 then
 			vim.cmd('norm o')
-			if ind > 0 then
-				while i <= ind do
-					vim.cmd("norm A\t")
-					i = i + 1
-				end
-			end
+			vim.cmd("norm "..ind.."A\t")
 		else
 			vim.cmd('norm o')
 			vim.cmd('norm o')
-			if ind > 0 then
-				while i <= ind do
-					vim.cmd("norm A\t")
-					i = i + 1
-				end
-			end
+			vim.cmd("norm "..ind.."A\t")
 		end
 	end--}}}
 
 --Add list item with correct indentation and where I probably want it based on surrounding lines{{{
 	function ListItem()
 		local cur = vim.fn.line('.')
-		local spaces = vim.fn.indent(vim.fn.prevnonblank('.'))
-		local ShiftWidth = vim.inspect(vim.opt.shiftwidth:get())
-		local ind = spaces / ShiftWidth
+		local ind = CurrentIndent()
 		if string.match(vim.fn.getline(cur), "\\item .*$") then
 			vim.cmd("norm o\\item ")
 		elseif (string.match(vim.fn.getline(cur), "\\begin{enumerate}") or string.match(vim.fn.getline(cur), "\\begin{itemize}")) then
 			vim.cmd("norm o\t\\item ")
-		-- elseif string.match(vim.fn.getline(cur), "^\\s*$") and (string.match(vim.fn.getline(cur-1), "\\begin{enumerate}") or string.match(vim.fn.getline(cur-1), "\\begin{itemize}")) then
-		-- 	vim.cmd("norm A\\item")
 		elseif not (string.match(vim.fn.getline(cur-1), "\\item .*$") or string.match(vim.fn.getline(cur), "^\\s*$")) then
 			ConstNewlines()
 			vim.cmd("norm a\\item ")
@@ -98,13 +85,13 @@ local map = vim.api.nvim_buf_set_keymap
 
 --Returns the surrounding LaTeX environment{{{
 	function SurrEnv()
-		local BeginLine = vim.fn.getline(vim.fn.searchpairpos('^\\\\begin', '', '^\\end', 'bn')[1])
+		local BeginLine = vim.fn.getline(vim.fn.searchpairpos('\\\\begin', '', '\\\\end', 'bn')[1])
 		local Env = vim.fn.matchstr(BeginLine, '{\\zs.*\\ze}')
 		return Env
 	end --}}}
 
 --Add environment{{{
-	function NewEnv()
+	function AddNewEnv()
 		local env = vim.fn.expand('<cword>')
 		if env == '' then
 			vim.fn.inputsave()
@@ -113,11 +100,25 @@ local map = vim.api.nvim_buf_set_keymap
 		else
 			vim.cmd('norm daw')
 		end
-			ConstNewlines()
-			vim.cmd('norm a\\begin{'..env..'}')
-			vim.cmd('norm o\\end{'..env..'}')
-			vim.cmd('norm o<++>')
+		ConstNewlines()
+		vim.cmd('norm a\\begin{'..env..'}')
+		vim.cmd('norm o\\end{'..env..'}')
+		vim.cmd('norm o<++>')
+		if (env == "enumerate") or (env == "itemize") then
+			vim.cmd('norm 2ko\t\\item ')
+		else
 			vim.cmd('norm 2ko\t')
+		end
+	end--}}}
+
+--Add environment around visual selection{{{
+	function AddNewVisEnv()
+		vim.fn.inputsave()
+		local env = vim.fn.input('Environment type: ')
+		vim.fn.inputrestore()
+		vim.cmd('norm `<O\\begin{'..env..'}')
+		vim.cmd('norm `>o\\end{'..env..'}')
+		vim.cmd('norm gv>')
 	end--}}}
 
 --Change environmnet{{{
@@ -174,7 +175,8 @@ map(0, 'i', ';5', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsection{}<CR><++><
 map(0, 'i', ';6', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
 
 -- environments
-map(0, 'i', ';en', '<c-o>:lua NewEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'i', ';en', '<c-o>:lua AddNewEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'v', ';en', ':lua AddNewVisEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';es', '<c-o>:lua ChangeEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
 -- map(0, 'i', ';ep', '<Esc>vip>{jO<Backspace>\\begin{%DELRN%}<Esc>}ko<Backspace>\\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c', { noremap = true, silent = true } )
