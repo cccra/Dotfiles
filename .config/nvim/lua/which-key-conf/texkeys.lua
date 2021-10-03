@@ -29,7 +29,6 @@ require("which-key").setup {
 	require("which-key").register({ e = {
 		name = "Environments",
 		n = "New environment",
-		p = "New environment around para",
 		o = "Numbered list",
 		u = "Bullet-point list",
 		f = "Figure",
@@ -45,7 +44,8 @@ require("which-key").setup {
 	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ e = {
 		name = "Environments",
-		p = "New environment around para",
+		["*"] = "Toggle * on environment",
+		s = "Substitute environment",
 		},
 	}, { prefix = ";" }),
 
@@ -57,7 +57,7 @@ require("which-key").setup {
 	}, { prefix = ";", mode = "i", buffer = 0 }),
 	require("which-key").register({ p = {
 		name = "Packages",
-		a = "New environment around para",
+		a = "Add new package",
 		b = "Add bibliography",
 		},
 	}, { prefix = ";" }),
@@ -75,6 +75,12 @@ require("which-key").setup {
 		r = "Refer to a label",
 		},
 	}, { prefix = ";", mode = "i", buffer = 0 }),
+	require("which-key").register({ l = {
+		name = "Labels",
+		a = "Add new label",
+		r = "Refer to a label",
+		},
+	}, { prefix = ";", mode = "n", buffer = 0 }),
 
 	-- annotate
 	require("which-key").register({ a = "Annotate at this point" },

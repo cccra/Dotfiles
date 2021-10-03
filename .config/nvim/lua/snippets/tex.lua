@@ -178,11 +178,9 @@ map(0, 'i', ';6', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsubsection{}<CR><+
 map(0, 'i', ';en', '<c-o>:lua AddNewEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'v', ';en', ':lua AddNewVisEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';es', '<c-o>:lua ChangeEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'n', ';es', '<c-o>:lua ChangeEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'n', ';es', ':lua ChangeEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'n', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
--- map(0, 'i', ';ep', '<Esc>vip>{jO<Backspace>\\begin{%DELRN%}<Esc>}ko<Backspace>\\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c', { noremap = true, silent = true } )
--- map(0, 'n', ';ep', 'vip>{jO<Backspace>\\begin{%DELRN%}<Esc>}ko<Backspace>\\end{%DELRN%}<Esc>{:MultipleCursorsFind<Space>%DELRN%<CR>c', { noremap = true, silent = true } )
+map(0, 'n', ';e*', ':lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';eo', '<c-o>:lua ConstNewlines()<CR>\\begin{enumerate}<CR>\\end{enumerate}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
 map(0, 'i', ';eu', '<c-o>:lua ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemize}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
 map(0, 'i', ';ef', '<c-o>:lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>4k0f=a', { noremap = true, silent = true } )
@@ -203,9 +201,10 @@ map(0, 'i', ';i', '<Esc>:lua ListItem()<CR>A', { noremap = true, silent = true }
 map(0, 'n', ';i', ':lua ListItem()<CR>A', { noremap = true, silent = true } )
 
 -- labels
-map(0, 'n', ';la', 'A\\label{}<Esc>i', { noremap = true, silent = true } )
 map(0, 'i', ';la', '\\label{}<Esc>i', { noremap = true, silent = true } )
+map(0, 'n', ';la', 'A\\label{}<Esc>i', { noremap = true, silent = true } )
 map(0, 'i', ';lr', '\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'n', ';lr', 'A\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
 
 -- annotate
 map(0, 'i', ';a', '<Esc>:lua AutoTikz()<CR>a', { noremap = true, silent = true } )
