@@ -21,8 +21,7 @@
 	vim.cmd('autocmd TextYankPost * silent! lua vim.highlight.on_yank {higroup="IncSearch", timeout=200}')
 	vim.o.timeoutlen = 400
 	vim.o.conceallevel = 2
-
--- Searching
+	vim.o.showmode = false
 	vim.o.hlsearch = false
 
 -- Colors
