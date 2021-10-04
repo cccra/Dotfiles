@@ -41,7 +41,7 @@ vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
 -- PLUGIN BINDINGS
 -- Telescope
 function EditConfig()
-	if not (getline(1,'$') == "") then
+	if not (vim.fn.join(vim.fn.getline(1,'$'), "\n") == "") then
 		vim.cmd("tabnew")
 	end
 	vim.cmd("lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})")
