@@ -41,11 +41,10 @@ vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
 -- PLUGIN BINDINGS
 -- Telescope
 function EditConfig()
-	if (vim.fn.bufname() == "") then
-		vim.cmd("lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})")
-	else
-		vim.cmd("tabnew | lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})")
+	if not (getline(1,'$') == "") then
+		vim.cmd("tabnew")
 	end
+	vim.cmd("lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})")
 end
 map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/telescope-conf/ignore'}})<CR>", { noremap = true, silent = true })
 map('n', '<leader>fb', ":lua require('telescope.builtin').buffers()<CR>", { noremap = true, silent = true })
