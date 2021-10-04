@@ -63,7 +63,7 @@ map('n', '<leader>s', ':PackerSync<CR>', { noremap = true, silent = true })
 
 -- BINDINGS
 
--- Change surrent word changed to ss to avoid vim-sandwich conflict
+-- Change current word changed to ss to avoid vim-sandwich conflict
 map('n', 'ss', 's', { noremap = true })
 
 -- Replace all is aliased to S
