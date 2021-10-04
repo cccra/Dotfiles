@@ -1,5 +1,3 @@
-vim.api.nvim_command('set background=dark')
-
 -- Colours {{{
 local colors = {
 	bg0 = '#131111',
