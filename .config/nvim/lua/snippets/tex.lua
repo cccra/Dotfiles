@@ -167,29 +167,29 @@ map(0, 'i', ';s^', '\\textsuperscript{}<Space><++><Esc>F}i', { noremap = true, s
 map(0, 'i', ';s_', '\\textsubscript{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
 
 -- sections
-map(0, 'i', ';1', '<c-o>:lua ConstNewlines()<CR>\\section{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
-map(0, 'i', ';2', '<c-o>:lua ConstNewlines()<CR>\\subsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
-map(0, 'i', ';3', '<c-o>:lua ConstNewlines()<CR>\\subsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
-map(0, 'i', ';4', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
-map(0, 'i', ';5', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
-map(0, 'i', ';6', '<c-o>:lua ConstNewlines()<CR>\\subsubsubsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';1', '<cmd>lua ConstNewlines()<CR>\\section{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';2', '<cmd>lua ConstNewlines()<CR>\\subsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';3', '<cmd>lua ConstNewlines()<CR>\\subsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';4', '<cmd>lua ConstNewlines()<CR>\\subsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';5', '<cmd>lua ConstNewlines()<CR>\\subsubsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
+map(0, 'i', ';6', '<cmd>lua ConstNewlines()<CR>\\subsubsubsubsubsection{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
 
 -- environments
-map(0, 'i', ';en', '<c-o>:lua AddNewEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'v', ';en', ':lua AddNewVisEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'i', ';es', '<c-o>:lua ChangeEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'n', ';es', ':lua ChangeEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'i', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'n', ';e*', ':lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
-map(0, 'i', ';eo', '<c-o>:lua ConstNewlines()<CR>\\begin{enumerate}<CR>\\end{enumerate}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
-map(0, 'i', ';eu', '<c-o>:lua ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemize}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
-map(0, 'i', ';ef', '<c-o>:lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>4k0f=a', { noremap = true, silent = true } )
-map(0, 'i', ';ew', '<c-o>:lua ConstNewlines()<CR>\\begin{wrapfigure}{}{3.5in}<CR>\\centering<CR>\\includegraphics[width=3in]{<++>}<CR>\\caption{<++>}<CR>\\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a', { noremap = true, silent = true } )
-map(0, 'i', ';et', '<c-o>:lua ConstNewlines()<CR>\\begin{tabular}{}<CR><++><CR>\\end{tabular}<CR><++><Esc>3k$i', { noremap = true, silent = true } )
-map(0, 'i', ';ec', '<c-o>:lua ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\{columnsplit}<CR><CR><++><CR><CR>\\end{multicols}6ko', { noremap = true, silent = true } )
+map(0, 'i', ';en', '<cmd>lua AddNewEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'v', ';en', '<cmd>lua AddNewVisEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'i', ';es', '<cmd>lua ChangeEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'n', ';es', '<cmd>lua ChangeEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'i', ';e*', '<cmd>lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'n', ';e*', '<cmd>lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
+map(0, 'i', ';eo', '<cmd>lua ConstNewlines()<CR>\\begin{enumerate}<CR>\\end{enumerate}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
+map(0, 'i', ';eu', '<cmd>lua ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemize}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
+map(0, 'i', ';ef', '<cmd>lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>4k0f=a', { noremap = true, silent = true } )
+map(0, 'i', ';ew', '<cmd>lua ConstNewlines()<CR>\\begin{wrapfigure}{}{3.5in}<CR>\\centering<CR>\\includegraphics[width=3in]{<++>}<CR>\\caption{<++>}<CR>\\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a', { noremap = true, silent = true } )
+map(0, 'i', ';et', '<cmd>lua ConstNewlines()<CR>\\begin{tabular}{}<CR><++><CR>\\end{tabular}<CR><++><Esc>3k$i', { noremap = true, silent = true } )
+map(0, 'i', ';ec', '<cmd>lua ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\{columnsplit}<CR><CR><++><CR><CR>\\end{multicols}6ko', { noremap = true, silent = true } )
 map(0, 'i', ';ei', '$$<++><Esc>F$i', { noremap = true, silent = true } )
-map(0, 'i', ';ee', '<c-o>:lua ConstNewlines()<CR>\\begin{equation}<CR>\\end{equation}<CR><++><ESC>kO<Tab>', { noremap = true, silent = true } )
-map(0, 'i', ';ea', '<c-o>:lua ConstNewlines()<CR>\\begin{align}<CR>\\end{align}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )
+map(0, 'i', ';ee', '<cmd>lua ConstNewlines()<CR>\\begin{equation}<CR>\\end{equation}<CR><++><ESC>kO<Tab>', { noremap = true, silent = true } )
+map(0, 'i', ';ea', '<cmd>lua ConstNewlines()<CR>\\begin{align}<CR>\\end{align}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )
 
 -- packages
 map(0, 'n', ';pb', "/\\\\usepac<CR>}I\\usepackage[backend=biber,style=mla]{biblatex}<CR>\\addbibresource{$BIB}<CR><Esc>/\\\\end{document}<CR>O\\printbibliography<Esc><c-o><c-o>", { noremap = true, silent = true } )
@@ -197,8 +197,8 @@ map(0, 'n', ';pa', 'gg/usepackage<CR>}O\\usepackage{}<Esc>i', { noremap = true, 
 map(0, 'i', ';pa', '<ESC>G?usepackage<CR>o\\usepackage{}<Esc>i', { noremap = true, silent = true } )
 
 -- lists
-map(0, 'i', ';i', '<c-o>:lua ListItem()<CR>', { noremap = true, silent = true } )
-map(0, 'n', ';i', ':lua ListItem()<CR>A', { noremap = true, silent = true } )
+map(0, 'i', ';i', '<esc>:lua ListItem()<CR>A', { noremap = true, silent = true } )
+map(0, 'n', ';i', '<cmd>lua ListItem()<CR>A', { noremap = true, silent = true } )
 
 -- labels
 map(0, 'i', ';la', '\\label{}<Esc>i', { noremap = true, silent = true } )
@@ -207,14 +207,14 @@ map(0, 'i', ';lr', '\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true
 map(0, 'n', ';lr', 'A\\ref{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
 
 -- annotate
-map(0, 'i', ';a', '<c-o>:lua AutoTikz()<CR>', { noremap = true, silent = true } )
+map(0, 'i', ';a', '<cmd>lua AutoTikz()<CR>', { noremap = true, silent = true } )
 
 -- citation
 map(0, 'i', ';c', '\\autocite{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
 
 -- Maths
 map(0, 'i', '//', '\\frac{}{<++>}<++><Esc>Fcla', { noremap = true, silent = true } )
-map(0, 'i', ';mm', '<c-o>:lua ConstNewlines()<CR>\\begin{pmatrix}<CR>\\end{pmatrix}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )
+map(0, 'i', ';mm', '<cmd>lua ConstNewlines()<CR>\\begin{pmatrix}<CR>\\end{pmatrix}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )
 map(0, 'i', ';me', '\\equiv', { noremap = true, silent = true } )
 map(0, 'i', ';mx', '\\times', { noremap = true, silent = true } )
 map(0, 'i', ';m+', '\\pm', { noremap = true, silent = true } )
@@ -255,8 +255,8 @@ map(0, 'i', ';La', '${\\forall}$', { noremap = true, silent = true } )
 map(0, 'i', ';Le', '${\\exists}$', { noremap = true, silent = true } )
 
 -- Beamer
-map(0, 'i', ';bf', '<c-o>:lua ConstNewlines()<CR>\\begin{frame}<CR>\\frametitle{}<CR><CR><++><CR><CR>\\end{frame}<CR><++><Esc>5k0f{a', { noremap = true, silent = true } )
+map(0, 'i', ';bf', '<cmd>lua ConstNewlines()<CR>\\begin{frame}<CR>\\frametitle{}<CR><CR><++><CR><CR>\\end{frame}<CR><++><Esc>5k0f{a', { noremap = true, silent = true } )
 map(0, 'i', ';bp', '<Esc>A<Space>\\pause<Esc>', { noremap = true, silent = true } )
 map(0, 'n', ';bp', 'A<Space>\\pause<Esc>', { noremap = true, silent = true } )
 map(0, 'i', ';bc', '\\column{.\\textwidth}<CR><++><Esc>k0f.a', { noremap = true, silent = true } )
-map(0, 'i', ';bC', '<c-o>:lua ConstNewlines()<CR>\\begin{columns}<CR><CR>\\column{.\\textwidth}<CR><++><CR><CR>\\end{columns}<Esc>3k0f.a', { noremap = true, silent = true } )
+map(0, 'i', ';bC', '<cmd>lua ConstNewlines()<CR>\\begin{columns}<CR><CR>\\column{.\\textwidth}<CR><++><CR><CR>\\end{columns}<Esc>3k0f.a', { noremap = true, silent = true } )
