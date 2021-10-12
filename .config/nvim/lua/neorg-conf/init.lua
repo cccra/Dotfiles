@@ -2,7 +2,13 @@ require('neorg').setup {
 	load = {
 		["core.defaults"] = {}, -- Load all the default modules
 		["core.norg.concealer"] = {}, -- Allows for use of icons
-		["core.integrations.telescope"] = {}, -- Enable the telescope module
+		["core.keybinds"] = {
+			config = {
+				default_keybinds = true,
+				neorg_leader = "<Leader>n"
+			}
+        },
+		["core.integrations.telescope"] = {}, -- Enable the telescope modulee
 		["core.norg.dirman"] = { -- Manage your directories with Neorg
 			config = {
 				workspaces = {
@@ -56,7 +62,6 @@ require('neorg.callbacks').on_event("core.keybinds.events.enable_keybinds", func
     keybinds.map_event_to_mode("norg", {
         n = { -- Bind keys in normal mode
             { "<C-s>", "core.integrations.telescope.find_linkable" },
-            { "<cr>", "core.norg.esupports.goto_link" },
         },
 
         i = { -- Bind in insert mode
