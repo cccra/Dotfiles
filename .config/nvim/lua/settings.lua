@@ -39,3 +39,8 @@
 	vim.g.netrw_banner = 0
 	vim.g.netrw_list_hide = 'snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.mozilla'
 	vim.g.netrw_hide = 1
+
+
+local disabled_built_ins = { "gzip", "zip", "zipPlugin", "tar", "tarPlugin", "getscript", "getscriptPlugin", "vimball", "vimballPlugin", "2html_plugin", "logipat", "rrhelper" }
+
+for plugin in pairs(disabled_built_ins) do vim.g["loaded" .. plugin] = 1 end
