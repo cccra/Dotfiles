@@ -15,9 +15,6 @@ map('n', '<F2>', ':set ignorecase! <bar> :set smartcase! <bar> :set ignorecase?<
 -- Do not yank when 'changing'
 map('n', 'c', '"_c', { noremap = true, silent = true })
 
--- Fix Y so it operates from cursor to end of line, like the other capitals
-map('n', 'Y', 'y$', { silent = true })
-
 -- Keep selection when indenting a visual block
 map('v', '<', '<gv', { silent = true })
 map('v', '>', '>gv', { silent = true })
@@ -35,8 +32,9 @@ map('i', '"', '"<c-g>u', { noremap = true })
 map('i', '(', '(<c-g>u', { noremap = true })
 map('i', ')', ')<c-g>u', { noremap = true })
 
--- Close help buffer with q
+-- Close help and netrw buffer with q
 vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
+vim.cmd("autocmd FileType netrw nnoremap <buffer> q ZQ")
 
 -- PLUGIN BINDINGS
 -- Telescope

@@ -22,17 +22,16 @@ use {'TimUntersberger/neogit',-- Manage git within Vim
 		require('neogit-conf')
 	end
 }
-use {'terrortylor/nvim-comment',-- Filetype-aware automatic commenting (gcc)
+use {'numToStr/comment.nvim',-- Filetype-aware automatic commenting (gcc)
 	keys = 'gc',
-	cmd = 'CommentToggle',
 	config = function()
-	    require('nvim_comment').setup()
+	    require('Comment').setup()
 	end
 }
 use {'machakann/vim-sandwich',-- Quickly surround text objects with parentheses, etc.
 	keys = 's'
 }
-use {'RRethy/vim-illuminate',-- Extends Vim's ability to recognise matching parentheses
+use {'RRethy/vim-illuminate',-- highlight matching parentheses
 	config = function()
 		require('illuminate-conf')
 	end

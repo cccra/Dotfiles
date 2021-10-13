@@ -1,5 +1,6 @@
-	vim.cmd('syntax enable')
-	vim.cmd('filetype indent off')
+	vim.o.syntax = 'enable'
+	-- vim.o.filetype = 'off'
+	-- vim.cmd('filetype indent off')
 	vim.o.clipboard = vim.o.clipboard .. 'unnamedplus'
 	vim.o.path = vim.o.path .. '**'
 	vim.o.tabstop = 4
@@ -27,8 +28,7 @@
 -- Colors
 	vim.g.t_Co=256
 	vim.o.termguicolors = true
-	vim.cmd('let g:gruvpops_italic = 1')
-	vim.cmd('let g:gruvpops_clearbg = 1')
+	vim.g.gruvpops_clearbg = 0
 
 -- Set the content of the statusline
 	vim.o.statusline = ' %<%f %r %m %= %y %3.3p%% %3.3c%( %)'
@@ -36,6 +36,11 @@
 	vim.o.rulerformat = '%= %m %3.3p%% %3.3c'
 
 -- Netrw
-	vim.cmd('let g:netrw_banner = 0')
-	vim.cmd("let g:netrw_list_hide = 'snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.mozilla'")
-	vim.cmd('let g:netrw_hide = 1')
+	vim.g.netrw_banner = 0
+	vim.g.netrw_list_hide = 'snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.mozilla'
+	vim.g.netrw_hide = 1
+
+
+local disabled_built_ins = { "gzip", "zip", "zipPlugin", "tar", "tarPlugin", "getscript", "getscriptPlugin", "vimball", "vimballPlugin", "2html_plugin", "logipat", "rrhelper" }
+
+for plugin in pairs(disabled_built_ins) do vim.g["loaded" .. plugin] = 1 end
