@@ -35,8 +35,9 @@ map('i', '"', '"<c-g>u', { noremap = true })
 map('i', '(', '(<c-g>u', { noremap = true })
 map('i', ')', ')<c-g>u', { noremap = true })
 
--- Close help buffer with q
+-- Close help and netrw buffer with q
 vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
+vim.cmd("autocmd FileType netrw nnoremap <buffer> q ZQ")
 
 -- PLUGIN BINDINGS
 -- Telescope
