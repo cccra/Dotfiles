@@ -123,7 +123,7 @@ function! LayoutToggle() " {{{
 	endif
 endfunction
 ]])-- }}}
-map('n', '<leader>lt', ':call<Space>LayoutToggle()<CR>', { noremap = true, silent = true })
+map('n', '<leader>l', ':call<Space>LayoutToggle()<CR>', { noremap = true, silent = true })
 
 -- Tabs
 map('n', '<leader><Tab>n', ':tabnew<CR>', { noremap = true, silent = true })

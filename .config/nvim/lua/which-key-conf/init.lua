@@ -55,11 +55,8 @@ require("which-key").setup {
     	},
 	}, { prefix = "<leader>" }),
 
-	require("which-key").register({ l = {
-    	name = "Layout",
-    	t = "Switch horizontal-vertical",
-    	},
-	}, { prefix = "<leader>" }),
+	require("which-key").register({ l = "Switch horizontal-vertical layout" },
+	{ prefix = "<leader>" }),
 
 	require("which-key").register({ t = {
     	name = "Templates",
