@@ -60,7 +60,7 @@ use {'hrsh7th/cmp-nvim-lua', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-path', after = 'nvim-cmp'}
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
-	-- ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html', 'css', 'norg'},
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html', 'css', 'norg'},
 	config = function()
 		require('treesitter-conf')
 	end

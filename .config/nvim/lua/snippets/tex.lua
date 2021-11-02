@@ -183,7 +183,7 @@ map(0, 'i', ';e*', '<c-o>:lua ToggleStarEnv()<cr>', { noremap = true, silent = t
 map(0, 'n', ';e*', ':lua ToggleStarEnv()<cr>', { noremap = true, silent = true } )
 map(0, 'i', ';eo', '<c-o>:lua ConstNewlines()<CR>\\begin{enumerate}<CR>\\end{enumerate}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
 map(0, 'i', ';eu', '<c-o>:lua ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemize}<CR><++><Esc>kO<Tab>\\item<Space>', { noremap = true, silent = true } )
-map(0, 'i', ';ef', '<c-o>:lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>4k0f=a', { noremap = true, silent = true } )
+map(0, 'i', ';ef', '<c-o>:lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>3k0f=a', { noremap = true, silent = true } )
 map(0, 'i', ';ew', '<c-o>:lua ConstNewlines()<CR>\\begin{wrapfigure}{}{3.5in}<CR>\\centering<CR>\\includegraphics[width=3in]{<++>}<CR>\\caption{<++>}<CR>\\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a', { noremap = true, silent = true } )
 map(0, 'i', ';et', '<c-o>:lua ConstNewlines()<CR>\\begin{tabular}{}<CR><++><CR>\\end{tabular}<CR><++><Esc>3k$i', { noremap = true, silent = true } )
 map(0, 'i', ';ec', '<c-o>:lua ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\{columnsplit}<CR><CR><++><CR><CR>\\end{multicols}6ko', { noremap = true, silent = true } )

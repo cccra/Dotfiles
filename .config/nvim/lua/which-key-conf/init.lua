@@ -55,11 +55,8 @@ require("which-key").setup {
     	},
 	}, { prefix = "<leader>" }),
 
-	require("which-key").register({ l = {
-    	name = "Layout",
-    	t = "Switch horizontal-vertical",
-    	},
-	}, { prefix = "<leader>" }),
+	require("which-key").register({ l = "Switch horizontal-vertical layout" },
+	{ prefix = "<leader>" }),
 
 	require("which-key").register({ t = {
     	name = "Templates",
@@ -79,11 +76,8 @@ require("which-key").setup {
 	require("which-key").register({ i = "which_key_ignore" },
 	{ prefix = "<leader>" }),
 
-	require("which-key").register({ g = {
-    	name = "Manage git with Magit",
-    	g = "Open Magit in a new tab",
-    	},
-	}, { prefix = "<leader>" }),
+	require("which-key").register({ g = "Manage git with Neogit" },
+	{ prefix = "<leader>" }),
 
 	require("which-key").register({ o = "Toggle spellcheck" },
 	{ prefix = "<leader>" }),
