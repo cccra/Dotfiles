@@ -1,6 +1,5 @@
 	vim.o.syntax = 'enable'
-	-- vim.o.filetype = 'off'
-	-- vim.cmd('filetype indent off')
+	vim.cmd('filetype indent off')
 	vim.o.clipboard = vim.o.clipboard .. 'unnamedplus'
 	vim.o.path = vim.o.path .. '**'
 	vim.o.tabstop = 4
@@ -39,7 +38,6 @@
 	vim.g.netrw_banner = 0
 	vim.g.netrw_list_hide = 'snap,.git,.npm,.cache,.dbus,.nordnm,.android,.audacity-data,.pki,.pylint.d,.rnd,.mozilla'
 	vim.g.netrw_hide = 1
-
 
 local disabled_built_ins = { "gzip", "zip", "zipPlugin", "tar", "tarPlugin", "getscript", "getscriptPlugin", "vimball", "vimballPlugin", "2html_plugin", "logipat", "rrhelper" }
 
