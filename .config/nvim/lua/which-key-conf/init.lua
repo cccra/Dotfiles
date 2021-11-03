@@ -46,7 +46,7 @@ require("which-key").setup {
 	}, { prefix = "<leader>" }),
 
 	require("which-key").register({ f = {
-    	name = "Telescope fuzzy finder",
+    	name = "Fuzzy finder",
     	b = "Open vim buffers",
     	f = "Files",
     	r = "Grep for string",
