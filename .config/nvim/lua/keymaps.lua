@@ -57,6 +57,8 @@ map('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 map('n', '<leader>g', ':Neogit<CR>',  { noremap = true, silent = true })
 -- packer
 map('n', '<leader>s', ':PackerSync<CR>', { noremap = true, silent = true })
+-- nvim-colorizer
+map('n', '<leader>h', ':ColorizerToggle<CR>', { noremap = true, silent = true })
 
 
 -- BINDINGS

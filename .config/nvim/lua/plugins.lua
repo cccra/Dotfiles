@@ -73,7 +73,7 @@ use {'folke/zen-mode.nvim',-- Distraction-free mode (<leader>g)
 }
 use {'norcalli/nvim-colorizer.lua',-- Highlight colour codes
 	ft = 'css',
-	cmd = 'ColorizerAttachToBuffer',
+	cmd = 'ColorizerToggle',
 	config = function()
 		require('colorizer').setup{'css'}
 	end

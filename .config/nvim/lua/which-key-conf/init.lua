@@ -91,6 +91,9 @@ require("which-key").setup {
 	require("which-key").register({ s = "Update plugins" },
 	{ prefix = "<leader>" }),
 
+	require("which-key").register({ h = "Toggle highlighting css colours" },
+	{ prefix = "<leader>" }),
+
 	require("which-key").register({ S = "Shellcheck" },
 	{ prefix = "<leader>" }),
 
