@@ -79,7 +79,6 @@ use {'norcalli/nvim-colorizer.lua',-- Highlight colour codes
 	end
 }
 use {'lukas-reineke/indent-blankline.nvim',-- Visual indentation guide
-	event = 'BufReadPre',
 	config = function()
 		require('indent-blankline-conf')
 	end
