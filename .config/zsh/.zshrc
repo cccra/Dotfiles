@@ -23,39 +23,6 @@ bindkey "^[[A" history-substring-search-up # Up
 bindkey "^[[B" history-substring-search-down # Down
 bindkey '^R' history-incremental-search-backward
 
-# Alternative very simple history searching
-# autoload -U up-line-or-beginning-search
-# autoload -U down-line-or-beginning-search
-# zle -N up-line-or-beginning-search
-# zle -N down-line-or-beginning-search
-# bindkey "^[[A" up-line-or-beginning-search # Up
-# bindkey "^[[B" down-line-or-beginning-search # Down
-
-# Alias suggestion plugin
-export YSU_MESSAGE_POSITION="after"
-
-# Search for missing packages when commnd is not found
-command_not_found_handler() {
-    local pkgs cmd="$1" files=()
-    printf 'zsh: command not found: %s...' "$cmd" # print command not found asap, then search for packages
-    files=(${(f)"$(pacman -F --machinereadable -- "/usr/bin/${cmd}")"})
-    if (( ${#files[@]} )); then
-        printf '\r%s may be found in the following packages:\n' "$cmd"
-        local res=() repo package version file
-        for file in "$files[@]"; do
-            res=("${(0)file}")
-            repo="$res[1]"
-            package="$res[2]"
-            version="$res[3]"
-            file="$res[4]"
-            printf '  %s/%s %s: /%s\n' "$repo" "$package" "$version" "$file"
-        done
-    else
-        printf '\n'
-    fi
-    return 127
-}
-
 # Basic auto/tab complete:
 autoload -U compinit
 zstyle ':completion:*' menu select
@@ -89,21 +56,6 @@ zle-line-init() {
 zle -N zle-line-init
 echo -ne '\e[5 q' # Use beam shape cursor on startup.
 preexec() { echo -ne '\e[5 q' ;} # Use beam shape cursor for each new prompt.
-
-# Use lf to switch directories and bind it to ctrl-o
-lfcd () {
-    tmp="$(mktemp)"
-    lf -last-dir-path="$tmp" "$@"
-    if [ -f "$tmp" ]; then
-        dir="$(cat "$tmp")"
-        rm -f "$tmp" >/dev/null
-        [ -d "$dir" ] && [ "$dir" != "$(pwd)" ] && cd "$dir"
-    fi
-}
-bindkey -s '^o' 'lfcd\n'
-
-# Ctrl-a for calculator
-bindkey -s '^a' 'bc -ql\n'
 
 # Ctrl-f to fuzzy cd
 bindkey -s '^f' 'cd "$(dirname "$(fzf)")"\n'
