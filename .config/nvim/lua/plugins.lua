@@ -9,7 +9,6 @@ return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
 	event = 'CmdlineEnter',
-	ft = 'norg',
 	config = function()
 		require('telescope-conf')
 	end,
@@ -32,35 +31,34 @@ use {'machakann/vim-sandwich',-- Quickly surround text objects with parentheses,
 	keys = 's'
 }
 use {'RRethy/vim-illuminate',-- highlight matching parentheses
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'css', 'html', 'cpp'},
 	config = function()
 		require('illuminate-conf')
 	end
 }
 use {'neovim/nvim-lspconfig',-- Language server linting and fixing
-	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'css', 'html'},
-	cmd = {'LspInstall', 'LspUninstall'},
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'css', 'html', 'cpp'},
+	cmd = {'LspInstallInfo', 'LspInstall', 'LspUninstall'},
 }
-use {'kabouzeid/nvim-lspinstall',
-	cmd = {'LspInstall', 'LspUninstall'},
+use {'williamboman/nvim-lsp-installer',
+	cmd = {'LspInstallInfo', 'LspInstall', 'LspUninstall'},
 	after = 'nvim-lspconfig',
 	config = function()
-		require('nvim-lspinstall-conf')
+		require('nvim-lsp-installer-conf')
 	end
 }
 use {'hrsh7th/nvim-cmp',-- Autocompletion
 	event = 'InsertEnter',
-	ft = 'norg',
 	config = function()
 		require('cmp-conf')
 	end
 }
 use {'hrsh7th/cmp-buffer', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-nvim-lsp', after = 'nvim-cmp'}
-use {'hrsh7th/cmp-nvim-lua', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-path', after = 'nvim-cmp'}
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
-	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'c', 'bib', 'html', 'css', 'norg'},
+	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'cpp', 'bib', 'html', 'css'},
 	config = function()
 		require('treesitter-conf')
 	end
@@ -94,12 +92,5 @@ use {'folke/which-key.nvim',-- Key binding hints
 	config = function()
 		require('which-key-conf')
 	end
-}
-use {'nvim-neorg/neorg',
-    config = function()
-		require('neorg-conf')
-    end,
-    requires = {'nvim-lua/plenary.nvim', 'vhyrro/neorg-telescope'},
-	after = {'nvim-treesitter', 'nvim-cmp', 'telescope.nvim'},
 }
 end)

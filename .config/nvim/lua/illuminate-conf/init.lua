@@ -1,1 +1,1 @@
-vim.cmd("let g:Illuminate_delay = 50")
+vim.cmd("let g:Illuminate_delay = 70")
