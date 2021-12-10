@@ -1,12 +1,14 @@
 [global]
     monitor = 0
     follow = keyboard
-    geometry = "350x5-0+14"
+	width = 350
+	height = 500
+	origin = top-right
+	offset = 5x17
     indicate_hidden = yes
     shrink = yes
     transparency = 10
     notification_height = 0
-    separator_height = 1
     padding = 3
     horizontal_padding = 8
     frame_width = 1
