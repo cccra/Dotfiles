@@ -6,11 +6,9 @@
 	vim.o.shiftwidth = 4
 	vim.wo.number = true
 	vim.wo.relativenumber = true
-	vim.o.hidden = true
 	vim.o.undofile = true
 	vim.o.foldmethod = 'marker'
 	vim.o.linebreak = true
-	vim.o.inccommand = 'nosplit'
 	vim.o.wildmode = 'longest:full'
 	vim.o.cursorline = true
 	vim.o.laststatus = 1

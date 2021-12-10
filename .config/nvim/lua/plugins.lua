@@ -49,6 +49,7 @@ use {'williamboman/nvim-lsp-installer',
 }
 use {'hrsh7th/nvim-cmp',-- Autocompletion
 	event = 'InsertEnter',
+	ft = 'norg',
 	config = function()
 		require('cmp-conf')
 	end
@@ -58,7 +59,7 @@ use {'hrsh7th/cmp-nvim-lsp', after = 'nvim-cmp'}
 use {'hrsh7th/cmp-path', after = 'nvim-cmp'}
 use {'nvim-treesitter/nvim-treesitter',-- Extended syntax highlighting
 	run = ':TSUpdate',
-	ft = {'python', 'sh', 'bash', 'tex', 'lua', 'cpp', 'bib', 'html', 'css'},
+	-- ft = {'python', 'sh', 'bash', 'tex', 'lua', 'cpp', 'bib', 'html', 'css', 'norg'},
 	config = function()
 		require('treesitter-conf')
 	end
@@ -92,5 +93,13 @@ use {'folke/which-key.nvim',-- Key binding hints
 	config = function()
 		require('which-key-conf')
 	end
+}
+use { "nvim-neorg/neorg",
+	branch = 'unstable',
+    config = function()
+        require('neorg-conf')
+    end,
+    requires = "nvim-lua/plenary.nvim",
+	after = {'nvim-treesitter', 'nvim-cmp'}
 }
 end)
