@@ -8,7 +8,7 @@ end
 return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
-	event = 'CmdlineEnter',
+	-- event = 'CmdlineEnter',
 	config = function()
 		require('telescope-conf')
 	end,
@@ -99,7 +99,7 @@ use { "nvim-neorg/neorg",
     config = function()
         require('neorg-conf')
     end,
-    requires = "nvim-lua/plenary.nvim",
+    requires = {'nvim-lua/plenary.nvim', 'nvim-neorg/neorg-telescope'},
 	after = {'nvim-treesitter', 'nvim-cmp'}
 }
 end)

@@ -1,18 +1,26 @@
 require('neorg').setup {
 	load = {
-		["core.defaults"] = {},
-		["core.norg.concealer"] = {},
-		["core.norg.completion"] = {
+		['core.defaults'] = {},
+		['core.norg.concealer'] = {},
+		['core.norg.completion'] = {
 			config = {
-				engine = "nvim-cmp"
+				engine = 'nvim-cmp'
 			}
 		},
-		["core.keybinds"] = {
+		["core.norg.dirman"] = {
+			config = {
+				workspaces = {
+					my_workspace = "~/dox/.notes"
+				}
+			}
+		},
+		['core.keybinds'] = {
 			config = {
 				default_keybinds = true,
-				neorg_leader = "<leader>n"
+				neorg_leader = '<leader>n'
 			}
 		},
+		['core.integrations.telescope'] = {},
 		['core.integrations.treesitter'] = {
 			config = {
 				highlights = {
