@@ -8,7 +8,8 @@ end
 return require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
-	-- event = 'CmdlineEnter',
+	event = 'CmdlineEnter',
+	ft = 'norg',
 	config = function()
 		require('telescope-conf')
 	end,
