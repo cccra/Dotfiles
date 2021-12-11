@@ -16,30 +16,30 @@ require('neorg').setup {
 		['core.integrations.treesitter'] = {
 			config = {
 				highlights = {
-					heading = {
+					Heading = {
 						['1'] = {
-							title = '+Heading1',
-							prefix = '+Heading1'
+							Title = '+Heading1',
+							Prefix = '+Heading1'
 						},
 						['2'] = {
-							title = '+Heading2',
-							prefix = '+Heading2'
+							Title = '+Heading2',
+							Prefix = '+Heading2'
 						},
 						['3'] = {
-							title = '+Heading3',
-							prefix = '+Heading3'
+							Title = '+Heading3',
+							Prefix = '+Heading3'
 						},
 						['4'] = {
-							title = '+Heading4',
-							prefix = '+Heading4'
+							Title = '+Heading4',
+							Prefix = '+Heading4'
 						},
 						['5'] = {
-							title = '+Heading5',
-							prefix = '+Heading5'
+							Title = '+Heading5',
+							Prefix = '+Heading5'
 						},
 						['6'] = {
-							title = '+Heading6',
-							prefix = '+Heading6'
+							Title = '+Heading6',
+							Prefix = '+Heading6'
 						}
 					}
 				}
