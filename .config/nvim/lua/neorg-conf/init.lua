@@ -24,6 +24,7 @@ require('neorg').setup {
 		['core.integrations.treesitter'] = {
 			config = {
 				highlights = {
+					ConcealURL = '+Conceal',
 					Heading = {
 						['1'] = {
 							Title = '+Heading1',
