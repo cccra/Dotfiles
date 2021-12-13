@@ -17,7 +17,7 @@ require('neorg').setup {
 		},
 		['core.gtd.base'] = {
 			config = {
-				workspace = '~/dox/.gtd'
+				workspace = 'todo'
 			}
 		},
 		['core.keybinds'] = {
