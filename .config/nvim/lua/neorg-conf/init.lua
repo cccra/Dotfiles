@@ -2,7 +2,6 @@ require('neorg').setup {
 	load = {
 		['core.defaults'] = {},
 		['core.norg.concealer'] = {},
-		['core.gtd.base'] = {},
 		['core.norg.completion'] = {
 			config = {
 				engine = 'nvim-cmp'
@@ -16,6 +15,11 @@ require('neorg').setup {
 				}
 			}
 		},
+		['core.gtd.base'] = {
+			config = {
+				workspace = '~/dox/.gtd'
+			}
+		},
 		['core.keybinds'] = {
 			config = {
 				default_keybinds = true,
@@ -26,10 +30,6 @@ require('neorg').setup {
 		['core.integrations.treesitter'] = {
 			config = {
 				highlights = {
-					Conceal = {
-						URL = '+htmlLink',
-						Comment = '+Comment'
-					},
 					Heading = {
 						['1'] = {
 							Title = '+Heading1',
