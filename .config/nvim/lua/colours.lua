@@ -247,8 +247,6 @@ highlight('Heading3', colors.h3, nil, 'bold', nil)
 highlight('Heading4', colors.h4, nil, 'bold', nil)
 highlight('Heading5', colors.h5, nil, 'bold', nil)
 highlight('Heading6', colors.h6, nil, 'bold', nil)
-highlight('VimwikiLink', colors.aqua, nil, 'underline', nil)
-highlight('VimwikiCode', colors.green, nil, nil, nil)
 --}}}
 -- Illuminate {{{
 highlight('illuminatedWord', colors.yellow, colors.bg2, 'bold', nil)

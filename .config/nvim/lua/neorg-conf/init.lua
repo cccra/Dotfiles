@@ -2,6 +2,7 @@ require('neorg').setup {
 	load = {
 		['core.defaults'] = {},
 		['core.norg.concealer'] = {},
+		['core.gtd.base'] = {},
 		['core.norg.completion'] = {
 			config = {
 				engine = 'nvim-cmp'
@@ -10,7 +11,8 @@ require('neorg').setup {
 		["core.norg.dirman"] = {
 			config = {
 				workspaces = {
-					my_workspace = "~/dox/.notes"
+					notes = "~/dox/.notes",
+					todo = "~/dox/.gtd",
 				}
 			}
 		},
@@ -24,7 +26,10 @@ require('neorg').setup {
 		['core.integrations.treesitter'] = {
 			config = {
 				highlights = {
-					ConcealURL = '+Conceal',
+					Conceal = {
+						URL = '+htmlLink',
+						Comment = '+Comment'
+					},
 					Heading = {
 						['1'] = {
 							Title = '+Heading1',
