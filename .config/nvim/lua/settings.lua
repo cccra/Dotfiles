@@ -23,9 +23,10 @@
 	vim.o.conceallevel = 2
 	vim.o.showmode = false
 	vim.o.hlsearch = false
+	vim.o.title = true
+	vim.o.titleold = 'st'
 
 -- Colors
-	vim.g.t_Co=256
 	vim.o.termguicolors = true
 	vim.g.gruvpops_clearbg = 0
 
