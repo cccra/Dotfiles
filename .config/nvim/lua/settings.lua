@@ -33,7 +33,7 @@
 -- Set the content of the statusline
 	vim.o.statusline = ' %<%f %r %m %= %y %3.3p%% %3.3c%( %)'
 -- Set the content of the ruler
-	vim.o.rulerformat = '%= %m %3.3p%% %3.3c'
+	vim.o.rulerformat = '%#Comment#%= %m %3.3p%% %3.3c'
 
 -- Netrw
 	vim.g.netrw_banner = 0
