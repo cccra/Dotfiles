@@ -52,7 +52,7 @@ if vim.fn.exists('g:gruvpops_clearbg') then
 	if (vim.g.gruvpops_clearbg == 1) then
 		Gruvpops_bg = 'nil'
 	else
-		Gruvpops_bg = 'colors.bg0'
+		Gruvpops_bg = colors.bg0
 	end
 end
 
@@ -95,7 +95,7 @@ highlight('CursorLineNr', colors.yellow, colors.bg2, 'bold', nil)
 highlight('SignColumn', nil, colors.bg2, nil, nil)
 highlight('Folded', colors.fg1, nil, 'italic', nil)
 highlight('FoldColumn', colors.fg1, nil, 'italic', nil)
-highlight('EndOfBuffer', colors.bg3, nil, nil, nil)
+highlight('EndOfBuffer', colors.bg0, nil, nil, nil)
 --}}}
 -- Syntax {{{
 highlight('Special', colors.orange, nil, nil, nil)
@@ -145,6 +145,7 @@ highlight('SpellBad', colors.red, colors.bg0, 'bold,inverse', nil)
 highlight('SpellLocal', colors.green, colors.bg0, 'bold,inverse', nil)
 highlight('SpellRare', nil, nil, 'undercurl', nil)
 --}}}
+
 -- TreeSitter {{{
 -- highlight('TSError', colors.red, nil, nil, nil)
 highlight('TSPunctDelimiter', colors.gray, nil, nil, nil)
@@ -196,6 +197,7 @@ highlight('TSURI', colors.orange, nil, nil, nil)
 highlight('TSTag', colors.aqua, nil, nil, nil)
 highlight('TSTagDelimiter', colors.fg0, nil, nil, nil)
 --}}}
+
 -- LSP {{{
 highlight('LspDiagnosticsDefaultError', colors.red, nil, nil, nil)
 highlight('LspDiagnosticsDefaultWarning', colors.yellow, nil, nil, nil)
