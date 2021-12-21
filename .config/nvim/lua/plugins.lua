@@ -5,7 +5,7 @@ if vim.fn.empty(vim.fn.glob(install_path)) > 0 then
   vim.cmd('packadd packer.nvim')
 end
 
-return require('packer').startup(function()
+require('packer').startup(function()
 use 'wbthomason/packer.nvim'
 use {'nvim-telescope/telescope.nvim',-- Fuzzy find files
 	event = 'CmdlineEnter',

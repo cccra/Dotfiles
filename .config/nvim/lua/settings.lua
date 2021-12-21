@@ -25,6 +25,9 @@
 	vim.o.hlsearch = false
 	vim.o.title = true
 	vim.o.titleold = 'st'
+	vim.o.pumblend = 15
+	vim.o.shortmess = vim.o.shortmess .. 'I'
+	vim.o.fillchars = "eob: "
 
 -- Colors
 	vim.o.termguicolors = true

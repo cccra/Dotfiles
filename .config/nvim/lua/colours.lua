@@ -95,7 +95,7 @@ highlight('CursorLineNr', colors.yellow, colors.bg2, 'bold', nil)
 highlight('SignColumn', nil, colors.bg2, nil, nil)
 highlight('Folded', colors.fg1, nil, 'italic', nil)
 highlight('FoldColumn', colors.fg1, nil, 'italic', nil)
-highlight('EndOfBuffer', colors.bg0, nil, nil, nil)
+highlight('EndOfBuffer', colors.bg3, nil, nil, nil)
 --}}}
 -- Syntax {{{
 highlight('Special', colors.orange, nil, nil, nil)
