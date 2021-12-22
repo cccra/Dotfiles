@@ -95,7 +95,7 @@ use {'folke/which-key.nvim',-- Key binding hints
 		require('which-key-conf')
 	end
 }
-use { "nvim-neorg/neorg",
+use { 'nvim-neorg/neorg',
     config = function()
         require('neorg-conf')
     end,

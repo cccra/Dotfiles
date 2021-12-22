@@ -37,6 +37,7 @@ vim.cmd("autocmd FileType help nnoremap <buffer> q ZQ")
 vim.cmd("autocmd FileType netrw nnoremap <buffer> q ZQ")
 
 -- PLUGIN BINDINGS
+
 -- Telescope
 function EditConfig()
 	if not (vim.fn.join(vim.fn.getline(1,'$'), "\n") == "") then
@@ -46,9 +47,9 @@ function EditConfig()
 end
 map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/telescope-conf/ignore'}})<CR>", { noremap = true, silent = true })
 map('n', '<leader>fb', ":lua require('telescope.builtin').buffers()<CR>", { noremap = true, silent = true })
-map('n', '<leader>fr', ":lua require('telescope.builtin').grep_string({cwd = vim.fn.input('Search In: ')})<CR>", { noremap = true, silent = true })
-map('n', '<leader>fR', ":lua require('telescope.builtin').grep_string()<CR>", { noremap = true, silent = true })
-map('n', '<leader>fe', ":lua EditConfig()<CR>", { noremap = true, silent = true })
+map('n', '<leader>fs', ":lua require('telescope.builtin').live_grep()<CR>", { noremap = true, silent = true })
+map('n', '<leader>fr', ":lua require('telescope.builtin').oldfiles()<CR>", { noremap = true, silent = true })
+map('n', '<leader>fc', ":lua EditConfig()<CR>", { noremap = true, silent = true })
 -- zen-mode
 map('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true })
 -- mundo

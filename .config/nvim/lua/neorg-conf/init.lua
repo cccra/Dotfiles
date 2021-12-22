@@ -1,7 +1,7 @@
 require('neorg').setup {
 	load = {
 		['core.defaults'] = {},
-		['core.norg.concealer'] = {},
+		-- ['core.norg.concealer'] = {},
 		['core.norg.completion'] = {
 			config = {
 				engine = 'nvim-cmp'
@@ -11,7 +11,7 @@ require('neorg').setup {
 			config = {
 				workspaces = {
 					notes = "~/dox/.notes",
-					todo = "~/dox/.gtd",
+					todo = "~/dox/.todo",
 				}
 			}
 		},

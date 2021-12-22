@@ -34,11 +34,11 @@ require("which-key").setup {
 
 	require("which-key").register({ f = {
     	name = "Fuzzy finder",
-    	b = "Open vim buffers",
-    	f = "Files",
-    	r = "Grep for string",
-    	R = "Live grep",
-    	e = "Edit vim config",
+    	b = "Open buffers",
+    	f = "Find a file",
+    	s = "Search for word",
+    	c = "Edit vim config",
+    	r = "Recent files",
     	},
 	}, { prefix = "<leader>" }),
 
