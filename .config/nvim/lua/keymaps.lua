@@ -51,15 +51,18 @@ map('n', '<leader>fs', ":lua require('telescope.builtin').live_grep()<CR>", { no
 map('n', '<leader>fr', ":lua require('telescope.builtin').oldfiles()<CR>", { noremap = true, silent = true })
 map('n', '<leader>fc', ":lua EditConfig()<CR>", { noremap = true, silent = true })
 -- zen-mode
-map('n', '<leader>z', ':ZenMode<CR>', { noremap = true, silent = true })
+map('n', '<leader>d', ':ZenMode<CR>', { noremap = true, silent = true })
 -- mundo
 map('n', '<leader>u', ':MundoToggle<CR>',  { noremap = true, silent = true })
 -- neogit
 map('n', '<leader>g', ':Neogit<CR>',  { noremap = true, silent = true })
 -- packer
-map('n', '<leader>s', ':PackerSync<CR>', { noremap = true, silent = true })
+map('n', '<leader>p', ':PackerSync<CR>', { noremap = true, silent = true })
 -- nvim-colorizer
 map('n', '<leader>h', ':ColorizerToggle<CR>', { noremap = true, silent = true })
+-- neorg
+map('n', '<leader>nn', ':PackerLoad nvim-cmp neorg<CR>:e ~/dox/.notes/index.norg<CR>', { noremap = true, silent = true })
+map('n', '<leader>nt', ':PackerLoad nvim-cmp neorg<CR>:e ~/dox/.todo/index.norg<CR>', { noremap = true, silent = true })
 
 
 -- BINDINGS
@@ -74,19 +77,16 @@ map('n', 'S', ':%s//g<Left><Left>', { noremap = true })
 map('n', '<C-S>', ':%s/-\\S*\\./\\./g', { noremap = true })
 
 -- Spell-check set to <leader>o, 'o' for 'orthography'
-map('n', '<leader>o', ':setlocal spell! spelllang=en_gb<CR>', { silent = true })
+map('n', '<leader>s', ':setlocal spell! spelllang=en_gb<CR>', { silent = true })
 
 -- Compile document, be it groff/LaTeX/markdown/etc (requires external script)
 map('n', '<leader>c', ':w! | !compiler "<c-r>%"<CR>', { silent = true })
 
 -- Open corresponding .pdf/.html (requires external script)
-map('n', '<leader>p', ':!opout <c-r>%<CR><CR>', { silent = true })
+map('n', '<leader>o', ':!opout <c-r>%<CR><CR>', { silent = true })
 
 -- Notify-send word count (requires external script)
-map('n', '<leader>W', ':!wdcount <c-r>%<CR><CR>', { silent = true })
-
--- Check file with shellcheck
-map('n', '<leader>S', ':!clear && shellcheck -x %<CR>', { silent = true })
+-- map('n', '<leader>w', ':!wdcount <c-r>%<CR><CR>', { silent = true })
 
 -- Open LaTeX bibliography file in split
 map('n', '<leader>bb', ':vsp<space>$BIB<CR>', { silent = true })
@@ -99,6 +99,17 @@ map('c', 'w!!', 'execute \'silent! write !sudo tee % >/dev/null\' <bar> edit!', 
 
 -- -- Reload Vim config
 -- map('n', '<leader>r', ':luafile $MYVIMRC<CR>', { noremap = true, silent = true })
+
+-- Toggle clear background
+function BackgroundToggle()
+	if vim.g.gruvpops_clearbg == 0 then
+		vim.g.gruvpops_clearbg = 1
+	else
+		vim.g.gruvpops_clearbg = 0
+	end
+	vim.cmd("luafile ~/.config/nvim/lua/colours.lua")
+end
+map('n', '<leader>k', ':lua BackgroundToggle()<CR>', { noremap = true, silent = true })
 
 -- Replace ex mode with gq
 map('n', 'Q', 'gq', { silent = true })

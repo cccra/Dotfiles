@@ -54,27 +54,34 @@ require("which-key").setup {
     	},
 	}, { prefix = "<leader>" }),
 
+	require("which-key").register({ n = {
+    	name = "Neorg",
+    	n = "Open Notes",
+    	t = "Open Todo",
+    	},
+	}, { prefix = "<leader>" }),
+
+	require("which-key").register({ k = "Toggle transparency" }, { prefix = "<leader>" }),
+
 	require("which-key").register({ c = "Compile" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ z = "Distraction free mode" }, { prefix = "<leader>" }),
+	require("which-key").register({ d = "Distraction free mode" }, { prefix = "<leader>" }),
 
 	require("which-key").register({ i = "which_key_ignore" }, { prefix = "<leader>" }),
 
 	require("which-key").register({ g = "Manage git with Neogit" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ o = "Toggle spellcheck" }, { prefix = "<leader>" }),
+	require("which-key").register({ s = "Toggle spellcheck" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ p = "Open compiled output" }, { prefix = "<leader>" }),
+	require("which-key").register({ o = "Open compiled output" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ s = "Update plugins" }, { prefix = "<leader>" }),
+	require("which-key").register({ p = "Update plugins" }, { prefix = "<leader>" }),
 
 	require("which-key").register({ h = "Toggle highlighting css colours" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ S = "Shellcheck" }, { prefix = "<leader>" }),
-
 	require("which-key").register({ u = "Toggle visual undo" }, { prefix = "<leader>" }),
 
-	require("which-key").register({ W = "Word count" }, { prefix = "<leader>" }),
+	require("which-key").register({ ["!"] = "which_key_ignore" }, { prefix = "w", mode = "c" }),
 
-	require("which-key").register({ ["w"] = "which_key_ignore" }, { prefix = "w", mode = "c" }),
+	-- require("which-key").register({ w = "Word count" }, { prefix = "<leader>" }),
 }
