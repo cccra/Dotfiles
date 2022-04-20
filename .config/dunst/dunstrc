@@ -4,7 +4,7 @@
 	width = 350
 	height = 500
 	origin = top-right
-	offset = 5x17
+	offset = 6x19
     indicate_hidden = yes
     shrink = yes
     transparency = 10

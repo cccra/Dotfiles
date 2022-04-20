@@ -17,11 +17,10 @@ alias \
 	mv="mv -iv" \
 	rm="rm -vI" \
 	mkd="mkdir -pv" \
-	yt="youtube-dl --add-metadata -i" \
+	yt="yt-dlp --add-metadata -i" \
 	yta="yt -x -f bestaudio/best" \
 	ffmpeg="ffmpeg -hide_banner" \
-	sxiv="sxiv -d" \
-    rsync="rsync -rvhP"
+  rsync="rsync -rvhP"
 
 # Colorize commands when possible.
 alias \
@@ -37,7 +36,7 @@ alias \
 	g="git" \
 	trem="transmission-remote" \
 	YT="youtube-viewer" \
-	sdn="sudo shutdown -h now" \
+	sdn="shutdown -h now" \
 	e="$EDITOR" \
 	v="$EDITOR" \
 	p="sudo pacman" \
@@ -47,7 +46,8 @@ alias \
 	z="zathura" \
 	se="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/'})\"" \
     lt='ls --human-readable --size -1 -S --classify' \
-	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'"
+	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" \
+	lf="lfub"
 
 # Trash-cli
 alias \
@@ -58,10 +58,9 @@ alias \
     alias trm='trash-rm'
 
 alias \
-	ng="nvim -c Neogit -s <(echo ':tabonly')" \
+	ng="nvim +Neogit -s <(echo ':tabonly')" \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc" \
-	weath="less -Sf ${XDG_DATA_HOME:-$HOME/.local/share}/weather" \
-	getwttr="curl -sf 'v2.wttr.in/$LOCATION' > ~/.local/share/weatherv2" \
+	weath="cat ~/.local/share/weatherv2 ~/.local/share/weatherv1 | less -Sf" \
 	abook="abook -C ~/.config/abook/abookrc --datafile ~/.config/abook/addressbook" \
     mbsync="mbsync -c "$XDG_CONFIG_HOME"/isync/mbsyncrc" \
     upmysite="rsync -uvrP --delete-after ~/dox/websites/mysite/* root@gillick.xyz:/var/www/gus.gillick/" \

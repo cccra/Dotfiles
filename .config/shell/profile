@@ -16,7 +16,7 @@ unsetopt PROMPT_SP
 # Default programs:
 export EDITOR="nvim"
 export TERMINAL="st"
-export BROWSER="surf-launch"
+export BROWSER="surf"
 
 # ~/ Clean-up:
 export XDG_DESKTOP_DIR="$HOME/dl"
@@ -43,14 +43,13 @@ export GOPATH="${XDG_DATA_HOME:-$HOME/.local/share}/go"
 export ANSIBLE_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ansible/ansible.cfg"
 export UNISON="${XDG_DATA_HOME:-$HOME/.local/share}/unison"
 export HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/history"
-export ANDROID_SDK_HOME="$XDG_CONFIG_HOME"/android
 export ADB_VENDOR_KEY="$XDG_CONFIG_HOME"/android
 export ELINKS_CONFDIR="$XDG_CONFIG_HOME"/elinks
 export WEECHAT_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/weechat"
-export TDESKTOP_I_KNOW_ABOUT_GTK_INCOMPATIBILITY="true"
 export SURF_ADBLOCK_FILE="/home/gus/.config/surf/adblockrules"
 export MBSYNCRC="${XDG_CONFIG_HOME:-$HOME/.config}/mbsync/config"
 export ELECTRUMDIR="${XDG_DATA_HOME:-$HOME/.local/share}/electrum"
+export WWW_HOME=file:///home/gus/dox/websites/startpage/index.html
 
 # Other program settings:
 export DICS="/usr/share/stardict/dic/"

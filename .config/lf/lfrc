@@ -1,6 +1,7 @@
 # Basic vars
 set shell bash
 set previewer "~/.config/lf/scope"
+set cleaner "~/.config/lf/cleaner"
 set shellopts '-eu'
 set ifs "\n"
 set scrolloff 5
@@ -20,10 +21,10 @@ cmd open ${{
         text/*) $EDITOR $fx;;
         image/x-xcf) setsid -f gimp $f >/dev/null 2>&1 ;;
         image/svg+xml) display -- $f ;;
-        image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\|ico\)\(_large\)*$" | sxiv -aiod 2>/dev/null | lf-select ;;
+        image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\|ico\)\(_large\)*$" | nsxiv -aio 2>/dev/null | lf-select ;;
         audio/*) mpv --audio-display=no $f ;;
         video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;
-        image/*) rotdir $f | setsid sxiv -aiod 2>/dev/null | lf-select & ;;
+        image/*) rotdir $f | setsid nsxiv -aiod 2>/dev/null | lf-select & ;;
 		application/pdf|application/vnd*|application/epub*) setsid -f zathura $fx >/dev/null 2>&1 ;;
 		application/pgp-encrypted) $EDITOR $fx ;;
         *) for f in $fx; do setsid -f $OPENER $f >/dev/null 2>&1; done;;
@@ -54,7 +55,7 @@ cmd moveto ${{
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	clear; echo "Move to where?"
-	dest="$(ls -R /home/gus | grep ':$' | sed 's/:/\//g' | fzf | sed 's|~|$HOME|' )" &&
+	dest="$(fd . -t d -Ia -E 'summa_theologiae' | fzf)" &&
 	for x in $fx; do
 		eval mv -iv \"$x\" \"$dest\"
 	done &&
@@ -65,7 +66,7 @@ cmd copyto ${{
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	clear; echo "Copy to where?"
-	dest="$(ls -R /home/gus | grep ':$' | sed 's/:/\//g' | fzf | sed 's|~|$HOME|' )" &&
+	dest="$(fd . -t d -Ia -E 'summa_theologiae' | fzf)" &&
 	for x in $fx; do
 		eval cp -ivr \"$x\" \"$dest\"
 	done &&
@@ -76,7 +77,7 @@ cmd linkto ${{
 	clear; tput cup $(($(tput lines)/3)); tput bold
 	set -f
 	clear; echo "Link to where?"
-	dest="$(ls -R /home/gus | grep ':$' | sed 's/:/\//g' | fzf | sed 's|~|$HOME|' )" &&
+	dest="$(fd . -t d -Ia -E 'summa_theologiae' -E 'tgbackup' | fzf)" &&
 	for x in $fx; do
 		eval ln -srf \"$x\" \"$dest\"
 	done &&
@@ -144,8 +145,8 @@ map X !$f
 map o &mimeopen $f
 map O $mimeopen --ask $f
 map e $ext $fx
-map T $setsid samedir &
 map <esc> clear
+map T $setsid -f $TERMINAL >/dev/null 2>&1
 
 # Trash Mappings
 map D trash

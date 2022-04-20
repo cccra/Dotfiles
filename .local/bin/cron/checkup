@@ -2,8 +2,6 @@
 
 # Syncs repositories and downloads updates, meant to be run as a cronjob.
 
-ping -q -c 1 example.org > /dev/null || exit
-
 notify-send " Repository Sync" "Checking for package updates..."
 
 paru -Syyuw --noconfirm || notify-send "Error downloading updates.
