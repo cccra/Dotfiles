@@ -8,11 +8,11 @@ url="$(echo "$2" | sed 's/scf\/hls/pd/')"
 dir="$(pwd)"
 
 case "$1" in
-    "-a") tsp youtube-dl -i -x --audio-format mp3 --exec "mv {} '$dir'/'$3'.mp3" "$url" ;;
-    "-v") tsp youtube-dl -i --exec "ffmpeg -i {} -c:v copy '$dir'/'$3'.mp4 && rm {}" "$url" ;;
-    *) echo "Invalid first argument.
+	"-a") tsp youtube-dl -i -x --audio-format mp3 --exec "mv {} '$dir'/'$3'.mp3" "$url" ;;
+	"-v") tsp youtube-dl -i --exec "ffmpeg -i {} -c:v copy '$dir'/'$3'.mp4 && rm {}" "$url" ;;
+	*) echo "Invalid first argument.
 usage: hopperrip [OPTION] [URL] [FILENAME]\\n
-    OPTIONS
-        -a      download audio
-        -v      download video\\n"
+	OPTIONS
+		-a	  download audio
+		-v	  download video\\n"
 esac
