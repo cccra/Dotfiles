@@ -1,3 +1,0 @@
-#!/usr/bin/sh
-
-notify-send "Word count is..." "$(detex $1 | wc -w) words"

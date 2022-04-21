@@ -1,3 +1,0 @@
-#!/bin/sh
-
-transmission-create -o "$1".torrent -t http://explodie.org:6969/announce -t http://open.acgtracker.com:1096/announce -t http://pow7.com:80/announce -t http://secure.pow7.com/announce -t http://t1.pow7.com/announce -t http://t2.pow7.com/announce -t http://torrentsmd.com:8080/announce -t http://tracker.bittor.pw:1337/announce -t http://tracker.dler.org:6969/announce -t http://tracker.opentrackr.org:1337/announce -t http://tracker.skyts.net:6969/announce "$2"

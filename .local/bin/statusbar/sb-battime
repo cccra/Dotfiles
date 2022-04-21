@@ -1,8 +1,0 @@
-#!/bin/bash
-
-case $BLOCK_BUTTON in
-    3) notify-send " Battery timer" "When discharging, estimated battery life.
-When charging, estimated time unitl full."
-esac
-
-[[ "$(cat /sys/class/power_supply/BAT0/status)" =~ .*harging ]] && printf "%s %s\n" "$(acpi | cut -d " " -f 5 | cut -d ":" -f 1,2)" "h"

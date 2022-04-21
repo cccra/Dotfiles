@@ -1,6 +1,0 @@
-#!/bin/sh
-
-# Based on filename, this makes a directory for each artist of whom I have more than one track, and moves those tracks into the new directory
-ls | grep '\.[4,3,a-z]\{3,4\}$' | sed 's/ - .*$//' | uniq -d | while read line ; do mkdir "$line" && mv "$line"' - '* ./"$line" ; done
-# Make wallpaper with text
-convert -size 1280x800 xc:'#0b0a0a' -gravity center -fill '#131111' -pointsize 100 -font Linux-Libertine -annotate +0+0 "Text\\nHere" back.png

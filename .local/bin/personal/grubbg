@@ -1,6 +1,0 @@
-#!/bin/sh
-
-flashrom -p internal -r libreboot.rom -V -c MX25L6405D
-cbfstool libreboot.rom remove -n background.jpg
-cbfstool libreboot.rom add -f "$1" -n background.jpg -t raw
-flashrom -p internal -w libreboot.rom -V -c MX25L6405D
