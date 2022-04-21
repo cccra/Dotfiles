@@ -1,0 +1,20 @@
+[database]
+path=/home/gus/.local/share/mail
+
+[user]
+name=Gus Gillick
+primary_email=A.E.Gillick@sms.ed.ac.uk
+other_email=gus.gillick@talktalk.net;cccrg@talktalk.net;
+
+[new]
+tags=unread;inbox;
+ignore=
+
+[search]
+exclude_tags=deleted;spam;
+
+[maildir]
+synchronize_flags=true
+
+[crypto]
+gpg_path=gpg

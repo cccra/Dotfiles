@@ -1,0 +1,7 @@
+#!/bin/sh
+
+if [ "$1" = "" ] ; then
+	nvim -c ":lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}})"
+else
+	nvim -c ":lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}, cwd = '$1'})"
+fi

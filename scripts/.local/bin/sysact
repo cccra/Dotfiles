@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# A dmenu wrapper script for system functions.
+
+# For non-systemd init systems.
+case "$(readlink -f /sbin/init)" in
+	*systemd*) ctl='systemctl' ;;
+	*) ctl='loginctl' ;;
+esac
+
+case "$(printf " lock\n leave dwm\n renew dwm\n reboot\n⏻ shutdown\n⏾ sleep\n display off" | dmenu -n -c -bw 3 -l 10)" in
+' lock') slock ;;
+' leave dwm') kill -TERM "$(pgrep -u "$USER" "\bdwm$")" ;;
+' renew dwm') kill -HUP "$(pgrep -u "$USER" "\bdwm$")" ;;
+'⏾ sleep') $ctl suspend ;;
+' reboot') $ctl reboot -i ;;
+'⏻ shutdown') $ctl poweroff -i ;;
+' display off') xset dpms force off ;;
+*) exit 1 ;;
+esac

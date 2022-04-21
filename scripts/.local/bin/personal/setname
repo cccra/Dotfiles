@@ -1,0 +1,3 @@
+#!/bin/sh
+
+printf -Pn "\ekst\e\\"

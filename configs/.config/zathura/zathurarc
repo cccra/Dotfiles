@@ -1,0 +1,31 @@
+set sandbox none
+set statusbar-h-padding 0
+set statusbar-v-padding 0
+set page-padding 1
+set selection-clipboard clipboard
+map u scroll half-up
+map d scroll half-down
+map g goto top
+map D toggle_page_mode
+map r reload
+map R rotate
+map K zoom in
+map J zoom out
+map i recolor
+map p print
+
+set font "monospace normal 7"
+set guioptions "s"
+set recolor true
+set highlight-color "#ffb64d"
+set highlight-active-color "#ee5634"
+set recolor-lightcolor "#131111"
+set recolor-darkcolor "#fbf1c7"
+set statusbar-bg "#0e0c0c"
+set inputbar-fg "#fbf1c7"
+set notification-fg "#fbf1c7"
+set notification-bg "#0e0c0c"
+set index-fg "#fbf1c7"
+set index-bg "#131111"
+set index-active-fg "#131111"
+set index-active-bg "#7c6f64"

@@ -1,0 +1,76 @@
+#!/bin/sh
+
+# Use neovim for vim if present.
+[ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
+
+# Use $XINITRC variable if file exists.
+[ -f "$XINITRC" ] && alias sx="sx $XINITRC"
+
+# sudo not required for some system commands
+for command in mount umount sv pacman updatedb su ; do
+	alias $command="sudo $command"
+done; unset command
+
+# Verbosity and settings that you pretty much just always are going to want.
+alias \
+	cp="cp -iv" \
+	mv="mv -iv" \
+	rm="rm -vI" \
+	mkd="mkdir -pv" \
+	yt="yt-dlp --add-metadata -i" \
+	yta="yt -x -f bestaudio/best" \
+	ffmpeg="ffmpeg -hide_banner" \
+  rsync="rsync -rvhP"
+
+# Colorize commands when possible.
+alias \
+	ls="ls -hN --color=auto --group-directories-first" \
+	# exa="exa -l --group-directories-first" \
+	grep="grep --color=auto" \
+	diff="diff --color=auto" \
+	ccat="highlight --out-format=ansi"
+
+# These common commands are just too long! Abbreviate them.
+alias \
+	ka="killall" \
+	g="git" \
+	trem="transmission-remote" \
+	YT="youtube-viewer" \
+	sdn="shutdown -h now" \
+	e="$EDITOR" \
+	v="$EDITOR" \
+	p="sudo pacman" \
+	xi="sudo xbps-install" \
+	xr="sudo xbps-remove -R" \
+	xq="xbps-query" \
+	z="zathura" \
+	se="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/'})\"" \
+    lt='ls --human-readable --size -1 -S --classify' \
+	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" \
+	lf="lfub"
+
+# Trash-cli
+alias \
+    alias trp='trash-put' \
+    alias tre='trash-empty' \
+    alias trl='trash-list' \
+    alias trr='trash-restore' \
+    alias trm='trash-rm'
+
+alias \
+	ng="nvim +Neogit -s <(echo ':tabonly')" \
+	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc" \
+	weath="cat ~/.local/share/weatherv2 ~/.local/share/weatherv1 | less -Sf" \
+	abook="abook -C ~/.config/abook/abookrc --datafile ~/.config/abook/addressbook" \
+    mbsync="mbsync -c "$XDG_CONFIG_HOME"/isync/mbsyncrc" \
+    upmysite="rsync -uvrP --delete-after ~/dox/websites/mysite/* root@gillick.xyz:/var/www/gus.gillick/" \
+
+# configs
+alias \
+	cfv="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})\""
+
+# ssh
+alias \
+	homework="ssh homework@192.168.1.13" \
+	haddock="ssh haddock@192.168.1.11" \
+	vhaddock='ssh haddock@192.168.1.11 "ffmpeg  -r 14 -s 640x480 -f video4linux2 -i /dev/video0 -f matroska -" | mplayer - -idle' \

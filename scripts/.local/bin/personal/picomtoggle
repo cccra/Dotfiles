@@ -1,0 +1,9 @@
+#!/bin/sh
+
+if [ "$1" = "-j" ] ; then
+        picom -b --backend glx --config ~/.config/picom/juicy.conf && notify-send " Juiciness enabled "
+elif [ "$1" = "-p" ] ; then
+        picom -b --backend glx --config ~/.config/picom/plain.conf && notify-send "Picom on"
+else
+        picom -b --backend glx --config ~/.config/picom/plain.conf && notify-send "Picom on"
+fi
