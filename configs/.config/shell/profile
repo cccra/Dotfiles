@@ -10,7 +10,8 @@ export BIB="$HOME/.local/share/docs/bib.bib"
 export REFER="$HOME/.local/share/docs/bibliography"
 
 # Adds `~/.local/bin` to $PATH
-export PATH="$PATH:${$(find ~/.local/bin -type d -printf %p:)%%:}"
+# export PATH="$PATH:${$(find ~/.local/bin -type d -printf %p:)%%:}"
+export PATH="$PATH:/home/gus/.local/bin:/home/gus/.local/bin/statusbar:/home/gus/.local/bin/cron:/home/gus/.local/bin/personal"
 
 unsetopt PROMPT_SP
 # Default programs:
@@ -54,7 +55,7 @@ export WWW_HOME=file:///home/gus/dox/websites/startpage/index.html
 # Other program settings:
 export DICS="/usr/share/stardict/dic/"
 export SUDO_ASKPASS="$HOME/.local/bin/dmenupass"
-export FZF_DEFAULT_OPTS="--layout=reverse --height 60%"
+export FZF_DEFAULT_OPTS="--layout=reverse --height 80%"
 export FZF_DEFAULT_COMMAND="fd --type f -H -I --follow --exclude .mozilla --exclude .audacity-data --exclude .dbus --exclude .gitignore --exclude .cache --exclude .git --exclude .gnupg --exclude .ssh --exclude .nordnm --exclude .pki"
 export LESS=-R
 export LESS_TERMCAP_mb="$(printf '%b' '[1;31m')"

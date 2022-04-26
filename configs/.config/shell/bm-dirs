@@ -36,7 +36,8 @@ sg	~/.local/bin/personal
 mn	/mnt
 r	~/.local/src
 rs	~/.local/src/st
-rd	~/.local/src/dwm
+rd	~/.local/src/dotfiles
+rdw	~/.local/src/dwm
 rdb	~/.local/src/dwmblocks
 rdm	~/.local/src/dmenu
 rsh	~/.local/src/shortcuts
