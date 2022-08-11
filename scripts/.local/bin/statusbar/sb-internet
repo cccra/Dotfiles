@@ -5,7 +5,7 @@
 # Show  if a vpn connection is active
 
 case $BLOCK_BUTTON in
-	1) "$TERMINAL" -e nmtui; pkill -RTMIN+4 dwmblocks ;;
+	1) "$TERMINAL" -e nmtui; pkill -RTMIN+23 dwmblocks ;;
     2) "$TERMINAL" -e sudo bandwhich ;;
 	3) notify-send " Internet module" "\- Click to connect
 睊 : no wifi connection

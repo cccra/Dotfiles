@@ -3,8 +3,8 @@
 case $BLOCK_BUTTON in
 	1) "$TERMINAL" bible -p;;
 	2) "$TERMINAL" bible ;;
-	3) "$TERMINAL" bible -f && pkill -RTMIN+23 dwmblocks ;;
-	6) "$TERMINAL" bible -b && pkill -RTMIN+23 dwmblocks ;;
+	3) "$TERMINAL" bible -f && pkill -RTMIN+6 dwmblocks ;;
+	6) "$TERMINAL" bible -b && pkill -RTMIN+6 dwmblocks ;;
 esac
 
 printf "%s%s\\n" " " "$(bible -s)"

@@ -1,8 +1,0 @@
-#!/bin/sh
-
-nvim -v | sed 1q
-wget 'https://github.com/neovim/neovim/releases/download/nightly/nvim-linux64.tar.gz' && \
-	tar -zxvf nvim-linux64.tar.gz nvim-linux64/bin/nvim && \
-	sudo mv ./nvim-linux64/bin/nvim /usr/bin/nvim && \
-	rm -r nvim-linux64.tar.gz nvim-linux64
-nvim -v | sed 1q

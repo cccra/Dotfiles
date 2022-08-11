@@ -32,7 +32,7 @@ browser linkhandler
 macro , open-in-browser
 macro t set browser "qndl" ; open-in-browser ; set browser linkhandler
 macro a set browser "tsp youtube-dl --add-metadata -xic -f bestaudio/best" ; open-in-browser ; set browser linkhandler
-macro v set browser "setsid mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" ; open-in-browser ; set browser linkhandler
+macro v set browser "setsid mpv --ytdl-format='bestvideo[height<=320]+bestaudio/best[height<=320]'" ; open-in-browser ; set browser linkhandler
 # macro v set browser "setsid mpv --ytdl-format='bestvideo[height<=1080]+bestaudio/best[height<=1080]'" ; open-in-browser ; set browser linkhandler
 macro w set browser "elinks" ; open-in-browser ; set browser linkhandler
 macro d set browser "dmenuhandler" ; open-in-browser ; set browser linkhandler

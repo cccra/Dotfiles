@@ -11,7 +11,7 @@
 
 updateicon() { \
 	echo "$1" > /tmp/recordingicon
-	pkill -RTMIN+9 "${STATUSBAR:-dwmblocks}"
+	pkill -RTMIN+1 "${STATUSBAR:-dwmblocks}"
 	}
 
 killrecording() {

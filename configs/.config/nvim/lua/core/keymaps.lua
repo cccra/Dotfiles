@@ -43,9 +43,9 @@ function EditConfig()
 	if not (vim.fn.join(vim.fn.getline(1,'$'), "\n") == "") then
 		vim.cmd("tabnew")
 	end
-	vim.cmd("lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = vim.fn.stdpath('config')})")
+	vim.cmd("lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = vim.fn.stdpath('config'), find_command = {'rg', '--files', '-L'}})")
 end
-map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}})<CR>", { noremap = true, silent = true })
+map('n', '<leader>ff', ":lua require('telescope.builtin').find_files({find_command = {'rg', '--files', '-L' '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}})<CR>", { noremap = true, silent = true })
 map('n', '<leader>fb', ":lua require('telescope.builtin').buffers()<CR>", { noremap = true, silent = true })
 map('n', '<leader>fs', ":lua require('telescope.builtin').live_grep()<CR>", { noremap = true, silent = true })
 map('n', '<leader>fr', ":lua require('telescope.builtin').oldfiles()<CR>", { noremap = true, silent = true })

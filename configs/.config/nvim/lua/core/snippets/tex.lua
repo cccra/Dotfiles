@@ -157,14 +157,14 @@ map(0, 'n', '<s-Space><s-Space>', '?<++><CR>"_cf>', { noremap = true, silent = t
 map(0, 'i', '<s-Space><s-Space>', '<Esc>?<++><CR>"_cf>', { noremap = true, silent = true } )
 
 -- styles
-map(0, 'i', ';se', '\\emph{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';si', '\\textit{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';sb', '\\textbf{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';su', '\\underline{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';ss', '\\textsc{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';sc', '\\texttt{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';s^', '\\textsuperscript{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
-map(0, 'i', ';s_', '\\textsubscript{}<Space><++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';se', '\\emph{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';si', '\\textit{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';sb', '\\textbf{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';su', '\\underline{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';ss', '\\textsc{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';sc', '\\texttt{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';s^', '\\textsuperscript{}<++><Esc>F}i', { noremap = true, silent = true } )
+map(0, 'i', ';s_', '\\textsubscript{}<++><Esc>F}i', { noremap = true, silent = true } )
 
 -- sections
 map(0, 'i', ';1', '<c-o>:lua ConstNewlines()<CR>\\section{}<CR><++><ESC>k$i', { noremap = true, silent = true } )
@@ -186,7 +186,7 @@ map(0, 'i', ';eu', '<c-o>:lua ConstNewlines()<CR>\\begin{itemize}<CR>\\end{itemi
 map(0, 'i', ';ef', '<c-o>:lua ConstNewlines()<CR>\\begin{figure}[h]<CR>\\centering<CR>\\includegraphics[width=\\textwidth]{<++>}<CR>\\caption{<++>}<CR>\\end{figure}<CR><++><Esc>3k0f=a', { noremap = true, silent = true } )
 map(0, 'i', ';ew', '<c-o>:lua ConstNewlines()<CR>\\begin{wrapfigure}{}{3.5in}<CR>\\centering<CR>\\includegraphics[width=3in]{<++>}<CR>\\caption{<++>}<CR>\\end{wrapfigure}<CR><++><Esc>6k0/{}<CR>a', { noremap = true, silent = true } )
 map(0, 'i', ';et', '<c-o>:lua ConstNewlines()<CR>\\begin{tabular}{}<CR><++><CR>\\end{tabular}<CR><++><Esc>3k$i', { noremap = true, silent = true } )
-map(0, 'i', ';ec', '<c-o>:lua ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\{columnsplit}<CR><CR><++><CR><CR>\\end{multicols}6ko', { noremap = true, silent = true } )
+map(0, 'i', ';ec', '<c-o>:lua ConstNewlines()<CR>\\begin{multicols}{2}<CR><CR><CR>\\columnsplit<CR><CR><++><CR><CR>\\end{multicols}<CR><CR><++><Esc>8ko', { noremap = true, silent = true } )
 map(0, 'i', ';ei', '$$<++><Esc>F$i', { noremap = true, silent = true } )
 map(0, 'i', ';ee', '<c-o>:lua ConstNewlines()<CR>\\begin{equation}<CR>\\end{equation}<CR><++><ESC>kO<Tab>', { noremap = true, silent = true } )
 map(0, 'i', ';ea', '<c-o>:lua ConstNewlines()<CR>\\begin{align}<CR>\\end{align}<CR><++><Esc>kO<Tab>', { noremap = true, silent = true } )

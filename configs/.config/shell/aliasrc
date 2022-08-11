@@ -44,7 +44,7 @@ alias \
 	xr="sudo xbps-remove -R" \
 	xq="xbps-query" \
 	z="zathura" \
-	se="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/'})\"" \
+	se="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/', find_command = {'fd', '-L', '-t', 'f'}})\"" \
     lt='ls --human-readable --size -1 -S --classify' \
 	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" \
 	lf="lfub"
@@ -67,7 +67,7 @@ alias \
 
 # configs
 alias \
-	cfv="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/'})\""
+	cfv="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/', find_command = {'fd', '-L', '-t', 'f'}})\""
 
 # ssh
 alias \

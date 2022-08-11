@@ -14,8 +14,11 @@ vim.api.nvim_create_autocmd("BufEnter", { pattern = "*", callback = HelpfulHelp 
 -- -- resize windows when vim is resized
 -- vim.api.nvim_create_autocmd("VimResized" { pattern = "*", command = "wincmd =" })
 
+-- Highlight on yank
+vim.api.nvim_create_autocmd("TextYankPost", { pattern = "*", command = "silent! lua vim.highlight.on_yank {higroup='IncSearch', timeout=200}'" })
+
 -- Ensure files are read as what I want
-vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = {"/tmp/calcurse*", "~/.calcurse/notes/*"},  command = "set filetype=markdown" })
+vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = {"/tmp/calcurse*", "/.calcurse/notes/*"},  command = "set filetype=markdown" })
 vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = {"*.ms", "*.me", "*.mom", "*.man"},  command = "set filetype=groff" })
 vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = "*.tex",  command = "set filetype=tex" })
 vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = "*.norg",  command = "set filetype=norg" })
@@ -49,7 +52,7 @@ vim.api.nvim_create_autocmd({"BufRead", "BufNewFile"}, { pattern = {"Xresources"
 vim.api.nvim_create_autocmd("BufWritePost", { pattern = {"Xresources", "Xdefaults", "xresources", "xdefaults"}, command = "!xrdb %" })
 
 -- Run make after editing dwmblocks config.h
-vim.api.nvim_create_autocmd("BufWritePost", { pattern = "~/.local/src/dwmblocks/config.h", command = "!cd ~/.local/src/dwmblocks/;sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }" })
+vim.api.nvim_create_autocmd("BufWritePost", { pattern = ".local/src/dwmblocks/config.h", command = "!cd ~/.local/src/dwmblocks/;sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }" })
 
 -- Update shortcuts when shortcut files are updated (requires external script)
 vim.api.nvim_create_autocmd("BufWritePost", { pattern = {"bm-files", "bm-dirs"}, command = "!shortcuts" })
@@ -58,7 +61,7 @@ vim.api.nvim_create_autocmd("BufWritePost", { pattern = {"bm-files", "bm-dirs"},
 vim.api.nvim_create_autocmd("BufWritePost", { pattern = "dunstrc", command = "!killall -q dunst;setsid dunst &" })
 
 -- Recompile packer on save
-vim.api.nvim_create_autocmd("BufWritePost", { pattern = "~/.config/nvim/lua/plugins/packer/init.lua", command = "so | PackerCompile | lua print('Recompiled')" })
+vim.api.nvim_create_autocmd("BufWritePost", { pattern = "/.config/nvim/lua/plugins/packer/init.lua", command = "so | PackerCompile | lua print('Recompiled')" })
 
 -- Disables automatic commenting on newline
 vim.api.nvim_create_autocmd("FileType", { pattern = "*",  command = "setlocal formatoptions-=c formatoptions-=r formatoptions-=o" })
