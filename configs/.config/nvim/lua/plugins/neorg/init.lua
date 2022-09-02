@@ -30,34 +30,34 @@ require('neorg').setup {
 		['core.highlights'] = {
 			config = {
 				highlights = {
-					Heading = {
+					headings = {
 						['1'] = {
-							Title = '+Heading1',
-							Prefix = '+Heading1'
+							title = '+Heading1',
+							prefix = '+Heading1'
 						},
 						['2'] = {
-							Title = '+Heading2',
-							Prefix = '+Heading2'
+							title = '+Heading2',
+							prefix = '+Heading2'
 						},
 						['3'] = {
-							Title = '+Heading3',
-							Prefix = '+Heading3'
+							title = '+Heading3',
+							prefix = '+Heading3'
 						},
 						['4'] = {
-							Title = '+Heading4',
-							Prefix = '+Heading4'
+							title = '+Heading4',
+							prefix = '+Heading4'
 						},
 						['5'] = {
-							Title = '+Heading5',
-							Prefix = '+Heading5'
+							title = '+Heading5',
+							prefix = '+Heading5'
 						},
 						['6'] = {
-							Title = '+Heading6',
-							Prefix = '+Heading6'
+							title = '+Heading6',
+							prefix = '+Heading6'
 						}
 					},
-					Link = {
-						File = {
+					links = {
+						file = {
 							[""] = '+TSURI'
 						}
 					}
