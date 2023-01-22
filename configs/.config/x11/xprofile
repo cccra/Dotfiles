@@ -4,6 +4,7 @@ xrandr --dpi 96		# Set DPI. User may want to use a larger number for larger scre
 setbg &
 remaps &		# run the remaps script, switching caps/esc and more
 xrdb ~/.config/x11/xresources &
+mpd &
 # picom -b --backend glx --config ~/.config/picom/juicy.conf &
 
 autostart="dunst unclutter pipewire mopidy"
