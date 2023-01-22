@@ -7,6 +7,7 @@ xrdb ~/.config/x11/xresources &
 # picom -b --backend glx --config ~/.config/picom/juicy.conf &
 
 autostart="dunst unclutter pipewire mopidy"
+autostart="dunst unclutter pipewire"
 
 for program in $autostart; do
 	pidof -s "$program" || "$program" &
