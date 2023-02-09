@@ -5,7 +5,7 @@ export DISPLAY=:0.0
 # zsh profile file. Runs on login. Environmental variables are set here.
 
 # Gus
-export LOCATION="Edinburgh"
+export LOCATION="Radstock"
 export BIB="$HOME/.local/share/docs/bib.bib"
 export REFER="$HOME/.local/share/docs/bibliography"
 

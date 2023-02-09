@@ -5,5 +5,5 @@
 
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u $USER)/bus ; export DISPLAY=:0 &&
 [ "$(cat /sys/class/power_supply/BAT0/status)" = "Charging" ] && exit
-[ "$(cat /sys/class/power_supply/BAT0/capacity)" -lt 15 ] &&
+[ "$(cat /sys/class/power_supply/BAT0/capacity)" -lt 100 ] &&
 notify-send -u critical "Battery critically low."
