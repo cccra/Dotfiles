@@ -19,6 +19,7 @@ alias \
 	mkd="mkdir -pv" \
 	yt="yt-dlp --add-metadata -i" \
 	yta="yt -x -f bestaudio/best" \
+	ytfzf="ytfzf -l --video-pref='bestvideo[height<=720]'" \
 	ffmpeg="ffmpeg -hide_banner" \
   rsync="rsync -rvhP"
 
@@ -44,10 +45,11 @@ alias \
 	xr="sudo xbps-remove -R" \
 	xq="xbps-query" \
 	z="zathura" \
-	se="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/', find_command = {'fd', '-L', '-t', 'f'}})\"" \
+	se="nvim -c \"lua require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/', find_command = {'fd', '-L', '-t', 'f'}})\"" \
     lt='ls --human-readable --size -1 -S --classify' \
 	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" \
-	lf="lfub"
+	lf="lfub" \
+  lynx="lynx -useragent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:100.0) Gecko/20100101 Firefox/100.0'"
 
 # Trash-cli
 alias \
@@ -67,7 +69,7 @@ alias \
 
 # configs
 alias \
-	cfv="nvim -c \"lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/', find_command = {'fd', '-L', '-t', 'f'}})\""
+	cfv="nvim -c \"lua require('telescope.builtin').find_files({prompt_title = 'Vim Config', cwd = '~/.config/nvim/lua/custom/', find_command = {'fd', '-L', '-t', 'f'}})\""
 
 # ssh
 alias \

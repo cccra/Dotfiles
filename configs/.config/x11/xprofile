@@ -6,6 +6,7 @@ remaps &		# run the remaps script, switching caps/esc and more
 xrdb ~/.config/x11/xresources &
 # sudo mopidy --config /home/gus/.config/mopidy/mopidy.conf &
 mpd &
+syncthing serve --no-browser &
 # /home/gus/Truple.AppImage &
 # picom -b --backend glx --config ~/.config/picom/juicy.conf &
 

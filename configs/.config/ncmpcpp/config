@@ -2,7 +2,7 @@
 
 ncmpcpp_directory = "~/.config/ncmpcpp"
 lyrics_directory = "~/.local/share/lyrics"
-mpd_music_dir = "~/aud/mus"
+mpd_music_dir = ~/aud/mus
 message_delay_time = "1"
 regular_expressions = "extended"
 header_text_scrolling = "yes"

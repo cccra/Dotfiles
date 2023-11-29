@@ -94,6 +94,14 @@ cmd convertpdf ${{
 	[ $ans = "y" ] && rm $fx
 }}
 
+cmd compress ${{
+	convert -quality 70% -resize 1000x1000 $fx $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.')-small.jpg &
+}}
+
+cmd gif ${{
+	setsid -f $TERMINAL -e ffmpeg -i $fx -vf "fps=10,scale=500:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').gif
+}}
+
 cmd convertlatex ${{
 	pandoc -s -t latex $fx >> $(echo "$fx" | sed -r 's/[ ]+/_/g' | cut -f 1 -d '.').tex
 	clear; tput cup $(($(tput lines)/3)); tput bold
@@ -133,12 +141,14 @@ map f $lf -remote "send $id select '$(fzf)'"
 map gg top
 map <c-d> delete
 map <c-c> chmod
+map <c-s> compress
+map <c-f> gif
 map M moveto
 map C copyto
 map L linkto
 map <c-n> push :mkdir<space>
 map <c-r> reload
-map <c-s> set hidden!
+map <c-h> set hidden!
 map <enter> shell
 map x $$f
 map X !$f
