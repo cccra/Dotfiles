@@ -12,8 +12,8 @@ cfn ${XDG_CONFIG_HOME:-$HOME/.config}/newsboat/config
 cfmb    ${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/bindings
 cfmc	${XDG_CONFIG_HOME:-$HOME/.config}/ncmpcpp/config
 cfd	${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc
-cfpj	${XDG_CONFIG_HOME:-$HOME/.config}/picom/juicy.conf
-cfp	${XDG_CONFIG_HOME:-$HOME/.config}/picom/plain.conf
+cfh	${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua
+cfk	${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf
 th	/home/gus/.local/share/templates/file.html
 tg	/home/gus/.local/share/templates/article.ms
 tl	/home/gus/.local/share/templates/article.tex

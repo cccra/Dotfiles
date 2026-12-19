@@ -1,6 +1,6 @@
 # Basic vars
 set shell bash
-set previewer "~/.config/lf/scope"
+set previewer "~/.config/lf/previewer"
 set cleaner "~/.config/lf/cleaner"
 set shellopts '-eu'
 set ifs "\n"
@@ -10,9 +10,6 @@ set drawbox true
 set incsearch
 set period 1
 set hiddenfiles ".*:*.aux:*.log:*.bbl:*.bcf:*.blg:*.run.xml:*.srt:*.vtt:lost+found:snap"
-
-# Vars that depend on environmental variables
-$lf -remote "send $id set previewer ${XDG_CONFIG_HOME:-$HOME/.config}/lf/scope"
 
 # cmds/functions
 cmd open ${{

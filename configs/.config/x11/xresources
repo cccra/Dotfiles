@@ -7,6 +7,8 @@
 *.alphaUnfocused: .6
 !! *.alphaUnfocused: 0
 
+Xft.dpi: 150
+
 /* *.color0: #131111 */
 /* *.color1: #ee5634 */
 /* *.color2: #7cd87c */

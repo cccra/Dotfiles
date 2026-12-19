@@ -1,18 +1,19 @@
 [global]
     monitor = 0
     follow = keyboard
-	width = 350
+	width = 200
 	height = 500
 	origin = top-right
-	offset = 6x19
+	offset = 10x10
     indicate_hidden = yes
     shrink = yes
-    transparency = 10
+    transparency = 80
     notification_height = 0
     padding = 3
     horizontal_padding = 8
-    frame_width = 1
-    frame_color = "#ffb64d"
+    frame_width = 2
+    frame_color = "#ffb64dcc"
+    corner_radius = 8
 
     # Define a color for the separator.
     # possible values are:
@@ -26,7 +27,7 @@
     sort = yes
 
     idle_threshold = 120
-    font = Monospace 10
+    font = Monospace 8
     line_height = 0
     markup = full
 
@@ -77,20 +78,20 @@
 [urgency_low]
     # IMPORTANT: colors have to be defined in quotation marks.
     # Otherwise the "#" and following would be interpreted as a comment.
-    background = "#131111"
+    background = "#13111155"
     foreground = "#fbf1c7"
     timeout = 5
     # Icon for notifications with low urgency, uncomment to enable
     #icon = /path/to/icon
 
 [urgency_normal]
-    background = "#131111"
+    background = "#13111144"
     foreground = "#fbf1c7"
-    timeout = 7
+    timeout = 10
 
 [urgency_critical]
-    background = "#ee5634"
-    foreground = "#131111"
+    background = "#ee563466"
+    foreground = "#fbf1c7"
     frame_color = "#ffb64d"
     timeout = 0
 
