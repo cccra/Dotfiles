@@ -14,7 +14,7 @@ map J zoom out
 map i recolor
 map p print
 
-set font "monospace normal 7"
+set font "JetBrainsMono Nerd Font normal 7"
 set guioptions "s"
 set recolor true
 set highlight-color "#ffb64d"

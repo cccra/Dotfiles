@@ -1,0 +1,24 @@
+window {
+  backdrop-filter: blur(20px);
+}
+
+/* Palette from ~/.config/theme/palette.sh, applied to libadwaita's named colours. */
+@define-color accent_color       #ffb64d;
+@define-color accent_bg_color    #ffb64d;
+@define-color accent_fg_color    #131111;
+@define-color window_bg_color    #131111;
+@define-color window_fg_color    #fbf1c7;
+@define-color view_bg_color      #1d1a19;
+@define-color view_fg_color      #fbf1c7;
+@define-color headerbar_bg_color #131111;
+@define-color headerbar_fg_color #ccba9a;
+@define-color sidebar_bg_color   #1d1a19;
+@define-color sidebar_fg_color   #ccba9a;
+@define-color card_bg_color      #1d1a19;
+@define-color card_fg_color      #fbf1c7;
+@define-color popover_bg_color   #2b2624;
+@define-color popover_fg_color   #fbf1c7;
+@define-color dialog_bg_color    #1d1a19;
+@define-color dialog_fg_color    #fbf1c7;
+@define-color destructive_color  #e78284;
+@define-color success_color      #a6d189;

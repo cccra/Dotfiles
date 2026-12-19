@@ -26,9 +26,6 @@ hl.config({
 })
 
 hl.env("GDK_SCALE", "0.5")
--- NOTE: the old config also set XCURSOR_SIZE=32 here, but it was immediately
--- overridden by XCURSOR_SIZE=24 further down, so 24 was always the live value.
--- The dead assignment is dropped; see the ENVIRONMENT VARIABLES section below.
 
 
 -----------------------
@@ -68,8 +65,10 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "20")
+hl.env("HYPRCURSOR_SIZE", "20")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Amber")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 
 -----------------------
@@ -102,7 +101,7 @@ local look = {
   gaps_in          = 2,
   gaps_out         = 3,
   border_size      = 2,
-  rounding         = 5,
+  rounding         = 8,
   active_opacity   = 0.93,
   inactive_opacity = 0.8,
 }

@@ -27,7 +27,7 @@
     sort = yes
 
     idle_threshold = 120
-    font = Monospace 8
+    font = JetBrainsMono Nerd Font 8
     line_height = 0
     markup = full
 
