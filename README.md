@@ -1,0 +1,111 @@
+# dotfiles
+
+Configs and scripts for an Arch Linux desktop running **Hyprland**, with a
+**Waybar** status bar and **Quickshell** popups. Deployed with GNU Stow.
+
+## Layout
+
+| Package    | Target           | Contents                                                        |
+| ---------- | ---------------- | --------------------------------------------------------------- |
+| `configs/` | `~`              | `~/.config/*` (Hyprland, Waybar, Quickshell, shell, apps) and `~/.zprofile` |
+| `scripts/` | `~/.local/bin`   | Helper scripts (dmenu/wofi helpers, `setbg`, `linkhandler`, …)  |
+
+Neovim lives in its own repo, [cccra/jent](https://gitlab.com/cccra/jent):
+clone it to `~/.config/nvim`.
+
+## Install
+
+```sh
+git clone https://gitlab.com/cccra/dotfiles ~/.local/src/dotfiles
+cd ~/.local/src/dotfiles
+stow -t ~ configs scripts
+```
+
+Stow refuses to overwrite real files. If a target already exists, either move
+it aside or run `stow --adopt -t ~ configs scripts` to pull your existing files
+into the repo, then review them with `git diff`.
+
+### Packages
+
+Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
+wofi dunst stow ttf-jetbrains-mono-nerd`
+
+Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
+impala bluez-utils grim slurp wl-clipboard jq htop libsecret khal vdirsyncer`
+
+Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
+
+## Status bar
+
+Waybar draws the bar (`.config/waybar/`). Clicking a module opens a Quickshell
+popup (`.config/quickshell/`) through `qs ipc call panels toggle <name>`.
+Popups close on <kbd>Esc</kbd> or a click outside them.
+
+| Bar module          | Left click            | Other                                   |
+| ------------------- | --------------------- | --------------------------------------- |
+| Clock               | Calendar popup        |                                         |
+| Next event          | Calendar popup        | Right click: sync calendars now         |
+| Media               | Media popup           | Right click: play/pause · scroll: skip  |
+| Workspaces          | Switch workspace      | Scroll: next/previous occupied          |
+| Stats (hover)       | System popup          | CPU, RAM, temperature, fan, disk        |
+| Toggles (hover)     | Toggle setting        | Night light, do not disturb, Bluetooth, screenshot |
+| Network             | Quick settings        | Right click: impala                     |
+| Brightness          | Quick settings        | Scroll: adjust                          |
+| Volume              | Quick settings        | Middle: mute · right: wiremix · scroll  |
+| Battery             | Quick settings        |                                         |
+| ⏻                   | Power menu            |                                         |
+
+Workspace icons are Nerd Font glyphs chosen by window class in the
+`window-rewrite` rules of `.config/waybar/config`; add a line there for a new
+app.
+
+Colours live in two places that are kept in step: the `@define-color` block at
+the top of `.config/waybar/style.css` and `.config/quickshell/Theme.qml`.
+
+### Calendar
+
+The calendar popup shows Nextcloud calendars. vdirsyncer syncs them to
+`~/.local/share/calendars` every 15 minutes and khal reads them.
+
+1. Create an app password in Nextcloud (Settings → Security → Devices & sessions).
+2. Store it in the keyring:
+   `secret-tool store --label="Nextcloud (vdirsyncer)" service vdirsyncer user gus`
+3. First sync, then enable the timer:
+   ```sh
+   vdirsyncer discover && vdirsyncer metasync && vdirsyncer sync
+   systemctl --user enable --now vdirsyncer.timer
+   ```
+
+The server address and username are in `.config/vdirsyncer/config`. Calendars
+hidden from the eye button in the popup are listed in
+`.config/khal/hidden-calendars`.
+
+## Key bindings
+
+<kbd>Super</kbd> is the modifier. Full list in `.config/hypr/hyprland.lua`.
+
+| Keys                         | Action                             |
+| ---------------------------- | ---------------------------------- |
+| Super + Return               | Terminal (kitty)                   |
+| Super + D                    | App launcher (wofi)                |
+| Super + W / E / M / N        | Browser / Thunderbird / Spotify / Logseq |
+| Super + R                    | File manager (lf)                  |
+| Super + Q                    | Close window                       |
+| Super + F                    | Fullscreen                         |
+| Super + Shift + Space        | Toggle floating                    |
+| Super + H J K L              | Move focus                         |
+| Super + Tab                  | Previous workspace                 |
+| Super + Shift + Return       | Scratchpad workspace               |
+| Super + B                    | Show/hide Waybar                   |
+| Super + BackSpace            | Power menu                         |
+| Super + O                    | Night light                        |
+| Super + P / , / .            | Play-pause / previous / next track |
+| Super + − / =                | Volume down / up                   |
+| Super + F4                   | Audio mixer (wiremix)              |
+| Super + Shift + W            | Wi-Fi (impala)                     |
+| Super + Shift + R            | Reload Hyprland                    |
+
+Hyprland is configured in Lua, so `hyprctl dispatch` takes a Lua expression,
+for example `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`.
+`.config/waybar/scripts/float-term.sh` wraps this for opening a TUI in a
+floating window.
