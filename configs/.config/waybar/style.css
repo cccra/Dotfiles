@@ -61,14 +61,15 @@
   opacity: 1;
   -gtk-icon-effect: none;
 }
+#workspaces button.empty { color: @dim; }
 #workspaces button.visible,
 #workspaces button.visible:hover { background-color: #4d453c; }
 #workspaces button.active,
-#workspaces button.active:hover { color: @accent; background-color: #4d453c; font-weight: 900; }
+#workspaces button.active:hover,
+#workspaces button.empty.active { color: @accent; background-color: #4d453c; font-weight: 900; }
 #workspaces button:hover { color: @accent; background-color: #4d453c; }
 #workspaces button.urgent,
 #workspaces button.urgent:hover { color: #131111; background-color: @red; }
-#workspaces button.empty { color: @dim; }
 
 /* ── Drawers ── */
 #stats, #toggles { margin-right: 4px; }

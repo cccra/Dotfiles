@@ -52,31 +52,32 @@
 
   // ── Centre ───────────────────────────────────────────────────────────
   // Each workspace shows its number followed by a Nerd Font glyph per window,
-  // so the icons take the bar's colours. Add an app with a "class<regex>" rule;
-  // unmatched windows get the default glyph.
+  // so the icons take the bar's colours. Every glyph starts with a space, so a
+  // workspace with no windows shows just its number. Add an app with a
+  // "class<regex>": " glyph" rule; unmatched windows get the default glyph.
   "hyprland/workspaces": {
-    "format": "{name} {windows}",
-    "format-window-separator": " ",
+    "format": "{name}{windows}",
+    "format-window-separator": "",
     "tooltip": false,
-    "window-rewrite-default": "󰖯",
+    "window-rewrite-default": " 󰖯",
     "window-rewrite": {
-      "class<kitty|Alacritty|foot|ghostty|st-256color>": "󰄛",
-      "class<zen>": "󰗝",
-      "class<firefox|librewolf>": "󰈹",
-      "class<chromium|[Cc]hrome|[Bb]rave>": "󰊯",
-      "class<.*[Tt]hunderbird.*>": "󰇮",
-      "class<[Ss]potify>": "󰓇",
-      "class<[Ss]lack>": "󰒱",
-      "class<discord|vesktop>": "󰙯",
-      "class<[Ll]ogseq|obsidian>": "󰠮",
-      "class<.*[Cc]laude.*>": "󰚩",
-      "class<[Cc]ode|codium|[Cc]ursor>": "󰨞",
-      "class<mpv|vlc>": "󰐌",
-      "class<[Nn]sxiv|imv|feh>": "󰋩",
-      "class<org.pwmt.zathura|zathura>": "󰈦",
-      "class<[Ss]team>": "󰓓",
-      "class<gimp|[Ii]nkscape|krita>": "󰏘",
-      "class<libreoffice.*>": "󰈙"
+      "class<kitty|Alacritty|foot|ghostty|st-256color>": " 󰄛",
+      "class<zen>": " 󰗝",
+      "class<firefox|librewolf>": " 󰈹",
+      "class<chromium|[Cc]hrome|[Bb]rave>": " 󰊯",
+      "class<.*[Tt]hunderbird.*>": " 󰇮",
+      "class<[Ss]potify>": " 󰓇",
+      "class<[Ss]lack>": " 󰒱",
+      "class<discord|vesktop>": " 󰙯",
+      "class<[Ll]ogseq|obsidian>": " 󰠮",
+      "class<.*[Cc]laude.*>": " 󰚩",
+      "class<[Cc]ode|codium|[Cc]ursor>": " 󰨞",
+      "class<mpv|vlc>": " 󰐌",
+      "class<[Nn]sxiv|imv|feh>": " 󰋩",
+      "class<org.pwmt.zathura|zathura>": " 󰈦",
+      "class<[Ss]team>": " 󰓓",
+      "class<gimp|[Ii]nkscape|krita>": " 󰏘",
+      "class<libreoffice.*>": " 󰈙"
     },
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
