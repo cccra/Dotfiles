@@ -1,0 +1,21 @@
+# Calendars synced from Nextcloud by vdirsyncer.
+[calendars]
+
+[[nextcloud]]
+path = ~/.local/share/calendars/*
+type = discover
+
+# ISO dates keep `khal list` output machine-readable for the Quickshell panel
+# and the Waybar agenda script.
+[locale]
+timeformat = %H:%M
+dateformat = %Y-%m-%d
+longdateformat = %Y-%m-%d
+datetimeformat = %Y-%m-%d %H:%M
+longdatetimeformat = %Y-%m-%d %H:%M
+firstweekday = 0
+local_timezone = Europe/London
+default_timezone = Europe/London
+
+[default]
+highlight_event_days = True

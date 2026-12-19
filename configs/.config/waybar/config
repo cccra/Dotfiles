@@ -1,0 +1,235 @@
+// Waybar: the always-visible strip. Clicking a module opens its Quickshell
+// panel (see ~/.config/quickshell); `qs ipc call panels toggle <name>`.
+{
+  "layer": "top",
+  "position": "top",
+  "margin-bottom": -10,
+  "spacing": 0,
+
+  "modules-left": ["clock", "custom/agenda", "mpris"],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": [
+    "group/stats",
+    "group/toggles",
+    "network",
+    "backlight",
+    "pulseaudio",
+    "battery",
+    "custom/power"
+  ],
+
+  // ── Left ─────────────────────────────────────────────────────────────
+  "clock": {
+    "timezone": "Europe/London",
+    "format": "{:%H:%M  %a %d}",
+    "tooltip": false,
+    "interval": 1,
+    "on-click": "qs ipc call panels toggle calendar"
+  },
+
+  "custom/agenda": {
+    "exec": "~/.config/waybar/scripts/agenda.sh",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 13,
+    "on-click": "qs ipc call panels toggle calendar",
+    "on-click-right": "~/.config/waybar/scripts/agenda.sh sync"
+  },
+
+  "mpris": {
+    "format": "{status_icon}{artist} - {title}",
+    "status-icons": { "playing": "󰎈 ", "paused": "󰏤 " },
+    "title-len": 32,
+    "artist-len": 20,
+    "ignored-players": ["firefox"],
+    "interval": 5,
+    "tooltip-format": "{player}: {artist} - {title}\nleft: player   right: play/pause   scroll: skip",
+    "on-click": "qs ipc call panels toggle media",
+    "on-click-right": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
+
+  // ── Centre ───────────────────────────────────────────────────────────
+  // Each workspace shows its number followed by a Nerd Font glyph per window,
+  // so the icons take the bar's colours. Add an app with a "class<regex>" rule;
+  // unmatched windows get the default glyph.
+  "hyprland/workspaces": {
+    "format": "{name} {windows}",
+    "format-window-separator": " ",
+    "tooltip": false,
+    "window-rewrite-default": "󰖯",
+    "window-rewrite": {
+      "class<kitty|Alacritty|foot|ghostty|st-256color>": "󰄛",
+      "class<zen>": "󰗝",
+      "class<firefox|librewolf>": "󰈹",
+      "class<chromium|[Cc]hrome|[Bb]rave>": "󰊯",
+      "class<.*[Tt]hunderbird.*>": "󰇮",
+      "class<[Ss]potify>": "󰓇",
+      "class<[Ss]lack>": "󰒱",
+      "class<discord|vesktop>": "󰙯",
+      "class<[Ll]ogseq|obsidian>": "󰠮",
+      "class<.*[Cc]laude.*>": "󰚩",
+      "class<[Cc]ode|codium|[Cc]ursor>": "󰨞",
+      "class<mpv|vlc>": "󰐌",
+      "class<[Nn]sxiv|imv|feh>": "󰋩",
+      "class<org.pwmt.zathura|zathura>": "󰈦",
+      "class<[Ss]team>": "󰓓",
+      "class<gimp|[Ii]nkscape|krita>": "󰏘",
+      "class<libreoffice.*>": "󰈙"
+    },
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  // ── Right: system stats drawer (hover the chip to expand) ────────────
+  "group/stats": {
+    "orientation": "horizontal",
+    "drawer": {
+      "transition-duration": 300,
+      "children-class": "stat",
+      "transition-left-to-right": false
+    },
+    "modules": ["cpu", "memory", "temperature", "custom/fan", "disk"]
+  },
+
+  "cpu": {
+    "interval": 2,
+    "format": "󰍛 {icon0}{icon1}{icon2}{icon3} {usage:>2}%",
+    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"],
+    "tooltip": false,
+    "on-click": "qs ipc call panels toggle system"
+  },
+
+  "memory": {
+    "interval": 10,
+    "format": "󰘚 {used:0.1f}G",
+    "tooltip-format": "RAM {used:0.1f}G / {total:0.1f}G\nSwap {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+    "on-click": "qs ipc call panels toggle system"
+  },
+
+  "temperature": {
+    "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 85,
+    "interval": 5,
+    "format": " {temperatureC}°",
+    "on-click": "qs ipc call panels toggle system"
+  },
+
+  "custom/fan": {
+    "exec": "~/.config/waybar/scripts/fan.sh",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "qs ipc call panels toggle system"
+  },
+
+  "disk": {
+    "paths": ["/"],
+    "interval": 120,
+    "format": "󰋊 {percentage_used}%",
+    "tooltip-format": "{used} used of {total} on {path}",
+    "on-click": "qs ipc call panels toggle system"
+  },
+
+  // ── Right: quick toggles drawer ──────────────────────────────────────
+  "group/toggles": {
+    "orientation": "horizontal",
+    "drawer": {
+      "transition-duration": 300,
+      "children-class": "toggle",
+      "transition-left-to-right": false
+    },
+    "modules": ["custom/toggles", "custom/nightlight", "custom/dnd", "custom/bluetooth", "custom/screenshot"]
+  },
+
+  "custom/toggles": {
+    "format": "󰒓",
+    "tooltip-format": "Quick settings",
+    "on-click": "qs ipc call panels toggle quick"
+  },
+
+  "custom/nightlight": {
+    "exec": "~/.config/waybar/scripts/toggle.sh nightlight",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 9,
+    "on-click": "~/.config/waybar/scripts/toggle.sh nightlight toggle"
+  },
+
+  "custom/dnd": {
+    "exec": "~/.config/waybar/scripts/toggle.sh dnd",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 10,
+    "on-click": "~/.config/waybar/scripts/toggle.sh dnd toggle",
+    "on-click-right": "dunstctl history-pop"
+  },
+
+  "custom/bluetooth": {
+    "exec": "~/.config/waybar/scripts/toggle.sh bluetooth",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 11,
+    "on-click": "~/.config/waybar/scripts/toggle.sh bluetooth toggle",
+    "on-click-right": "~/.config/waybar/scripts/float-term.sh 600 400 bluetoothctl"
+  },
+
+  "custom/screenshot": {
+    "format": "󰹑",
+    "tooltip-format": "left: region   right: whole monitor",
+    "on-click": "sleep 0.3 && ~/.config/waybar/scripts/screenshot.sh",
+    "on-click-right": "sleep 0.3 && ~/.config/waybar/scripts/screenshot.sh full"
+  },
+
+  // ── Right: connectivity, levels, power ───────────────────────────────
+  "network": {
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
+    "interval": 5,
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n {bandwidthDownBytes}   {bandwidthUpBytes}\n{ipaddr}",
+    "tooltip-format-ethernet": "{ifname}\n {bandwidthDownBytes}   {bandwidthUpBytes}\n{ipaddr}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "qs ipc call panels toggle quick",
+    "on-click-right": "~/.config/waybar/scripts/float-term.sh 400 500 impala"
+  },
+
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃝", "󰃠"],
+    "tooltip": false,
+    "on-click": "qs ipc call panels toggle quick",
+    "on-scroll-up": "brightnessctl -q set 5%+",
+    "on-scroll-down": "brightnessctl -q -n2 set 5%-"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟",
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"], "headphone": "󰋋" },
+    "scroll-step": 2,
+    "max-volume": 100,
+    "on-click": "qs ipc call panels toggle quick",
+    "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "~/.config/waybar/scripts/float-term.sh 600 400 wiremix"
+  },
+
+  "battery": {
+    "interval": 10,
+    "states": { "warning": 30, "critical": 15 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰂎", "󰁻", "󰁽", "󰁿", "󰂁", "󰁹"],
+    "tooltip-format": "{timeTo}\n{power:.1f} W",
+    "on-click": "qs ipc call panels toggle quick"
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power menu",
+    "on-click": "qs ipc call panels toggle power"
+  }
+}

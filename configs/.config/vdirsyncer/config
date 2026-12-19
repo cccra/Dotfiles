@@ -1,0 +1,27 @@
+# Nextcloud calendars → ~/.local/share/calendars (read by khal and the
+# Quickshell calendar panel). Runs every 15 min via vdirsyncer.timer.
+#
+# The app password lives in gnome-keyring:
+#   secret-tool store --label="Nextcloud (vdirsyncer)" service vdirsyncer user gus
+
+[general]
+status_path = "~/.local/share/vdirsyncer/status/"
+
+[pair nextcloud_calendar]
+a = "nextcloud_calendar_remote"
+b = "nextcloud_calendar_local"
+collections = ["from a"]
+metadata = ["color", "displayname"]
+conflict_resolution = "a wins"
+
+[storage nextcloud_calendar_remote]
+type = "caldav"
+item_types = ["VEVENT"]
+url = "https://nextcloud.gillick.xyz/remote.php/dav/"
+username = "gus"
+password.fetch = ["command", "secret-tool", "lookup", "service", "vdirsyncer", "user", "gus"]
+
+[storage nextcloud_calendar_local]
+type = "filesystem"
+path = "~/.local/share/calendars/"
+fileext = ".ics"

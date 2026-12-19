@@ -1,0 +1,107 @@
+/* Palette (shared with ~/.config/quickshell/Theme.qml) */
+@define-color bg      alpha(#131111, 0.7);
+@define-color fg      #ccba9a;
+@define-color accent  #ffb64d;
+@define-color dim     #7a6f5c;
+@define-color red     #e78284;
+@define-color green   #a6d189;
+
+* {
+  font-family: "JetBrainsMono Nerd Font", mono;
+  font-size: 10px;
+  min-height: 0;
+}
+
+#waybar {
+  background: transparent;
+  color: @fg;
+  font-weight: 500;
+}
+
+/* Every chip shares the same pill look and vertical offset. */
+#clock, #custom-agenda, #mpris, #workspaces,
+#stats, #toggles,
+#network, #backlight, #pulseaudio, #battery, #custom-power {
+  background-color: @bg;
+  margin-top: 2px;
+  margin-bottom: 11px;
+  border-radius: 6px;
+}
+
+#clock, #custom-agenda, #mpris,
+#network, #backlight, #pulseaudio, #battery, #custom-power,
+#cpu, #memory, #temperature, #custom-fan, #disk,
+#custom-toggles, #custom-nightlight, #custom-dnd, #custom-bluetooth, #custom-screenshot {
+  padding: 0 0.6rem;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+/* ── Left ── */
+#clock { margin-left: 4px; font-weight: 700; }
+#custom-agenda, #mpris { margin-left: 4px; }
+#custom-agenda { color: @accent; }
+#mpris.paused { color: @dim; }
+
+/* ── Workspaces ──
+   GTK gives buttons their own hover styling; it is replaced here so hovering a
+   workspace shows the focused workspace's look.
+   Inside the shared pill, each workspace is a solid dark tile. The one shown
+   on this bar's monitor is lighter; the focused one also turns amber. */
+#workspaces { padding: 2px; }
+#workspaces button,
+#workspaces button:hover {
+  color: @fg;
+  margin: 0 2px;
+  border-radius: 5px;
+  padding: 0 0.4rem;
+  background-color: #131111;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  opacity: 1;
+  -gtk-icon-effect: none;
+}
+#workspaces button.visible,
+#workspaces button.visible:hover { background-color: #4d453c; }
+#workspaces button.active,
+#workspaces button.active:hover { color: @accent; background-color: #4d453c; font-weight: 900; }
+#workspaces button:hover { color: @accent; background-color: #4d453c; }
+#workspaces button.urgent,
+#workspaces button.urgent:hover { color: #131111; background-color: @red; }
+#workspaces button.empty { color: @dim; }
+
+/* ── Drawers ── */
+#stats, #toggles { margin-right: 4px; }
+#cpu, #custom-toggles { font-weight: 700; }
+.stat, .toggle { color: @fg; }
+.stat:hover, .toggle:hover { color: @accent; }
+#temperature.critical, #custom-fan.high { color: @red; }
+#custom-nightlight.on, #custom-dnd.on { color: @accent; }
+#custom-bluetooth.on, #custom-bluetooth.connected { color: @accent; }
+
+/* ── Right cluster: one seamless strip ── */
+#network, #backlight, #pulseaudio, #battery { border-radius: 0; }
+#network  { border-radius: 6px 0 0 6px; }
+#battery  { border-radius: 0 6px 6px 0; }
+#custom-power { margin: 2px 4px 11px 4px; color: @red; }
+#custom-power:hover { background-color: @red; color: #131111; }
+
+#network.disconnected, #pulseaudio.muted { color: @red; }
+#battery.charging, #battery.plugged { color: @green; }
+#battery.warning:not(.charging)  { color: @accent; }
+#battery.critical:not(.charging) { color: @red; animation: blink 1s steps(2) infinite; }
+
+@keyframes blink { to { color: @fg; } }
+
+/* Hover feedback on clickable chips */
+#clock:hover, #custom-agenda:hover, #mpris:hover,
+#network:hover, #backlight:hover, #pulseaudio:hover, #battery:hover {
+  color: @accent;
+}
+
+tooltip {
+  background-color: alpha(#131111, 0.85);
+  border: 1px solid alpha(#ccba9a, 0.15);
+  border-radius: 8px;
+}
+tooltip label { color: @fg; padding: 4px 6px; font-size: 11px; }
