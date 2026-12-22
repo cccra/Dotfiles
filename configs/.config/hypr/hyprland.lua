@@ -394,7 +394,7 @@ hl.bind(
 -- swipe_to(n) goes to workspace n by way of the ones between it and the one on
 -- show: those that are open on the same monitor. Each passes at an even speed, and
 -- the last one eases in. Quickshell's bar calls it too.
-local SWIPE_STEP, SWIPE_MOST = 110, 450   -- ms for one workspace, and for all that are passed
+local SWIPE_STEP = 160                    -- ms that each workspace passed is on screen
 local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
@@ -413,7 +413,7 @@ hl.on("monitor.focused", note_workspace)
 note_workspace()
 
 local swipe_run = 0
-local function swipe_step(run, ms)
+local function swipe_step(run)
   if run ~= swipe_run then return end     -- another swipe has started since
   local id = table.remove(swipe, 1)
   if #swipe == 0 then
@@ -421,9 +421,9 @@ local function swipe_step(run, ms)
     hl.dispatch(hl.dsp.focus({ workspace = id }))
     note_workspace()
   else
-    slide(ms, "linear")
+    slide(SWIPE_STEP, "linear")
     hl.dispatch(hl.dsp.focus({ workspace = id }))
-    hl.timer(function() swipe_step(run, ms) end, { timeout = ms, type = "oneshot" })
+    hl.timer(function() swipe_step(run) end, { timeout = SWIPE_STEP, type = "oneshot" })
   end
 end
 
@@ -447,7 +447,7 @@ function swipe_to(id)
   table.sort(passed, function(a, b) if from < id then return a < b else return a > b end end)
   table.insert(passed, id)
   swipe, swipe_run = passed, swipe_run + 1
-  swipe_step(swipe_run, math.floor(math.min(SWIPE_STEP, SWIPE_MOST / #passed)))
+  swipe_step(swipe_run)
 end
 
 -- Switch workspaces with mainMod + [0-9]
