@@ -3,7 +3,8 @@ import QtQuick.Shapes
 
 // A card that grows out of a bar chip, drawn as one outline with it: the chip
 // stays as a tab, and the card opens out from its far side with curved joins.
-// With `from` null the card grows out of the screen edge.
+// With `from` null the card grows out of the screen edge. The border runs around the
+// outside of both, so neither loses room to it.
 //
 // Geometry is in bar terms: `start`/`end` run along the bar and `near`/`far`
 // away from its screen edge, so one outline serves a top bar and a left bar.
@@ -97,22 +98,23 @@ Item {
         const p = progress, chip = _chip;
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         const lerp = (a, b) => a + (b - a) * p;
+        const out = clamp(p * 4, 0, 1) * Theme.borderWidth / 2;   // to the middle of the border
+        const corner = Theme.radius - Theme.borderWidth;          // inside the border
         if (!chip) {
             // The card keeps most of its length and lowers from the screen edge.
             const squeeze = (_end - _start) * 0.15 * (1 - p);
             const far = p * _depth;
-            return { start: _start + squeeze, end: _end - squeeze, near: 0, far: far,
-                     neck: clamp(far, 0, curve), turn: clamp(far / 2, 0, Theme.radius) };
+            return { start: _start + squeeze - out, end: _end - squeeze + out, near: 0, far: far + out,
+                     neck: clamp(far, 0, curve), turn: clamp(far / 2, 0, corner + out) };
         }
-        const inset = clamp(p * 4, 0, 1);            // room for the border
-        const far = lerp(chip.far, chip.far + join + _depth) - inset;
-        const turn = lerp(Theme.chipRadius, Theme.radius) - inset;
+        const far = lerp(chip.far, chip.far + join + _depth) + out;
+        const turn = lerp(Theme.chipRadius, corner) + out;
         const neck = clamp((far - chip.far) / 2, 0, join);
         return {
-            chipStart: chip.start + inset, chipEnd: chip.end - inset, chipNear: chip.near + inset,
-            start: Math.min(chip.start, lerp(chip.start, _start)) + inset,
-            end: Math.max(chip.end, lerp(chip.end, _end)) - inset,
-            near: Math.max(chip.near, Math.min(chip.far + neck + inset, far - turn)), far: far, neck: neck, turn: turn
+            chipStart: chip.start - out, chipEnd: chip.end + out, chipNear: chip.near - out, tip: Theme.chipRadius + out,
+            start: Math.min(chip.start, lerp(chip.start, _start)) - out,
+            end: Math.max(chip.end, lerp(chip.end, _end)) + out,
+            near: Math.max(chip.near, Math.min(chip.far + neck - out, far - turn)), far: far, neck: neck, turn: turn
         };
     }
 
@@ -128,7 +130,7 @@ Item {
         const side = (chip, card, out) => {
             const bends = [];
             if (_chip) {
-                const top = Theme.chipRadius * Math.min(1, (_chip.far - _chip.near) / 12);
+                const top = e.tip * Math.min(1, (_chip.far - _chip.near) / 12);
                 const spread = Math.abs(card - chip);
                 const shoulder = Math.max(0, Math.min(e.turn, e.far - e.turn - e.near));
                 const rise = Math.min(e.neck, curve), reach = e.neck > 0 ? curve : 0;

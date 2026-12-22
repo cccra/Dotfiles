@@ -10,6 +10,10 @@ Item {
     property real maxLabel: Infinity     // longest label, in px
     property color color: Theme.fg
     property bool bold: false
+    property alias glyph: glyph
+    // Along the bar: the middle of the glyph, and the end of the room it takes.
+    readonly property real glyphAt: Mode.vertical ? strip.y + glyph.y + glyph.height / 2 : strip.x + glyph.x + glyph.width / 2
+    readonly property real glyphEnd: Mode.vertical ? height - 1 : strip.x + glyph.width + 3
     property string tip: ""
     default property alias extra: extras.data
     readonly property bool hovered: mouse.containsMouse
@@ -27,6 +31,7 @@ Item {
         anchors.centerIn: parent
         spacing: Mode.vertical ? 1 : 5
         BarText {
+            id: glyph
             visible: text !== ""
             text: item.icon
             color: item.ink

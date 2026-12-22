@@ -5,7 +5,7 @@ import Quickshell.Services.Pipewire
 
 // Output volume and brightness, and when to show the readout for them: briefly,
 // on the focused monitor, whenever either changes. It stays hidden while quick
-// settings is open, which shows the same sliders.
+// settings or a slider on the bar shows the same level.
 Singleton {
     id: root
 
@@ -15,6 +15,8 @@ Singleton {
 
     property string kind: "volume"       // volume | brightness
     property bool shown: false
+    property string sliding: ""          // the level whose slider is out on the bar
+    onSlidingChanged: if (sliding === kind) shown = false
     property ShellScreen screen: null
     readonly property bool isVolume: kind === "volume"
     readonly property real value: isVolume ? volume : Sys.brightness
@@ -41,7 +43,7 @@ Singleton {
     }
 
     function show(what: string) {
-        if (!_armed || Panels.active === "quick") return;
+        if (!_armed || Panels.active === "quick" || sliding === what) return;
         kind = what;
         if (!shown) screen = Panels.focusedScreen();
         shown = true;
@@ -53,9 +55,10 @@ Singleton {
         onTriggered: root.shown = false
     }
 
-    function nudgeVolume(delta: real) {
-        if (sink && sink.audio) sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + delta));
+    function setVolume(v: real) {
+        if (sink && sink.audio) sink.audio.volume = Math.max(0, Math.min(1, v));
     }
+    function nudgeVolume(delta: real) { setVolume(volume + delta); }
     function toggleMute() {
         if (sink && sink.audio) sink.audio.muted = !sink.audio.muted;
     }

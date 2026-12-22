@@ -13,8 +13,13 @@ Singleton {
         return saved === "top" || saved === "left" ? saved : "waybar";
     }
     readonly property bool bar: name !== "waybar"
-    readonly property bool vertical: name === "left"
+    readonly property bool vertical: (reached || name) === "left"
     property bool hidden: false
+    onHiddenChanged: reached = ""
+    // While hidden, the bar comes out along the edge that the pointer reaches for:
+    // "top" or "left", on one screen at a time.
+    property string reached: ""
+    property ShellScreen reachedOn: null
 
     FileView {
         id: file

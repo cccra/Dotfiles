@@ -73,6 +73,8 @@ Singleton {
     readonly property int control: 28        // icon buttons, and the lines that hold them
     readonly property int small: 10          // secondary text
     readonly property int track: 6           // thickness of bars and sliders
+    readonly property int level: Mode.vertical ? 16 : 12     // thickness of the sliders on the bar
+    readonly property int levelRadius: Mode.vertical ? 7 : 5
     readonly property int handle: 20         // height of a slider's handle
 
     // ── Motion: Material's expressive curves ──
@@ -80,11 +82,11 @@ Singleton {
     readonly property var springFast: [0.42, 1.67, 0.21, 0.9, 1, 1]  // small ones, 350 ms
 
     // Bar chips. The bar is `barSize` thick, `barGap` from the screen edge, and
-    // keeps `barZone` clear of windows.
+    // keeps `barZone` clear of windows. The gap holds the border of an open panel.
     property color chip: Qt.alpha(file.bg, file.bgAlpha);  Behavior on chip { Fade {} }
     readonly property color tile: accentSoft
     readonly property int chipRadius: 9
     readonly property int barSize: Mode.vertical ? 30 : 18
-    readonly property int barGap: 2
+    readonly property int barGap: borderWidth
     readonly property int barZone: barSize + 3
 }

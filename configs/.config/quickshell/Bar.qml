@@ -17,6 +17,7 @@ Item {
 
     property alias workspaces: workspaces
     property alias bell: bell
+    readonly property LevelItem slider: brightness.held || brightness.open && !volume.open ? brightness : volume.open ? volume : null
 
     // Two chips can open the same panel: with it open from one, a click on the
     // other moves it there.
@@ -43,8 +44,8 @@ Item {
     // ── Start ──
     Strip {
         id: startStrip
-        x: Mode.vertical ? Theme.barGap : Gaps.start
-        y: Mode.vertical ? Gaps.start : Theme.barGap
+        x: Mode.vertical ? Theme.barGap : Gaps.start + Theme.borderWidth
+        y: Mode.vertical ? Gaps.start + Theme.borderWidth : Theme.barGap
         spacing: 4
 
         BarChip {
@@ -116,11 +117,11 @@ Item {
     }
 
     // ── End: down the left there is less room, so levels show as icons, with the
-    // numbers in their tooltips ──
+    // numbers beside their sliders ──
     Strip {
         id: endStrip
-        x: Mode.vertical ? Theme.barGap : bar.width - width - Gaps.end
-        y: Mode.vertical ? bar.height - height - Gaps.end : Theme.barGap
+        x: Mode.vertical ? Theme.barGap : bar.width - width - Gaps.end - Theme.borderWidth
+        y: Mode.vertical ? bar.height - height - Gaps.end - Theme.borderWidth : Theme.barGap
         spacing: 4
 
         // Hover to see the rest.
@@ -131,12 +132,14 @@ Item {
                 id: readings
                 open: stats.hovered || bar.openPanel === "system"
                 BarItem {
+                    visible: !Mode.vertical
                     icon: "󰋊"
                     label: Sys.rootDisk ? Math.round(Sys.rootDisk.pct * 100) + "%" : ""
                     tip: Sys.rootDisk ? Sys.rootDisk.used + " used of " + Sys.rootDisk.size + " on /" : ""
                     onClicked: bar.panel("system", stats)
                 }
                 BarItem {
+                    visible: !Mode.vertical
                     icon: "󰈐"
                     label: Sys.fan
                     color: Sys.fan > 4500 ? Theme.red : Theme.fg
@@ -144,8 +147,9 @@ Item {
                     onClicked: bar.panel("system", stats)
                 }
                 BarItem {
-                    icon: ""
+                    icon: "󰔏"
                     label: Math.round(Sys.temp) + "°"
+                    tip: "CPU temperature: " + Math.round(Sys.temp) + " °C"
                     color: Sys.temp > 85 ? Theme.red : Theme.fg
                     onClicked: bar.panel("system", stats)
                 }
@@ -162,7 +166,7 @@ Item {
                 icon: "󰍛"
                 bold: true
                 label: Mode.vertical ? Math.round(Sys.cpu * 100) : String(Math.round(Sys.cpu * 100)).padStart(2) + "%"
-                tip: Mode.vertical ? "CPU " + Math.round(Sys.cpu * 100) + "%" : ""
+                tip: "CPU " + Math.round(Sys.cpu * 100) + "%"
                 onClicked: bar.panel("system", stats)
                 Row {                    // a bar for each core
                     visible: !Mode.vertical
@@ -224,6 +228,7 @@ Item {
 
         BarChip {
             id: levels
+            pending: brightness.pending + volume.pending
             BarItem {
                 readonly property bool offline: !Status.wired && Status.signal === 0
                 icon: Status.wired ? "󰈀" : offline ? "󰤭" : bar.pick(["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], Status.signal / 100)
@@ -232,19 +237,24 @@ Item {
                 onClicked: bar.panel("quick", levels)
                 onRightClicked: bar.term("400 500", "impala")
             }
-            BarItem {
+            LevelItem {
+                id: brightness
+                kind: "brightness"
                 icon: bar.pick(["󰃞", "󰃟", "󰃝", "󰃠"], Sys.brightness)
-                readonly property string level: Math.round(Sys.brightness * 100) + "%"
-                label: Mode.vertical ? "" : level
-                tip: Mode.vertical ? "Brightness " + level : ""
+                value: Sys.brightness
+                blocked: bar.openPanel === "quick"
+                onMoved: v => Sys.setBrightness(Math.max(0.01, v))
                 onClicked: bar.panel("quick", levels)
                 onScrolled: step => Panels.run(step > 0 ? "brightnessctl -q set 5%+" : "brightnessctl -q -n2 set 5%-")
             }
-            BarItem {
+            LevelItem {
+                id: volume
+                kind: "volume"
                 icon: Levels.muted ? "󰝟" : Status.headphones ? "󰋋" : bar.pick(["󰕿", "󰖀", "󰕾"], Levels.volume)
-                readonly property string level: Levels.muted ? "muted" : Math.round(Levels.volume * 100) + "%"
-                label: Mode.vertical || Levels.muted ? "" : level
-                tip: Mode.vertical ? "Volume " + level : ""
+                value: Levels.volume
+                muted: Levels.muted
+                blocked: bar.openPanel === "quick"
+                onMoved: v => Levels.setVolume(v)
                 color: Levels.muted ? Theme.red : Theme.fg
                 onClicked: bar.panel("quick", levels)
                 onMiddleClicked: Levels.toggleMute()
@@ -254,9 +264,16 @@ Item {
             BarItem {
                 id: battery
                 readonly property bool charging: Sys.batStatus === "Charging"
-                readonly property bool plugged: Sys.batStatus === "Not charging"
+                readonly property bool plugged: Sys.batStatus === "Not charging" || Sys.batStatus === "Full"
                 readonly property bool critical: !charging && !plugged && Sys.batPct <= 15
-                icon: charging ? "󰂄" : plugged ? "󰚥" : bar.pick(["󰂎", "󰁻", "󰁽", "󰁿", "󰂁", "󰁹"], Sys.batPct / 100)
+                // Charging and discharging show the level, in steps of ten.
+                readonly property int tens: Math.max(0, Math.min(10, Math.round(Sys.batPct / 10)))
+                icon: ({
+                    "Charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"][tens],
+                    "Discharging": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][tens],
+                    "Not charging": "󱧥",
+                    "Full": "󱟢"
+                })[Sys.batStatus] || "󰂑"
                 label: Sys.batPct + (Mode.vertical ? "" : "%")
                 color: charging || plugged ? Theme.green : critical ? Theme.red : Sys.batPct <= 30 ? Theme.accent : Theme.fg
                 tip: (Sys.batTime ? Sys.batTime + (charging ? " to full" : " left") + "\n" : "") + Sys.batWatts.toFixed(1) + " W"

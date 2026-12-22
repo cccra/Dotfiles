@@ -48,6 +48,9 @@ Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
   notifications grow out of its chips, and Quickshell receives the
   notifications itself. The bell opens the history, which lasts until logout;
   right click it for do not disturb. A panel closes when the pointer leaves it.
+  Resting on volume or brightness slides out a slider to drag.
+  While it is hidden (Super + B), resting the pointer on the top or left edge of
+  the screen brings it out there, until the pointer leaves.
 
 With Waybar, Waybar draws the bar (`.config/waybar/`). Clicking a module opens a Quickshell
 popup (`.config/quickshell/`) through `qs ipc call panels toggle <name>`.
