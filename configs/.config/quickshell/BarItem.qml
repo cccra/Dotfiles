@@ -20,12 +20,12 @@ Item {
 
     readonly property color ink: hovered ? Theme.accent : color
     implicitWidth: Mode.vertical ? Theme.barSize : strip.implicitWidth + 12
-    implicitHeight: Mode.vertical ? strip.implicitHeight + 8 : Theme.barSize
+    implicitHeight: Mode.vertical ? strip.implicitHeight + 6 : Theme.barSize
 
     Strip {
         id: strip
         anchors.centerIn: parent
-        spacing: Mode.vertical ? 2 : 5
+        spacing: Mode.vertical ? 1 : 5
         BarText {
             visible: text !== ""
             text: item.icon

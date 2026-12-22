@@ -103,18 +103,22 @@ Item {
         }
     }
 
-    // ── Middle ──
+    // ── Middle: centred, and moved towards the start when the end needs the room ──
     Strip {
-        x: Mode.vertical ? Theme.barGap : Math.round((bar.width - width) / 2)
-        y: Mode.vertical ? Math.round((bar.height - height) / 2) : Theme.barGap
+        x: Mode.vertical ? Theme.barGap : Math.min(Math.round((bar.width - width) / 2), endStrip.x - width - 4)
+        y: Mode.vertical ? Math.max(startStrip.y + startStrip.height + 4,
+                                    Math.min(Math.round((bar.height - height) / 2), endStrip.y - height - 4))
+                         : Theme.barGap
         Workspaces {
             id: workspaces
             monitor: Hyprland.monitorFor(bar.screen)
         }
     }
 
-    // ── End ──
+    // ── End: down the left there is less room, so levels show as icons, with the
+    // numbers in their tooltips ──
     Strip {
+        id: endStrip
         x: Mode.vertical ? Theme.barGap : bar.width - width - Gaps.end
         y: Mode.vertical ? bar.height - height - Gaps.end : Theme.barGap
         spacing: 4
@@ -157,9 +161,11 @@ Item {
                 id: cpu
                 icon: "󰍛"
                 bold: true
-                label: String(Math.round(Sys.cpu * 100)).padStart(2) + "%"
+                label: Mode.vertical ? Math.round(Sys.cpu * 100) : String(Math.round(Sys.cpu * 100)).padStart(2) + "%"
+                tip: Mode.vertical ? "CPU " + Math.round(Sys.cpu * 100) + "%" : ""
                 onClicked: bar.panel("system", stats)
-                Row {
+                Row {                    // a bar for each core
+                    visible: !Mode.vertical
                     spacing: 1
                     height: 10
                     Repeater {
@@ -228,13 +234,17 @@ Item {
             }
             BarItem {
                 icon: bar.pick(["󰃞", "󰃟", "󰃝", "󰃠"], Sys.brightness)
-                label: Math.round(Sys.brightness * 100) + "%"
+                readonly property string level: Math.round(Sys.brightness * 100) + "%"
+                label: Mode.vertical ? "" : level
+                tip: Mode.vertical ? "Brightness " + level : ""
                 onClicked: bar.panel("quick", levels)
                 onScrolled: step => Panels.run(step > 0 ? "brightnessctl -q set 5%+" : "brightnessctl -q -n2 set 5%-")
             }
             BarItem {
                 icon: Levels.muted ? "󰝟" : Status.headphones ? "󰋋" : bar.pick(["󰕿", "󰖀", "󰕾"], Levels.volume)
-                label: Levels.muted ? "" : Math.round(Levels.volume * 100) + "%"
+                readonly property string level: Levels.muted ? "muted" : Math.round(Levels.volume * 100) + "%"
+                label: Mode.vertical || Levels.muted ? "" : level
+                tip: Mode.vertical ? "Volume " + level : ""
                 color: Levels.muted ? Theme.red : Theme.fg
                 onClicked: bar.panel("quick", levels)
                 onMiddleClicked: Levels.toggleMute()
@@ -247,7 +257,7 @@ Item {
                 readonly property bool plugged: Sys.batStatus === "Not charging"
                 readonly property bool critical: !charging && !plugged && Sys.batPct <= 15
                 icon: charging ? "󰂄" : plugged ? "󰚥" : bar.pick(["󰂎", "󰁻", "󰁽", "󰁿", "󰂁", "󰁹"], Sys.batPct / 100)
-                label: Sys.batPct + "%"
+                label: Sys.batPct + (Mode.vertical ? "" : "%")
                 color: charging || plugged ? Theme.green : critical ? Theme.red : Sys.batPct <= 30 ? Theme.accent : Theme.fg
                 tip: (Sys.batTime ? Sys.batTime + (charging ? " to full" : " left") + "\n" : "") + Sys.batWatts.toFixed(1) + " W"
                 onClicked: bar.panel("quick", levels)
