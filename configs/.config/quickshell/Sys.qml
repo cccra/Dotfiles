@@ -5,7 +5,7 @@ import Quickshell.Io
 
 // System readings for the panels. Cheap /proc and /sys reads run every 2 s so
 // the CPU graph has history when the panel opens; process and disk listings
-// run only while the system panel is open.
+// run while the system panel is open, and disks every 2 min for Quickshell's bar.
 Singleton {
     id: root
 
@@ -15,6 +15,7 @@ Singleton {
     property real cpu: 0                 // 0..1
     property var cpuHistory: []          // last `historyLength` samples
     readonly property int historyLength: 60
+    property var cores: []               // the first four cores, each 0..1
     property var _prevStat: null
 
     // Memory, GiB
@@ -28,6 +29,7 @@ Singleton {
     property int fan: 0                  // RPM
     property string load: ""
     property string uptime: ""
+    property real uptimeSeconds: 0
 
     // Battery
     property int batPct: 0
@@ -43,6 +45,7 @@ Singleton {
     // Listings (system panel only)
     property var procs: []               // [{name, cpu, mem}]
     property var disks: []               // [{mount, used, size, pct}]
+    readonly property var rootDisk: disks.find(d => d.mount === "/") || null
 
     readonly property bool detailed: Panels.active === "system"
     readonly property bool quick: Panels.active === "quick"
@@ -73,17 +76,23 @@ Singleton {
         id: statFile
         path: "/proc/stat"
         onLoaded: {
-            const f = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
-            const idle = f[3] + f[4];
-            const total = f.reduce((a, b) => a + b, 0);
+            // Line 0 is the total; lines 1-4 are the first four cores.
+            const now = text().split("\n").slice(0, 5).map(line => {
+                const f = line.trim().split(/\s+/).slice(1).map(Number);
+                return { idle: f[3] + f[4], total: f.reduce((a, b) => a + b, 0) };
+            });
             if (root._prevStat) {
-                const dt = total - root._prevStat.total;
-                root.cpu = dt > 0 ? 1 - (idle - root._prevStat.idle) / dt : 0;
+                const [total, ...cores] = now.map((n, i) => {
+                    const dt = n.total - root._prevStat[i].total;
+                    return dt > 0 ? 1 - (n.idle - root._prevStat[i].idle) / dt : 0;
+                });
+                root.cpu = total;
+                root.cores = cores;
                 const h = root.cpuHistory.slice(-(root.historyLength - 1));
                 h.push(root.cpu);
                 root.cpuHistory = h;
             }
-            root._prevStat = { idle: idle, total: total };
+            root._prevStat = now;
         }
     }
 
@@ -127,6 +136,7 @@ Singleton {
         path: "/proc/uptime"
         onLoaded: {
             const s = Math.floor(Number(text().split(" ")[0]));
+            root.uptimeSeconds = s;
             const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
             root.uptime = (d ? d + "d " : "") + (h ? h + "h " : "") + m + "m";
         }
@@ -158,12 +168,17 @@ Singleton {
     FileView {
         id: blFile
         path: "/sys/class/backlight/intel_backlight/brightness"
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: root.brightness = Number(text()) / root._blMax
     }
     property real _blMax: 1
     FileView {
         path: "/sys/class/backlight/intel_backlight/max_brightness"
-        onLoaded: root._blMax = Number(text()) || 1
+        onLoaded: {
+            root._blMax = Number(text()) || 1;
+            blFile.reload();
+        }
     }
 
     // Dragging fires many updates; apply at most one brightnessctl call per 60 ms.
@@ -224,5 +239,13 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: blFile.reload()
+    }
+
+    Timer {
+        interval: 120000
+        running: Mode.bar
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!dfProc.running) dfProc.running = true
     }
 }

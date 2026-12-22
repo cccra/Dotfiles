@@ -1,10 +1,9 @@
 import QtQuick
 import Quickshell
 
-// CPU graph, memory, sensors, disks and the busiest processes.
-Popup {
+// CPU, memory and temperature gauges, a CPU graph, disks and the busiest processes.
+Panel {
     id: panel
-    name: "system"
     edge: "right"
     panelWidth: 340
 
@@ -21,43 +20,60 @@ Popup {
         Txt { anchors.right: parent.right; text: "up " + Sys.uptime; color: Theme.dim }
     }
 
-    // ── CPU ──
+    // ── Gauges ──
+    Row {
+        id: rings
+        width: parent.width
+        spacing: 10
+        readonly property real cell: (width - 2 * spacing) / 3
+        Ring {
+            width: rings.cell
+            height: Math.min(width, 104)
+            value: Sys.cpu
+            text: Math.round(Sys.cpu * 100) + "%"
+            name: "CPU"
+        }
+        Ring {
+            width: rings.cell
+            height: Math.min(width, 104)
+            value: Sys.memUsed / Sys.memTotal
+            fill: value > 0.9 ? Theme.red : Theme.second
+            text: Sys.memUsed.toFixed(1) + "G"
+            name: "Memory"
+            detail: "of " + Sys.memTotal.toFixed(1) + "G"
+        }
+        Ring {
+            width: rings.cell
+            height: Math.min(width, 104)
+            value: (Sys.temp - 30) / 70  // 30 to 100 °C
+            text: Math.round(Sys.temp) + "°"
+            name: "Temp"
+            detail: Sys.fan + " rpm"
+            fill: Sys.temp > 85 ? Theme.red : Theme.accent
+        }
+    }
+
+    // ── CPU over the last two minutes ──
     Rectangle {
         width: parent.width
-        height: 110
-        radius: 8
+        height: 74
+        radius: Theme.radiusInner
         color: Theme.surface
 
-        Column {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: 10
+        Txt {
+            x: 12
+            y: 8
             z: 1
-            Txt { text: Math.round(Sys.cpu * 100) + "%"; font.pixelSize: 24; font.bold: true }
-            Txt { text: "CPU  ·  load " + Sys.load; font.pixelSize: 10; color: Theme.dim }
-        }
-        Column {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 10
-            z: 1
-            Txt {
-                anchors.right: parent.right
-                text: " " + Math.round(Sys.temp) + "°C"
-                color: Sys.temp > 85 ? Theme.red : Theme.fg
-            }
-            Txt {
-                anchors.right: parent.right
-                text: "󰈐 " + Sys.fan + " rpm"
-                font.pixelSize: 10
-                color: Theme.dim
-            }
+            text: "load " + Sys.load
+            font.pixelSize: 10
+            color: Theme.dim
         }
 
         Canvas {
             id: graph
             anchors.fill: parent
             anchors.margins: 1
+            anchors.bottomMargin: 6
             property var samples: Sys.cpuHistory
             onSamplesChanged: if (panel.shown) requestPaint()
             onPaint: {
@@ -66,7 +82,7 @@ Popup {
                 const n = Sys.historyLength, pts = samples;
                 if (pts.length < 2) return;
                 const step = width / (n - 1), x0 = width - (pts.length - 1) * step;
-                const y = v => height - 4 - v * (height - 40);
+                const y = v => height - 2 - v * (height - 28);
                 ctx.beginPath();
                 ctx.moveTo(x0, height);
                 for (let i = 0; i < pts.length; i++) ctx.lineTo(x0 + i * step, y(pts[i]));
@@ -86,13 +102,6 @@ Popup {
         }
     }
 
-    // ── Memory ──
-    Meter {
-        width: parent.width
-        label: "󰘚  Memory"
-        detail: Sys.memUsed.toFixed(1) + " / " + Sys.memTotal.toFixed(1) + " GiB"
-        value: Sys.memUsed / Sys.memTotal
-    }
     Meter {
         visible: Sys.swapTotal > 0
         width: parent.width

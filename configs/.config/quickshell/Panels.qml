@@ -14,24 +14,33 @@ Singleton {
     // panel (focus grab lost), then delivers the click's toggle. Remembering the
     // dismissal lets that toggle act as "close" instead of reopening.
     property string _dismissed: ""
+    property ShellScreen _dismissedOn: null
     property real _dismissedAt: 0
 
+    // Open on the focused monitor, or close wherever it is open.
     function toggle(name: string) {
-        if (active === name) {
+        toggleOn(name, active === name ? screen : focusedScreen());
+    }
+
+    function toggleOn(name: string, target: ShellScreen) {
+        if (active === name && screen === target) {
             active = "";
             return;
         }
-        if (name === _dismissed && Date.now() - _dismissedAt < 400) {
+        if (name === _dismissed && target === _dismissedOn && Date.now() - _dismissedAt < 400) {
             _dismissed = "";
             return;
         }
-        const mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        const screens = Quickshell.screens;
-        let target = screens[0];
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === mon) target = screens[i];
         screen = target;
         active = name;
+    }
+
+    function focusedScreen(): ShellScreen {
+        const mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+        const screens = Quickshell.screens;
+        for (let i = 0; i < screens.length; i++)
+            if (screens[i].name === mon) return screens[i];
+        return screens[0];
     }
 
     function close() {
@@ -41,6 +50,7 @@ Singleton {
     function dismiss(name: string) {
         if (active !== name) return;
         _dismissed = name;
+        _dismissedOn = screen;
         _dismissedAt = Date.now();
         active = "";
     }

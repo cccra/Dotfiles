@@ -1,6 +1,6 @@
 import QtQuick
 
-// Round glyph button.
+// Glyph button: round, and squarer while pressed or `square`.
 Rectangle {
     id: btn
 
@@ -8,11 +8,13 @@ Rectangle {
     property int size: 30
     property bool highlight: false
     property bool enabled: true
+    property bool square: false
     signal clicked()
 
     implicitWidth: size
     implicitHeight: size
-    radius: size / 2
+    radius: mouse.pressed ? size * 0.22 : square ? size * 0.32 : size / 2
+    Behavior on radius { NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
     opacity: enabled ? 1 : 0.35
     color: highlight ? Theme.accent : (mouse.containsMouse ? Theme.surfaceHi : "transparent")
     Behavior on color { ColorAnimation { duration: 120 } }
@@ -23,12 +25,14 @@ Rectangle {
         font.pixelSize: btn.size * 0.5
         color: btn.highlight ? Theme.ink : Theme.fg
     }
+    Ripple { id: ripple; tint: btn.highlight ? Theme.ink : Theme.fg }
 
     MouseArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onPressed: e => { if (btn.enabled) ripple.press(e.x, e.y); }
         onClicked: if (btn.enabled) btn.clicked()
     }
 }

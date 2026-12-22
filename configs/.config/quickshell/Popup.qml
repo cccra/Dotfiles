@@ -3,15 +3,12 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
-// A panel that drops down below Waybar. Children go into a column inside the card.
-// Closes on Escape or on a click anywhere outside it.
+// A panel that drops down below Waybar. Closes on Escape or on a click anywhere
+// outside it.
 PanelWindow {
     id: win
 
     required property string name
-    property string edge: "right"        // left | center | right
-    property int panelWidth: 320
-    default property alias content: body.data
     readonly property bool shown: Panels.active === name
 
     screen: Panels.screen
@@ -19,14 +16,14 @@ PanelWindow {
     color: "transparent"
 
     anchors.top: true
-    anchors.left: edge === "left"
-    anchors.right: edge === "right"
+    anchors.left: panel.edge === "left"
+    anchors.right: panel.edge === "right"
     margins.top: 2
     margins.left: 4
     margins.right: 4
 
-    implicitWidth: panelWidth
-    implicitHeight: body.implicitHeight + 2 * Theme.pad
+    implicitWidth: panel.panelWidth
+    implicitHeight: panel.height + 2 * Theme.pad
 
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
@@ -38,6 +35,7 @@ PanelWindow {
     onShownChanged: {
         if (shown) {
             hideTimer.stop();
+            panel.active = true;
             visible = true;
             card.forceActiveFocus();
         } else {
@@ -73,13 +71,13 @@ PanelWindow {
             Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         }
 
-        Column {
-            id: body
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: Theme.pad
-            spacing: Theme.spacing
+        PanelLoader {
+            id: panel
+            x: Theme.pad
+            y: Theme.pad
+            name: win.name
+            shown: win.shown
+            screen: win.screen
         }
     }
 }

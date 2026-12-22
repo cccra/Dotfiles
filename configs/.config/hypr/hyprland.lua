@@ -45,10 +45,8 @@ local browser = "zen-browser"
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dunst")
     hl.exec_cmd("hyprsunset")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("qs")   -- Quickshell: popup panels for Waybar (~/.config/quickshell)
+    hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
     hl.exec_cmd("awww-daemon")
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
     hl.exec_cmd("xrdb /home/gus/.config/x11/xresources")
@@ -116,6 +114,7 @@ local function apply_gaps()
     },
     decoration = { rounding = gaps_on and look.rounding or 0 },
   })
+  hl.exec_cmd("qs ipc call bar gaps")   -- the bar lines up with the outer gaps
 end
 
 local function apply_borders()
@@ -327,7 +326,8 @@ hl.bind(mainMod .. " + SHIFT + equal", function() bump_gaps("gaps_out",  GAP_STE
 hl.bind(mainMod .. " + SHIFT + minus", function() bump_gaps("gaps_out", -GAP_STEP) end, { repeating = true })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pidof waybar != 0 && killall waybar || setsid waybar"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"))
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"))   -- top bar or left bar
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("nsxiv -tb ~/pix/walls", { float = true, size = "600 400" }))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"))
@@ -339,6 +339,7 @@ hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"))
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("pidof hyprsunset != 0 && killall hyprsunset || setsid hyprsunset"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo()) -- dwindle
@@ -435,7 +436,7 @@ hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }
 
 hl.layer_rule({ name = "no-anim-wofi", match = { namespace = "^(wofi)$" }, no_anim = true })
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(wofi|launcher|waybar|notifications|quickshell)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|launcher|waybar|quickshell)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|launcher|waybar|quickshell|quickshell-stage)$" }, ignore_alpha = 0 })
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

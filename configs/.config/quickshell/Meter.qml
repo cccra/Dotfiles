@@ -20,8 +20,8 @@ Column {
 
     Rectangle {
         width: parent.width
-        height: 6
-        radius: 3
+        height: 8
+        radius: 4
         color: Theme.surfaceHi
         Rectangle {
             height: parent.height

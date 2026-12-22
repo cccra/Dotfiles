@@ -1,17 +1,17 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 
 // Now-playing card: cover art, seekable progress, transport controls, and a
 // switcher when more than one player is running.
-Popup {
+Panel {
     id: panel
-    name: "media"
     edge: "left"
     panelWidth: 360
 
-    readonly property var players: Mpris.players.values
+    // playerctld repeats whichever player was used last.
+    readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName))
     property int index: 0
     readonly property MprisPlayer player: players.length ? players[Math.min(index, players.length - 1)] : null
 
@@ -45,57 +45,106 @@ Popup {
         color: Theme.dim
     }
 
-    // ── Art + metadata ──
+    // ── Art + metadata, centred as a pair ──
     Item {
+        id: header
         visible: panel.player !== null
         width: parent.width
-        height: 96
+        height: Math.max(art.height, details.height)
 
-        ClippingRectangle {
+        // The cover, cut to a scalloped shape, turning like a record while it plays.
+        Item {
             id: art
+            property real turn: 0
+            NumberAnimation on turn {
+                running: panel.shown
+                paused: running && !(panel.player && panel.player.isPlaying)
+                loops: Animation.Infinite
+                from: 0
+                to: 360
+                duration: 30000
+            }
+            x: (header.width - width - details.gap - details.width) / 2
+            anchors.verticalCenter: parent.verticalCenter
             width: 96
             height: 96
-            radius: 8
-            color: Theme.surface
+            Cookie {
+                id: plate
+                anchors.fill: parent
+                color: Theme.accentSoft
+                rotation: art.turn
+            }
             Txt {
                 anchors.centerIn: parent
                 text: "󰎈"
                 font.pixelSize: 36
-                color: Theme.dim
+                color: Theme.accent
                 visible: cover.status !== Image.Ready
             }
             Image {
                 id: cover
                 anchors.fill: parent
+                visible: false
                 source: panel.player ? panel.player.trackArtUrl : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize.width: 192
                 sourceSize.height: 192
             }
+            Item {
+                id: mask
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.samples: 4
+                layer.textureSize: Qt.size(width * 3, height * 3)   // for a clean edge at any angle
+                Cookie { anchors.fill: parent }
+            }
+            MultiEffect {
+                anchors.fill: parent
+                rotation: art.turn
+                visible: cover.status === Image.Ready
+                source: cover
+                maskEnabled: true
+                maskSource: mask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1
+            }
         }
 
         Column {
+            id: details
+            readonly property int gap: 18
             anchors.left: art.right
-            anchors.leftMargin: 12
-            anchors.right: parent.right
+            anchors.leftMargin: gap
             anchors.verticalCenter: parent.verticalCenter
+            // As wide as its longest line, leaving a margin on both sides of the pair.
+            width: Math.min(Math.max(title.implicitWidth, artist.implicitWidth, album.implicitWidth),
+                            header.width - art.width - gap - 2 * 18)
             spacing: 3
             Txt {
+                id: title
                 width: parent.width
+                horizontalAlignment: Text.AlignRight
                 text: panel.player ? (panel.player.trackTitle || "Unknown title") : ""
                 font.pixelSize: 15
                 font.bold: true
-                maximumLineCount: 2
+                maximumLineCount: 3
                 wrapMode: Text.Wrap
             }
             Txt {
+                id: artist
                 width: parent.width
+                horizontalAlignment: Text.AlignRight
                 text: panel.player ? panel.player.trackArtist : ""
                 color: Theme.accent
+                visible: text !== ""
             }
             Txt {
+                id: album
                 width: parent.width
+                horizontalAlignment: Text.AlignRight
                 text: panel.player ? panel.player.trackAlbum : ""
                 color: Theme.dim
                 visible: text !== ""
@@ -108,9 +157,9 @@ Popup {
         visible: panel.player !== null && panel.player.lengthSupported && panel.player.length > 0
         width: parent.width
         spacing: 2
-        Slider {
+        WavyBar {
             width: parent.width
-            showLabel: false
+            moving: panel.shown && panel.player !== null && panel.player.isPlaying
             value: panel.player ? panel.player.position / panel.player.length : 0
             onMoved: v => { if (panel.player && panel.player.canSeek) panel.player.position = v * panel.player.length; }
         }
@@ -136,7 +185,8 @@ Popup {
         }
         IconBtn {
             icon: panel.player && panel.player.isPlaying ? "󰏤" : "󰐊"
-            size: 48
+            size: 52
+            square: panel.player !== null && panel.player.isPlaying
             highlight: true
             enabled: panel.player !== null && panel.player.canTogglePlaying
             onClicked: panel.player.togglePlaying()
@@ -151,10 +201,13 @@ Popup {
     }
 
     // ── Player switcher ──
-    Row {
+    Flow {
+        id: switcher
         visible: panel.players.length > 1
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 6
+        // As wide as one row of pills, wrapping when that is too much for the card.
+        width: Math.min(parent.width, [...children].reduce((sum, c) => c.width > 0 ? sum + c.width + spacing : sum, 0))
         Repeater {
             model: panel.players
             Rectangle {
@@ -162,7 +215,7 @@ Popup {
                 required property int index
                 readonly property bool current: modelData === panel.player
                 height: 22
-                width: label.implicitWidth + 16
+                width: label.width + 16
                 radius: 11
                 color: current ? Theme.surfaceHi : "transparent"
                 border.color: Theme.border

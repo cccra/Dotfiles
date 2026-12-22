@@ -6,9 +6,8 @@ import Quickshell.Io
 // Nextcloud calendars that vdirsyncer syncs to ~/.local/share/calendars.
 // Scroll or use the arrows to change month; click the month title for today;
 // click a day to list its events, click it again for the upcoming list.
-Popup {
+Panel {
     id: panel
-    name: "calendar"
     edge: "left"
     panelWidth: 320
 
@@ -110,7 +109,7 @@ Popup {
 
     Process {
         id: toggleCal
-        onExited: panel.refresh()
+        onExited: { panel.refresh(); Status.refreshAgenda(); }
     }
     function toggleCalendar(name: string) {
         if (toggleCal.running) return;
@@ -123,7 +122,7 @@ Popup {
     Process {
         id: sync
         command: [panel.agenda, "sync"]
-        onExited: panel.refresh()
+        onExited: { panel.refresh(); Status.refreshAgenda(); }
     }
 
     // The rows shown under the grid.
@@ -159,8 +158,9 @@ Popup {
             spacing: 2
             Txt {
                 text: Qt.formatTime(clock.date, "HH:mm")
-                font.pixelSize: 40
+                font.pixelSize: 44
                 font.bold: true
+                color: Theme.accent
             }
             Txt {
                 text: Qt.formatDate(clock.date, "dddd d MMMM yyyy")
@@ -248,9 +248,16 @@ Popup {
 
                 width: grid.cell
                 height: 30
-                radius: 6
-                color: today ? Theme.accent : (isSelected ? Theme.surfaceHi : (dayMouse.containsMouse ? Theme.surface : "transparent"))
+                radius: 15
+                color: today ? "transparent" : (isSelected ? Theme.surfaceHi : (dayMouse.containsMouse ? Theme.surface : "transparent"))
 
+                Cookie {
+                    visible: cell.today
+                    anchors.centerIn: parent
+                    width: 34
+                    height: 34
+                    lobes: 8
+                }
                 Txt {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2

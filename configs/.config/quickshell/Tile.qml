@@ -11,15 +11,17 @@ Rectangle {
     signal clicked()
     signal rightClicked()
 
-    implicitHeight: 48
-    radius: 8
+    implicitHeight: 52
+    // On: a rounded square. Off: a pill. Pressed: squarer still.
+    radius: mouse.pressed ? 10 : on ? 16 : height / 2
+    Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
     color: on ? Theme.accent : (mouse.containsMouse ? Theme.surfaceHi : Theme.surface)
     Behavior on color { ColorAnimation { duration: 150 } }
 
     Txt {
         id: glyph
         anchors.left: parent.left
-        anchors.leftMargin: 12
+        anchors.leftMargin: 16
         anchors.verticalCenter: parent.verticalCenter
         text: tile.icon
         font.pixelSize: 18
@@ -47,8 +49,10 @@ Rectangle {
         }
     }
 
+    Ripple { id: ripple; tint: tile.on ? Theme.ink : Theme.fg }
     MouseArea {
         id: mouse
+        onPressed: e => ripple.press(e.x, e.y)
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor

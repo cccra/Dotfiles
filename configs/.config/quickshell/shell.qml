@@ -2,18 +2,43 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Popup panels for Waybar. Waybar modules open them with
-//   qs ipc call panels toggle <calendar|media|system|quick|power>
+// Either popup panels for Waybar, or a whole bar with panels and notifications
+// (see Mode.qml and the shellbar script). Waybar modules and keybindings use
+//   qs ipc call panels toggle <calendar|media|system|quick|notifications|power>
 ShellRoot {
     IpcHandler {
         target: "panels"
         function toggle(name: string): void { Panels.toggle(name); }
         function close(): void { Panels.close(); }
     }
+    IpcHandler {
+        target: "bar"
+        function mode(name: string): void { Panels.close(); Mode.hidden = false; Mode.name = name; }
+        function gaps(): void { Gaps.refresh(); }
+        function toggle(): void { Mode.hidden = !Mode.hidden; }
+    }
 
-    CalendarPanel {}
-    MediaPanel {}
-    SystemPanel {}
-    QuickPanel {}
+    LazyLoader {
+        active: !Mode.bar
+        Scope {
+            Variants {
+                model: ["calendar", "media", "system", "quick", "notifications"]
+                Popup {
+                    required property string modelData
+                    name: modelData
+                }
+            }
+            Osd {}
+        }
+    }
+
+    Variants {
+        model: Mode.bar ? Quickshell.screens : []
+        BarWindow {
+            required property ShellScreen modelData
+            screen: modelData
+        }
+    }
+
     PowerMenu {}
 }

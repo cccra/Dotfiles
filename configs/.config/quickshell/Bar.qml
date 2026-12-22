@@ -1,0 +1,277 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import Quickshell.Services.Mpris
+
+// The always-visible strip: clock, next event and media at the start,
+// workspaces in the middle, readings and controls at the end. Clicking an item
+// opens its panel, which grows out of the item's chip.
+Item {
+    id: bar
+
+    required property ShellScreen screen
+    property var grown: []               // chips whose background a drawer draws
+    property string openPanel: ""        // the panel open on this monitor
+    property Item opener: null           // the chip clicked to open it
+
+    property alias workspaces: workspaces
+    property alias bell: bell
+
+    // Two chips can open the same panel: with it open from one, a click on the
+    // other moves it there.
+    function panel(name: string, chip: Item) {
+        const move = openPanel === name && chipFor(name, opener) !== chip;
+        opener = chip;
+        if (move) return;
+        Panels.toggleOn(name, screen);
+    }
+    // The chip a panel grows from: the one clicked, else the panel's usual one.
+    function chipFor(name: string, clicked: Item): Item {
+        const usual = { calendar: [clock], media: [media, clock], system: [stats], quick: [levels], notifications: [bell] }[name] || [];
+        const also = { calendar: [agenda], quick: [toggles] }[name] || [];
+        if (clicked && clicked.visible && (usual.includes(clicked) || also.includes(clicked))) return clicked;
+        return usual.find(c => c.visible) || null;
+    }
+    function term(size: string, cmd: string) {
+        Panels.run(Status.scripts + "/float-term.sh " + size + " " + cmd);
+    }
+    function pick(icons, v) {            // v is 0..1
+        return icons[Math.max(0, Math.min(icons.length - 1, Math.floor(v * icons.length)))];
+    }
+
+    // ── Start ──
+    Strip {
+        id: startStrip
+        x: Mode.vertical ? Theme.barGap : Gaps.start
+        y: Mode.vertical ? Gaps.start : Theme.barGap
+        spacing: 4
+
+        BarChip {
+            id: clock
+            SystemClock {
+                id: time
+                precision: SystemClock.Minutes
+            }
+            BarItem {
+                bold: true
+                label: Qt.formatDateTime(time.date, Mode.vertical ? "HH\nmm\n\nddd\ndd" : "HH:mm  ddd dd")
+                onClicked: bar.panel("calendar", clock)
+            }
+        }
+
+        BarChip {
+            id: agenda
+            visible: Status.event !== ""
+            BarItem {
+                icon: "󰃭"
+                label: Mode.vertical ? Status.event.split(" ")[0].replace(":", "\n") : Status.event
+                color: Theme.accent
+                tip: Status.eventTip
+                onClicked: bar.panel("calendar", agenda)
+                onRightClicked: sync.running = true
+            }
+            Process {
+                id: sync
+                command: [Status.scripts + "/agenda.sh", "sync"]
+                onExited: Status.refreshAgenda()
+            }
+        }
+
+        BarChip {
+            id: media
+            // playerctld repeats whichever player was used last.
+            readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName) && p.trackTitle)
+            readonly property MprisPlayer player: players.find(p => p.isPlaying)
+                || players.find(p => p.playbackState === MprisPlaybackState.Paused) || null
+            readonly property bool playing: player !== null && player.isPlaying
+            function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+            visible: player !== null
+            BarItem {
+                icon: media.playing ? "󰎈" : "󰏤"
+                label: Mode.vertical || !media.player ? ""
+                     : [media.cut(media.player.trackArtist, 20), media.cut(media.player.trackTitle, 32)].filter(s => s).join(" - ")
+                // Leave room for the workspaces.
+                maxLabel: Math.max(40, workspaces.start - startStrip.x - media.x - 40)
+                color: media.playing ? Theme.fg : Theme.dim
+                tip: media.player ? media.player.identity + "\n" + media.player.trackArtist + " - " + media.player.trackTitle : ""
+                onClicked: bar.panel("media", media)
+                onRightClicked: media.player.togglePlaying()
+                onScrolled: step => step > 0 ? media.player.next() : media.player.previous()
+            }
+        }
+    }
+
+    // ── Middle ──
+    Strip {
+        x: Mode.vertical ? Theme.barGap : Math.round((bar.width - width) / 2)
+        y: Mode.vertical ? Math.round((bar.height - height) / 2) : Theme.barGap
+        Workspaces {
+            id: workspaces
+            monitor: Hyprland.monitorFor(bar.screen)
+        }
+    }
+
+    // ── End ──
+    Strip {
+        x: Mode.vertical ? Theme.barGap : bar.width - width - Gaps.end
+        y: Mode.vertical ? bar.height - height - Gaps.end : Theme.barGap
+        spacing: 4
+
+        // Hover to see the rest.
+        BarChip {
+            id: stats
+            Reveal {
+                open: stats.hovered || bar.openPanel === "system"
+                BarItem {
+                    icon: "󰋊"
+                    label: Sys.rootDisk ? Math.round(Sys.rootDisk.pct * 100) + "%" : ""
+                    tip: Sys.rootDisk ? Sys.rootDisk.used + " used of " + Sys.rootDisk.size + " on /" : ""
+                    onClicked: bar.panel("system", stats)
+                }
+                BarItem {
+                    icon: "󰈐"
+                    label: Sys.fan
+                    color: Sys.fan > 4500 ? Theme.red : Theme.fg
+                    tip: "Fan: " + Sys.fan + " RPM"
+                    onClicked: bar.panel("system", stats)
+                }
+                BarItem {
+                    icon: ""
+                    label: Math.round(Sys.temp) + "°"
+                    color: Sys.temp > 85 ? Theme.red : Theme.fg
+                    onClicked: bar.panel("system", stats)
+                }
+                BarItem {
+                    icon: "󰘚"
+                    label: Sys.memUsed.toFixed(1) + "G"
+                    tip: "RAM " + Sys.memUsed.toFixed(1) + "G / " + Sys.memTotal.toFixed(1) + "G\nSwap "
+                         + Sys.swapUsed.toFixed(1) + "G / " + Sys.swapTotal.toFixed(1) + "G"
+                    onClicked: bar.panel("system", stats)
+                }
+            }
+            BarItem {
+                id: cpu
+                icon: "󰍛"
+                bold: true
+                label: String(Math.round(Sys.cpu * 100)).padStart(2) + "%"
+                onClicked: bar.panel("system", stats)
+                Row {
+                    spacing: 1
+                    height: 10
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            required property int index
+                            anchors.bottom: parent.bottom
+                            width: 4
+                            height: Math.max(1, Math.round(10 * (Sys.cores[index] || 0)))
+                            color: cpu.ink
+                            Behavior on height { NumberAnimation { duration: 300 } }
+                        }
+                    }
+                }
+            }
+        }
+
+        BarChip {
+            id: toggles
+            Reveal {
+                open: toggles.hovered
+                BarItem {
+                    icon: "󰹑"
+                    tip: "Screenshot\nleft: region   right: whole monitor"
+                    onClicked: Panels.run("sleep 0.3 && " + Status.scripts + "/screenshot.sh")
+                    onRightClicked: Panels.run("sleep 0.3 && " + Status.scripts + "/screenshot.sh full")
+                }
+                BarItem {
+                    readonly property var state: Status.toggles.bluetooth || { icon: "", tip: "" }
+                    icon: state.icon || "󰂲"
+                    color: Status.isOn("bluetooth") ? Theme.accent : Theme.fg
+                    tip: state.tip
+                    onClicked: Status.toggle("bluetooth")
+                    onRightClicked: bar.term("600 400", "bluetoothctl")
+                }
+                BarItem {
+                    readonly property var state: Status.toggles.nightlight || { icon: "", tip: "" }
+                    icon: state.icon || "󰖙"
+                    color: Status.isOn("nightlight") ? Theme.accent : Theme.fg
+                    tip: state.tip
+                    onClicked: Status.toggle("nightlight")
+                }
+            }
+            BarItem {
+                icon: "󰒓"
+                tip: "Quick settings"
+                onClicked: bar.panel("quick", toggles)
+            }
+        }
+
+        BarChip {
+            id: levels
+            BarItem {
+                readonly property bool offline: !Status.wired && Status.signal === 0
+                icon: Status.wired ? "󰈀" : offline ? "󰤭" : bar.pick(["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], Status.signal / 100)
+                color: offline ? Theme.red : Theme.fg
+                tip: Status.wired ? "Wired" : offline ? "Disconnected" : Status.ssid + " (" + Status.signal + "%)"
+                onClicked: bar.panel("quick", levels)
+                onRightClicked: bar.term("400 500", "impala")
+            }
+            BarItem {
+                icon: bar.pick(["󰃞", "󰃟", "󰃝", "󰃠"], Sys.brightness)
+                label: Math.round(Sys.brightness * 100) + "%"
+                onClicked: bar.panel("quick", levels)
+                onScrolled: step => Panels.run(step > 0 ? "brightnessctl -q set 5%+" : "brightnessctl -q -n2 set 5%-")
+            }
+            BarItem {
+                icon: Levels.muted ? "󰝟" : Status.headphones ? "󰋋" : bar.pick(["󰕿", "󰖀", "󰕾"], Levels.volume)
+                label: Levels.muted ? "" : Math.round(Levels.volume * 100) + "%"
+                color: Levels.muted ? Theme.red : Theme.fg
+                onClicked: bar.panel("quick", levels)
+                onMiddleClicked: Levels.toggleMute()
+                onRightClicked: bar.term("600 400", "wiremix")
+                onScrolled: step => Levels.nudgeVolume(step * 0.02)
+            }
+            BarItem {
+                id: battery
+                readonly property bool charging: Sys.batStatus === "Charging"
+                readonly property bool plugged: Sys.batStatus === "Not charging"
+                readonly property bool critical: !charging && !plugged && Sys.batPct <= 15
+                icon: charging ? "󰂄" : plugged ? "󰚥" : bar.pick(["󰂎", "󰁻", "󰁽", "󰁿", "󰂁", "󰁹"], Sys.batPct / 100)
+                label: Sys.batPct + "%"
+                color: charging || plugged ? Theme.green : critical ? Theme.red : Sys.batPct <= 30 ? Theme.accent : Theme.fg
+                tip: (Sys.batTime ? Sys.batTime + (charging ? " to full" : " left") + "\n" : "") + Sys.batWatts.toFixed(1) + " W"
+                onClicked: bar.panel("quick", levels)
+                SequentialAnimation on opacity {
+                    running: battery.critical
+                    loops: Animation.Infinite
+                    onStopped: battery.opacity = 1
+                    NumberAnimation { to: 0.35; duration: 500 }
+                    NumberAnimation { to: 1; duration: 500 }
+                }
+            }
+        }
+
+        BarChip {
+            id: bell
+            BarItem {
+                icon: Notifs.dnd ? "󰂛" : Notifs.unseen ? "󰂚" : "󰂜"
+                label: Notifs.unseen || ""
+                color: Notifs.dnd ? Theme.dim : Notifs.unseen ? Theme.accent : Theme.fg
+                tip: (Notifs.dnd ? "Do not disturb" : "Notifications") + "\nleft: history   right: do not disturb"
+                onClicked: bar.panel("notifications", bell)
+                onRightClicked: Notifs.toggleDnd()
+            }
+        }
+
+        BarChip {
+            BarItem {
+                icon: "⏻"
+                color: Theme.red
+                tip: "Power menu"
+                onClicked: Panels.toggleOn("power", bar.screen)
+            }
+        }
+    }
+}

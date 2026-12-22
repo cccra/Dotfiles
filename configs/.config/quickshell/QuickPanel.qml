@@ -1,17 +1,14 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Quick settings: volume, mic and brightness sliders, toggle tiles, battery.
 // Tiles: left click toggles, right click opens the full tool.
-Popup {
+Panel {
     id: panel
-    name: "quick"
     edge: "right"
     panelWidth: 340
 
-    readonly property string scripts: Quickshell.env("HOME") + "/.config/waybar/scripts"
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
 
@@ -19,45 +16,8 @@ Popup {
         objects: [panel.sink, panel.source]
     }
 
-    // ── Toggle state, read from the script Waybar uses ──
-    property var toggles: ({})
-    property string ssid: ""
+    onShownChanged: if (shown) Status.refresh()
 
-    Process {
-        id: stateProc
-        command: ["sh", "-c",
-            "for t in nightlight dnd bluetooth; do printf '%s=' $t; " + panel.scripts + "/toggle.sh $t state; done; " +
-            "printf 'ssid='; iwctl station wlan0 show 2>/dev/null | sed -n 's/^ *Connected network *//p' | sed 's/ *$//'"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const s = {};
-                for (const line of text.trim().split("\n")) {
-                    const i = line.indexOf("=");
-                    if (i > 0) s[line.slice(0, i)] = line.slice(i + 1);
-                }
-                panel.ssid = s.ssid || "";
-                panel.toggles = s;
-            }
-        }
-    }
-    function refresh() { if (!stateProc.running) stateProc.running = true; }
-    onShownChanged: if (shown) refresh()
-
-    Process {
-        id: toggleProc
-        property string name: ""
-        command: ["sh", "-c", panel.scripts + "/toggle.sh " + name + " toggle"]
-        onExited: panel.refresh()
-    }
-    function toggle(name: string) {
-        if (toggleProc.running) return;
-        // Optimistic flip so the tile responds immediately.
-        const s = Object.assign({}, toggles);
-        s[name] = s[name] === "on" ? "off" : "on";
-        toggles = s;
-        toggleProc.name = name;
-        toggleProc.running = true;
-    }
     function launch(cmd: string) {
         Panels.close();
         Panels.run(cmd);
@@ -96,38 +56,38 @@ Popup {
 
         Tile {
             width: parent.tileWidth
-            icon: panel.ssid ? "󰤨" : "󰤭"
+            icon: Status.ssid ? "󰤨" : "󰤭"
             label: "Wi-Fi"
-            sub: panel.ssid || "Not connected"
-            on: panel.ssid !== ""
+            sub: Status.ssid || "Not connected"
+            on: Status.ssid !== ""
             onClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 400 500 impala")
             onRightClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 400 500 impala")
         }
         Tile {
             width: parent.tileWidth
-            icon: panel.toggles.bluetooth === "on" ? "󰂯" : "󰂲"
+            icon: Status.isOn("bluetooth") ? "󰂯" : "󰂲"
             label: "Bluetooth"
-            sub: panel.toggles.bluetooth === "on" ? "On" : "Off"
-            on: panel.toggles.bluetooth === "on"
-            onClicked: panel.toggle("bluetooth")
+            sub: Status.isOn("bluetooth") ? "On" : "Off"
+            on: Status.isOn("bluetooth")
+            onClicked: Status.toggle("bluetooth")
             onRightClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 600 400 bluetoothctl")
         }
         Tile {
             width: parent.tileWidth
             icon: "󰖔"
             label: "Night light"
-            sub: panel.toggles.nightlight === "on" ? "On" : "Off"
-            on: panel.toggles.nightlight === "on"
-            onClicked: panel.toggle("nightlight")
+            sub: Status.isOn("nightlight") ? "On" : "Off"
+            on: Status.isOn("nightlight")
+            onClicked: Status.toggle("nightlight")
         }
         Tile {
             width: parent.tileWidth
-            icon: panel.toggles.dnd === "on" ? "󰂛" : "󰂚"
+            icon: Notifs.dnd ? "󰂛" : "󰂚"
             label: "Do not disturb"
-            sub: panel.toggles.dnd === "on" ? "Notifications held" : "Off"
-            on: panel.toggles.dnd === "on"
-            onClicked: panel.toggle("dnd")
-            onRightClicked: Panels.run("dunstctl history-pop")
+            sub: Notifs.dnd ? "Notifications held" : "Off"
+            on: Notifs.dnd
+            onClicked: Notifs.toggleDnd()
+            onRightClicked: Panels.toggle("notifications")
         }
         Tile {
             width: parent.tileWidth
@@ -141,8 +101,8 @@ Popup {
             icon: "󰹑"
             label: "Screenshot"
             sub: "Region · right: screen"
-            onClicked: panel.launch("sleep 0.3; " + panel.scripts + "/screenshot.sh")
-            onRightClicked: panel.launch("sleep 0.3; " + panel.scripts + "/screenshot.sh full")
+            onClicked: panel.launch("sleep 0.3; " + Status.scripts + "/screenshot.sh")
+            onRightClicked: panel.launch("sleep 0.3; " + Status.scripts + "/screenshot.sh full")
         }
     }
 
@@ -150,7 +110,7 @@ Popup {
     Rectangle {
         width: parent.width
         height: 64
-        radius: 8
+        radius: Theme.radiusInner
         color: Theme.surface
 
         Txt {

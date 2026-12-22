@@ -37,9 +37,23 @@ Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
 ## Status bar
 
-Waybar draws the bar (`.config/waybar/`). Clicking a module opens a Quickshell
+`shellbar` picks the bar: `shellbar waybar`, `shellbar top` or `shellbar left`
+(Super + Alt + B switches between top and left). The choice is kept in
+`~/.local/state/shellbar` and starts at login.
+
+- **waybar**: Waybar, with Quickshell popups and dunst for notifications.
+- **top**, **left**: Quickshell's own bar along that edge. Panels and
+  notifications grow out of its chips, and Quickshell receives the
+  notifications itself. The bell opens the history, which lasts until logout;
+  right click it for do not disturb. A panel closes when the pointer leaves it.
+
+With Waybar, Waybar draws the bar (`.config/waybar/`). Clicking a module opens a Quickshell
 popup (`.config/quickshell/`) through `qs ipc call panels toggle <name>`.
 Popups close on <kbd>Esc</kbd> or a click outside them.
+
+Changing the volume or brightness shows the new level briefly below the bar on
+the focused monitor (`Osd.qml`). The notification panel lists dunst's history:
+click an entry to show it again, or its cross to remove it.
 
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |
@@ -48,7 +62,7 @@ Popups close on <kbd>Esc</kbd> or a click outside them.
 | Media               | Media popup           | Right click: play/pause · scroll: skip  |
 | Workspaces          | Switch workspace      | Scroll: next/previous occupied          |
 | Stats (hover)       | System popup          | CPU, RAM, temperature, fan, disk        |
-| Toggles (hover)     | Toggle setting        | Night light, do not disturb, Bluetooth, screenshot |
+| Toggles (hover)     | Toggle setting        | Night light, do not disturb (right click: notification history), Bluetooth, screenshot |
 | Network             | Quick settings        | Right click: impala                     |
 | Brightness          | Quick settings        | Scroll: adjust                          |
 | Volume              | Quick settings        | Middle: mute · right: wiremix · scroll  |
@@ -96,8 +110,10 @@ hidden from the eye button in the popup are listed in
 | Super + H J K L              | Move focus                         |
 | Super + Tab                  | Previous workspace                 |
 | Super + Shift + Return       | Scratchpad workspace               |
-| Super + B                    | Show/hide Waybar                   |
+| Super + B                    | Show/hide the bar                  |
+| Super + Alt + B              | Switch between top and left bar    |
 | Super + BackSpace            | Power menu                         |
+| Super + Shift + N            | Notification history               |
 | Super + O                    | Night light                        |
 | Super + P / , / .            | Play-pause / previous / next track |
 | Super + − / =                | Volume down / up                   |

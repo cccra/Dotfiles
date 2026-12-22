@@ -1,6 +1,7 @@
 import QtQuick
 
-// Icon + draggable track + percentage. `value` is 0..1; `moved` fires while dragging.
+// Material slider: a thick track split by an upright handle, with an icon button
+// before it and a percentage after. `value` is 0..1; `moved` fires while dragging.
 Item {
     id: s
 
@@ -12,36 +13,61 @@ Item {
     signal moved(real v)
     signal iconClicked()
 
-    implicitHeight: 28
+    implicitHeight: 32
 
     IconBtn {
         id: iconBtn
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         icon: s.icon
-        size: 28
+        size: 30
         visible: s.icon !== ""
         onClicked: s.iconClicked()
     }
 
-    Rectangle {
+    Item {
         id: track
         anchors.left: iconBtn.visible ? iconBtn.right : parent.left
         anchors.leftMargin: iconBtn.visible ? 8 : 0
         anchors.right: label.visible ? label.left : parent.right
         anchors.rightMargin: label.visible ? 8 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: drag.pressed ? 10 : 8
-        radius: height / 2
-        color: Theme.surfaceHi
-        Behavior on height { NumberAnimation { duration: 100 } }
+        height: 14
+
+        property real shown: Math.min(1, Math.max(0, s.value))
+        Behavior on shown { enabled: !drag.pressed; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        readonly property real at: 2 + (width - 4) * shown
 
         Rectangle {
+            visible: width > 1
+            width: Math.max(0, track.at - 6)
             height: parent.height
-            radius: parent.radius
-            width: Math.max(parent.height, parent.width * Math.min(1, Math.max(0, s.value)))
+            topLeftRadius: 7
+            bottomLeftRadius: 7
+            topRightRadius: 2
+            bottomRightRadius: 2
             color: s.muted ? Theme.dim : s.fill
-            Behavior on width { enabled: !drag.pressed; NumberAnimation { duration: 120 } }
+        }
+        Rectangle {
+            visible: width > 1
+            x: track.at + 6
+            width: Math.max(0, track.width - x)
+            height: parent.height
+            topLeftRadius: 2
+            bottomLeftRadius: 2
+            topRightRadius: 7
+            bottomRightRadius: 7
+            color: Theme.surfaceHi
+        }
+        Rectangle {
+            x: track.at - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: drag.pressed ? 2 : 4
+            height: drag.pressed ? 30 : 26
+            radius: 2
+            color: s.muted ? Theme.dim : s.fill
+            Behavior on width { NumberAnimation { duration: 120 } }
+            Behavior on height { NumberAnimation { duration: 120 } }
         }
 
         MouseArea {
@@ -61,7 +87,7 @@ Item {
         visible: s.showLabel
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
+        width: 34
         horizontalAlignment: Text.AlignRight
         color: Theme.dim
         text: Math.round(s.value * 100) + "%"

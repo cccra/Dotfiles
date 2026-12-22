@@ -1,0 +1,309 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+
+// Quickshell's bar on one monitor, and everything that grows out of it: the open
+// panel, notification toasts and tooltips. The volume and brightness readout floats
+// on its own.
+//
+// There are two windows, and neither ever changes size, which would flicker. The
+// stage covers the monitor and holds what grows; the strip holds the bar, and is
+// mapped second so that it sits on top. Hyprland blurs a window's whole area
+// again whenever anything beneath it moves, so the stage asks for blur only while
+// something is on it.
+Scope {
+    id: win
+
+    required property ShellScreen screen
+
+    readonly property bool vertical: Mode.vertical
+    readonly property string wanted: Panels.screen === screen && Panels.active !== "power" ? Panels.active : ""
+    readonly property bool panelOpen: wanted !== ""
+    onWantedChanged: {
+        if (wanted) keys.forceActiveFocus();
+        else bar.opener = null;
+        visited = pointed;
+        leaving.stop();
+    }
+
+    // ── Over a fullscreen window the bar steps aside, and comes back for a panel ──
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+    readonly property bool fullscreen: monitor !== null && monitor.activeWorkspace !== null
+        && monitor.activeWorkspace.toplevels.values.some(t => t.wayland && t.wayland.fullscreen)
+    readonly property bool barShown: panelOpen || !(Mode.hidden || fullscreen)
+    property real slide: barShown ? 0 : -(Theme.barZone + 2)
+    Behavior on slide { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+    readonly property bool busy: tipped !== null || panelOpen || toasts.open || osd.visible
+        || cards.some(c => c.progress > 0) || toasts.progress > 0
+    readonly property Item tipped: Tips.item && Tips.item.tip && Tips.item.QsWindow.window === strip && !panelOpen ? Tips.item : null
+
+    // One card per panel, so that one can close while another opens.
+    readonly property var cards: [...panels.children].filter(c => c instanceof Drawer)
+    readonly property Drawer front: cards.find(c => c.name === wanted) || null
+
+    // ── A panel closes once the pointer has been on it, or on its chip, and left ──
+    // One opened from the keyboard waits for the pointer to visit first.
+    // While a panel is open the stage hears about the pointer everywhere on this
+    // monitor, so check where it is. A drag that leaves the card still counts.
+    readonly property bool onCard: {
+        if (!front || !overCard.hovered) return false;
+        const at = overCard.point.position, b = front.body;
+        return overCard.point.pressedButtons !== Qt.NoButton
+            || (at.x >= b.x && at.x < b.x + b.width && at.y >= b.y && at.y < b.y + b.height);
+    }
+    readonly property bool pointed: onCard || (front !== null && front.chip !== null && front.chip.hovered)
+    property bool visited: false
+    onPointedChanged: {
+        if (pointed) {
+            visited = true;
+            leaving.stop();
+        } else if (visited && front) {
+            // A card that shrinks away from under the pointer stays open.
+            if (front.resizing) visited = false;
+            else leaving.restart();
+        }
+    }
+    Timer {
+        id: leaving
+        interval: 400
+        onTriggered: if (win.panelOpen) Panels.close()
+    }
+
+    // ── Placement ──
+    // Cards start level with the windows below (or beside) the bar.
+    readonly property int join: Theme.barZone + Gaps.near - Theme.barGap - Theme.barSize
+    readonly property real length: vertical ? screen.height : screen.width
+    function chipBounds(chip) {
+        return { key: chip.toString(), start: chip.start, end: chip.end,
+                 near: Theme.barGap + slide, far: Theme.barGap + Theme.barSize + slide };
+    }
+    // Where a card of the given size goes: against the edge of the windows on its
+    // side of the screen if it can still cover its chip from there, stretching up
+    // to `stretch` to do so, and otherwise centred on the chip.
+    function placed(chip, size, stretch) {
+        const lo = Gaps.start, hi = length - Gaps.end, chipSize = chip.end - chip.start;
+        size = Math.max(size, chipSize);
+        if (chip.start + chip.end < length) {
+            const reach = Math.max(size, chip.end - lo);
+            if (reach <= size + stretch) return { start: lo, end: lo + reach };
+        } else {
+            const reach = Math.max(size, hi - chip.start);
+            if (reach <= size + stretch) return { start: hi - reach, end: hi };
+        }
+        const start = Math.round(Math.max(lo, Math.min(hi - size, (chip.start + chip.end - size) / 2)));
+        return { start: start, end: start + size };
+    }
+
+    PanelWindow {
+        id: stage
+        screen: win.screen
+        color: "transparent"
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell-stage"
+        WlrLayershell.keyboardFocus: win.panelOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+        readonly property Region everything: Region { width: stage.width; height: stage.height }
+        BackgroundEffect.blurRegion: win.busy ? everything : null
+
+        // Clicks reach the panel and the toasts; everywhere else they pass through.
+        mask: Region {
+            Region { item: win.front ? win.front.body : null }
+            Region { item: toasts.body }
+        }
+
+        HyprlandFocusGrab {
+            windows: [stage, strip]
+            active: win.panelOpen
+            onCleared: Panels.dismiss(win.wanted)
+        }
+        Item {
+            id: keys
+            focus: true
+            Keys.onEscapePressed: Panels.close()
+        }
+
+        // ── Panels ──
+        Item {
+            id: panels
+            anchors.fill: parent
+            HoverHandler { id: overCard }
+            Repeater {
+                model: ["calendar", "media", "system", "quick", "notifications"]
+                Drawer {
+                    id: card
+                    required property string modelData
+                    readonly property string name: modelData
+                    // The chip clicked to open it, which it also closes into.
+                    property Item opener: null
+                    onOpenChanged: if (open) opener = bar.opener
+                    Connections {
+                        target: bar
+                        function onOpenerChanged() {
+                            if (card.open && bar.opener && bar.chipFor(card.name, bar.opener) === bar.opener) card.opener = bar.opener;
+                        }
+                    }
+                    readonly property Item chip: bar.chipFor(name, opener)
+                    readonly property real cardWidth: page.panelWidth
+                    readonly property real cardHeight: page.height + 2 * Theme.pad
+                    readonly property var spot: chip ? win.placed(chip, win.vertical ? cardHeight : cardWidth, win.vertical ? 0 : 150) : { start: 0, end: 0 }
+
+                    anchors.fill: parent
+                    z: open ? 1 : 0
+                    vertical: win.vertical
+                    open: win.wanted === name
+                    from: chip ? win.chipBounds(chip) : null
+                    join: win.join
+                    bodyStart: spot.start
+                    bodyEnd: spot.end
+                    depth: win.vertical ? cardWidth : cardHeight
+
+                    // Clicks on the card's padding stay on the card.
+                    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+                    PanelLoader {
+                        id: page
+                        x: Theme.pad
+                        y: Theme.pad
+                        name: card.name
+                        shown: card.open
+                        stretched: win.vertical ? 0 : card.bodyEnd - card.bodyStart
+                        screen: win.screen
+                    }
+                }
+            }
+        }
+
+        // ── Toasts ──
+        // They grow from the bell, or from the edge of a panel that is in the way, or
+        // from the top of the screen when there is no bar across it.
+        Drawer {
+            id: toasts
+            readonly property int cardWidth: 340
+            readonly property bool barred: !win.vertical && win.barShown
+            readonly property bool below: barred && win.front !== null && win.front.bodyEnd > bodyStart
+            readonly property int count: 4   // most shown at once
+
+            anchors.fill: parent
+            open: Notifs.toasting && Notifs.screen === win.screen && win.wanted !== "notifications"
+            from: !barred ? null
+                : below ? { key: "panel", start: bodyStart + 40, end: bodyEnd - 40, near: win.front.bodyFar - 1, far: win.front.bodyFar - 1 }
+                : win.chipBounds(bar.bell)
+            join: below ? 8 : win.join
+            bodyStart: bodyEnd - cardWidth
+            bodyEnd: win.screen.width - Gaps.right
+            // Keep the size while closing, when the list is already empty.
+            property real listHeight: 0
+            depth: listHeight + 16
+
+            Column {
+                id: list
+                x: 8
+                y: 8
+                width: toasts.cardWidth - 16
+                spacing: 6
+                onImplicitHeightChanged: if (Notifs.toasting) toasts.listHeight = implicitHeight
+                Repeater {
+                    model: ScriptModel { values: Notifs.toasts.slice(0, toasts.count) }
+                    NotificationCard {
+                        id: card
+                        required property var modelData
+                        toast: true
+                        width: list.width
+                        entry: modelData
+                        onHoveredChanged: entry.hovered = hovered
+                        onClicked: Notifs.open(entry)
+                        onClosed: { entry.seen = true; Notifs.hide(entry); }
+                        NumberAnimation on opacity { from: 0; to: 1; duration: 250 }
+                    }
+                }
+                Txt {
+                    visible: Notifs.toasts.length > toasts.count
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "+" + (Notifs.toasts.length - toasts.count) + " more"
+                    color: Theme.dim
+                    font.pixelSize: 10
+                }
+            }
+        }
+
+        // ── Volume and brightness ──
+        OsdCard {
+            id: osd
+            shown: Levels.shown && Levels.screen === win.screen
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (win.vertical || !win.barShown ? 0 : Theme.barZone) + 14
+        }
+
+        // ── Tooltip ──
+        Rectangle {
+            id: tip
+            readonly property point at: {
+                const t = win.tipped;
+                if (!t) return Qt.point(0, 0);
+                t.x; t.width; t.height;
+                const p = t.mapToItem(null, 0, 0);
+                return win.vertical
+                    ? Qt.point(Theme.barZone + 5, Math.max(4, Math.min(win.length - height - 4, p.y + (t.height - height) / 2)))
+                    : Qt.point(Math.max(4, Math.min(win.length - width - 4, p.x + (t.width - width) / 2)), Theme.barZone + 5);
+            }
+            visible: win.tipped !== null
+            x: Math.round(at.x)
+            y: Math.round(at.y)
+            width: tipText.width + 16
+            height: tipText.height + 10
+            radius: 8
+            color: Theme.bg
+            border.color: Theme.border
+            Txt {
+                id: tipText
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, 300)
+                text: win.tipped ? win.tipped.tip : ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                font.pixelSize: 11
+            }
+        }
+    }
+
+    PanelWindow {
+        id: strip
+        screen: win.screen
+        visible: stage.backingWindowVisible
+        color: "transparent"
+        anchors.top: true
+        anchors.left: true
+        anchors.right: !win.vertical
+        anchors.bottom: win.vertical
+        implicitWidth: win.vertical ? Theme.barZone + 1 : win.screen.width
+        implicitHeight: win.vertical ? win.screen.height : Theme.barZone + 1
+        exclusionMode: ExclusionMode.Normal
+        exclusiveZone: Mode.hidden ? 0 : Theme.barZone
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+        mask: Region {
+            width: win.vertical ? Math.max(0, Theme.barZone + win.slide) : strip.width
+            height: win.vertical ? strip.height : Math.max(0, Theme.barZone + win.slide)
+        }
+
+        Bar {
+            id: bar
+            screen: win.screen
+            width: win.vertical ? Theme.barZone : strip.width
+            height: win.vertical ? strip.height : Theme.barZone
+            x: win.vertical ? win.slide : 0
+            y: win.vertical ? 0 : win.slide
+            openPanel: win.wanted
+            grown: [
+                ...win.cards.map(c => c.joined ? c.chip : null),
+                toasts.joined && toasts.from && !toasts.below ? bar.bell : null
+            ]
+        }
+    }
+}
