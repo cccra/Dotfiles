@@ -1,7 +1,0 @@
-#!/bin/sh
-
-xres=$HOME/.config/x11/xresources
-
-sed -i 's/^\*\.alphaUnfocused:\ \./!!\ \*\.alphaUnfocused:\ \./ ; s/^!!\ \*\.alphaUnfocused:\ 0/\*\.alphaUnfocused:\ 0/' "$xres" && xrdb "$xres" && sed -i 's/^!!\ \*\.alphaU/\*\.alphaU/ ; s/^\*\.alphaUnfocused:\ 0/!!\ \*\.alphaUnfocused:\ 0/' "$xres"
-setsid "$TERMINAL" -e "$1" & xrdb "$xres"
-exit 0

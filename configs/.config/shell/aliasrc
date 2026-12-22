@@ -3,9 +3,6 @@
 # Use neovim for vim if present.
 [ -x "$(command -v nvim)" ] && alias vim="nvim" vimdiff="nvim -d"
 
-# Use $XINITRC variable if file exists.
-[ -f "$XINITRC" ] && alias sx="sx $XINITRC"
-
 # sudo not required for some system commands
 for command in mount umount sv pacman updatedb su ; do
 	alias $command="sudo $command"
@@ -19,7 +16,6 @@ alias \
 	mkd="mkdir -pv" \
 	yt='yt-dlp --add-metadata -i --extractor-args "youtube:player-client=default,-tv_simply"' \
 	yta='yt -x -f bestaudio/best --extractor-args "youtube:player-client=default,-tv_simply"' \
-	ytfzf="ytfzf -l --video-pref='bestvideo[height<=720]' --ytdl-opts='--extractor-args \"youtube:player-client=default,-tv_simply\"'" \
   mpvyt="mpv --ytdl-format='bv*[height<=480]+ba/b[height<=480] / wv*+ba/w' --ytdl-raw-options='extractor-args=\"youtube:player-client=default,-tv_simply\"'" \
 	ffmpeg="ffmpeg -hide_banner" \
   rsync="rsync -rvhP"
@@ -29,28 +25,21 @@ alias \
 	ls="ls -hN --color=auto --group-directories-first" \
 	# exa="exa -l --group-directories-first" \
 	grep="grep --color=auto" \
-	diff="diff --color=auto" \
-	ccat="highlight --out-format=ansi"
+	diff="diff --color=auto"
 
 # These common commands are just too long! Abbreviate them.
 alias \
 	ka="killall" \
 	g="git" \
-	trem="transmission-remote" \
-	YT="youtube-viewer" \
 	sdn="shutdown -h now" \
 	e="$EDITOR" \
 	v="$EDITOR" \
   ve="NVIM_APPNAME=ecovim nvim" \
 	p="sudo pacman" \
-	xi="sudo xbps-install" \
-	xr="sudo xbps-remove -R" \
-	xq="xbps-query" \
 	z="zathura" \
 	se="nvim -c \"lua require('telescope.builtin').find_files({prompt_title = 'Select Script', cwd = '~/.local/bin/', find_command = {'fd', '-L', '-t', 'f'}})\"" \
     lt='ls --human-readable --size -1 -S --classify' \
 	mpvl="mpv --ytdl-format='bestvideo[height<=720]+bestaudio/best[height<=720]'" \
-	# lf="lfub" \
   lynx="lynx -useragent='Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:100.0) Gecko/20100101 Firefox/100.0'"
 
 # Trash-cli
@@ -64,9 +53,6 @@ alias \
 alias \
 	ng="nvim +Neogit -s <(echo ':tabonly')" \
 	ref="shortcuts >/dev/null; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/shortcutrc ; source ${XDG_CONFIG_HOME:-$HOME/.config}/shell/zshnameddirrc" \
-	weath="cat ~/.local/share/weatherv2 ~/.local/share/weatherv1 | less -Sf" \
-	abook="abook -C ~/.config/abook/abookrc --datafile ~/.config/abook/addressbook" \
-  mbsync="mbsync -c "$XDG_CONFIG_HOME"/isync/mbsyncrc" \
   upmysite="rsync -uvrP --delete-after ~/dox/websites/mysite/* root@gillick.xyz:/var/www/gus.gillick/" \
 
 # configs

@@ -510,10 +510,9 @@ hl.window_rule({ name = "opaque-pip", match = { title = "Picture-in-Picture|Flad
 hl.window_rule({ name = "float-size", match = { float = true }, size = "700 500" })
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
-hl.layer_rule({ name = "no-anim-wofi", match = { namespace = "^(wofi)$" }, no_anim = true })
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
-hl.layer_rule({ name = "blur-shell", match = { namespace = "^(wofi|launcher|waybar|notifications|quickshell|quickshell-bar)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|launcher|waybar|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|waybar|notifications|quickshell|quickshell-bar)$" }, blur = true })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|waybar|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

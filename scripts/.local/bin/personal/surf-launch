@@ -1,8 +1,0 @@
-#!/bin/sh
-
-case "$(printf "new\\nhistory" | dmenu)" in
-	history) term=$(tac ~/.config/surf/history.txt | cut -d ' ' -f 3 | dmenu -l 25 -i) 
-		[ "$term" = "" ] || surf "$term" ;;
-	new) term=$(dmenu -p "Search " <&-)
-		[ "$term" = "" ] || surf "$term" ;;
-esac
