@@ -61,7 +61,8 @@
     "tooltip": false,
     "window-rewrite-default": " 󰖯",
     "window-rewrite": {
-      "class<kitty|Alacritty|foot|ghostty|st-256color>": " 󰄛",
+      "class<kitty|Alacritty|foot|ghostty|st-256color>": " 󰆍",
+      "class<caja|[Tt]hunar|pcmanfm|nemo|org.gnome.Nautilus>": " 󰉋",
       "class<zen>": " 󰗝",
       "class<firefox|librewolf>": " 󰈹",
       "class<chromium|[Cc]hrome|[Bb]rave>": " 󰊯",

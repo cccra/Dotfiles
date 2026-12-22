@@ -13,7 +13,7 @@ BarChip {
 
     // First match on the window's class; the last entry catches the rest.
     readonly property var glyphs: [
-        [/^(kitty|alacritty|foot|ghostty|st-256color)$/i, "󰄛"],
+        [/^(kitty|alacritty|foot|ghostty|st-256color)$/i, "󰆍"],
         [/^zen/i, "󰗝"],
         [/^(firefox|librewolf)/i, "󰈹"],
         [/chromium|chrome|brave/i, "󰊯"],
@@ -27,6 +27,7 @@ BarChip {
         [/^(mpv|vlc)$/i, "󰐌"],
         [/^(nsxiv|imv|feh)$/i, "󰋩"],
         [/zathura$/i, "󰈦"],
+        [/^(caja|thunar|pcmanfm|nemo|org\.gnome\.nautilus)$/i, "󰉋"],
         [/^steam$/i, "󰓓"],
         [/^(gimp|inkscape|krita)|inkscape$/i, "󰏘"],
         [/^libreoffice/i, "󰈙"],
