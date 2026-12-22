@@ -5,7 +5,7 @@ import Quickshell
 Panel {
     id: panel
     edge: "right"
-    panelWidth: 340
+    panelWidth: 300
 
     Connections {
         target: panel
@@ -24,10 +24,11 @@ Panel {
     Row {
         id: rings
         width: parent.width
-        spacing: 10
+        spacing: 20
         readonly property real cell: (width - 2 * spacing) / 3
         Ring {
             width: rings.cell
+            thickness: 5
             height: Math.min(width, 104)
             value: Sys.cpu
             text: Math.round(Sys.cpu * 100) + "%"
@@ -35,6 +36,7 @@ Panel {
         }
         Ring {
             width: rings.cell
+            thickness: 5
             height: Math.min(width, 104)
             value: Sys.memUsed / Sys.memTotal
             fill: value > 0.9 ? Theme.red : Theme.second
@@ -44,6 +46,7 @@ Panel {
         }
         Ring {
             width: rings.cell
+            thickness: 5
             height: Math.min(width, 104)
             value: (Sys.temp - 30) / 70  // 30 to 100 °C
             text: Math.round(Sys.temp) + "°"
