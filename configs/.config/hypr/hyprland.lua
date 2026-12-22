@@ -249,9 +249,7 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
@@ -372,7 +370,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"))   -- light or dark
-hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
+hl.bind(mainMod .. " + Tab", function() previous_workspace() end)
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"))
 hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"))
@@ -392,11 +390,71 @@ hl.bind(
     )
 )
 
+-- ── Swiping between workspaces ──
+-- swipe_to(n) goes to workspace n by way of the ones between it and the one on
+-- show: those that are open on the same monitor. Each passes at an even speed, and
+-- the last one eases in. Quickshell's bar calls it too.
+local SWIPE_STEP, SWIPE_MOST = 110, 450   -- ms for one workspace, and for all that are passed
+local swipe = {}                          -- workspaces still to come
+local here, before                        -- for Super + Tab, which skips those only passed
+
+local function slide(ms, curve)
+  hl.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = "slide" })
+end
+
+local function note_workspace()
+  local ws = hl.get_active_workspace()
+  if #swipe > 0 or not ws or ws.id < 1 or ws.id == here then return end
+  here, before = ws.id, here
+end
+hl.on("workspace.active", note_workspace)
+hl.on("monitor.focused", note_workspace)
+
+note_workspace()
+
+local swipe_run = 0
+local function swipe_step(run, ms)
+  if run ~= swipe_run then return end     -- another swipe has started since
+  local id = table.remove(swipe, 1)
+  if #swipe == 0 then
+    slide(350, "easeOutQuint")
+    hl.dispatch(hl.dsp.focus({ workspace = id }))
+    note_workspace()
+  else
+    slide(ms, "linear")
+    hl.dispatch(hl.dsp.focus({ workspace = id }))
+    hl.timer(function() swipe_step(run, ms) end, { timeout = ms, type = "oneshot" })
+  end
+end
+
+function previous_workspace()
+  local last = hl.get_last_workspace()   -- until a switch has been noted since the config loaded
+  local id = before or last and last.id
+  if id and id > 0 then swipe_to(id) end
+end
+
+function swipe_to(id)
+  local target = hl.get_workspace(id)
+  local monitor = target and target.monitor or hl.get_active_monitor()
+  local from = monitor.active_workspace and monitor.active_workspace.id or id
+  local passed = {}
+  for _, ws in ipairs(hl.get_workspaces()) do
+    if ws.id > 0 and ws.monitor and ws.monitor.name == monitor.name
+      and ws.id > math.min(from, id) and ws.id < math.max(from, id) then
+      table.insert(passed, ws.id)
+    end
+  end
+  table.sort(passed, function(a, b) if from < id then return a < b else return a > b end end)
+  table.insert(passed, id)
+  swipe, swipe_run = passed, swipe_run + 1
+  swipe_step(swipe_run, math.floor(math.min(SWIPE_STEP, SWIPE_MOST / #passed)))
+end
+
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key, function() swipe_to(i) end)
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 

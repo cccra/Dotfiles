@@ -94,7 +94,7 @@ BarChip {
                 anchors.margins: -2
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: tile.modelData.activate()
+                onClicked: Quickshell.execDetached(["hyprctl", "eval", "swipe_to(" + tile.modelData.id + ")"])
             }
         }
     }
