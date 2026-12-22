@@ -4,7 +4,7 @@ import Quickshell.Io
 
 // Either popup panels for Waybar, or a whole bar with panels and notifications
 // (see Mode.qml and the shellbar script). Waybar modules and keybindings use
-//   qs ipc call panels toggle <calendar|media|system|quick|notifications|launcher|power>
+//   qs ipc call panels toggle <calendar|media|system|quick|notifications|launcher|power|keys>
 ShellRoot {
     IpcHandler {
         target: "panels"
@@ -41,4 +41,5 @@ ShellRoot {
     }
 
     PowerMenu {}
+    KeysOverlay {}
 }

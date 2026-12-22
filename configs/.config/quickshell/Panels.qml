@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     property string active: ""
+    readonly property bool overlay: active === "power" || active === "keys"   // covers the screen, apart from the bar
     property ShellScreen screen: Quickshell.screens[0]
 
     // Clicking a Waybar module while its own panel is open first dismisses the

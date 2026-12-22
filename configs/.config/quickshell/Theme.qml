@@ -29,6 +29,7 @@ Singleton {
     property color scrim: Qt.alpha(file.bg, 0.7);       Behavior on scrim { Fade {} }           // over the whole screen
     readonly property color fill: file.fill             // an amber area, with `ink` on it
     readonly property color ink: file.ink
+    readonly property var hues: file.hues              // to tell groups apart, neighbours well distinct
 
     // Matches Hyprland's unfocused-window border (general.col.inactive_border, border_size).
     property color windowBorder: file.windowBorder;     Behavior on windowBorder { Fade {} }
@@ -58,6 +59,7 @@ Singleton {
             property color red: "#e78284"
             property color overRed: "#131111"
             property color green: "#a6d189"
+            property list<string> hues: ["#e78284", "#d3869b", "#ffb64d", "#90c3d5", "#97dcd3", "#a6d189", "#f28534"]
             property color windowBorder: "#484848"
         }
     }

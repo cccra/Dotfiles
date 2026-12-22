@@ -18,7 +18,7 @@ Scope {
     required property ShellScreen screen
 
     readonly property bool vertical: Mode.vertical
-    readonly property string wanted: Panels.screen === screen && Panels.active !== "power" ? Panels.active : ""
+    readonly property string wanted: Panels.screen === screen && !Panels.overlay ? Panels.active : ""
     readonly property bool panelOpen: wanted !== ""
     onWantedChanged: {
         if (wanted) keys.forceActiveFocus();

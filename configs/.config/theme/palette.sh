@@ -322,6 +322,7 @@ quickshell)
 		  "red": "$red",
 		  "overRed": "$on_red",
 		  "green": "$green",
+		  "hues": ["$red", "$color5", "$accent", "$second", "$color14", "$green", "$color9"],
 		  "windowBorder": "$window_border"
 		}
 	END

@@ -323,72 +323,76 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/ for more
+-- Super + F1 shows every bind that has a description, written "Group: what it does".
+-- Binds with the same modifiers and description share a line there, keys in this order.
+hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("qs ipc call panels toggle keys"), { description = "System: Keybindings" })
 hl.bind(mainMod .. " + A", function()
   gaps_on = not gaps_on
   apply_gaps()
-end)
+end, { description = "Look: Gaps on or off" })
 hl.bind(mainMod .. " + ALT + A", function()
   borders_on = not borders_on
   apply_borders()
-end)
+end, { description = "Look: Borders on or off" })
 hl.bind(mainMod .. " + SHIFT + A", function()
   opacity_on = not opacity_on
   apply_opacity()
-end)
-hl.bind(mainMod .. " + ALT + equal",         function() bump_gaps("gaps_in",  GAP_STEP) end, { repeating = true })
-hl.bind(mainMod .. " + ALT + minus",         function() bump_gaps("gaps_in", -GAP_STEP) end, { repeating = true })
-hl.bind(mainMod .. " + SHIFT + equal", function() bump_gaps("gaps_out",  GAP_STEP) end, { repeating = true })
-hl.bind(mainMod .. " + SHIFT + minus", function() bump_gaps("gaps_out", -GAP_STEP) end, { repeating = true })
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"))
-hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"))   -- top bar or left bar
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("nsxiv -tb ~/pix/walls", { float = true, size = "600 400" }))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"))
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"))
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("pidof hyprsunset != 0 && killall hyprsunset || setsid hyprsunset"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo()) -- dwindle
-hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("grim"))
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + S", hl.dsp.window.pin())
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"))   -- side by side or stacked
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }))
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"))   -- light or dark
-hl.bind(mainMod .. " + Tab", function() previous_workspace() end)
-hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"))
-hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"))
-hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true })
-hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true })
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }))
+end, { description = "Look: Transparency on or off" })
+hl.bind(mainMod .. " + ALT + equal",         function() bump_gaps("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
+hl.bind(mainMod .. " + ALT + minus",         function() bump_gaps("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
+hl.bind(mainMod .. " + SHIFT + equal", function() bump_gaps("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
+hl.bind(mainMod .. " + SHIFT + minus", function() bump_gaps("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("nsxiv -tb ~/pix/walls", { float = true, size = "600 400" }), { description = "Look: Browse wallpapers" })
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu), { description = "Apps: Launcher" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"), { description = "Apps: Email" })
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
+hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), { description = "Windows: Focus left, down, up, right" })
+hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Windows: Focus left, down, up, right" })
+hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Windows: Focus left, down, up, right" })
+hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Windows: Focus left, down, up, right" })
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("pidof hyprsunset != 0 && killall hyprsunset || setsid hyprsunset"), { description = "Look: Night light" })
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo(), { description = "Windows: Pseudo-tile" }) -- dwindle
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("grim"), { description = "System: Screenshot" })
+hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit(), { description = "System: Exit Hyprland" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(fileManager), { description = "Apps: Files" })
+hl.bind(mainMod .. " + S", hl.dsp.window.pin(), { description = "Windows: Pin a floating window" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: Move window to scratchpad" })
+hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser), { description = "Apps: Browser" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Apps: Terminal" })
+hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: Show scratchpad" })
+hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"), { description = "System: Power menu" })
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"), { description = "Look: Light or dark" })
+hl.bind(mainMod .. " + Tab", function() previous_workspace() end, { description = "Workspaces: Previous" })
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Float or tile" })
+hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"), { description = "Media: Next / previous track" })
+hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"), { description = "Media: Next / previous track" })
+hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
 hl.bind("XF86Display", function()
     hl.timer(function()
         hl.dispatch(hl.dsp.dpms({ action = "disable" }))
     end, { timeout = 500, type = "oneshot" })
-end)
+end, { description = "System: Turn the screens off" })
 hl.bind(
     mainMod .. " + F11",
     hl.dsp.exec_cmd(
         "mpv --untimed --no-cache --no-osc --no-input-default-bindings --profile=low-latency "
             .. "--input-conf=/dev/null --title=webcam $(ls /dev/video[0,2,4,6,8] | tail -n 1)"
-    )
+    ),
+    { description = "Apps: Webcam" }
 )
 
 -- ── Swiping between workspaces ──
@@ -455,17 +459,17 @@ end
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key, function() swipe_to(i) end)
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key, function() swipe_to(i) end, { description = "Workspaces: Go to workspace" })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Move window to workspace" })
 end
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next / previous" })
+hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Next / previous" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: Move" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize" })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -482,18 +486,18 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Switch to a submap called `resize`.
-hl.bind("ALT + R", hl.dsp.submap("resize"))
+hl.bind("ALT + R", hl.dsp.submap("resize"), { description = "Resize mode: Start" })
 
 -- Binds inside the callback are scoped to the submap; no reset keyword needed.
 hl.define_submap("resize", function()
     -- Set repeatable binds for resizing the active window.
-    hl.bind("L", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true })
-    hl.bind("H", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true })
-    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true })
-    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true })
+    hl.bind("H", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("L", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
 
     -- Use `reset` to go back to the global submap
-    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("escape", hl.dsp.submap("reset"), { description = "Resize mode: Leave" })
 end)
 
 
