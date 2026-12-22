@@ -7,6 +7,7 @@ Rectangle {
     default property alias content: strip.data
     property alias spacing: strip.spacing
     property int padding: 0
+    property real pending: 0             // how far its start has yet to move out
     readonly property bool hovered: hover.hovered
     // Position along the bar.
     readonly property real start: parent ? (Mode.vertical ? parent.y + y : parent.x + x) : 0

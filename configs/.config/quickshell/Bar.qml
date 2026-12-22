@@ -122,7 +122,9 @@ Item {
         // Hover to see the rest.
         BarChip {
             id: stats
+            pending: readings.pending
             Reveal {
+                id: readings
                 open: stats.hovered || bar.openPanel === "system"
                 BarItem {
                     icon: "󰋊"

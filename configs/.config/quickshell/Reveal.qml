@@ -7,6 +7,8 @@ Item {
     property bool open: false
     default property alias content: strip.data
     property real shown: open ? 1 : 0
+    // How much longer it is about to get.
+    readonly property real pending: open ? (Mode.vertical ? strip.implicitHeight : strip.implicitWidth) * (1 - shown) : 0
     Behavior on shown { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
     clip: true

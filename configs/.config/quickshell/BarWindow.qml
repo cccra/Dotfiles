@@ -81,18 +81,19 @@ Scope {
     }
     // Where a card of the given size goes: against the edge of the windows on its
     // side of the screen if it can still cover its chip from there, stretching up
-    // to `stretch` to do so, and otherwise centred on the chip.
+    // to `stretch` to do so, and otherwise centred on the chip. A chip that is still
+    // sliding open counts at its full length, so the card opens in its final place.
     function placed(chip, size, stretch) {
-        const lo = Gaps.start, hi = length - Gaps.end, chipSize = chip.end - chip.start;
+        const lo = Gaps.start, hi = length - Gaps.end, from = chip.start - chip.pending, chipSize = chip.end - from;
         size = Math.max(size, chipSize);
-        if (chip.start + chip.end < length) {
+        if (from + chip.end < length) {
             const reach = Math.max(size, chip.end - lo);
             if (reach <= size + stretch) return { start: lo, end: lo + reach };
         } else {
-            const reach = Math.max(size, hi - chip.start);
+            const reach = Math.max(size, hi - from);
             if (reach <= size + stretch) return { start: hi - reach, end: hi };
         }
-        const start = Math.round(Math.max(lo, Math.min(hi - size, (chip.start + chip.end - size) / 2)));
+        const start = Math.round(Math.max(lo, Math.min(hi - size, (from + chip.end - size) / 2)));
         return { start: start, end: start + size };
     }
 
