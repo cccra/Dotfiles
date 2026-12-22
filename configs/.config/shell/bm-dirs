@@ -32,7 +32,6 @@ vyl	~/vid/youtube/luke-smith
 cf	${XDG_CONFIG_HOME:-$HOME/.config}
 cac ${XDG_CACHE_HOME:-$HOME/.cache}
 s	~/.local/bin
-ss	~/.local/bin/statusbar
 sg	~/.local/bin/personal
 mn	/mnt
 r	~/.local/src

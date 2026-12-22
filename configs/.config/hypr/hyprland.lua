@@ -374,8 +374,8 @@ hl.bind(mainMod .. " + Tab", function() previous_workspace() end)
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"))
 hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"))
-hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%-"))
-hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"))
+hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true })
+hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true })
 hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }))
 hl.bind("XF86Display", function()
     hl.timer(function()
@@ -510,10 +510,9 @@ hl.window_rule({ name = "opaque-pip", match = { title = "Picture-in-Picture|Flad
 hl.window_rule({ name = "float-size", match = { float = true }, size = "700 500" })
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
-hl.layer_rule({ name = "no-anim-wofi", match = { namespace = "^(wofi)$" }, no_anim = true })
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
-hl.layer_rule({ name = "blur-shell", match = { namespace = "^(wofi|launcher|waybar|notifications|quickshell|quickshell-bar)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|launcher|waybar|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|waybar|notifications|quickshell|quickshell-bar)$" }, blur = true })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|waybar|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

@@ -11,22 +11,20 @@ export REFER="$HOME/.local/share/docs/bibliography"
 
 # Adds `~/.local/bin` to $PATH
 # export PATH="$PATH:${$(find ~/.local/bin -type d -printf %p:)%%:}"
-export PATH="$PATH:/home/gus/.local/bin:/home/gus/.local/bin/statusbar:/home/gus/.local/bin/cron:/home/gus/.local/bin/personal:/home/gus/.local/share/ecovim/site"
+export PATH="$PATH:/home/gus/.local/bin:/home/gus/.local/bin/personal:/home/gus/.local/share/ecovim/site"
 
 unsetopt PROMPT_SP
 # Default programs:
 export EDITOR="nvim"
-export TERMINAL="st"
-export BROWSER="librewolf"
+export TERMINAL="kitty"
+export BROWSER="zen-browser"
 
 # ~/ Clean-up:
 export XDG_DESKTOP_DIR="$HOME/dl"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"
-export XINITRC="${XDG_CONFIG_HOME:-$HOME/.config}/x11/xinitrc"
 export XAUTHORITY="$XDG_RUNTIME_DIR/Xauthority" # This line will break some DMs.
-export NOTMUCH_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/notmuch-config"
 export GTK2_RC_FILES="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-2.0/gtkrc-2.0"
 export LESSHISTFILE="-"
 export WGETRC="${XDG_CONFIG_HOME:-$HOME/.config}/wget/wgetrc"
@@ -48,7 +46,6 @@ export ADB_VENDOR_KEY="$XDG_CONFIG_HOME"/android
 export ELINKS_CONFDIR="$XDG_CONFIG_HOME"/elinks
 export WEECHAT_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/weechat"
 export SURF_ADBLOCK_FILE="/home/gus/.config/surf/adblockrules"
-export MBSYNCRC="${XDG_CONFIG_HOME:-$HOME/.config}/mbsync/config"
 export ELECTRUMDIR="${XDG_DATA_HOME:-$HOME/.local/share}/electrum"
 export WWW_HOME=https://duckduckgo.com/html
 

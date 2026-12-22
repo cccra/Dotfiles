@@ -8,7 +8,7 @@ Configs and scripts for an Arch Linux desktop running **Hyprland**, with a
 | Package    | Target           | Contents                                                        |
 | ---------- | ---------------- | --------------------------------------------------------------- |
 | `configs/` | `~`              | `~/.config/*` (Hyprland, Waybar, Quickshell, Neovim, shell, apps) and `~/.zprofile` |
-| `scripts/` | `~/.local/bin`   | Helper scripts (dmenu/wofi helpers, `setbg`, `linkhandler`, …)  |
+| `scripts/` | `~/.local/bin`   | Helper scripts (dmenu helpers, `setbg`, `shellbar`, `theme`, …)  |
 
 The Neovim config is built on NvChad. It installs its plugins the first time it
 starts, at the versions in `lazy-lock.json`.
@@ -29,7 +29,7 @@ into the repo, then review them with `git diff`.
 ### Packages
 
 Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
-fuzzel wofi dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
+fuzzel dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop

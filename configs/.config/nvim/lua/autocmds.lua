@@ -30,7 +30,6 @@ autocmd({"TextYankPost", "TextPutPost"}, {
 })
 
 -- Ensure files are read as what I want
-autocmd({"BufRead", "BufNewFile"}, { pattern = {"/tmp/calcurse*", "*/.calcurse/notes/*"},  command = "set filetype=markdown" })
 autocmd({"BufRead", "BufNewFile"}, { pattern = {"*.ms", "*.me", "*.mom", "*.man"},  command = "set filetype=groff | setlocal spell" })
 autocmd({"BufRead", "BufNewFile"}, { pattern = "*.tex",  command = "set filetype=tex | setlocal spell" })
 autocmd({"BufRead", "BufNewFile"}, { pattern = "*.norg",  command = "set filetype=norg | setlocal spell" })
