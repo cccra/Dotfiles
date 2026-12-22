@@ -69,7 +69,7 @@ Scope {
             Rectangle {
                 id: backdrop
                 anchors.fill: parent
-                color: "#b3131111"
+                color: Theme.scrim
                 focus: true
                 opacity: win.shown ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -113,20 +113,20 @@ Scope {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: modelData.icon
                                         font.pixelSize: 36
-                                        color: parent.parent.isArmed ? Theme.ink : Theme.fg
+                                        color: parent.parent.isArmed ? Theme.overRed : Theme.fg
                                     }
                                     Txt {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: parent.parent.isArmed ? "Again to confirm" : modelData.label
                                         font.pixelSize: parent.parent.isArmed ? 10 : 12
                                         font.bold: true
-                                        color: parent.parent.isArmed ? Theme.ink : Theme.fg
+                                        color: parent.parent.isArmed ? Theme.overRed : Theme.fg
                                     }
                                     Txt {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: modelData.key
                                         font.pixelSize: 10
-                                        color: parent.parent.isArmed ? Theme.ink : Theme.dim
+                                        color: parent.parent.isArmed ? Theme.overRed : Theme.dim
                                     }
                                 }
 

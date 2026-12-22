@@ -78,7 +78,9 @@ Panel {
             anchors.margins: 1
             anchors.bottomMargin: 6
             property var samples: Sys.cpuHistory
+            readonly property color line: Theme.accent
             onSamplesChanged: if (panel.shown) requestPaint()
+            onLineChanged: if (panel.shown) requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();

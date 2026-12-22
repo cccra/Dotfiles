@@ -15,7 +15,7 @@ Rectangle {
     // On: a rounded square. Off: a pill. Pressed: squarer still.
     radius: mouse.pressed ? 10 : on ? 16 : height / 2
     Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
-    color: on ? Theme.accent : (mouse.containsMouse ? Theme.surfaceHi : Theme.surface)
+    color: on ? Theme.fill : (mouse.containsMouse ? Theme.surfaceHi : Theme.surface)
     Behavior on color { ColorAnimation { duration: 150 } }
 
     Txt {

@@ -59,14 +59,14 @@ BarChip {
             required property HyprlandWorkspace modelData
             readonly property var windows: modelData.toplevels.values
             readonly property bool lit: modelData.active || mouse.containsMouse
-            readonly property color ink: modelData.urgent ? Theme.ink
+            readonly property color ink: modelData.urgent ? Theme.overRed
                                        : modelData.focused ? Theme.ink : mouse.containsMouse ? Theme.accent
                                        : windows.length ? Theme.fg : Theme.dim
 
             implicitWidth: Mode.vertical ? Theme.barSize - 4 : strip.implicitWidth + 8
             implicitHeight: Mode.vertical ? strip.implicitHeight + 6 : Theme.barSize - 4
             radius: 7
-            color: modelData.urgent ? Theme.red : modelData.focused ? Theme.accent : lit ? Theme.tile : "transparent"
+            color: modelData.urgent ? Theme.red : modelData.focused ? Theme.fill : lit ? Theme.tile : "transparent"
             Behavior on color { ColorAnimation { duration: 200 } }
 
             Strip {

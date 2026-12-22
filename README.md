@@ -19,6 +19,7 @@ clone it to `~/.config/nvim`.
 git clone https://gitlab.com/cccra/dotfiles ~/.local/src/dotfiles
 cd ~/.local/src/dotfiles
 stow -t ~ configs scripts
+theme dark    # writes the colours that the configs include
 ```
 
 Stow refuses to overwrite real files. If a target already exists, either move
@@ -28,7 +29,7 @@ into the repo, then review them with `git diff`.
 ### Packages
 
 Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
-wofi dunst stow ttf-jetbrains-mono-nerd`
+wofi dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
 impala bluez-utils grim slurp wl-clipboard jq htop libsecret khal vdirsyncer`
@@ -62,7 +63,7 @@ click an entry to show it again, or its cross to remove it.
 | Media               | Media popup           | Right click: play/pause · scroll: skip  |
 | Workspaces          | Switch workspace      | Scroll: next/previous occupied          |
 | Stats (hover)       | System popup          | CPU, RAM, temperature, fan, disk        |
-| Toggles (hover)     | Toggle setting        | Night light, do not disturb (right click: notification history), Bluetooth, screenshot |
+| Toggles (hover)     | Toggle setting        | Night light, do not disturb (right click: notification history), Bluetooth, light or dark, screenshot |
 | Network             | Quick settings        | Right click: impala                     |
 | Brightness          | Quick settings        | Scroll: adjust                          |
 | Volume              | Quick settings        | Middle: mute · right: wiremix · scroll  |
@@ -73,8 +74,22 @@ Workspace icons are Nerd Font glyphs chosen by window class in the
 `window-rewrite` rules of `.config/waybar/config`; add a line there for a new
 app.
 
-Colours live in two places that are kept in step: the `@define-color` block at
-the top of `.config/waybar/style.css` and `.config/quickshell/Theme.qml`.
+### Light and dark
+
+`theme light`, `theme dark` or `theme toggle` switches the whole desktop, as does
+Super + T and the switch in quick settings. Both sets of colours are in
+`.config/theme/palette.sh`; run `theme apply` after editing it.
+
+`theme` writes each app's colours to `~/.local/state/theme`, which the configs
+include:
+
+- **While running**: Quickshell, Hyprland, kitty, Waybar, Neovim, GTK and Qt apps,
+  Zen, and any app or website that follows the desktop's colour scheme.
+- **When next opened**: fuzzel and zathura.
+
+GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
+`userChrome.css`, `userContent.css` and `user.js` into the default profile, which
+Zen reads when it starts. The lock screen is dark in both.
 
 ### Calendar
 
@@ -115,6 +130,7 @@ hidden from the eye button in the popup are listed in
 | Super + BackSpace            | Power menu                         |
 | Super + Shift + N            | Notification history               |
 | Super + O                    | Night light                        |
+| Super + T                    | Light or dark theme                |
 | Super + P / , / .            | Play-pause / previous / next track |
 | Super + − / =                | Volume down / up                   |
 | Super + F4                   | Audio mixer (wiremix)              |

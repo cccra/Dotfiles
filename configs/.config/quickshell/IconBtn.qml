@@ -16,7 +16,7 @@ Rectangle {
     radius: mouse.pressed ? size * 0.22 : square ? size * 0.32 : size / 2
     Behavior on radius { NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
     opacity: enabled ? 1 : 0.35
-    color: highlight ? Theme.accent : (mouse.containsMouse ? Theme.surfaceHi : "transparent")
+    color: highlight ? Theme.fill : (mouse.containsMouse ? Theme.surfaceHi : "transparent")
     Behavior on color { ColorAnimation { duration: 120 } }
 
     Txt {

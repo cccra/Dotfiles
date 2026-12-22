@@ -202,6 +202,12 @@ Item {
                     tip: state.tip
                     onClicked: Status.toggle("nightlight")
                 }
+                BarItem {
+                    readonly property string other: Theme.name === "light" ? "dark" : "light"
+                    icon: "󰔎"
+                    tip: "Switch to " + other
+                    onClicked: Theme.set(other)
+                }
             }
             BarItem {
                 icon: "󰒓"

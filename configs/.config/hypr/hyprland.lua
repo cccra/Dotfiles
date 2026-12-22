@@ -95,13 +95,22 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 
 -- Enables toggling gaps, borders and opacity, and incrementing inner and outer gaps
+local function read_theme()   -- written by ~/.local/bin/theme from ~/.config/theme/palette.sh
+  local ok, t = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/hyprland.lua")
+  return ok and t or {
+    active_border = "rgba(ccba9aff)", inactive_border = "rgba(484848ff)",
+    active_opacity = 0.93, inactive_opacity = 0.8,
+  }
+end
+local theme = read_theme()
+
 local look = {
   gaps_in          = 2,
   gaps_out         = 3,
   border_size      = 2,
   rounding         = 8,
-  active_opacity   = 0.93,
-  inactive_opacity = 0.8,
+  active_opacity   = theme.active_opacity,
+  inactive_opacity = theme.inactive_opacity,
 }
 
 local gaps_on, borders_on, opacity_on = true, true, true
@@ -132,6 +141,14 @@ local function apply_opacity()
   })
 end
 
+-- `theme` calls this after switching between light and dark.
+function theme_changed()
+  theme = read_theme()
+  look.active_opacity, look.inactive_opacity = theme.active_opacity, theme.inactive_opacity
+  hl.config({ general = { col = { active_border = theme.active_border, inactive_border = theme.inactive_border } } })
+  apply_opacity()
+end
+
 local GAP_STEP = 2
 
 local function bump_gaps(field, delta)
@@ -143,8 +160,8 @@ end
 hl.config({
     general = {
         col = {
-            active_border = "rgba(ccba9aff)",
-            inactive_border = "rgba(484848ff)",
+            active_border = theme.active_border,
+            inactive_border = theme.inactive_border,
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -354,6 +371,7 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { f
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"))   -- light or dark
 hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"))

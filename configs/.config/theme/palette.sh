@@ -1,55 +1,123 @@
 #!/bin/sh
-# Desktop palette: the colours, radius, border and font every themed app uses.
+# Desktop palette: the colours, radius, border and font every themed app uses,
+# in a dark and a light set. The `theme` command applies one of them.
 #
-#   . ~/.config/theme/palette.sh       load the values as shell variables
+#   . ~/.config/theme/palette.sh       load the current set as shell variables
 #   palette.sh                         print swatches in the terminal
-#   palette.sh kitty                   print a kitty colour block (kitty/colors.conf)
-#   palette.sh qt6ct                   print a qt6ct colour scheme (qt6ct/colors/palette.conf)
-#   palette.sh fuzzel                  print fuzzel colours (fuzzel/colors.ini)
+#   palette.sh <app>                   print that app's colours (the list is at the end)
+#   THEME=light palette.sh ...         use that set
 #
-# Two creams have separate roles: `fg` is text inside content (terminal, PDFs,
-# notifications, launcher), `chrome` is the quieter text and borders of the
+# Two text colours have separate roles: `fg` is text inside content (terminal,
+# PDFs, notifications, launcher), `chrome` is the quieter text and borders of the
 # desktop chrome (bar, popups, focused-window border).
+#
+# Amber has two as well: `accent` is amber text, icons and lines, which has to
+# stand out from the background, with `on_accent` for anything on top of it; `fill`
+# is a bright amber area with `ink` on top.
 
-# ── Terminal (ANSI 0–15) ─────────────────────────────────────────────
-color0="#131111"   # black
-color1="#ea6962"   # red
-color2="#7cd87c"   # green
-color3="#ffb64d"   # yellow / amber
-color4="#7daea3"   # blue
-color5="#d3869b"   # magenta
-color6="#89b482"   # cyan
-color7="#d5eae4"   # white
-color8="#7c6f64"   # bright black
-color9="#f28534"   # bright red
-color10="#aee486"  # bright green
-color11="#ffb64d"  # bright yellow
-color12="#90c3d5"  # bright blue
-color13="#e65aba"  # bright magenta
-color14="#97dcd3"  # bright cyan
-color15="#e4f0e7"  # bright white
+dark() {
+	theme=dark
+	# ── Terminal (ANSI 0–15) ──
+	color0="#131111"   # black
+	color1="#ea6962"   # red
+	color2="#7cd87c"   # green
+	color3="#ffb64d"   # yellow / amber
+	color4="#7daea3"   # blue
+	color5="#d3869b"   # magenta
+	color6="#89b482"   # cyan
+	color7="#d5eae4"   # white
+	color8="#7c6f64"   # bright black
+	color9="#f28534"   # bright red
+	color10="#aee486"  # bright green
+	color11="#ffb64d"  # bright yellow
+	color12="#90c3d5"  # bright blue
+	color13="#e65aba"  # bright magenta
+	color14="#97dcd3"  # bright cyan
+	color15="#e4f0e7"  # bright white
+	# ── Base ──
+	bg="#131111"
+	fg="#fbf1c7"
+	cursor="#fbf1c7"
+	cursor_text="#555555"
+	# ── Desktop chrome (bar, panels, Hyprland borders) ──
+	surface="#1d1a19"
+	surface_hi="#2b2624"
+	surface_top="#3d3633"
+	chrome="#ccba9a"
+	dim="#7a6f5c"
+	accent="#ffb64d"
+	on_accent="#131111"
+	accent_soft="#4d453c"   # behind amber glyphs, and lit workspaces
+	second="#90c3d5"
+	red="#e78284"
+	on_red="#131111"
+	green="#a6d189"
+	border="#ccba9a"        # focused window
+	window_border="#484848" # other windows, and panels
+	bg_alpha="0.7"          # bar chips and translucent surfaces: $bg at this opacity
+	# ── Window opacity ──
+	active_opacity=0.93
+	inactive_opacity=0.8
+}
 
-# ── Base ────────────────────────────────────────────────────────────
-bg="#131111"
-fg="#fbf1c7"
-cursor="#fbf1c7"
-cursor_text="#555555"
+# The terminal colours run from light (black) to dark (white), so that programs
+# which use "white" for text stay readable.
+light() {
+	theme=light
+	# ── Terminal (ANSI 0–15) ──
+	color0="#f7efdf"
+	color1="#b03a3c"
+	color2="#4b7324"
+	color3="#9a5700"
+	color4="#33707a"
+	color5="#96456a"
+	color6="#3f7655"
+	color7="#6a5c48"
+	color8="#7f7059"
+	color9="#b84c12"
+	color10="#4f7d1f"
+	color11="#9a5700"
+	color12="#2d6b82"
+	color13="#b02f86"
+	color14="#1f7a72"
+	color15="#2e2723"
+	# ── Base ──
+	bg="#f7efdf"
+	fg="#2e2723"
+	cursor="#2e2723"
+	cursor_text="#f7efdf"
+	# ── Desktop chrome ──
+	surface="#eee3cd"
+	surface_hi="#e2d4b9"
+	surface_top="#d6c6a7"
+	chrome="#51463a"
+	dim="#77684f"
+	accent="#9a5700"
+	on_accent="#f7efdf"
+	accent_soft="#efdcb4"
+	second="#2d6b82"
+	red="#b03a3c"
+	on_red="#f7efdf"
+	green="#4b7324"
+	border="#7d6b50"
+	window_border="#bfae8e"
+	bg_alpha="0.8"
+	# ── Window opacity ──
+	active_opacity=0.97
+	inactive_opacity=0.92
+}
 
-# ── Desktop chrome (Waybar, Quickshell, Hyprland borders) ───────────
-surface="#1d1a19"
-surface_hi="#2b2624"
-chrome="#ccba9a"
-dim="#7a6f5c"
-accent="#ffb64d"
-red="#e78284"
-green="#a6d189"
-window_border="#484848"
-bg_alpha="0.7"     # bar chips and translucent surfaces: $bg at this opacity
-
-# ── Shape and type ──────────────────────────────────────────────────
+# ── Shared by both ──────────────────────────────────────────────────
+fill="#ffb64d"
+ink="#131111"
 radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
+
+case "${THEME:-$(cat "$HOME/.local/state/theme/name" 2>/dev/null)}" in
+	light) light ;;
+	*) dark ;;
+esac
 
 # Everything below runs only when the file is executed, not sourced.
 # `return` succeeds only in a sourced file (bash and zsh alike).
@@ -62,15 +130,61 @@ swatch() { # name hex
 	printf '\033[48;2;%s;%s;%sm      \033[0m %-14s %s\n' "$r" "$g" "$b" "$1" "$2"
 }
 
+# Names that libadwaita and adw-gtk3 share.
+adwaita() { # format, with %s for name and colour
+	while read -r name value; do
+		# shellcheck disable=SC2059
+		[ -n "$name" ] && printf "$1" "$name" "$value"
+	done <<-END
+		accent_color $accent
+		accent_bg_color $fill
+		accent_fg_color $ink
+		destructive_color $red
+		destructive_bg_color $red
+		destructive_fg_color $on_red
+		error_color $red
+		error_bg_color $red
+		error_fg_color $on_red
+		success_color $green
+		success_bg_color $green
+		success_fg_color $bg
+		warning_color $accent
+		warning_bg_color $fill
+		warning_fg_color $ink
+		window_bg_color $bg
+		window_fg_color $fg
+		view_bg_color $surface
+		view_fg_color $fg
+		headerbar_bg_color $bg
+		headerbar_fg_color $chrome
+		headerbar_border_color $chrome
+		headerbar_backdrop_color $bg
+		sidebar_bg_color $surface
+		sidebar_fg_color $chrome
+		sidebar_backdrop_color $surface
+		sidebar_border_color $surface_hi
+		secondary_sidebar_bg_color $surface
+		secondary_sidebar_fg_color $chrome
+		secondary_sidebar_backdrop_color $surface
+		card_bg_color $surface
+		card_fg_color $fg
+		dialog_bg_color $surface
+		dialog_fg_color $fg
+		popover_bg_color $surface_hi
+		popover_fg_color $fg
+		thumbnail_bg_color $surface_hi
+		thumbnail_fg_color $fg
+	END
+}
+
 case "${1:-}" in
 kitty)
-	echo "# Generated by ~/.config/theme/palette.sh kitty"
 	echo "foreground  $fg"
 	echo "background  $bg"
 	echo "cursor      $cursor"
 	echo "cursor_text_color $cursor_text"
-	echo "selection_foreground $bg"
-	echo "selection_background $accent"
+	echo "selection_foreground $ink"
+	echo "selection_background $fill"
 	i=0
 	while [ $i -le 15 ]; do
 		eval "echo \"color$i \$color$i\""
@@ -80,9 +194,9 @@ kitty)
 fuzzel)
 	# fuzzel takes RRGGBBAA without '#'.
 	hx() { printf '%s%s' "$(echo "$1" | cut -c2-)" "$2"; }
-	echo "# Generated by ~/.config/theme/palette.sh fuzzel"
+	[ "$theme" = light ] && back=e0 || back=bf
 	echo "[colors]"
-	echo "background=$(hx "$bg" bf)"
+	echo "background=$(hx "$bg" $back)"
 	echo "text=$(hx "$fg" ff)"
 	echo "prompt=$(hx "$accent" ff)"
 	echo "placeholder=$(hx "$dim" ff)"
@@ -92,7 +206,7 @@ fuzzel)
 	echo "selection-text=$(hx "$fg" ff)"
 	echo "selection-match=$(hx "$accent" ff)"
 	echo "counter=$(hx "$dim" ff)"
-	echo "border=$(hx "$chrome" bb)"
+	echo "border=$(hx "$border" bb)"
 	;;
 qt6ct)
 	# One colour per QPalette role, in qt6ct's order: WindowText, Button,
@@ -101,18 +215,220 @@ qt6ct)
 	# NoRole, ToolTipBase, ToolTipText, PlaceholderText.
 	# Light/Midlight/Dark/Mid are the bevel shades Fusion draws around buttons.
 	row() { printf '#ff%s' "$(echo "$1" | cut -c2-)"; shift; for c; do printf ', #ff%s' "$(echo "$c" | cut -c2-)"; done; echo; }
+	if [ "$theme" = light ]; then
+		bevel="#fffaf0 #f2e8d4 $window_border $surface_top" shadow="#8f8068"
+	else
+		bevel="$surface_top #332d2a #0c0a0a $surface" shadow="#000000"
+	fi
 	text=$fg
 	set_roles() {
-		roles="$text $surface_hi #3d3633 #332d2a #0c0a0a $surface $text $fg $text $surface $bg #000000 $accent $bg $color12 $color5 $bg $bg $surface_hi $fg $dim"
+		roles="$text $surface_hi $bevel $text $fg $text $surface $bg $shadow $fill $ink $color12 $color5 $bg $bg $surface_hi $fg $dim"
 	}
-	echo "; Generated by ~/.config/theme/palette.sh qt6ct"
 	echo "[ColorScheme]"
 	set_roles; printf 'active_colors=';   row $roles
 	printf 'inactive_colors='; row $roles
 	text=$dim; set_roles; printf 'disabled_colors='; row $roles
 	;;
+gtk3)
+	# A theme of its own on top of adw-gtk3, whose widgets take named colours.
+	[ "$theme" = light ] && base=adw-gtk3 || base=adw-gtk3-dark
+	echo "@import url(\"/usr/share/themes/$base/gtk-3.0/gtk.css\");"
+	adwaita '@define-color %s %s;\n'
+	;;
+gtk4)
+	# Both sets: GTK picks by the desktop's colour scheme, also while running.
+	for set in light dark; do
+		$set
+		echo "@media (prefers-color-scheme: $set) {"
+		echo "  :root {"
+		adwaita '%s %s;\n' | awk '{ gsub("_", "-", $1); print "    --" $1 ": " $2 }'
+		echo "  }"
+		echo "}"
+	done
+	;;
+waybar)
+	echo "@define-color bg      alpha($bg, $bg_alpha);"
+	echo "@define-color solid   $bg;"
+	echo "@define-color fg      $chrome;"
+	echo "@define-color accent  $accent;"
+	echo "@define-color tile    $accent_soft;"
+	echo "@define-color dim     $dim;"
+	echo "@define-color red     $red;"
+	echo "@define-color on_red  $on_red;"
+	echo "@define-color green   $green;"
+	;;
+dunst)
+	cat <<-END
+		[global]
+		    frame_color = "${fill}cc"
+		[urgency_low]
+		    background = "${bg}$([ "$theme" = light ] && echo dd || echo 55)"
+		    foreground = "$fg"
+		[urgency_normal]
+		    background = "${bg}$([ "$theme" = light ] && echo dd || echo 44)"
+		    foreground = "$fg"
+		[urgency_critical]
+		    background = "${red}66"
+		    foreground = "$fg"
+		    frame_color = "$fill"
+	END
+	;;
+zathura)
+	cat <<-END
+		set recolor-lightcolor "$bg"
+		set recolor-darkcolor "$fg"
+		set default-bg "$bg"
+		set default-fg "$fg"
+		set highlight-color "$fill"
+		set highlight-active-color "#ee5634"
+		set statusbar-bg "$surface"
+		set statusbar-fg "$chrome"
+		set inputbar-bg "$surface"
+		set inputbar-fg "$fg"
+		set notification-bg "$surface"
+		set notification-fg "$fg"
+		set index-bg "$bg"
+		set index-fg "$fg"
+		set index-active-bg "$fill"
+		set index-active-fg "$ink"
+	END
+	;;
+hyprland)
+	hx() { echo "$1" | cut -c2-; }
+	cat <<-END
+		return {
+		  active_border    = "rgba($(hx "$border")ff)",
+		  inactive_border  = "rgba($(hx "$window_border")ff)",
+		  active_opacity   = $active_opacity,
+		  inactive_opacity = $inactive_opacity,
+		}
+	END
+	;;
+quickshell)
+	cat <<-END
+		{
+		  "name": "$theme",
+		  "bg": "$bg",
+		  "bgAlpha": $bg_alpha,
+		  "surface": "$surface",
+		  "surfaceHi": "$surface_hi",
+		  "fg": "$chrome",
+		  "dim": "$dim",
+		  "accent": "$accent",
+		  "accentSoft": "$accent_soft",
+		  "fill": "$fill",
+		  "ink": "$ink",
+		  "second": "$second",
+		  "red": "$red",
+		  "overRed": "$on_red",
+		  "green": "$green",
+		  "windowBorder": "$window_border"
+		}
+	END
+	;;
+zen)
+	# userChrome.css. Both sets: each colour is light-dark(light, dark), and Zen
+	# picks by the desktop's colour scheme. !important here outranks the inline
+	# colours Zen sets for the current space.
+	light; for v in bg surface surface_hi surface_top fg chrome dim accent on_accent accent_soft red window_border; do eval "l_$v=\$$v"; done
+	dark
+	ld() { eval "printf 'light-dark(%s, %s)' \"\$l_$1\" \"\$$1\""; }
+	cat <<-END
+		:root {
+		  --zen-primary-color: $(ld accent) !important;
+		  --toolbox-textcolor: $(ld chrome) !important;
+		  --toolbar-color: $(ld chrome) !important;
+		  --lwt-text-color: $(ld chrome) !important;
+		  --zen-colors-primary: $(ld surface_hi) !important;
+		  --zen-colors-secondary: $(ld surface_hi) !important;
+		  --zen-colors-tertiary: $(ld surface) !important;
+		  --zen-colors-hover-bg: $(ld surface_hi) !important;
+		  --zen-colors-input-bg: $(ld surface) !important;
+		  --zen-colors-primary-foreground: $(ld fg) !important;
+		  --zen-colors-border: $(ld surface_top) !important;
+		  --zen-colors-border-contrast: $(ld window_border) !important;
+		  --zen-dialog-background: $(ld surface) !important;
+		  --zen-urlbar-background: $(ld surface) !important;
+		  --zen-urlbar-background-base: $(ld surface) !important;
+		  --zen-urlbar-background-transparent: $(ld surface) !important;
+		  --zen-browser-content-background: $(ld bg) !important;
+		  --zen-compact-mode-toolbar-background: $(ld bg) !important;
+		  --zen-toolbar-element-bg: $(ld surface_hi) !important;
+		  --zen-toolbar-element-bg-hover: $(ld surface_top) !important;
+		  --zen-themed-toolbar-bg-transparent: $(ld bg) !important;
+		  --toolbar-bgcolor: $(ld bg) !important;
+		  --toolbar-field-background-color: $(ld surface) !important;
+		  --toolbar-field-focus-background-color: $(ld surface) !important;
+		  --toolbar-field-color: $(ld fg) !important;
+		  --toolbar-field-focus-color: $(ld fg) !important;
+		  --arrowpanel-background: $(ld surface) !important;
+		  --arrowpanel-color: $(ld fg) !important;
+		  --arrowpanel-border-color: $(ld window_border) !important;
+		  --tab-selected-bgcolor: $(ld surface_hi) !important;
+		  --tab-selected-textcolor: $(ld fg) !important;
+		  --urlbarView-highlight-background: $(ld surface_hi) !important;
+		  --urlbarView-highlight-color: $(ld fg) !important;
+		  --color-accent-primary: $(ld accent) !important;
+		  --color-accent-primary-hover: $(ld accent) !important;
+		  --color-accent-primary-active: $(ld accent) !important;
+		  --button-text-color-primary: $(ld on_accent) !important;
+		  --focus-outline-color: $(ld accent) !important;
+		}
+
+		/* The window and sidebar, which carry the current space's gradient. */
+		:root,
+		#zen-browser-background,
+		#zen-toolbar-background,
+		zen-workspace {
+		  --zen-main-browser-background: $(ld bg) !important;
+		  --zen-main-browser-background-toolbar: $(ld bg) !important;
+		  --zen-main-browser-background-old: $(ld bg) !important;
+		  --zen-main-browser-background-toolbar-old: $(ld bg) !important;
+		  --toolbox-textcolor: $(ld chrome) !important;
+		}
+		:root,
+		#tabbrowser-tabs,
+		#tabbrowser-tabs * {
+		  --tab-background-color-selected: $(ld surface_hi) !important;
+		}
+	END
+	;;
+zen-content)
+	# userContent.css: Zen's own pages (settings, new tab, add-ons).
+	light; for v in bg surface surface_hi fg dim accent on_accent window_border; do eval "l_$v=\$$v"; done
+	dark
+	ld() { eval "printf 'light-dark(%s, %s)' \"\$l_$1\" \"\$$1\""; }
+	cat <<-END
+		@-moz-document url-prefix("about:"), url-prefix("chrome:") {
+		  :root {
+		    --background-color-canvas: $(ld bg) !important;
+		    --background-color-box: $(ld surface) !important;
+		    --in-content-page-background: $(ld bg) !important;
+		    --in-content-page-color: $(ld fg) !important;
+		    --in-content-box-background: $(ld surface) !important;
+		    --in-content-box-info-background: $(ld surface) !important;
+		    --in-content-deemphasized-text: $(ld dim) !important;
+		    --in-content-border-color: $(ld window_border) !important;
+		    --in-content-primary-button-background: $(ld accent) !important;
+		    --in-content-primary-button-text-color: $(ld on_accent) !important;
+		    --newtab-background-color: $(ld bg) !important;
+		    --newtab-background-color-secondary: $(ld surface) !important;
+		    --newtab-text-primary-color: $(ld fg) !important;
+		    --color-accent-primary: $(ld accent) !important;
+		    --color-accent-primary-hover: $(ld accent) !important;
+		    --color-accent-primary-active: $(ld accent) !important;
+		    --button-text-color-primary: $(ld on_accent) !important;
+		    --link-color: $(ld accent) !important;
+		    --text-color: $(ld fg) !important;
+		    --zen-primary-color: $(ld accent) !important;
+		    --zen-colors-tertiary: $(ld surface) !important;
+		  }
+		}
+	END
+	;;
 "")
-	for n in bg fg cursor surface surface_hi chrome dim accent red green window_border; do
+	echo "$theme"
+	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
 		eval "swatch $n \$$n"
 	done
 	echo
@@ -123,7 +439,7 @@ qt6ct)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | qt6ct | fuzzel]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | zen | zen-content]" >&2
 	exit 1
 	;;
 esac

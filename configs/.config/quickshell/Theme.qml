@@ -1,26 +1,66 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
-// Palette shared with ~/.config/waybar/style.css and ~/.config/theme/palette.sh,
-// with Material 3 shapes and motion.
+// The light or dark colours of ~/.config/theme/palette.sh, with Material 3 shapes
+// and motion. The `theme` command writes them to a file that is read here, and
+// everything fades across when it changes.
 Singleton {
-    readonly property color bg: "#e6131111"
-    readonly property color surface: "#1d1a19"
-    readonly property color surfaceHi: "#2b2624"
-    readonly property color fg: "#ccba9a"
-    readonly property color dim: "#7a6f5c"
-    readonly property color accent: "#ffb64d"
-    readonly property color accentSoft: "#4d453c"    // behind amber glyphs and art
-    readonly property color second: "#90c3d5"        // a second reading beside an amber one
-    readonly property color red: "#e78284"
-    readonly property color green: "#a6d189"
-    readonly property color border: "#26ccba9a"
-    readonly property color ink: "#131111"
+    id: root
+
+    readonly property string name: file.name
+    function set(name: string): void { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/theme", name]); }
+
+    // ── Colours ──
+    component Fade: ColorAnimation { duration: 350; easing.type: Easing.InOutQuad }
+    property color bg: Qt.alpha(file.bg, 0.9);          Behavior on bg { Fade {} }
+    property color surface: file.surface;               Behavior on surface { Fade {} }
+    property color surfaceHi: file.surfaceHi;           Behavior on surfaceHi { Fade {} }
+    property color fg: file.fg;                         Behavior on fg { Fade {} }
+    property color dim: file.dim;                       Behavior on dim { Fade {} }
+    property color accent: file.accent;                 Behavior on accent { Fade {} }          // amber text, icons and lines
+    property color accentSoft: file.accentSoft;         Behavior on accentSoft { Fade {} }      // behind amber glyphs and art
+    property color second: file.second;                 Behavior on second { Fade {} }          // a second reading beside an amber one
+    property color red: file.red;                       Behavior on red { Fade {} }
+    property color overRed: file.overRed;                   Behavior on overRed { Fade {} }
+    property color green: file.green;                   Behavior on green { Fade {} }
+    property color border: Qt.alpha(file.fg, 0.15);     Behavior on border { Fade {} }
+    property color scrim: Qt.alpha(file.bg, 0.7);       Behavior on scrim { Fade {} }           // over the whole screen
+    readonly property color fill: file.fill             // an amber area, with `ink` on it
+    readonly property color ink: file.ink
 
     // Matches Hyprland's unfocused-window border (general.col.inactive_border, border_size).
-    readonly property color windowBorder: "#484848"
+    property color windowBorder: file.windowBorder;     Behavior on windowBorder { Fade {} }
     readonly property int borderWidth: 2
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.local/state/theme/quickshell.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+
+        JsonAdapter {
+            id: file
+            property string name: "dark"
+            property color bg: "#131111"
+            property real bgAlpha: 0.7
+            property color surface: "#1d1a19"
+            property color surfaceHi: "#2b2624"
+            property color fg: "#ccba9a"
+            property color dim: "#7a6f5c"
+            property color accent: "#ffb64d"
+            property color accentSoft: "#4d453c"
+            property color fill: "#ffb64d"
+            property color ink: "#131111"
+            property color second: "#90c3d5"
+            property color red: "#e78284"
+            property color overRed: "#131111"
+            property color green: "#a6d189"
+            property color windowBorder: "#484848"
+        }
+    }
 
     // ── Shape and type ──
     readonly property string font: "JetBrainsMono Nerd Font"
@@ -35,8 +75,8 @@ Singleton {
 
     // Bar chips. The bar is `barSize` thick, `barGap` from the screen edge, and
     // keeps `barZone` clear of windows.
-    readonly property color chip: "#b3131111"
-    readonly property color tile: "#4d453c"
+    property color chip: Qt.alpha(file.bg, file.bgAlpha);  Behavior on chip { Fade {} }
+    readonly property color tile: accentSoft
     readonly property int chipRadius: 9
     readonly property int barSize: Mode.vertical ? 30 : 18
     readonly property int barGap: 2

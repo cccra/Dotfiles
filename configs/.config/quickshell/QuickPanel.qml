@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Quick settings: volume, mic and brightness sliders, toggle tiles, battery.
+// Quick settings: volume, mic and brightness sliders, toggle tiles, light or dark theme, battery.
 // Tiles: left click toggles, right click opens the full tool.
 Panel {
     id: panel
@@ -105,6 +105,8 @@ Panel {
             onRightClicked: panel.launch("sleep 0.3; " + Status.scripts + "/screenshot.sh full")
         }
     }
+
+    ThemeSwitch { width: parent.width }
 
     // ── Battery ──
     Rectangle {

@@ -7,7 +7,7 @@ Shape {
 
     property int lobes: 9
     property real depth: 0.07            // of the wave, relative to the radius
-    property color color: Theme.accent
+    property color color: Theme.fill
 
     preferredRendererType: Shape.CurveRenderer
     ShapePath {

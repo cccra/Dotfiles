@@ -12,7 +12,6 @@
     padding = 3
     horizontal_padding = 8
     frame_width = 2
-    frame_color = "#ffb64dcc"
     corner_radius = 8
 
     # Define a color for the separator.
@@ -78,21 +77,14 @@
 [urgency_low]
     # IMPORTANT: colors have to be defined in quotation marks.
     # Otherwise the "#" and following would be interpreted as a comment.
-    background = "#13111155"
-    foreground = "#fbf1c7"
     timeout = 5
     # Icon for notifications with low urgency, uncomment to enable
     #icon = /path/to/icon
 
 [urgency_normal]
-    background = "#13111144"
-    foreground = "#fbf1c7"
     timeout = 10
 
 [urgency_critical]
-    background = "#ee563466"
-    foreground = "#fbf1c7"
-    frame_color = "#ffb64d"
     timeout = 0
 
 # Every section that isn't one of the above is interpreted as a rules to

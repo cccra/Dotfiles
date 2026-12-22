@@ -17,15 +17,4 @@ map p print
 set font "JetBrainsMono Nerd Font normal 7"
 set guioptions "s"
 set recolor true
-set highlight-color "#ffb64d"
-set highlight-active-color "#ee5634"
-set recolor-lightcolor "#131111"
-set recolor-darkcolor "#fbf1c7"
-set statusbar-bg "#0e0c0c"
-set inputbar-fg "#fbf1c7"
-set notification-fg "#fbf1c7"
-set notification-bg "#0e0c0c"
-set index-fg "#fbf1c7"
-set index-bg "#131111"
-set index-active-fg "#131111"
-set index-active-bg "#7c6f64"
+include ../../.local/state/theme/zathurarc

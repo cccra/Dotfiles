@@ -1,0 +1,112 @@
+#!/bin/sh
+# Switch the whole desktop between the light and dark sets in
+# ~/.config/theme/palette.sh.
+#   theme                print the current one
+#   theme light|dark     switch to it
+#   theme toggle         switch to the other one
+#   theme apply          write the current one again, after editing the palette
+#
+# Colours are written to ~/.local/state/theme, which each app's config includes.
+# Zen's go into its profile. Apps that can reload are told to.
+
+palette=$HOME/.config/theme/palette.sh
+out=$HOME/.local/state/theme
+themes=$HOME/.local/share/themes
+
+current() { [ "$(cat "$out/name" 2>/dev/null)" = light ] && echo light || echo dark; }
+
+# Written in place, so that Quickshell's watch on its file keeps working.
+write() { # set, app, file
+	mkdir -p "$(dirname "$3")"
+	THEME=$1 sh "$palette" "$2" > "$out/.new" && cat "$out/.new" > "$3"
+	rm -f "$out/.new"
+}
+
+zen_profile() {
+	awk -F= '/^\[/ { install = /^\[Install/ } install && $1 == "Default" { print $2; exit }' "$HOME/.zen/profiles.ini" 2>/dev/null
+}
+
+# Load the two stylesheets, and follow the desktop in the window (2: automatic)
+# and in web pages (2: system), with Zen's own theme. Read when Zen starts.
+zen_prefs() {
+	touch "$1"
+	while read -r pref value; do
+		grep -qF "user_pref(\"$pref\", $value);" "$1" && continue
+		sed -i "/\"$pref\"/d" "$1"
+		echo "user_pref(\"$pref\", $value);" >> "$1"
+	done <<-END
+		toolkit.legacyUserProfileCustomizations.stylesheets true
+		zen.view.window.scheme 2
+		layout.css.prefers-color-scheme.content-override 2
+		extensions.activeThemeID "default-theme@mozilla.org"
+	END
+}
+
+apply() {
+	set=$1
+	mkdir -p "$out"
+	echo "$set" > "$out/name"
+
+	write "$set" quickshell "$out/quickshell.json"
+	write "$set" hyprland   "$out/hyprland.lua"
+	write "$set" kitty      "$out/kitty.conf"
+	write "$set" fuzzel     "$out/fuzzel.ini"
+	write "$set" qt6ct      "$out/qt6ct.conf"
+	write "$set" waybar     "$out/waybar.css"
+	write "$set" zathura    "$out/zathurarc"
+	write "$set" gtk4       "$out/gtk-4.css"
+	write "$set" dunst      "$HOME/.config/dunst/dunstrc.d/50-theme.conf"
+
+	hyprctl eval 'theme_changed()' >/dev/null 2>&1
+	pkill -USR1 -x kitty
+	pkill -USR2 -x waybar
+	pidof -q dunst && dunstctl reload
+
+	# qt6ct applies its settings again when something changes in this folder.
+	touch "$HOME/.config/qt6ct/.reload" && rm -f "$HOME/.config/qt6ct/.reload"
+
+	# GTK 3: running apps load the theme again when its name changes.
+	for s in light dark; do
+		write $s gtk3 "$themes/palette-$s/gtk-3.0/gtk.css"
+		printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=palette-%s\n\n[X-GNOME-Metatheme]\nGtkTheme=palette-%s\n' $s $s > "$themes/palette-$s/index.theme"
+	done
+	if [ -d /usr/share/themes/adw-gtk3 ]; then
+		gsettings set org.gnome.desktop.interface gtk-theme "palette-$set"
+	else
+		[ "$set" = light ] && gsettings set org.gnome.desktop.interface gtk-theme Adwaita \
+			|| gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
+	fi
+	# GTK 4, browsers and Electron apps follow this one.
+	gsettings set org.gnome.desktop.interface color-scheme "prefer-$set"
+
+	zen=$(zen_profile)
+	if [ -n "$zen" ] && [ -d "$HOME/.zen/$zen" ]; then
+		write "$set" zen         "$HOME/.zen/$zen/chrome/userChrome.css"
+		write "$set" zen-content "$HOME/.zen/$zen/chrome/userContent.css"
+		zen_prefs "$HOME/.zen/$zen/user.js"
+	fi
+
+	neovim
+}
+
+# NvChad compiles its colours: compile them for the new theme, then load them in
+# every running Neovim.
+neovim() {
+	command -v nvim >/dev/null || return 0
+	[ -d "$HOME/.local/share/nvim/lazy/base46" ] || return 0
+	lua="require('desktop_theme').reload()"
+	[ -e "$HOME/.config/nvim/lua/desktop_theme.lua" ] || return 0
+	timeout 10 nvim --headless -c "lua $lua" -c qa >/dev/null 2>&1
+	for s in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/nvim.*.0; do
+		[ -S "$s" ] && timeout 2 nvim --server "$s" --remote-expr "luaeval(\"$lua\")" >/dev/null 2>&1
+	done
+	return 0
+}
+
+case ${1:-show} in
+	show) current ;;
+	light|dark) apply "$1" ;;
+	toggle) if [ "$(current)" = dark ]; then apply light; else apply dark; fi ;;
+	apply) apply "$(current)" ;;
+	*) sed -n '2,7s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
+esac
