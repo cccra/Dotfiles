@@ -35,7 +35,7 @@ hl.env("GDK_SCALE", "0.5")
 -- Set programs that you use
 local terminal = "kitty"
 local fileManager = "kitty -e lf"
-local menu = 'wofi -ab --allow-images -p "Select Program:" --show drun'
+local menu = 'fuzzel'
 local browser = "zen-browser"
 
 
@@ -65,9 +65,9 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_SIZE", "20")
-hl.env("HYPRCURSOR_SIZE", "20")
-hl.env("XCURSOR_THEME", "Bibata-Modern-Amber")
+hl.env("XCURSOR_SIZE", "16")
+hl.env("HYPRCURSOR_SIZE", "16")
+hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 
@@ -434,8 +434,8 @@ hl.window_rule({ name = "float-size", match = { float = true }, size = "700 500"
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
 hl.layer_rule({ name = "no-anim-wofi", match = { namespace = "^(wofi)$" }, no_anim = true })
-hl.layer_rule({ name = "blur-shell", match = { namespace = "^(wofi|waybar|notifications|quickshell)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|waybar|quickshell)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "blur-shell", match = { namespace = "^(wofi|launcher|waybar|notifications|quickshell)$" }, blur = true })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(wofi|launcher|waybar|quickshell)$" }, ignore_alpha = 0 })
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

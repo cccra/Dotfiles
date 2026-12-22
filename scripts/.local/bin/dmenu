@@ -1,0 +1,18 @@
+#!/bin/sh
+# dmenu for Wayland: runs fuzzel in dmenu mode, translating the dmenu flags
+# the scripts in ~/.local/bin use. -i is the default in fuzzel; -fn, -nb and
+# the other colour/font flags are dropped, as fuzzel takes those from its config.
+
+set -- "$@" --end
+while [ "$1" != --end ]; do
+	case $1 in
+		-p) set -- "$@" --prompt "$2 "; shift 2 ;;
+		-l) set -- "$@" --lines "$2"; shift 2 ;;
+		-P) set -- "$@" --password; shift ;;
+		-i|-b|-f|-c|-n) shift ;;
+		-fn|-nb|-nf|-sb|-sf|-m|-w|-bw) shift 2 ;;
+		*) set -- "$@" "$1"; shift ;;
+	esac
+done
+shift
+exec fuzzel --dmenu "$@"

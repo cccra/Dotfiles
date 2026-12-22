@@ -116,7 +116,7 @@ Popup {
             width: parent.tileWidth
             icon: "󰖔"
             label: "Night light"
-            sub: panel.toggles.nightlight === "on" ? "Scheduled" : "Off"
+            sub: panel.toggles.nightlight === "on" ? "On" : "Off"
             on: panel.toggles.nightlight === "on"
             onClicked: panel.toggle("nightlight")
         }
