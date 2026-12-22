@@ -47,14 +47,14 @@ autocmd("BufWritePre", {
 })
 
 -- Cleans out tex build files whenever I close out of a .tex file (requires external script)
-autocmd("VimLeave", { pattern = "*.tex",  command = "!texclear %" })
+autocmd("VimLeave", { pattern = "*.tex",  command = "!texclear %:S" })
 
 -- Sync the open-questions register and rebuild the docx whenever a PRD is saved
 autocmd("BufWritePost", { pattern = "*prd.md",  command = "!python ~/dox/Work/prd/.build/sync-oq-register.py && ~/dox/Work/prd/.build/build-docx.sh" })
 
 -- Run xrdb whenever Xdefaults or Xresources are updated
 autocmd({"BufRead", "BufNewFile"}, { pattern = {"Xresources", "Xdefaults", "xresources", "xdefaults"}, command = "set filetype=xdefaults" })
-autocmd("BufWritePost", { pattern = {"Xresources", "Xdefaults", "xresources", "xdefaults"}, command = "!xrdb %" })
+autocmd("BufWritePost", { pattern = {"Xresources", "Xdefaults", "xresources", "xdefaults"}, command = "!xrdb %:S" })
 
 -- Run make after editing dwmblocks config.h
 autocmd("BufWritePost", { pattern = "*dwmblocks/config.h", command = "!cd ~/.local/src/dwmblocks/;sudo make install && { killall -q dwmblocks;setsid -f dwmblocks }" })
