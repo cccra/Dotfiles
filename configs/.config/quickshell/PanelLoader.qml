@@ -14,7 +14,7 @@ Loader {
 
     active: false
     onShownChanged: if (shown) active = true
-    sourceComponent: ({ calendar: calendar, media: media, system: system, quick: quick, notifications: notifications })[name]
+    sourceComponent: ({ calendar: calendar, media: media, system: system, quick: quick, notifications: notifications, launcher: launcher })[name]
     onLoaded: {
         item.screen = Qt.binding(() => root.screen);
         item.width = Qt.binding(() => Math.max(root.panelWidth, root.stretched) - 2 * Theme.pad);
@@ -26,4 +26,5 @@ Loader {
     Component { id: system; SystemPanel {} }
     Component { id: quick; QuickPanel {} }
     Component { id: notifications; NotificationPanel {} }
+    Component { id: launcher; LauncherPanel {} }
 }

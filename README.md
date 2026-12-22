@@ -29,7 +29,7 @@ into the repo, then review them with `git diff`.
 ### Packages
 
 Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
-wofi dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
+fuzzel wofi dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
@@ -77,6 +77,15 @@ click an entry to show it again, or its cross to remove it.
 Workspace icons are Nerd Font glyphs chosen by window class in the
 `window-rewrite` rules of `.config/waybar/config`; add a line there for a new
 app.
+
+### App launcher
+
+Super + D opens the launcher (`LauncherPanel.qml`) at the bottom of the focused
+monitor. Type to search names and keywords; the apps
+launched most come first, nearest the search field, counted in `~/.local/state/launcher.json`.
+<kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
+<kbd>Return</kbd> launches it. fuzzel draws the menus of the scripts that use
+`dmenu`, and is the launcher when Quickshell is not running.
 
 ### Power mode
 
@@ -126,7 +135,7 @@ hidden from the eye button in the popup are listed in
 | Keys                         | Action                             |
 | ---------------------------- | ---------------------------------- |
 | Super + Return               | Terminal (kitty)                   |
-| Super + D                    | App launcher (wofi)                |
+| Super + D                    | App launcher                       |
 | Super + W / E / M / N        | Browser / Thunderbird / Spotify / Logseq |
 | Super + R                    | File manager (lf)                  |
 | Super + Q                    | Close window                       |

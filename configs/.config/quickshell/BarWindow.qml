@@ -4,8 +4,8 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 // Quickshell's bar on one monitor, and everything that grows out of it: the open
-// panel, notification toasts and tooltips. The volume and brightness readout floats
-// on its own.
+// panel, notification toasts and tooltips. The launcher grows from the bottom of the
+// screen, and the volume and brightness readout floats on its own.
 //
 // There are two windows, and neither ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows; the strip holds the bar, and is
@@ -31,7 +31,7 @@ Scope {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property bool fullscreen: monitor !== null && monitor.activeWorkspace !== null
         && monitor.activeWorkspace.toplevels.values.some(t => t.wayland && t.wayland.fullscreen)
-    readonly property bool barShown: panelOpen || (!fullscreen && (!Mode.hidden || peeking))
+    readonly property bool barShown: (panelOpen && wanted !== "launcher") || (!fullscreen && (!Mode.hidden || peeking))
 
     // ── While hidden, it comes out along whichever edge the pointer rests on, top or left ──
     // The edges are as deep as the gap and border beside a window, so windows lose
@@ -87,7 +87,8 @@ Scope {
     readonly property Drawer front: cards.find(c => c.name === wanted) || null
 
     // ── A panel closes once the pointer has been on it, or on its chip, and left ──
-    // One opened from the keyboard waits for the pointer to visit first.
+    // One opened from the keyboard waits for the pointer to visit first. The launcher
+    // is typed into, so it stays wherever the pointer goes.
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
     readonly property bool onCard: {
@@ -110,7 +111,7 @@ Scope {
         if (pointed) {
             visited = true;
             leaving.stop();
-        } else if (visited && front) {
+        } else if (visited && front && wanted !== "launcher") {
             // A card that shrinks away from under the pointer stays open.
             if (front.resizing) visited = false;
             else leaving.restart();
@@ -264,7 +265,7 @@ Scope {
             anchors.fill: parent
             HoverHandler { id: overCard }
             Repeater {
-                model: ["calendar", "media", "system", "quick", "notifications"]
+                model: ["calendar", "media", "system", "quick", "notifications", "launcher"]
                 Drawer {
                     id: card
                     required property string modelData
@@ -281,17 +282,24 @@ Scope {
                     readonly property Item chip: bar.chipFor(name, opener)
                     readonly property real cardWidth: page.panelWidth
                     readonly property real cardHeight: page.height + 2 * Theme.pad
-                    readonly property var spot: chip ? win.placed(chip, win.vertical ? cardHeight : cardWidth, win.vertical ? 0 : 150) : { start: 0, end: 0 }
+                    readonly property var spot: {
+                        if (fromBottom) {
+                            const start = Math.round((width - cardWidth) / 2);
+                            return { start: start, end: start + cardWidth };
+                        }
+                        return chip ? win.placed(chip, vertical ? cardHeight : cardWidth, vertical ? 0 : 150) : { start: 0, end: 0 };
+                    }
 
                     anchors.fill: parent
                     z: open ? 1 : 0
-                    vertical: win.vertical
+                    fromBottom: name === "launcher"
+                    vertical: win.vertical && !fromBottom
                     open: win.wanted === name
                     from: chip ? win.chipBounds(chip) : null
                     join: win.join
                     bodyStart: spot.start
                     bodyEnd: spot.end
-                    depth: win.vertical ? cardWidth : cardHeight
+                    depth: vertical ? cardWidth : cardHeight
 
                     // Clicks on the card's padding stay on the card.
                     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
@@ -301,7 +309,7 @@ Scope {
                         y: Theme.pad
                         name: card.name
                         shown: card.open
-                        stretched: win.vertical ? 0 : card.bodyEnd - card.bodyStart
+                        stretched: card.vertical ? 0 : card.bodyEnd - card.bodyStart
                         screen: win.screen
                     }
                 }
@@ -314,7 +322,7 @@ Scope {
         Drawer {
             id: toasts
             readonly property int cardWidth: 340
-            readonly property bool below: win.barShown && win.front !== null && win.front.bodyEnd > bodyStart
+            readonly property bool below: win.barShown && win.front !== null && !win.front.fromBottom && win.front.bodyEnd > bodyStart
             readonly property real inset: Math.min(40, (bodyEnd - bodyStart) / 4)
             readonly property real listSize: listHeight + 16
             readonly property var spot: win.vertical ? win.placed(bar.bell, listSize, 0)

@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
-// A panel that drops down below Waybar. Closes on Escape or on a click anywhere
-// outside it.
+// A panel that drops down below Waybar, or rises from the bottom of the screen.
+// Closes on Escape or on a click anywhere outside it.
 PanelWindow {
     id: win
 
@@ -15,10 +15,13 @@ PanelWindow {
     visible: false
     color: "transparent"
 
-    anchors.top: true
+    readonly property bool fromBottom: panel.edge === "bottom"
+    anchors.top: !fromBottom
+    anchors.bottom: fromBottom
     anchors.left: panel.edge === "left"
     anchors.right: panel.edge === "right"
     margins.top: 2
+    margins.bottom: 4
     margins.left: 4
     margins.right: 4
 
@@ -67,7 +70,7 @@ PanelWindow {
         opacity: win.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         transform: Translate {
-            y: win.shown ? 0 : -10
+            y: win.shown ? 0 : win.fromBottom ? 10 : -10
             Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         }
 

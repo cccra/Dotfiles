@@ -35,7 +35,7 @@ hl.env("GDK_SCALE", "0.5")
 -- Set programs that you use
 local terminal = "kitty"
 local fileManager = "kitty -e lf"
-local menu = 'fuzzel'
+local menu = 'qs ipc call panels toggle launcher || fuzzel'   -- fuzzel if Quickshell is not running
 local browser = "zen-browser"
 
 

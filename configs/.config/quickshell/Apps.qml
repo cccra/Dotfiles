@@ -1,0 +1,76 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The installed applications: searching them, and launching them. Launches are
+// counted, so that the ones used most come first.
+Singleton {
+    id: root
+
+    readonly property var all: DesktopEntries.applications.values
+    property var launches: ({})          // desktop entry id → times launched
+
+    // Entries matching every word of the query, best first.
+    function search(query: string): var {
+        const words = plain(query).split(/\s+/).filter(w => w);
+        return all
+            .map(app => ({ app: app, score: words.reduce((sum, w) => sum + (score(app, w) || -Infinity), 0), used: launches[app.id] || 0 }))
+            .filter(m => m.score >= 0)
+            .sort((a, b) => b.score - a.score || b.used - a.used || a.app.name.localeCompare(b.app.name))
+            .map(m => m.app);
+    }
+
+    // Lower case, without accents.
+    function plain(s: string): string {
+        return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function split(s: string): var {
+        return s.split(/[\s\-_.,:;\/()&+]+/).filter(p => p);
+    }
+
+    // How well one word matches, or 0.
+    function score(app: var, word: string): int {
+        const name = plain(app.name);
+        if (name.startsWith(word)) return 5;
+        const parts = split(name);
+        if (parts.some(p => p.startsWith(word))) return 4;
+        if (name.includes(word)) return 3;
+        if (parts.map(p => p[0]).join("").startsWith(word)) return 3;     // initials
+        const about = [app.genericName, app.id, ...app.keywords].map(plain);
+        if (about.some(a => split(a).some(p => p.startsWith(word)))) return 2;
+        // Its letters in order, for names typed in haste.
+        let at = 0;
+        for (const c of name) if (c === word[at]) at++;
+        return word.length > 1 && name[0] === word[0] && at === word.length ? 1 : 0;
+    }
+
+    function launch(app: var): void {
+        launches = Object.assign({}, launches, { [app.id]: (launches[app.id] || 0) + 1 });
+        file.launches = launches;
+        store.writeAdapter();
+        Quickshell.execDetached({
+            command: app.runInTerminal ? ["kitty", ...app.command] : [...app.command],
+            workingDirectory: app.workingDirectory || Quickshell.env("HOME")
+        });
+    }
+
+    // Path of the app's icon, or "" when the theme has none.
+    function icon(app: var): string {
+        return app.icon.startsWith("/") ? "file://" + app.icon : Quickshell.iconPath(app.icon, true);
+    }
+
+    FileView {
+        id: store
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/launcher.json"
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.launches = Object.assign({}, file.launches)
+
+        JsonAdapter {
+            id: file
+            property var launches: ({})
+        }
+    }
+}

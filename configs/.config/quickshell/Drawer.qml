@@ -7,11 +7,13 @@ import QtQuick.Shapes
 // outside of both, so neither loses room to it.
 //
 // Geometry is in bar terms: `start`/`end` run along the bar and `near`/`far`
-// away from its screen edge, so one outline serves a top bar and a left bar.
+// away from its screen edge, so one outline serves a top bar and a left bar. With
+// `fromBottom` the edge is the bottom of the screen, where there is no chip.
 Item {
     id: d
 
     property bool vertical: false        // the bar is on the left, so grow rightwards
+    property bool fromBottom: false
     property bool open: false
     property var from: null              // {key, start, end, near, far}
     property real bodyStart: 0
@@ -122,7 +124,7 @@ Item {
     // the bar, then walked down the start side and back up the end side.
     readonly property string outline: {
         const e = edges, k = 0.5523;                 // cubic approximation of a quarter circle
-        const at = (u, v) => vertical ? v.toFixed(2) + " " + u.toFixed(2) : u.toFixed(2) + " " + v.toFixed(2);
+        const at = (u, v) => vertical ? v.toFixed(2) + " " + u.toFixed(2) : u.toFixed(2) + " " + (fromBottom ? height - v : v).toFixed(2);
         const line = p => "L" + at(p[0], p[1]);
         const bend = (a, c, b) => "C" + at(a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k) + " "
                                       + at(b[0] + (c[0] - b[0]) * k, b[1] + (c[1] - b[1]) * k) + " " + at(b[0], b[1]);
@@ -178,7 +180,7 @@ Item {
         visible: d.progress > 0
         clip: true
         x: d.vertical ? d.edges.near : d.edges.start
-        y: d.vertical ? d.edges.start : d.edges.near
+        y: d.vertical ? d.edges.start : d.fromBottom ? d.height - d.edges.far : d.edges.near
         width: d.progress > 0 ? (d.vertical ? away : along) : 0
         height: d.progress > 0 ? (d.vertical ? along : away) : 0
         opacity: Math.max(0, Math.min(1, d.progress * 2 - 0.7))
@@ -187,7 +189,7 @@ Item {
             id: holder
             readonly property real join: d._chip ? d._chip.far + d.join : 0
             x: (d.vertical ? join : d._start) - clipper.x
-            y: (d.vertical ? d._start : join) - clipper.y
+            y: (d.vertical ? d._start : d.fromBottom ? d.height - d.depth : join) - clipper.y
             width: d.vertical ? d.depth : d.bodyEnd - d.bodyStart
             height: d.vertical ? d.bodyEnd - d.bodyStart : d.depth
         }
