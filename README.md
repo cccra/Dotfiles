@@ -7,11 +7,11 @@ Configs and scripts for an Arch Linux desktop running **Hyprland**, with a
 
 | Package    | Target           | Contents                                                        |
 | ---------- | ---------------- | --------------------------------------------------------------- |
-| `configs/` | `~`              | `~/.config/*` (Hyprland, Waybar, Quickshell, shell, apps) and `~/.zprofile` |
+| `configs/` | `~`              | `~/.config/*` (Hyprland, Waybar, Quickshell, Neovim, shell, apps) and `~/.zprofile` |
 | `scripts/` | `~/.local/bin`   | Helper scripts (dmenu/wofi helpers, `setbg`, `linkhandler`, …)  |
 
-Neovim lives in its own repo, [cccra/jent](https://gitlab.com/cccra/jent):
-clone it to `~/.config/nvim`.
+The Neovim config is built on NvChad. It installs its plugins the first time it
+starts, at the versions in `lazy-lock.json`.
 
 ## Install
 
