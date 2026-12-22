@@ -10,31 +10,17 @@ Panel {
     onShownChanged: if (shown) list.contentY = 0
 
     // ── Header ──
-    Item {
-        width: parent.width
-        height: 28
-        Txt {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: "󰂚  Notifications"
-            font.bold: true
+    PanelHeader {
+        title: "󰂚  Notifications"
+        IconBtn {
+            icon: Notifs.dnd ? "󰂛" : "󰂚"
+            highlight: Notifs.dnd
+            onClicked: Notifs.toggleDnd()
         }
-        Row {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
-            IconBtn {
-                icon: Notifs.dnd ? "󰂛" : "󰂚"
-                size: 28
-                highlight: Notifs.dnd
-                onClicked: Notifs.toggleDnd()
-            }
-            IconBtn {
-                icon: "󰩹"
-                size: 28
-                enabled: Notifs.items.length > 0
-                onClicked: Notifs.clear()
-            }
+        IconBtn {
+            icon: "󰩹"
+            enabled: Notifs.items.length > 0
+            onClicked: Notifs.clear()
         }
     }
 
@@ -68,7 +54,7 @@ Panel {
         Column {
             id: rows
             width: parent.width
-            spacing: 6
+            spacing: Theme.gap
 
             Repeater {
                 model: ScriptModel {

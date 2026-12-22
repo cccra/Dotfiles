@@ -11,7 +11,7 @@ Rectangle {
     signal clicked()
     signal closed()
 
-    implicitHeight: Math.max(col.implicitHeight, pic.visible ? pic.height : 0) + 20
+    implicitHeight: Math.max(col.implicitHeight, pic.visible ? pic.height : 0) + 2 * Theme.cardPad
     radius: Theme.radiusInner
     color: hovered ? Theme.surfaceHi : Theme.surface
     Behavior on color { ColorAnimation { duration: 120 } }
@@ -50,7 +50,7 @@ Rectangle {
         visible: source.toString() !== "" && status !== Image.Error
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.margins: 10
+        anchors.margins: Theme.cardPad
         width: 32
         height: 32
         source: card.entry.icon
@@ -65,7 +65,7 @@ Rectangle {
         anchors.left: pic.visible ? pic.right : parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 10
+        anchors.margins: Theme.cardPad
         spacing: 2
 
         Item {

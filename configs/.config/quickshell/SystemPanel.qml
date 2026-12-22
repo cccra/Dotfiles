@@ -13,11 +13,20 @@ Panel {
     }
 
     // ── Header ──
-    Item {
-        width: parent.width
-        height: 18
-        Txt { anchors.left: parent.left; text: "󰍹  System"; font.bold: true }
-        Txt { anchors.right: parent.right; text: "up " + Sys.uptime; color: Theme.dim }
+    PanelHeader {
+        title: "󰍹  System"
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "up " + Sys.uptime
+            color: Theme.dim
+        }
+        IconBtn {
+            icon: "󰄨"
+            onClicked: {
+                Panels.close();
+                Panels.run("$HOME/.config/waybar/scripts/float-term.sh 900 600 htop");
+            }
+        }
     }
 
     // ── Gauges ──
@@ -64,7 +73,7 @@ Panel {
         color: Theme.surface
 
         Txt {
-            x: 12
+            x: Theme.cardPad
             y: 8
             z: 1
             text: "load " + Sys.load
@@ -146,15 +155,6 @@ Panel {
                 Txt { anchors.left: parent.left; width: parent.width - 100; text: modelData.name }
                 Txt { anchors.right: parent.right; width: 100; horizontalAlignment: Text.AlignRight; text: modelData.cpu.padStart(5) + "  " + modelData.mem.padStart(5); color: Theme.accent }
             }
-        }
-    }
-
-    IconBtn {
-        anchors.right: parent.right
-        icon: "󰄨"
-        onClicked: {
-            Panels.close();
-            Panels.run("$HOME/.config/waybar/scripts/float-term.sh 900 600 htop");
         }
     }
 }

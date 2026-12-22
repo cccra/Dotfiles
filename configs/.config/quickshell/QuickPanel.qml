@@ -51,7 +51,7 @@ Panel {
     Grid {
         width: parent.width
         columns: 2
-        spacing: 8
+        spacing: Theme.gap
         readonly property real tileWidth: (width - spacing) / 2
 
         Tile {
@@ -118,7 +118,7 @@ Panel {
         Txt {
             id: batPct
             anchors.left: parent.left
-            anchors.leftMargin: 12
+            anchors.leftMargin: Theme.cardPad
             anchors.verticalCenter: parent.verticalCenter
             text: Sys.batPct + "%"
             font.pixelSize: 24
@@ -129,7 +129,7 @@ Panel {
             anchors.left: batPct.right
             anchors.leftMargin: 14
             anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.rightMargin: Theme.cardPad
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             Txt {

@@ -1,6 +1,6 @@
 import QtQuick
 
-// Material slider: a thick track split by an upright handle, with an icon button
+// Material slider: a track split by an upright handle, with an icon button
 // before it and a percentage after. `value` is 0..1; `moved` fires while dragging.
 Item {
     id: s
@@ -20,7 +20,6 @@ Item {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         icon: s.icon
-        size: 30
         visible: s.icon !== ""
         onClicked: s.iconClicked()
     }
@@ -32,7 +31,7 @@ Item {
         anchors.right: label.visible ? label.left : parent.right
         anchors.rightMargin: label.visible ? 8 : 0
         anchors.verticalCenter: parent.verticalCenter
-        height: 14
+        height: Theme.track
 
         property real shown: Math.min(1, Math.max(0, s.value))
         Behavior on shown { enabled: !drag.pressed; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
@@ -42,8 +41,8 @@ Item {
             visible: width > 1
             width: Math.max(0, track.at - 6)
             height: parent.height
-            topLeftRadius: 7
-            bottomLeftRadius: 7
+            topLeftRadius: height / 2
+            bottomLeftRadius: height / 2
             topRightRadius: 2
             bottomRightRadius: 2
             color: s.muted ? Theme.dim : s.fill
@@ -55,15 +54,15 @@ Item {
             height: parent.height
             topLeftRadius: 2
             bottomLeftRadius: 2
-            topRightRadius: 7
-            bottomRightRadius: 7
+            topRightRadius: height / 2
+            bottomRightRadius: height / 2
             color: Theme.surfaceHi
         }
         Rectangle {
             x: track.at - width / 2
             anchors.verticalCenter: parent.verticalCenter
             width: drag.pressed ? 2 : 4
-            height: drag.pressed ? 30 : 26
+            height: Theme.handle + (drag.pressed ? 4 : 0)
             radius: 2
             color: s.muted ? Theme.dim : s.fill
             Behavior on width { NumberAnimation { duration: 120 } }
@@ -74,6 +73,8 @@ Item {
             id: drag
             anchors.fill: parent
             anchors.margins: -8
+            anchors.topMargin: -12
+            anchors.bottomMargin: -12
             cursorShape: Qt.PointingHandCursor
             function update(x) { s.moved(Math.min(1, Math.max(0, (x - 8) / track.width))); }
             onPressed: e => update(e.x)

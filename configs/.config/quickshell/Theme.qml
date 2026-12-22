@@ -68,6 +68,12 @@ Singleton {
     readonly property int radiusInner: 14    // what sits in them
     readonly property int pad: 14
     readonly property int spacing: 10
+    readonly property int gap: 8             // between cards or tiles of one group
+    readonly property int cardPad: 12        // inside a card
+    readonly property int control: 28        // icon buttons, and the lines that hold them
+    readonly property int small: 10          // secondary text
+    readonly property int track: 6           // thickness of bars and sliders
+    readonly property int handle: 20         // height of a slider's handle
 
     // ── Motion: Material's expressive curves ──
     readonly property var spring: [0.38, 1.21, 0.22, 1, 1, 1]        // moves and shapes, 500 ms

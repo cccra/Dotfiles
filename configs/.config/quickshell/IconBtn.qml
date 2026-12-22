@@ -5,7 +5,7 @@ Rectangle {
     id: btn
 
     property string icon: ""
-    property int size: 30
+    property int size: Theme.control
     property bool highlight: false
     property bool enabled: true
     property bool square: false

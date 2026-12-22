@@ -185,7 +185,7 @@ Panel {
     // ── Month header ──
     Item {
         width: parent.width
-        height: 30
+        height: Theme.control
         IconBtn {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -306,31 +306,13 @@ Panel {
         color: Theme.border
     }
 
-    Item {
-        width: parent.width
-        height: 16
+    PanelHeader {
+        title: panel.choosing ? "Calendars"
+             : panel.selected ? Qt.formatDate(new Date(panel.selected + "T00:00"), "dddd d MMMM") : "Upcoming"
         Txt {
-            anchors.left: parent.left
-            text: panel.choosing ? "Calendars"
-                : panel.selected ? Qt.formatDate(new Date(panel.selected + "T00:00"), "dddd d MMMM") : "Upcoming"
-            font.bold: true
-        }
-        IconBtn {
-            id: chooseBtn
-            anchors.right: weekLabel.left
-            anchors.rightMargin: 6
-            anchors.verticalCenter: parent.verticalCenter
-            size: 22
-            icon: panel.calendars.some(c => c.hidden) ? "󰈉" : "󰈈"
-            highlight: panel.choosing
-            onClicked: panel.choosing = !panel.choosing
-        }
-        Txt {
-            id: weekLabel
-            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Week " + isoWeek(clock.date)
-            font.pixelSize: 10
+            font.pixelSize: Theme.small
             color: Theme.dim
             function isoWeek(d) {
                 const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -338,6 +320,11 @@ Panel {
                 const w1 = new Date(t.getFullYear(), 0, 4);
                 return 1 + Math.round(((t - w1) / 86400000 - 3 + (w1.getDay() + 6) % 7) / 7);
             }
+        }
+        IconBtn {
+            icon: panel.calendars.some(c => c.hidden) ? "󰈉" : "󰈈"
+            highlight: panel.choosing
+            onClicked: panel.choosing = !panel.choosing
         }
     }
 
@@ -354,7 +341,7 @@ Panel {
                 required property var modelData
                 width: parent.width
                 height: 30
-                radius: 6
+                radius: Theme.radiusInner
                 color: calMouse.containsMouse ? Theme.surface : "transparent"
 
                 Rectangle {
