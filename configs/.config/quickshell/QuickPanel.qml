@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Quick settings: volume, mic and brightness sliders, toggle tiles, light or dark theme, battery.
+// Quick settings: volume, mic and brightness sliders, toggle tiles, light or dark theme,
+// battery with the power mode.
 // Tiles: left click toggles, right click opens the full tool.
 Panel {
     id: panel
@@ -111,7 +112,7 @@ Panel {
     // ── Battery ──
     Rectangle {
         width: parent.width
-        height: 64
+        height: power.visible ? 64 + power.height + Theme.cardPad : 64
         radius: Theme.radiusInner
         color: Theme.surface
 
@@ -119,7 +120,8 @@ Panel {
             id: batPct
             anchors.left: parent.left
             anchors.leftMargin: Theme.cardPad
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenter: parent.top
+            anchors.verticalCenterOffset: 32
             text: Sys.batPct + "%"
             font.pixelSize: 24
             font.bold: true
@@ -130,7 +132,7 @@ Panel {
             anchors.leftMargin: 14
             anchors.right: parent.right
             anchors.rightMargin: Theme.cardPad
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenter: batPct.verticalCenter
             spacing: 2
             Txt {
                 width: parent.width
@@ -143,6 +145,14 @@ Panel {
                 text: (Sys.batWatts > 0 ? Sys.batWatts.toFixed(1) + " W  ·  " : "")
                       + "health " + Math.round(Sys.batHealth * 100) + "%  ·  " + Sys.batCycles + " cycles"
             }
+        }
+        PowerSwitch {
+            id: power
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Theme.cardPad
+            color: Theme.surfaceHi
         }
     }
 }

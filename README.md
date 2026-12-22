@@ -32,7 +32,8 @@ Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
 wofi dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
-impala bluez-utils grim slurp wl-clipboard jq htop libsecret khal vdirsyncer`
+impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
+libsecret khal vdirsyncer`
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
@@ -73,6 +74,12 @@ click an entry to show it again, or its cross to remove it.
 Workspace icons are Nerd Font glyphs chosen by window class in the
 `window-rewrite` rules of `.config/waybar/config`; add a line there for a new
 app.
+
+### Power mode
+
+Saver, Balanced and Fast, by the battery in quick settings, set the `power-profiles-daemon`
+profile, which is kept across restarts. The switch shows when the daemon is
+running: `sudo systemctl enable --now power-profiles-daemon`.
 
 ### Light and dark
 
