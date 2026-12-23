@@ -106,10 +106,22 @@ Item {
 
     // ── Middle: centred, and moved towards the start when the end needs the room ──
     Strip {
-        x: Mode.vertical ? Theme.barGap : Math.min(Math.round((bar.width - width) / 2), endStrip.x - width - 4)
-        y: Mode.vertical ? Math.max(startStrip.y + startStrip.height + 4,
-                                    Math.min(Math.round((bar.height - height) / 2), endStrip.y - height - 4))
-                         : Theme.barGap
+        id: middle
+        readonly property real centre: Math.round((Mode.vertical ? bar.height - height : bar.width - width) / 2)
+        // How far it has to move for the end to fit.
+        readonly property real shift: centre - (Mode.vertical
+            ? Math.max(startStrip.y + startStrip.height + 4, Math.min(centre, endStrip.y - height - 4))
+            : Math.min(centre, endStrip.x - width - 4))
+        // It makes way as fast as the end grows, and glides back behind it. The end is
+        // itself moving, and a Behavior would start over at each step of it.
+        property real eased: 0
+        FrameAnimation {
+            running: Math.abs(middle.shift - middle.eased) > 0.1
+            onTriggered: middle.eased += (middle.shift - middle.eased) * (1 - Math.exp(-frameTime / 0.08))
+        }
+        readonly property real along: centre - Math.round(Math.max(shift, eased))
+        x: Mode.vertical ? Theme.barGap : along
+        y: Mode.vertical ? along : Theme.barGap
         Workspaces {
             id: workspaces
             monitor: Hyprland.monitorFor(bar.screen)
