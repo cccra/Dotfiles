@@ -86,7 +86,7 @@ Scope {
     onAtBottomChanged: atBottom ? summoning.restart() : summoning.stop()
     Timer {
         id: summoning
-        interval: 120
+        interval: 400
         onTriggered: {
             if (Panels.active || win.fullscreen) return;
             Panels.toggleOn("launcher", win.screen);
