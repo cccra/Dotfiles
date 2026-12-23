@@ -44,26 +44,29 @@ Singleton {
     property string ssid: ""
 
     function isOn(name: string): bool { return toggles[name] ? toggles[name].on : false; }
-    function refresh() { if (!stateProc.running) stateProc.running = true; }
+    function refresh() {
+        if (!stateProc.running) stateProc.running = true;
+        if (!ssidProc.running) ssidProc.running = true;
+    }
+    Process {
+        id: ssidProc
+        command: ["sh", "-c", "timeout 5 iwctl station wlan0 show 2>/dev/null | sed -n 's/^ *Connected network *//p' | sed 's/ *$//'"]
+        stdout: StdioCollector { onStreamFinished: root.ssid = text.trim() }
+    }
     Process {
         id: stateProc
         command: ["sh", "-c",
-            "for t in nightlight bluetooth; do printf '%s=' $t; " + root.scripts + "/toggle.sh $t; done; " +
-            "printf 'ssid='; iwctl station wlan0 show 2>/dev/null | sed -n 's/^ *Connected network *//p' | sed 's/ *$//'"]
+            "for t in nightlight bluetooth; do printf '%s=' $t; timeout 5 " + root.scripts + "/toggle.sh $t || echo; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const t = {};
-                let ssid = "";
                 for (const line of text.trim().split("\n")) {
                     const i = line.indexOf("="), name = line.slice(0, i), value = line.slice(i + 1);
-                    if (name === "ssid") {
-                        ssid = value;
-                    } else if (i > 0) {
+                    if (i > 0) {
                         const o = root.parse(value);
                         t[name] = { on: o.class !== "off", icon: o.text || "", tip: o.tooltip || "" };
                     }
                 }
-                root.ssid = ssid;
                 root.toggles = t;
             }
         }

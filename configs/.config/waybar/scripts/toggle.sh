@@ -19,11 +19,15 @@ warm() {
 	[ "$t" != 6000 ] || [ "$g" != 100 ]
 }
 
+# Without the service, which runs only while there is an adapter, bluetoothctl
+# waits for it forever.
+bt() { systemctl -q is-active bluetooth && timeout 3 bluetoothctl "$@" 2>/dev/null; }
+
 state() {
 	case $name in
 		nightlight) warm && echo on || echo off ;;
 		dnd) [ "$(dunstctl is-paused)" = true ] && echo on || echo off ;;
-		bluetooth) bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && echo on || echo off ;;
+		bluetooth) bt show | grep -q 'Powered: yes' && echo on || echo off ;;
 	esac
 }
 
@@ -51,11 +55,11 @@ flip() {
 			# The ThinkPad soft-blocks the radio via rfkill; the adapter only
 			# exists once unblocked, so unblock and wait for it before powering on.
 			if [ "$(state)" = on ]; then
-				bluetoothctl power off >/dev/null; rfkill block bluetooth
+				bt power off >/dev/null; rfkill block bluetooth
 			else
 				rfkill unblock bluetooth
-				for _ in 1 2 3 4 5 6 7 8 9 10; do bluetoothctl show >/dev/null 2>&1 && break; sleep 0.3; done
-				bluetoothctl power on >/dev/null
+				for _ in 1 2 3 4 5 6 7 8 9 10; do bt show >/dev/null && break; sleep 0.3; done
+				bt power on >/dev/null
 			fi
 			pkill -RTMIN+11 waybar ;;
 	esac
@@ -70,7 +74,7 @@ case $action in
 			nightlight) on="󰖔" off="󰖙" label="Night light (hyprsunset)" ;;
 			dnd) on="󰂛" off="󰂚" label="Do not disturb" ;;
 			bluetooth) on="󰂯" off="󰂲" label="Bluetooth"
-				n=0; [ "$s" = on ] && n=$(bluetoothctl devices Connected 2>/dev/null | grep -c "^Device")
+				n=0; [ "$s" = on ] && n=$(bt devices Connected | grep -c "^Device")
 				[ "$n" -gt 0 ] && on="󰂱 $n" && s=connected ;;
 		esac
 		[ "$s" != off ] && icon=$on || icon=$off
