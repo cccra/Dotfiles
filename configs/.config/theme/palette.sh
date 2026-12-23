@@ -60,6 +60,7 @@ dark() {
 	# cream: a saturated one turns greys yellow.
 	web_bg="$bg"
 	web_fg="#d5c7b0"
+	code_fg="$web_fg"       # Neovim
 	# ── Window opacity ──
 	active_opacity=0.93
 	inactive_opacity=0.8
@@ -110,6 +111,7 @@ light() {
 	# ── Websites (Dark Reader) ──
 	web_bg="$bg"
 	web_fg="#30261f"   # darker than $fg: Dark Reader lightens the text of most pages
+	code_fg="$fg"           # Neovim
 	# ── Window opacity ──
 	active_opacity=0.97
 	inactive_opacity=0.92
@@ -461,6 +463,31 @@ zen-content)
 		}
 	END
 	;;
+nvim)
+	# Read by lua/themes/desktop.lua in the Neovim config.
+	cat <<-END
+		return {
+		  type = "$theme",
+		  bg = "$bg",
+		  fg = "$code_fg",
+		  surface = "$surface",
+		  surface_hi = "$surface_hi",
+		  surface_top = "$surface_top",
+		  chrome = "$chrome",
+		  dim = "$dim",
+		  accent = "$accent",
+		  second = "$second",
+		  red = "$red",
+		  green = "$green",
+		  keyword = "$color1",
+		  blue = "$color4",
+		  magenta = "$color5",
+		  aqua = "$color6",
+		  orange = "$color9",
+		  teal = "$color14",
+		}
+	END
+	;;
 dark-reader)
 	# Settings to import in the Dark Reader extension. Both sets: it picks by the
 	# desktop's colour scheme. Brightness, contrast and sepia are neutral, so that
@@ -511,7 +538,7 @@ dark-reader)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content | dark-reader]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content | nvim | dark-reader]" >&2
 	exit 1
 	;;
 esac

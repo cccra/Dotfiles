@@ -110,6 +110,9 @@ GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
 
+Neovim's theme is `lua/themes/desktop.lua` in its config, which gives the palette's
+colours their syntax roles.
+
 Websites take the colours through the Dark Reader extension, which switches with
 the desktop. Import `~/.local/state/theme/dark-reader.json` in its settings, under
 Advanced → Import Settings, once and again after editing the palette. The import

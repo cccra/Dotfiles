@@ -55,6 +55,7 @@ apply() {
 	write "$set" waybar     "$out/waybar.css"
 	write "$set" zathura    "$out/zathurarc"
 	write "$set" gtk4       "$out/gtk-4.css"
+	write "$set" nvim       "$out/nvim.lua"
 	write "$set" dark-reader "$out/dark-reader.json"
 	write "$set" dunst      "$HOME/.config/dunst/dunstrc.d/50-theme.conf"
 

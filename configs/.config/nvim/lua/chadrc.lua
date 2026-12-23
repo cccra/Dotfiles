@@ -8,9 +8,6 @@ local M = {}
 M.base46 = {
 	theme = require("desktop_theme").pick(),
   transparency = true,
-  changed_themes = {
-    gruvbox_light = { base_30 = { grey = "#a3937a", grey_fg = "#7f7059" } },   -- line numbers, comments
-  },
 
 	hl_override = {
 		Comment = { italic = true },

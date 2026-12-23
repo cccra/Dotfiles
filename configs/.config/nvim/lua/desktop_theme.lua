@@ -1,12 +1,12 @@
--- Follows the desktop's light or dark theme. ~/.local/bin/theme calls reload()
--- in every running Neovim when it switches.
+-- Follows the desktop's light or dark theme. ~/.local/bin/theme writes the
+-- colours, then calls reload() in every running Neovim.
 local M = {}
 
+M.file = os.getenv "HOME" .. "/.local/state/theme/nvim.lua"
+
+-- themes/desktop.lua needs the file that `theme` writes.
 function M.pick()
-  local file = io.open(os.getenv "HOME" .. "/.local/state/theme/name")
-  local name = file and file:read "l"
-  if file then file:close() end
-  return name == "light" and "gruvbox_light" or "gruvbox_material"
+  return vim.uv.fs_stat(M.file) and "desktop" or "gruvbox_material"
 end
 
 function M.reload()
