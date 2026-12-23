@@ -58,7 +58,7 @@ dark() {
 	# ── Websites (Dark Reader) ──
 	# Grey text on a page takes the hue and saturation of web_fg, so it is a muted
 	# cream: a saturated one turns greys yellow.
-	web_bg="$surface_hi"
+	web_bg="$bg"
 	web_fg="#d5c7b0"
 	# ── Window opacity ──
 	active_opacity=0.93
