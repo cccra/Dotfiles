@@ -357,7 +357,7 @@ hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), { description =
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Windows: Focus left, down, up, right" })
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Windows: Focus left, down, up, right" })
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Windows: Focus left, down, up, right" })
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
+hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
@@ -467,6 +467,10 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + " .. key, function() swipe_to(i) end, { description = "Workspaces: Go to workspace" })
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Move window to workspace" })
 end
+
+-- Step through open workspaces with mainMod + SHIFT + H/L
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous / next open" })
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Previous / next open" })
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next / previous" })
