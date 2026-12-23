@@ -1,50 +1,21 @@
 #!/bin/sh
-# Choose which bar runs, and control it.
-#   shellbar                    print the current one: waybar, top or left
-#   shellbar waybar|top|left    switch to it
-#   shellbar flip               switch between top and left
-#   shellbar toggle             hide or show the bar
-#   shellbar start              launch the current one (Hyprland runs this at login)
-#
-# waybar is Waybar, with dunst for notifications and Quickshell for its panels.
-# top and left are Quickshell's own bar, which also receives notifications.
+# Place Quickshell's bar, and control it.
+#   shellbar             print where it is: top or left
+#   shellbar top|left    move it there
+#   shellbar flip        move it to the other one
+#   shellbar toggle      hide or show it
+#   shellbar start       launch it (Hyprland runs this at login)
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/shellbar"
 
-current() {
-	case $(cat "$state" 2>/dev/null) in
-		top) echo top ;;
-		left) echo left ;;
-		*) echo waybar ;;
-	esac
-}
+current() { [ "$(cat "$state" 2>/dev/null)" = left ] && echo left || echo top; }
 
-launch() { setsid -f "$@" >/dev/null 2>&1 </dev/null; }
-
-# Quickshell queues for the notification service and gets it when dunst exits, so
-# dunst stops last: while nobody holds the service, D-Bus would start it again.
-quickshell_bar() {
-	pidof -q qs quickshell || launch qs
+run() {
+	pidof -q qs quickshell || setsid -f qs >/dev/null 2>&1 </dev/null
 	for _ in $(seq 50); do
 		qs ipc call bar mode "$1" >/dev/null 2>&1 && break
 		sleep 0.1
 	done
-	sleep 0.5
-	pkill -x waybar
-	pkill -x dunst
-	return 0   # neither may be running
-}
-
-# Quickshell holds the notification service until it exits, so it restarts here.
-waybar_bar() {
-	qs kill >/dev/null 2>&1
-	for _ in $(seq 30); do
-		qs ipc show >/dev/null 2>&1 || break
-		sleep 0.1
-	done
-	launch dunst
-	launch waybar
-	launch qs
 }
 
 switch() {
@@ -54,23 +25,12 @@ switch() {
 	hyprctl eval 'bar_changed()' >/dev/null 2>&1   # workspaces slide along the bar
 	run "$1"
 }
-run() {
-	case $1 in
-		waybar) waybar_bar ;;
-		*) quickshell_bar "$1" ;;
-	esac
-}
 
 case ${1:-show} in
 	show) current ;;
-	waybar|top|left) switch "$1" ;;
+	top|left) switch "$1" ;;
 	flip) if [ "$(current)" = top ]; then switch left; else switch top; fi ;;
-	toggle)
-		if [ "$(current)" = waybar ]; then
-			pkill -x waybar || launch waybar
-		else
-			qs ipc call bar toggle
-		fi ;;
+	toggle) qs ipc call bar toggle ;;
 	start) run "$(current)" ;;
 	*) sed -n '2,7s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
 esac

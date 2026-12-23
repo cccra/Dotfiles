@@ -277,33 +277,6 @@ gtk4)
 		echo "}"
 	done
 	;;
-waybar)
-	echo "@define-color bg      alpha($bg, $bg_alpha);"
-	echo "@define-color solid   $bg;"
-	echo "@define-color fg      $chrome;"
-	echo "@define-color accent  $accent;"
-	echo "@define-color tile    $accent_soft;"
-	echo "@define-color dim     $dim;"
-	echo "@define-color red     $red;"
-	echo "@define-color on_red  $on_red;"
-	echo "@define-color green   $green;"
-	;;
-dunst)
-	cat <<-END
-		[global]
-		    frame_color = "${fill}cc"
-		[urgency_low]
-		    background = "${bg}$([ "$theme" = light ] && echo dd || echo 55)"
-		    foreground = "$fg"
-		[urgency_normal]
-		    background = "${bg}$([ "$theme" = light ] && echo dd || echo 44)"
-		    foreground = "$fg"
-		[urgency_critical]
-		    background = "${red}66"
-		    foreground = "$fg"
-		    frame_color = "$fill"
-	END
-	;;
 zathura)
 	cat <<-END
 		set recolor-lightcolor "$bg"
@@ -1010,7 +983,7 @@ whatsie)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie]" >&2
 	exit 1
 	;;
 esac

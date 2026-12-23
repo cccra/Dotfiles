@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Either popup panels for Waybar, or a whole bar with panels and notifications
-// (see Mode.qml and the shellbar script). Waybar modules and keybindings use
+// The bar, with its panels and notifications, on every monitor. The shellbar script
+// moves and hides it. Keybindings use
 //   qs ipc call panels toggle <calendar|tasks|media|system|quick|notifications|launcher|power|keys>
 ShellRoot {
     IpcHandler {
@@ -18,22 +18,8 @@ ShellRoot {
         function toggle(): void { Mode.hidden = !Mode.hidden; }
     }
 
-    LazyLoader {
-        active: !Mode.bar
-        Scope {
-            Variants {
-                model: ["calendar", "tasks", "media", "system", "quick", "notifications", "launcher"]
-                Popup {
-                    required property string modelData
-                    name: modelData
-                }
-            }
-            Osd {}
-        }
-    }
-
     Variants {
-        model: Mode.bar ? Quickshell.screens : []
+        model: Quickshell.screens
         BarWindow {
             required property ShellScreen modelData
             screen: modelData

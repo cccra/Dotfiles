@@ -24,7 +24,7 @@ Panel {
             icon: "󰄨"
             onClicked: {
                 Panels.close();
-                Panels.run("$HOME/.config/waybar/scripts/float-term.sh 900 600 htop");
+                Panels.run(Status.scripts + "/float-term.sh 900 600 htop");
             }
         }
     }

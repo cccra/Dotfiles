@@ -1,5 +1,3 @@
-# Written by `theme`; lands here when stow links the whole dunst folder.
-/configs/.config/dunst/dunstrc.d/
 # Written by `theme` and spicetify; land here when stow links the folder.
 /configs/.config/spicetify/*
 !/configs/.config/spicetify/Themes/

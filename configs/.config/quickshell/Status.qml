@@ -5,33 +5,33 @@ import Quickshell.Io
 
 // State that comes from scripts and polling: the next event, the network, the
 // night light and Bluetooth toggles, and whether headphones are plugged in.
-// Quick settings uses the toggles; everything polls only for Quickshell's bar.
+// The bar shows all of it; quick settings uses the toggles.
 Singleton {
     id: root
 
-    readonly property string scripts: Quickshell.env("HOME") + "/.config/waybar/scripts"
+    readonly property string scripts: Quickshell.shellPath("scripts")
 
     // ── Next event ──
     property string event: ""            // "14:00 Title", empty when nothing is close
     property string eventTip: ""
 
-    function refreshAgenda() { if (Mode.bar && !agendaProc.running) agendaProc.running = true; }
+    function refreshAgenda() { if (!agendaProc.running) agendaProc.running = true; }
     Process {
         id: agendaProc
         command: [root.scripts + "/agenda.sh"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const o = root.parse(text);
-                root.event = root.plain(o.text).replace(/^\S+ /, "");     // drop the icon
-                root.eventTip = root.plain(o.tooltip);
+                root.event = o.text || "";
+                root.eventTip = o.tooltip || "";
             }
         }
     }
 
-    // The scripts print Waybar JSON with Pango markup.
     function parse(json) {
         try { return JSON.parse(json); } catch (e) { return {}; }
     }
+    // Text without its markup, which notifications can have.
     function plain(s) {
         return (s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
                         .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
@@ -86,14 +86,14 @@ Singleton {
     }
 
     Timer {
-        running: Mode.bar
+        running: true
         interval: 60000
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refreshAgenda()
     }
     Timer {
-        running: Mode.bar
+        running: true
         interval: 30000
         repeat: true
         triggeredOnStart: true
@@ -121,7 +121,7 @@ Singleton {
         }
     }
     Timer {
-        running: Mode.bar
+        running: true
         interval: 5000
         repeat: true
         triggeredOnStart: true
@@ -131,24 +131,24 @@ Singleton {
     // ── Headphones ──
     property bool headphones: false
     Process {
-        running: Mode.bar
+        running: true
         command: ["pactl", "subscribe"]
         environment: ({ LC_ALL: "C" })
         stdout: SplitParser {
             onRead: line => { if (/on (card|server) /.test(line)) portTimer.restart(); }
         }
-        onRunningChanged: if (!running && Mode.bar) resubscribe.start()
+        onRunningChanged: if (!running) resubscribe.start()
         id: subscribeProc
     }
     Timer {
         id: resubscribe
         interval: 5000
-        onTriggered: subscribeProc.running = Qt.binding(() => Mode.bar)
+        onTriggered: subscribeProc.running = true
     }
     Timer {
         id: portTimer
         interval: 200
-        running: Mode.bar
+        running: true
         onTriggered: portProc.running = true
     }
     Process {

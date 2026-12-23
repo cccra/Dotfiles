@@ -8,7 +8,6 @@ Loader {
     required property string name
     property bool shown: false
     property ShellScreen screen: null
-    readonly property string edge: item ? item.edge : "right"
     readonly property int panelWidth: item ? item.panelWidth : 320
     property real stretched: 0           // width of the card, when it is wider than that
 
