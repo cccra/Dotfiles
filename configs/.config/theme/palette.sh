@@ -55,6 +55,11 @@ dark() {
 	border="#ccba9a"        # focused window
 	window_border="#484848" # other windows, and panels
 	bg_alpha="0.7"          # bar chips and translucent surfaces: $bg at this opacity
+	# ── Websites (Dark Reader) ──
+	# Grey text on a page takes the hue and saturation of web_fg, so it is a muted
+	# cream: a saturated one turns greys yellow.
+	web_bg="$surface_hi"
+	web_fg="#d5c7b0"
 	# ── Window opacity ──
 	active_opacity=0.93
 	inactive_opacity=0.8
@@ -102,6 +107,9 @@ light() {
 	border="#826849"
 	window_border="#c5b18b"
 	bg_alpha="0.8"
+	# ── Websites (Dark Reader) ──
+	web_bg="$bg"
+	web_fg="#30261f"   # darker than $fg: Dark Reader lightens the text of most pages
 	# ── Window opacity ──
 	active_opacity=0.97
 	inactive_opacity=0.92
@@ -453,6 +461,43 @@ zen-content)
 		}
 	END
 	;;
+dark-reader)
+	# Settings to import in the Dark Reader extension. Both sets: it picks by the
+	# desktop's colour scheme. Brightness, contrast and sepia are neutral, so that
+	# a white page gets exactly $web_bg. An import replaces every key of "theme" and
+	# leaves the settings that are not in the file, such as the site lists.
+	light; l_bg=$web_bg l_fg=$web_fg
+	dark
+	cat <<-END
+		{
+		  "schemeVersion": 2,
+		  "enabled": true,
+		  "automation": { "enabled": true, "mode": "system", "behavior": "Scheme" },
+		  "theme": {
+		    "mode": 1,
+		    "brightness": 100,
+		    "contrast": 100,
+		    "grayscale": 0,
+		    "sepia": 0,
+		    "useFont": false,
+		    "fontFamily": "Open Sans",
+		    "textStroke": 0,
+		    "engine": "dynamicTheme",
+		    "stylesheet": "",
+		    "darkSchemeBackgroundColor": "$web_bg",
+		    "darkSchemeTextColor": "$web_fg",
+		    "lightSchemeBackgroundColor": "$l_bg",
+		    "lightSchemeTextColor": "$l_fg",
+		    "scrollbarColor": "",
+		    "selectionColor": "$fill",
+		    "styleSystemControls": false,
+		    "lightColorScheme": "Default",
+		    "darkColorScheme": "Default",
+		    "immediateModify": false
+		  }
+		}
+	END
+	;;
 "")
 	echo "$theme"
 	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
@@ -466,7 +511,7 @@ zen-content)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content | dark-reader]" >&2
 	exit 1
 	;;
 esac

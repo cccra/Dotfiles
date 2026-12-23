@@ -110,6 +110,12 @@ GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
 
+Websites take the colours through the Dark Reader extension, which switches with
+the desktop. Import `~/.local/state/theme/dark-reader.json` in its settings, under
+Advanced → Import Settings, once and again after editing the palette. The import
+keeps the site lists. Set sites that have their own dark theme, such as GitHub, to
+light in their settings: Dark Reader makes the dark version from the light page.
+
 Spotify is themed with `spicetify`, by `.config/spicetify/Themes/palette`: the
 look of spotify-tui, from the `text` theme of `spicetify-themes`. Select it once,
 and run `spicetify backup apply` again after Spotify updates:
