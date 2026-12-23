@@ -71,6 +71,7 @@
       "class<[Ss]lack>": " 󰒱",
       "class<discord|vesktop>": " 󰙯",
       "class<[Ll]ogseq|obsidian>": " 󰠮",
+      "class<.*([Ww]hatsie|[Ww]hats[Aa]pp).*>": " 󰖣",
       "class<.*[Cc]laude.*>": " 󰚩",
       "class<[Cc]ode|codium|[Cc]ursor>": " 󰨞",
       "class<mpv|vlc>": " 󰐌",

@@ -27,6 +27,7 @@ BarChip {
         [/^slack$/i, "󰒱"],
         [/^(discord|vesktop)$/i, "󰙯"],
         [/^(logseq|obsidian)$/i, "󰠮"],
+        [/whatsie|whatsapp/i, "󰖣"],
         [/claude/i, claude],
         [/^(code|codium|cursor)/i, "󰨞"],
         [/^(mpv|vlc)$/i, "󰐌"],
