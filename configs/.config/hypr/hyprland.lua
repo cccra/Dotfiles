@@ -382,6 +382,7 @@ hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"), { description
 hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"), { description = "Media: Next / previous track" })
 hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true, description = "Media: Volume down / up" })
 hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Media: Mute" })
 hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
 hl.bind("XF86Display", function()
     hl.timer(function()

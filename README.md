@@ -194,6 +194,7 @@ hidden from the eye button in the popup are listed in
 | Super + T                    | Light or dark theme                |
 | Super + P / , / .            | Play-pause / previous / next track |
 | Super + − / =                | Volume down / up                   |
+| Super + Alt + M              | Mute                               |
 | Super + F4                   | Audio mixer (wiremix)              |
 | Super + Shift + W            | Wi-Fi (impala)                     |
 | Super + Shift + R            | Reload Hyprland                    |
