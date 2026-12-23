@@ -16,7 +16,7 @@ starts, at the versions in `lazy-lock.json`.
 ## Install
 
 ```sh
-git clone https://gitlab.com/cccra/dotfiles ~/.local/src/dotfiles
+git clone https://github.com/cccra/Dotfiles ~/.local/src/dotfiles
 cd ~/.local/src/dotfiles
 stow -t ~ configs scripts
 theme dark    # writes the colours that the configs include
