@@ -81,12 +81,20 @@ app.
 ### App launcher
 
 Super + D opens the launcher (`LauncherPanel.qml`) at the bottom of the focused
-monitor, as does resting the pointer on the bottom edge of the screen, except over a
+monitor, as does resting the pointer on the middle of the screen's bottom edge, except over a
 fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
 something has been typed. Type to search names and keywords; the apps
 launched most come first, nearest the search field, counted in `~/.local/state/launcher.json`.
 <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
-<kbd>Return</kbd> launches it. fuzzel draws the menus of the scripts that use
+<kbd>Return</kbd> launches it. Any other Super key binding, or a change of workspace,
+closes the launcher.
+
+The eye on the selected app, or Ctrl + H, hides it. The eye in the search field, or
+Ctrl + Shift + H, includes the hidden apps in the list, struck through, where the same
+eye or key shows one again. Their
+desktop entry ids are in `.config/quickshell/hidden-apps`, one per line.
+
+fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
 
 ### Power mode

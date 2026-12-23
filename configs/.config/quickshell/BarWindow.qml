@@ -79,7 +79,7 @@ Scope {
     readonly property real slide: -(Theme.barZone + 2) * (1 - out)
     Behavior on out { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-    // ── The launcher opens when the pointer rests on the bottom edge ──
+    // ── The launcher opens when the pointer rests on the bottom edge, where it comes from ──
     // It opens as the pointer arrives, so closing it there leaves it closed.
     property bool summoned: false        // the open launcher was opened this way
     readonly property bool atBottom: bottomEdge.hovered
@@ -113,7 +113,7 @@ Scope {
         if (!front) return false;
         const at = overCard.point.position, b = front.body;
         // The bottom edge lies over the foot of the launcher, and takes the hover there.
-        if (front.fromBottom && atBottom) return bottomEdge.at.x >= b.x && bottomEdge.at.x < b.x + b.width;
+        if (front.fromBottom && atBottom) return true;
         if (!overCard.hovered) return false;
         return overCard.point.pressedButtons !== Qt.NoButton
             || (at.x >= b.x && at.x < b.x + b.width && at.y >= b.y && at.y < b.y + b.height);
@@ -191,13 +191,12 @@ Scope {
             Region { item: grip.visible ? grip : null }
             Region { width: topEdge.width; height: topEdge.height }
             Region { width: leftEdge.width; height: leftEdge.height }
-            Region { y: bottomEdge.y; width: bottomEdge.width; height: bottomEdge.height }
+            Region { x: bottomEdge.x; y: bottomEdge.y; width: bottomEdge.width; height: bottomEdge.height }
             Region { width: grip.pressed ? stage.width : 0; height: stage.height }
         }
 
         component Edge: Item {
             readonly property alias hovered: over.hovered
-            readonly property point at: over.point.position
             visible: win.reachable
             z: 2
             HoverHandler { id: over }
@@ -215,8 +214,9 @@ Scope {
         Edge {
             id: bottomEdge
             visible: !win.fullscreen
+            x: Math.round((stage.width - width) / 2)
             y: stage.height - height
-            width: win.fullscreen ? 0 : stage.width
+            width: win.fullscreen ? 0 : Theme.launcherWidth
             height: win.fullscreen ? 0 : Gaps.bottom + Theme.borderWidth
         }
 

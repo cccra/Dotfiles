@@ -4,17 +4,19 @@ import Quickshell
 import Quickshell.Io
 
 // The installed applications: searching them, and launching them. Launches are
-// counted, so that the ones used most come first.
+// counted, so that the ones used most come first. Hidden ones are left out unless asked for.
 Singleton {
     id: root
 
     readonly property var all: DesktopEntries.applications.values
     property var launches: ({})          // desktop entry id → times launched
+    property var hidden: []              // desktop entry ids
 
     // Entries matching every word of the query, best first.
-    function search(query: string): var {
+    function search(query: string, withHidden: bool): var {
         const words = plain(query).split(/\s+/).filter(w => w);
         return all
+            .filter(app => withHidden || !hidden.includes(app.id))
             .map(app => ({ app: app, score: words.reduce((sum, w) => sum + (score(app, w) || -Infinity), 0), used: launches[app.id] || 0 }))
             .filter(m => m.score >= 0)
             .sort((a, b) => b.score - a.score || b.used - a.used || a.app.name.localeCompare(b.app.name))
@@ -56,9 +58,29 @@ Singleton {
         });
     }
 
+    // Hide an app, or show it again.
+    function toggleHidden(app: var): void {
+        hidden = hidden.includes(app.id) ? hidden.filter(id => id !== app.id) : [...hidden, app.id].sort();
+        hiddenFile.setText(hidden.map(id => id + "\n").join(""));
+    }
+
     // Path of the app's icon, or "" when the theme has none.
     function icon(app: var): string {
         return app.icon.startsWith("/") ? "file://" + app.icon : Quickshell.iconPath(app.icon, true);
+    }
+
+    // One desktop entry id per line.
+    FileView {
+        id: hiddenFile
+        path: Quickshell.shellPath("hidden-apps")
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const ids = text().split("\n").map(id => id.trim()).filter(id => id);
+            if (ids.join() !== root.hidden.join()) root.hidden = ids;     // the launcher's own writes come back here
+        }
     }
 
     FileView {
