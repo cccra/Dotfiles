@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 
@@ -11,7 +12,11 @@ BarChip {
     padding: 2
     spacing: Mode.vertical ? 3 : 4
 
-    // First match on the window's class; the last entry catches the rest.
+    // Claude's mark, which the font lacks: an outline in a square of 58 units.
+    readonly property string claude: "M56.1 32.7A2.4 2.4 0 0 1 55.2 37.4L38.3 34.4L51.4 45.5A2 2 0 0 1 48.9 48.5L38.5 39.7L44.6 49.7A2.6 2.6 0 0 1 40.2 52.4L32.2 39.4L29.8 56A2.2 2.2 0 0 1 25.5 55.4L28 38.1L16.9 52.9A2.1 2.1 0 0 1 13.5 50.3L24.1 36.1L9.6 45.2A2.4 2.4 0 0 1 7.1 41.1L22.3 31.6L1.8 30.7A1.9 1.9 0 0 1 2 26.9L22.9 27.9L5.5 16.3A2.8 2.8 0 0 1 8.5 11.7L22.7 21L13.8 4.7A2.9 2.9 0 0 1 19 1.9L28.9 20.3L31.5 3.1A2.5 2.5 0 0 1 36.5 3.9L34 20L45.1 8A3 3 0 0 1 49.5 12.1L36.7 26L55.1 22.6A2.4 2.4 0 0 1 55.9 27.4L41.2 30.1Z"
+
+    // First match on the window's class; the last entry catches the rest. A glyph
+    // is a character of the font, or an outline like the one above.
     readonly property var glyphs: [
         [/^(kitty|alacritty|foot|ghostty|st-256color)$/i, "󰆍"],
         [/^zen/i, "󰗝"],
@@ -22,7 +27,7 @@ BarChip {
         [/^slack$/i, "󰒱"],
         [/^(discord|vesktop)$/i, "󰙯"],
         [/^(logseq|obsidian)$/i, "󰠮"],
-        [/claude/i, "󰚩"],
+        [/claude/i, claude],
         [/^(code|codium|cursor)/i, "󰨞"],
         [/^(mpv|vlc)$/i, "󰐌"],
         [/^(nsxiv|imv|feh)$/i, "󰋩"],
@@ -82,11 +87,31 @@ BarChip {
                 }
                 Repeater {
                     model: tile.windows
-                    BarText {
+                    Item {
+                        id: win
                         required property var modelData
-                        text: root.glyph(modelData)
-                        color: tile.ink
-                        font.pixelSize: 11
+                        readonly property string glyph: root.glyph(modelData)
+                        readonly property bool drawn: glyph.startsWith("M")
+                        implicitWidth: drawn ? 10 : letter.implicitWidth
+                        implicitHeight: drawn ? 10 : letter.implicitHeight
+                        BarText {
+                            id: letter
+                            visible: !win.drawn
+                            text: win.drawn ? "" : win.glyph
+                            color: tile.ink
+                            font.pixelSize: 11
+                        }
+                        Shape {
+                            anchors.fill: parent
+                            visible: win.drawn
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                scale: Qt.size(win.width / 58, win.height / 58)
+                                fillColor: letter.color
+                                strokeWidth: -1
+                                PathSvg { path: win.drawn ? win.glyph : "" }
+                            }
+                        }
                     }
                 }
             }
