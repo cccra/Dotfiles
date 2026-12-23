@@ -65,42 +65,42 @@ dark() {
 light() {
 	theme=light
 	# ── Terminal (ANSI 0–15) ──
-	color0="#f7efdf"
+	color0="#faf1dc"
 	color1="#b03a3c"
 	color2="#4b7324"
 	color3="#9a5700"
 	color4="#33707a"
 	color5="#96456a"
 	color6="#3f7655"
-	color7="#6a5c48"
-	color8="#7f7059"
+	color7="#69503f"
+	color8="#846753"
 	color9="#b84c12"
 	color10="#4f7d1f"
 	color11="#9a5700"
 	color12="#2d6b82"
 	color13="#b02f86"
 	color14="#1f7a72"
-	color15="#2e2723"
+	color15="#513f34"
 	# ── Base ──
-	bg="#f7efdf"
-	fg="#2e2723"
-	cursor="#2e2723"
-	cursor_text="#f7efdf"
+	bg="#faf1dc"
+	fg="#513f34"
+	cursor="#513f34"
+	cursor_text="#faf1dc"
 	# ── Desktop chrome ──
-	surface="#eee3cd"
-	surface_hi="#e2d4b9"
-	surface_top="#d6c6a7"
-	chrome="#51463a"
-	dim="#77684f"
+	surface="#f2e6cb"
+	surface_hi="#e8d8b7"
+	surface_top="#dbc9a4"
+	chrome="#69503f"
+	dim="#816450"
 	accent="#9a5700"
-	on_accent="#f7efdf"
-	accent_soft="#efdcb4"
+	on_accent="#faf1dc"
+	accent_soft="#f4deae"
 	second="#2d6b82"
 	red="#b03a3c"
-	on_red="#f7efdf"
+	on_red="#faf1dc"
 	green="#4b7324"
-	border="#7d6b50"
-	window_border="#bfae8e"
+	border="#826849"
+	window_border="#c5b18b"
 	bg_alpha="0.8"
 	# ── Window opacity ──
 	active_opacity=0.97
@@ -216,7 +216,7 @@ qt6ct)
 	# Light/Midlight/Dark/Mid are the bevel shades Fusion draws around buttons.
 	row() { printf '#ff%s' "$(echo "$1" | cut -c2-)"; shift; for c; do printf ', #ff%s' "$(echo "$c" | cut -c2-)"; done; echo; }
 	if [ "$theme" = light ]; then
-		bevel="#fffaf0 #f2e8d4 $window_border $surface_top" shadow="#8f8068"
+		bevel="#fffbf0 #f6ebd3 $window_border $surface_top" shadow="#948263"
 	else
 		bevel="$surface_top #332d2a #0c0a0a $surface" shadow="#000000"
 	fi
