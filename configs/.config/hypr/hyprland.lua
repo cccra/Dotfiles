@@ -33,8 +33,9 @@ hl.env("GDK_SCALE", "0.5")
 -----------------------
 
 -- Set programs that you use
-local terminal = "kitty"
-local fileManager = "kitty -e lf"
+local terminal = "kitty"            -- its own process: float and size rules follow the spawned process
+local sharedTerminal = "kitty -1"   -- a window in the background kitty started below, which opens at once
+local fileManager = sharedTerminal .. " -e lf"
 local menu = 'qs ipc call panels toggle launcher || fuzzel'   -- fuzzel if Quickshell is not running
 local browser = "zen-browser"
 
@@ -48,6 +49,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
     hl.exec_cmd("awww-daemon")
+    hl.exec_cmd(sharedTerminal .. " --start-as=hidden")   -- holds kitty ready with no window of its own
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
     hl.exec_cmd("xrdb /home/gus/.config/x11/xresources")
     hl.exec_cmd(browser)
@@ -372,7 +374,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser), { description = "Apps: Browser" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Apps: Terminal" })
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(sharedTerminal), { description = "Apps: Terminal" })
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: Show scratchpad" })
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"), { description = "System: Power menu" })
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"), { description = "Look: Light or dark" })
