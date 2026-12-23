@@ -44,7 +44,7 @@ Strip {
     onWantedChanged: wait.restart()
     Timer {
         id: wait
-        interval: root.wanted ? 150 : 200
+        interval: root.wanted ? 250 : 200
         onTriggered: root.rested = root.wanted
     }
 
