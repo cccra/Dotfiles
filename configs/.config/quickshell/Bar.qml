@@ -119,7 +119,8 @@ Item {
         // so only the least it can take counts.
         readonly property real first: apart + (Mode.vertical ? startStrip.y + startStrip.height
             : startStrip.x + (media.visible ? media.x + media.least : startStrip.width))
-        readonly property real last: (Mode.vertical ? endStrip.y - height : endStrip.x - width) - apart
+        readonly property real end: (Mode.vertical ? endStrip.y : endStrip.x) - apart
+        readonly property real last: end - (Mode.vertical ? height : width)
         function within(at: real): real { return Math.max(first, Math.min(last, at)); }
         // How far it has to move for both to fit.
         readonly property real shift: centre - within(centre)
@@ -136,6 +137,8 @@ Item {
         Workspaces {
             id: workspaces
             monitor: Hyprland.monitorFor(bar.screen)
+            room: middle.end - middle.first
+            pending: stats.pending + toggles.pending + levels.pending
         }
     }
 
@@ -212,7 +215,9 @@ Item {
 
         BarChip {
             id: toggles
+            pending: switches.pending
             Reveal {
+                id: switches
                 open: toggles.hovered
                 BarItem {
                     icon: "󰹑"

@@ -4,13 +4,34 @@ import Quickshell
 import Quickshell.Hyprland
 
 // This monitor's workspaces: a tile each, with the number and a glyph per window.
-// The tile on show is tinted, and filled where the keyboard is.
+// The tile on show is tinted, and filled where the keyboard is. The glyphs fold away
+// while there is no room for them.
 BarChip {
     id: root
 
     required property HyprlandMonitor monitor
     padding: 2
     spacing: Mode.vertical ? 3 : 4
+
+    property real room: Infinity         // the most it can take along the bar now
+    property real pending: 0             // how much of that is about to go
+    // Its length without the glyphs, and what they add, whether they show or not.
+    readonly property var lengths: {
+        let bare = 2 * padding + spacing * Math.max(0, tiles.count - 1), glyphs = 0;
+        for (let i = 0; i < tiles.count; i++) {
+            const tile = tiles.itemAt(i);
+            if (!tile) continue;
+            bare += tile.bare;
+            glyphs += tile.glyphs;
+        }
+        return { bare: bare, glyphs: glyphs };
+    }
+    readonly property bool roomy: lengths.bare + lengths.glyphs <= room - pending
+    property real unfolded: roomy ? 1 : 0
+    Behavior on unfolded { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    // How much of the glyphs shows, 0..1: on the way, never more than fits.
+    readonly property real shown: lengths.glyphs > 0
+        ? Math.max(0, Math.min(unfolded, (room - lengths.bare) / lengths.glyphs)) : 1
 
     // Claude's mark, which the font lacks: an outline in a square of 58 units.
     readonly property string claude: "M56.1 32.7A2.4 2.4 0 0 1 55.2 37.4L38.3 34.4L51.4 45.5A2 2 0 0 1 48.9 48.5L38.5 39.7L44.6 49.7A2.6 2.6 0 0 1 40.2 52.4L32.2 39.4L29.8 56A2.2 2.2 0 0 1 25.5 55.4L28 38.1L16.9 52.9A2.1 2.1 0 0 1 13.5 50.3L24.1 36.1L9.6 45.2A2.4 2.4 0 0 1 7.1 41.1L22.3 31.6L1.8 30.7A1.9 1.9 0 0 1 2 26.9L22.9 27.9L5.5 16.3A2.8 2.8 0 0 1 8.5 11.7L22.7 21L13.8 4.7A2.9 2.9 0 0 1 19 1.9L28.9 20.3L31.5 3.1A2.5 2.5 0 0 1 36.5 3.9L34 20L45.1 8A3 3 0 0 1 49.5 12.1L36.7 26L55.1 22.6A2.4 2.4 0 0 1 55.9 27.4L41.2 30.1Z"
@@ -58,6 +79,7 @@ BarChip {
     }
 
     Repeater {
+        id: tiles
         model: ScriptModel {
             values: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === root.monitor)
         }
@@ -70,47 +92,65 @@ BarChip {
                                        : modelData.focused ? Theme.ink : mouse.containsMouse ? Theme.accent
                                        : windows.length ? Theme.fg : Theme.dim
 
-            implicitWidth: Mode.vertical ? Theme.barSize - 4 : strip.implicitWidth + 8
-            implicitHeight: Mode.vertical ? strip.implicitHeight + 6 : Theme.barSize - 4
+            readonly property real bare: Mode.vertical ? number.implicitHeight + 6 : number.implicitWidth + 8
+            readonly property real glyphs: !windows.length ? 0
+                : Mode.vertical ? icons.implicitHeight + icons.spacing : icons.implicitWidth + icons.spacing
+
+            implicitWidth: Mode.vertical ? Theme.barSize - 4 : bare + glyphs * root.shown
+            implicitHeight: Mode.vertical ? bare + glyphs * root.shown : Theme.barSize - 4
             radius: 7
             // Fades from its own colour at no opacity: "transparent" is black, which shows as grey.
             color: modelData.urgent ? Theme.red : modelData.focused ? Theme.fill : Qt.alpha(Theme.tile, lit ? Theme.tile.a : 0)
             Behavior on color { ColorAnimation { duration: 200 } }
 
-            Strip {
-                id: strip
-                anchors.centerIn: parent
-                spacing: Mode.vertical ? 1 : 5
-                BarText {
-                    text: tile.modelData.name
-                    color: tile.ink
-                    font.bold: tile.modelData.focused
-                }
-                Repeater {
-                    model: tile.windows
-                    Item {
-                        id: win
-                        required property var modelData
-                        readonly property string glyph: root.glyph(modelData)
-                        readonly property bool drawn: glyph.startsWith("M")
-                        implicitWidth: drawn ? 10 : letter.implicitWidth
-                        implicitHeight: drawn ? 10 : letter.implicitHeight
-                        BarText {
-                            id: letter
-                            visible: !win.drawn
-                            text: win.drawn ? "" : win.glyph
-                            color: tile.ink
-                            font.pixelSize: 11
-                        }
-                        Shape {
-                            anchors.fill: parent
-                            visible: win.drawn
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                scale: Qt.size(win.width / 58, win.height / 58)
-                                fillColor: letter.color
-                                strokeWidth: -1
-                                PathSvg { path: win.drawn ? win.glyph : "" }
+            BarText {
+                id: number
+                x: Mode.vertical ? Math.round((tile.width - width) / 2) : 4
+                y: Mode.vertical ? 3 : Math.round((tile.height - height) / 2)
+                text: tile.modelData.name
+                color: tile.ink
+                font.bold: tile.modelData.focused
+            }
+            // Folds up against the number.
+            Item {
+                x: Mode.vertical ? 0 : number.x + number.width
+                y: Mode.vertical ? number.y + number.height : 0
+                width: Mode.vertical ? tile.width : tile.glyphs * root.shown
+                height: Mode.vertical ? tile.glyphs * root.shown : tile.height
+                visible: root.shown > 0
+                opacity: root.shown
+                clip: true
+                Strip {
+                    id: icons
+                    x: Mode.vertical ? Math.round((tile.width - width) / 2) : spacing
+                    y: Mode.vertical ? spacing : Math.round((tile.height - height) / 2)
+                    spacing: Mode.vertical ? 1 : 5
+                    Repeater {
+                        model: tile.windows
+                        Item {
+                            id: win
+                            required property var modelData
+                            readonly property string glyph: root.glyph(modelData)
+                            readonly property bool drawn: glyph.startsWith("M")
+                            implicitWidth: drawn ? 10 : letter.implicitWidth
+                            implicitHeight: drawn ? 10 : letter.implicitHeight
+                            BarText {
+                                id: letter
+                                visible: !win.drawn
+                                text: win.drawn ? "" : win.glyph
+                                color: tile.ink
+                                font.pixelSize: 11
+                            }
+                            Shape {
+                                anchors.fill: parent
+                                visible: win.drawn
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    scale: Qt.size(win.width / 58, win.height / 58)
+                                    fillColor: letter.color
+                                    strokeWidth: -1
+                                    PathSvg { path: win.drawn ? win.glyph : "" }
+                                }
                             }
                         }
                     }
