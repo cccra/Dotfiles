@@ -67,7 +67,8 @@ BarChip {
             implicitWidth: Mode.vertical ? Theme.barSize - 4 : strip.implicitWidth + 8
             implicitHeight: Mode.vertical ? strip.implicitHeight + 6 : Theme.barSize - 4
             radius: 7
-            color: modelData.urgent ? Theme.red : modelData.focused ? Theme.fill : lit ? Theme.tile : "transparent"
+            // Fades from its own colour at no opacity: "transparent" is black, which shows as grey.
+            color: modelData.urgent ? Theme.red : modelData.focused ? Theme.fill : Qt.alpha(Theme.tile, lit ? Theme.tile.a : 0)
             Behavior on color { ColorAnimation { duration: 200 } }
 
             Strip {
