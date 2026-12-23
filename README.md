@@ -37,6 +37,40 @@ libsecret khal vdirsyncer`
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
+### Keyring
+
+`gnome-keyring` stores the secrets used by `gh`, vdirsyncer, Slack and Chromium.
+PAM unlocks it with the login password. The PAM files are in `/etc`, outside
+stow, so edit them by hand on each machine.
+
+1. Add the two `pam_gnome_keyring.so` lines to `/etc/pam.d/login`, in this order:
+
+   ```
+   auth       requisite    pam_nologin.so
+   auth       include      system-local-login
+   auth       optional     pam_gnome_keyring.so
+   account    include      system-local-login
+   session    include      system-local-login
+   session    optional     pam_gnome_keyring.so auto_start
+   password   include      system-local-login
+   ```
+
+2. Add this to the end of `/etc/pam.d/passwd`, so the keyring password follows
+   the login password:
+
+   ```
+   password   optional     pam_gnome_keyring.so
+   ```
+
+3. Reboot and log in. PAM creates a keyring named `login` and unlocks it at each
+   login.
+4. If a prompt asks for the password of another keyring, such as `Default`, enter
+   it and tick "Automatically unlock this keyring whenever I'm logged in". Its
+   password is then kept in `login`.
+
+If prompts continue, check that `~/.local/share/keyrings/login.keyring` exists
+and run `journalctl -b | grep gkr-pam`.
+
 ## Status bar
 
 `shellbar` picks the bar: `shellbar waybar`, `shellbar top` or `shellbar left`
