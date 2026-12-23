@@ -528,6 +528,235 @@ zen-content)
 		echo "}"
 	done
 	;;
+thunderbird | thunderbird-content)
+	# userChrome.css, and userContent.css for messages and the pages in tabs. Both
+	# sets: Thunderbird picks by the desktop's colour scheme. Its widgets take their
+	# colours from these variables, so few rules name a widget.
+	names="bg fg surface surface_hi surface_top window view chrome dim accent on_accent accent_soft second red on_red green window_border color5 color14 web_bg web_fg web_link web_visited"
+	light; for v in $names; do eval "l_$v=\$$v"; done
+	dark
+	ld() { eval "printf 'light-dark(%s, %s)' \"\$l_$1\" \"\$$2\""; }
+	# Lines of: the variable, its colour, and the one in the dark set if it differs.
+	vars() {
+		while read -r name l d; do
+			[ -n "$name" ] && echo "  --$name: $(ld "$l" "${d:-$l}") !important;"
+		done
+	}
+	colours() {
+		vars <<-END
+			layout-background-0 view
+			layout-background-1 window
+			layout-background-2 surface_hi
+			layout-background-3 surface_hi
+			layout-background-4 surface_top
+			layout-color-0 fg
+			layout-color-1 fg
+			layout-color-2 chrome
+			layout-color-3 dim
+			layout-border-0 surface_top
+			layout-border-1 window_border
+			layout-border-2 window_border
+			color-surface-base view
+			color-surface-raised surface surface_hi
+			color-surface-subtle surface_hi
+			color-surface-lower window
+			color-surface-deep surface_top
+			color-surface-border surface_top
+			color-surface-border-intense window_border
+			color-neutral-200 surface_top
+			color-text-base fg
+			color-text-base-inverted on_accent
+			color-text-secondary chrome
+			color-text-muted dim
+			color-text-disabled dim
+			color-text-brand accent
+			color-text-highlight accent
+			color-text-warning accent
+			color-text-critical red
+			color-text-success green
+			color-primary-soft accent_soft
+			color-primary-default accent
+			color-primary-hover accent
+			color-primary-pressed accent
+			color-success-default green
+			color-success-hover green
+			color-warning-soft accent_soft
+			color-warning-default accent
+			color-warning-hover accent
+			color-critical-default red
+			color-critical-hover red
+			color-critical-pressed red
+			color-accent-blue second
+			color-accent-teal color14
+			color-accent-purple color5
+			color-accent-pink color5
+			color-accent-orange accent
+			color-white bg fg
+			color-black fg bg
+			color-gray-05 bg fg
+			color-gray-10 surface fg
+			color-gray-20 surface_hi chrome
+			color-gray-30 surface_top chrome
+			color-gray-40 window_border chrome
+			color-gray-50 dim
+			color-gray-60 chrome surface_top
+			color-gray-70 chrome surface_hi
+			color-gray-80 fg surface
+			color-gray-90 fg bg
+			color-ink-40 window_border
+			color-ink-50 window_border
+			input-background-color view
+			input-text-background-color view
+			background-color-box view
+			border-color-interactive dim
+			selected-item-color accent
+			selected-item-text-color on_accent
+			link-color accent
+			button-link-text-color accent
+			button-link-active-text-color accent
+		END
+		# Thunderbird's numbered shades, each hue in one tone.
+		for n in 40 50 60 70; do
+			vars <<-END
+				color-red-$n red
+				color-orange-$n accent
+				color-amber-$n accent
+				color-yellow-$n accent
+				color-green-$n green
+				color-teal-$n color14
+				color-blue-$n second
+				color-purple-$n color5
+				color-magenta-$n color5
+			END
+		done
+		vars <<-END
+			color-orange-30 accent
+			color-amber-30 accent
+			color-yellow-30 accent
+			color-blue-30 second
+			color-red-30 red
+		END
+	}
+	if [ "$1" = thunderbird ]; then
+		echo ":root {"
+		colours
+		vars <<-END
+			toolbox-background-color window
+			toolbox-background-color-inactive window
+			toolbox-text-color chrome
+			toolbox-text-color-inactive chrome
+			lwt-accent-color window
+			toolbar-background-color surface_hi
+			toolbar-text-color fg
+			tabs-toolbar-background-color window
+			chrome-content-separator-color surface_top
+			search-bar-background view
+			search-bar-focus-background view
+			search-bar-border-color window_border
+			button-hover-background-color surface_top
+			button-active-background-color accent_soft
+			button-destructive-text-color on_red
+			sidebar-text-color chrome
+			treeitem-background-hover surface_hi
+			treeitem-background-selected surface_hi
+			treeitem-background-active accent_soft
+			treeitem-text-active fg
+			folderpane-unread-count-background accent_soft
+			folderpane-unread-count-text fg
+			folderpane-unread-new-count-background accent
+			folderpane-total-count-background surface_hi
+			folderpane-total-count-text chrome
+			folder-color-inbox second
+			folder-color-draft color5
+			folder-color-sent green
+			folder-color-archive accent
+			folder-color-spam red
+			folder-color-trash dim
+			folder-color-folder chrome
+			unread-indicator-fill accent
+			unread-indicator-stroke accent
+			recipient-avatar-color fg
+			recipient-avatar-background-color accent_soft
+		END
+		cat <<-END
+			  --tabs-toolbar-box-shadow: none !important;
+			}
+
+			#navigation-toolbox, #compose-toolbox, #status-bar {
+			  background-color: $(ld window window) !important;
+			  color: $(ld chrome chrome) !important;
+			}
+
+			/* The fields of a new message. */
+			.address-container, #msgSubject {
+			  background-color: $(ld view view) !important;
+			  color: $(ld fg fg) !important;
+			}
+
+			/* The bars above a message: blocked pictures, spam, a draft, an error. */
+			notification-message[type="warning"] {
+			  --message-bar-background-color: $(ld accent_soft accent_soft) !important;
+			  --message-bar-text-color: $(ld fg fg) !important;
+			}
+			notification-message:is([type="error"], [type="critical"]) {
+			  --message-bar-background-color: $(ld red red) !important;
+			  --message-bar-text-color: $(ld on_red on_red) !important;
+			}
+			notification-message[type="success"] {
+			  --message-bar-background-color: $(ld green green) !important;
+			  --message-bar-text-color: $(ld bg bg) !important;
+			}
+		END
+	else
+		echo '@-moz-document url-prefix("about:"), url-prefix("chrome:") {'
+		echo ":root {"
+		colours
+		vars <<-END
+			background-color-canvas bg
+			in-content-page-background bg
+			in-content-page-color fg
+			in-content-box-background surface
+			in-content-box-info-background surface
+			in-content-deemphasized-text dim
+			in-content-border-color window_border
+			in-content-primary-button-background accent
+			in-content-primary-button-text-color on_accent
+			color-accent-primary accent
+			color-accent-primary-hover accent
+			color-accent-primary-active accent
+			button-text-color-primary on_accent
+			text-color fg
+		END
+		echo "}"
+		echo "}"
+		# Messages. A sender's own colours outrank the page's, which are not !important.
+		echo '@-moz-document url-prefix("imap:"), url-prefix("mailbox:"), url-prefix("news:"), url-prefix("ews:") {'
+		echo ":root {"
+		vars <<-END
+			color-gray-90 web_bg
+			color-text-base-dark web_fg
+			color-text-highlight second
+			color-text-highlight-dark web_link
+		END
+		cat <<-END
+			}
+			html { background-color: $(ld web_bg web_bg); color: $(ld web_fg web_fg); }
+			a:link { color: $(ld web_link web_link); }
+			a:visited { color: $(ld web_visited web_visited); }
+			}
+
+			/* The text of a new message, on screen only: none of it is sent. The editor
+			   does not declare a colour scheme, which light-dark() needs. */
+			@-moz-document url("about:blank?compose") {
+			  body { background-color: $l_web_bg; color: $l_web_fg; }
+			  @media (prefers-color-scheme: dark) {
+			    body { background-color: $web_bg !important; color: $web_fg !important; }
+			    span[_moz_quote="true"] { color: $second !important; }
+			  }
+			}
+		END
+	fi
+	;;
 nvim)
 	# Read by lua/themes/desktop.lua in the Neovim config.
 	cat <<-END
@@ -603,7 +832,7 @@ dark-reader)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | nvim | dark-reader]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader]" >&2
 	exit 1
 	;;
 esac

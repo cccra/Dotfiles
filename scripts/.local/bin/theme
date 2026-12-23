@@ -7,7 +7,7 @@
 #   theme apply          write the current one again, after editing the palette
 #
 # Colours are written to ~/.local/state/theme, which each app's config includes.
-# Zen's go into its profile. Apps that can reload are told to.
+# Zen's and Thunderbird's go into their profiles. Apps that can reload are told to.
 
 palette=$HOME/.config/theme/palette.sh
 out=$HOME/.local/state/theme
@@ -22,24 +22,21 @@ write() { # set, app, file
 	rm -f "$out/.new"
 }
 
-zen_profile() {
-	awk -F= '/^\[/ { install = /^\[Install/ } install && $1 == "Default" { print $2; exit }' "$HOME/.zen/profiles.ini" 2>/dev/null
+# The profile that Zen or Thunderbird opens, given the folder that holds them.
+profile() {
+	name=$(awk -F= '/^\[/ { install = /^\[Install/ } install && $1 == "Default" { print $2; exit }' "$1/profiles.ini" 2>/dev/null)
+	[ -n "$name" ] && [ -d "$1/$name" ] && echo "$1/$name"
 }
 
-# Load the two stylesheets, and follow the desktop in the window (2: automatic)
-# and in web pages (2: system), with Zen's own theme. Read when Zen starts.
-zen_prefs() {
+# Set the preferences given as lines of name and value in a user.js, which is read
+# when the app starts.
+user_prefs() { # file
 	touch "$1"
 	while read -r pref value; do
 		grep -qF "user_pref(\"$pref\", $value);" "$1" && continue
 		sed -i "/\"$pref\"/d" "$1"
 		echo "user_pref(\"$pref\", $value);" >> "$1"
-	done <<-END
-		toolkit.legacyUserProfileCustomizations.stylesheets true
-		zen.view.window.scheme 2
-		layout.css.prefers-color-scheme.content-override 2
-		extensions.activeThemeID "default-theme@mozilla.org"
-	END
+	done
 }
 
 apply() {
@@ -84,11 +81,26 @@ apply() {
 	# GTK 4, browsers and Electron apps follow this one.
 	gsettings set org.gnome.desktop.interface color-scheme "prefer-$set"
 
-	zen=$(zen_profile)
-	if [ -n "$zen" ] && [ -d "$HOME/.zen/$zen" ]; then
-		write "$set" zen         "$HOME/.zen/$zen/chrome/userChrome.css"
-		write "$set" zen-content "$HOME/.zen/$zen/chrome/userContent.css"
-		zen_prefs "$HOME/.zen/$zen/user.js"
+	# Both load the two stylesheets. Zen follows the desktop in the window
+	# (2: automatic) and in web pages (2: system).
+	zen=$(profile "$HOME/.zen")
+	if [ -n "$zen" ]; then
+		write "$set" zen         "$zen/chrome/userChrome.css"
+		write "$set" zen-content "$zen/chrome/userContent.css"
+		user_prefs "$zen/user.js" <<-END
+			toolkit.legacyUserProfileCustomizations.stylesheets true
+			zen.view.window.scheme 2
+			layout.css.prefers-color-scheme.content-override 2
+			extensions.activeThemeID "default-theme@mozilla.org"
+		END
+	fi
+	thunderbird=$(profile "$HOME/.thunderbird")
+	if [ -n "$thunderbird" ]; then
+		write "$set" thunderbird         "$thunderbird/chrome/userChrome.css"
+		write "$set" thunderbird-content "$thunderbird/chrome/userContent.css"
+		user_prefs "$thunderbird/user.js" <<-END
+			toolkit.legacyUserProfileCustomizations.stylesheets true
+		END
 	fi
 
 	spotify "$set"

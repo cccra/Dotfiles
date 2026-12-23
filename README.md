@@ -160,12 +160,19 @@ Super + T and the switch in quick settings. Both sets of colours are in
 include:
 
 - **While running**: Quickshell, Hyprland, kitty, Waybar, Neovim, Spotify, GTK and
-  Qt apps, Zen, and any app or website that follows the desktop's colour scheme.
+  Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
 - **When next opened**: fuzzel and zathura.
 
 GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
+
+Thunderbird is themed the same way, in its own default profile: restart it after the
+first `theme` and after editing the palette. It follows the desktop with its own
+default theme. Select that once, in Add-ons and Themes → Themes → System theme — auto.
+A message that sets its own colours keeps them in light; in dark, Thunderbird adapts
+them, which the switch in the message header turns off. The colours of the window for
+writing a message are not sent.
 
 Neovim's theme is `lua/themes/desktop.lua` in its config, which gives the palette's
 colours their syntax roles.
