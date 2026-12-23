@@ -855,6 +855,148 @@ claude)
 		}
 	END
 	;;
+whatsie)
+	# WhatsApp Web, for Whatsie's custom CSS setting. Both sets: the page marks its
+	# dark one with a class on the body, and Whatsie reads this file only when it
+	# starts. A colour may end in two hex digits of opacity.
+	rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
+	for set in light dark; do
+		$set
+		if [ "$set" = light ]; then
+			raised=$bg raised_hi=$surface wallpaper=$surface incoming=$bg
+			echo ":root, body, .app-wrapper-web, .color-refresh {"
+		else
+			raised=$surface_hi raised_hi=$surface_top wallpaper=$bg incoming=$surface_hi
+			echo ":root:has(> body.dark), body.dark, .dark .app-wrapper-web, .dark .color-refresh, .dark.color-refresh {"
+		fi
+		# WhatsApp's design tokens, each with a copy as numbers.
+		while read -r name value; do
+			echo "  --WDS-$name: $value !important;"
+			echo "  --WDS-$name-RGB: $(rgb "$value") !important;"
+		done <<-END
+			accent $accent
+			accent-deemphasized $accent_soft
+			accent-emphasized $accent
+			persistent-always-branded $accent
+			persistent-activity-indicator $accent
+			app-wash $window
+			background-wash-plain $window
+			background-wash-inset $window
+			background-elevated-wash-plain $raised
+			background-elevated-wash-inset $raised_hi
+			surface-default $view
+			surface-emphasized $surface_hi
+			surface-elevated-default $raised
+			surface-elevated-emphasized $raised_hi
+			surface-highlight ${fg}1a
+			surface-pressed ${fg}2e
+			surface-inverse $fg
+			content-default $fg
+			content-deemphasized $chrome
+			content-disabled $dim
+			content-inverse $bg
+			content-on-accent $on_accent
+			content-action-default $fg
+			content-action-emphasized $accent
+			content-external-link $second
+			content-read $second
+			persistent-verified $second
+			lines-divider $surface_top
+			lines-outline-default $dim
+			lines-outline-deemphasized $window_border
+			secondary-negative $red
+			secondary-negative-emphasized $red
+			secondary-negative-deemphasized ${red}33
+			secondary-positive $green
+			secondary-positive-deemphasized ${green}33
+			secondary-warning $accent
+			secondary-warning-deemphasized $accent_soft
+			components-surface-nav-bar $window
+			components-active-list-row $surface_hi
+			components-filter-surface-selected $accent_soft
+			components-badge-muted $surface_top
+			components-badge-muted-dot $dim
+			components-message-bubble-microphone $chrome
+			components-message-bubble-typing $chrome
+			systems-bubble-surface-incoming $incoming
+			systems-bubble-surface-outgoing $accent_soft
+			systems-bubble-surface-overlay ${fg}14
+			systems-bubble-surface-system $surface_hi
+			systems-bubble-surface-e2e $surface_hi
+			systems-bubble-surface-business $surface_hi
+			systems-bubble-content-deemphasized $chrome
+			systems-bubble-content-e2e $chrome
+			systems-bubble-content-business $chrome
+			systems-chat-background-wallpaper $wallpaper
+			systems-chat-foreground-wallpaper $surface_top
+			systems-chat-surface-composer $raised
+			systems-chat-surface-tray $window
+			systems-status-seen $dim
+		END
+		# Names from before the tokens, for the parts of the page that use them.
+		while read -r name value; do
+			echo "  --$name: $value !important;"
+		done <<-END
+			app-background-deeper $window
+			panel-background $window
+			panel-background-deep $window
+			modal-backdrop-solid $window
+			transient-background $window
+			comments-modal-background $view
+			picker-background $raised
+			compose-panel-background-hover $surface_hi
+			background-document-with-captions $surface_hi
+			avatar-background $surface_hi
+			modal-title $fg
+			text-action $accent
+			link-alt $accent
+			icon-primary $accent
+			icon-high-emphasis $accent
+			icon-disabled $dim
+			text-disabled $dim
+			text-muted $dim
+			intro-secondary $chrome
+			pill-background $surface_hi
+			pill-text $chrome
+			chip-button-background $accent_soft
+			chip-button-foreground $fg
+			badge-pending $accent
+			status-ring-unread $accent
+			message-selection-highlight ${accent}26
+			button-reject-background $surface_hi
+			button-reject-background-hover $surface_top
+			button-reject-hover $chrome
+			notification-biz-background $surface_hi
+			notification-biz-text $chrome
+			notification-non-e2e-background $surface_hi
+			notification-non-e2e-text $chrome
+			ptt-green $accent
+			ptt-blue $second
+			ptt-gray $chrome
+			audio-track-incoming $surface_top
+			audio-track-outgoing $window_border
+			audio-progress-incoming $accent
+			audio-progress-outgoing $accent
+			audio-progress-played-incoming $second
+			audio-progress-played-outgoing $second
+			spinner-incoming $dim
+			spinner-outgoing $dim
+			startup-icon $dim
+			primary-rgb $(rgb "$fg")
+			primary-strong-rgb $(rgb "$fg")
+			primary-stronger-rgb $(rgb "$fg")
+			secondary-rgb $(rgb "$chrome")
+			icon-strong-rgb $(rgb "$chrome")
+			link-rgb $(rgb "$second")
+			danger-rgb $(rgb "$red")
+			background-default-rgb $(rgb "$view")
+			background-default-hover-rgb $(rgb "$surface_hi")
+			panel-background-rgb $(rgb "$window")
+		END
+		echo "}"
+	done
+	echo "::selection { background-color: $fill; color: $ink; }"
+	;;
 "")
 	echo "$theme"
 	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
@@ -868,7 +1010,7 @@ claude)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie]" >&2
 	exit 1
 	;;
 esac

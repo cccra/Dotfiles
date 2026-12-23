@@ -181,6 +181,11 @@ the app keeps them. After editing the palette, start a new session. `make-colors
 the mod is a copy from Claude Code's `plugin-authoring` skill: copy it again if an update
 leaves some colours unpainted.
 
+WhatsApp is themed in Whatsie, whose settings are not in this repo. Set them once: the
+theme to follow the system, and the custom CSS file to `~/.local/state/theme/whatsie.css`.
+It holds both sets, so the page switches with the desktop; restart Whatsie after editing
+the palette. Whatsie's own dialogs and menus keep WhatsApp's colours.
+
 Neovim's theme is `lua/themes/desktop.lua` in its config, which gives the palette's
 colours their syntax roles.
 
