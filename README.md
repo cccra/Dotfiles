@@ -81,7 +81,9 @@ app.
 ### App launcher
 
 Super + D opens the launcher (`LauncherPanel.qml`) at the bottom of the focused
-monitor. Type to search names and keywords; the apps
+monitor, as does resting the pointer on the bottom edge of the screen, except over a
+fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
+something has been typed. Type to search names and keywords; the apps
 launched most come first, nearest the search field, counted in `~/.local/state/launcher.json`.
 <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
 <kbd>Return</kbd> launches it. fuzzel draws the menus of the scripts that use

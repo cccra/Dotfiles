@@ -25,6 +25,7 @@ Scope {
         else bar.opener = null;
         visited = pointed;
         leaving.stop();
+        if (wanted !== "launcher") summoned = false;
     }
 
     // ── Over a fullscreen window the bar steps aside, and comes back for a panel ──
@@ -78,6 +79,21 @@ Scope {
     readonly property real slide: -(Theme.barZone + 2) * (1 - out)
     Behavior on out { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
+    // ── The launcher opens when the pointer rests on the bottom edge ──
+    // It opens as the pointer arrives, so closing it there leaves it closed.
+    property bool summoned: false        // the open launcher was opened this way
+    readonly property bool atBottom: bottomEdge.hovered
+    onAtBottomChanged: atBottom ? summoning.restart() : summoning.stop()
+    Timer {
+        id: summoning
+        interval: 120
+        onTriggered: {
+            if (Panels.active || win.fullscreen) return;
+            Panels.toggleOn("launcher", win.screen);
+            win.summoned = win.wanted === "launcher";
+        }
+    }
+
     readonly property bool busy: tipped !== null || panelOpen || toasts.open || osd.visible
         || cards.some(c => c.progress > 0) || toasts.progress > 0
     readonly property Item tipped: Tips.item && Tips.item.tip && Tips.item.QsWindow.window === strip && !panelOpen ? Tips.item : null
@@ -88,12 +104,17 @@ Scope {
 
     // ── A panel closes once the pointer has been on it, or on its chip, and left ──
     // One opened from the keyboard waits for the pointer to visit first. The launcher
-    // is typed into, so it stays wherever the pointer goes.
+    // stays wherever the pointer goes, unless the pointer opened it and nothing has
+    // been typed.
+    readonly property bool leavable: wanted !== "launcher" || (summoned && front !== null && !front.typed)
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
     readonly property bool onCard: {
-        if (!front || !overCard.hovered) return false;
+        if (!front) return false;
         const at = overCard.point.position, b = front.body;
+        // The bottom edge lies over the foot of the launcher, and takes the hover there.
+        if (front.fromBottom && atBottom) return bottomEdge.at.x >= b.x && bottomEdge.at.x < b.x + b.width;
+        if (!overCard.hovered) return false;
         return overCard.point.pressedButtons !== Qt.NoButton
             || (at.x >= b.x && at.x < b.x + b.width && at.y >= b.y && at.y < b.y + b.height);
     }
@@ -111,7 +132,7 @@ Scope {
         if (pointed) {
             visited = true;
             leaving.stop();
-        } else if (visited && front && wanted !== "launcher") {
+        } else if (visited && front && leavable) {
             // A card that shrinks away from under the pointer stays open.
             if (front.resizing) visited = false;
             else leaving.restart();
@@ -120,7 +141,7 @@ Scope {
     Timer {
         id: leaving
         interval: 400
-        onTriggered: if (win.panelOpen) Panels.close()
+        onTriggered: if (win.panelOpen && win.leavable) Panels.close()
     }
 
     // ── Placement ──
@@ -170,11 +191,13 @@ Scope {
             Region { item: grip.visible ? grip : null }
             Region { width: topEdge.width; height: topEdge.height }
             Region { width: leftEdge.width; height: leftEdge.height }
+            Region { y: bottomEdge.y; width: bottomEdge.width; height: bottomEdge.height }
             Region { width: grip.pressed ? stage.width : 0; height: stage.height }
         }
 
         component Edge: Item {
             readonly property alias hovered: over.hovered
+            readonly property point at: over.point.position
             visible: win.reachable
             z: 2
             HoverHandler { id: over }
@@ -188,6 +211,13 @@ Scope {
             id: leftEdge
             width: win.reachable ? Gaps.left + Theme.borderWidth : 0
             height: win.reachable ? stage.height : 0
+        }
+        Edge {
+            id: bottomEdge
+            visible: !win.fullscreen
+            y: stage.height - height
+            width: win.fullscreen ? 0 : stage.width
+            height: win.fullscreen ? 0 : Gaps.bottom + Theme.borderWidth
         }
 
         // The pointer on a slider that is out on the bar. A drag ends when the pointer
@@ -249,7 +279,9 @@ Scope {
         }
 
         HyprlandFocusGrab {
-            windows: [stage, strip]
+            // The keyboard follows the pointer between these windows. The launcher is
+            // typed into, so it has the grab to itself: a click on the bar closes it.
+            windows: win.wanted === "launcher" ? [stage] : [stage, strip]
             active: win.panelOpen
             onCleared: Panels.dismiss(win.wanted)
         }
@@ -280,6 +312,7 @@ Scope {
                         }
                     }
                     readonly property Item chip: bar.chipFor(name, opener)
+                    readonly property bool typed: page.item !== null && page.item.typed === true
                     readonly property real cardWidth: page.panelWidth
                     readonly property real cardHeight: page.height + 2 * Theme.pad
                     readonly property var spot: {

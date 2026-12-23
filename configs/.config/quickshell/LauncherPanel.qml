@@ -13,6 +13,7 @@ Panel {
 
     property var results: []
     property int selected: 0
+    readonly property bool typed: input.text !== ""
     property var rested: null            // where the pointer last lay still
 
     // The list is worked out here rather than bound, so that a launch does not
