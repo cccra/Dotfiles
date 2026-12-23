@@ -819,6 +819,42 @@ dark-reader)
 		}
 	END
 	;;
+claude)
+	# Claude Desktop, for the mod in ~/.claude/skills/desktop-theme, which makes the
+	# app's hundred colours from these. Both sets: the app picks by the desktop's
+	# colour scheme. The surfaces go from the darkest up, in light too.
+	#
+	# The app paints nothing when any text is under 3:1. $dim is, on the dark menus,
+	# so the mod's helper makes the dark muted text from the others. It also sets how
+	# light each role is: fillShade 200 is $fill in dark, and a pale pink in light.
+	claude_mode() { # surface-0 to surface-3, accent, more anchors
+		cat <<-END
+			{
+			    "gray": { "anchors": {
+			      "surface-0": "$1", "surface-1": "$2", "surface-2": "$3", "surface-3": "$4",
+			      "text-primary": "$fg", "text-secondary": "$chrome"$6
+			    } },
+			    "roles": {
+			      "accent": $5,
+			      "danger": "$red", "success": "$green", "warning": "$accent", "pro": "$color5"
+			    },
+			    "git": {
+			      "added": "$green", "removed": "$red", "modified": "$accent", "merged": "$color5",
+			      "closed": "$red", "conflicting": "$color9", "draft": "$chrome"
+			    }
+			  }
+		END
+	}
+	light; l=$(claude_mode "$window" "$view" "$view" "$view" "\"$accent\"" ", \"text-muted\": \"$dim\"")
+	dark; d=$(claude_mode "$window" "$view" "$surface_hi" "$surface_hi" "{ \"seed\": \"$accent\", \"fillShade\": 200 }")
+	cat <<-END
+		{
+		  "label": "Desktop",
+		  "light": $l,
+		  "dark": $d
+		}
+	END
+	;;
 "")
 	echo "$theme"
 	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
@@ -832,7 +868,7 @@ dark-reader)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude]" >&2
 	exit 1
 	;;
 esac

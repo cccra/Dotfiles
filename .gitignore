@@ -9,3 +9,5 @@
 # Settings, written from the calendar and the launcher.
 /configs/.config/khal/hidden-calendars
 /configs/.config/quickshell/hidden-apps
+# Written by Claude Code beside the mod it loads.
+/configs/.claude/skills/desktop-theme/.claude-plugin/types/
