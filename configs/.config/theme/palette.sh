@@ -61,6 +61,8 @@ dark() {
 	# cream: a saturated one turns greys yellow.
 	web_bg="$bg"
 	web_fg="#d5c7b0"
+	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
+	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
 	# ── Window opacity ──
 	active_opacity=0.93
@@ -113,6 +115,8 @@ light() {
 	# ── Websites (Dark Reader) ──
 	web_bg="$bg"
 	web_fg="#30261f"   # darker than $fg: Dark Reader lightens the text of most pages
+	web_link="$accent"
+	web_visited="$color5"
 	code_fg="$fg"           # Neovim
 	# ── Window opacity ──
 	active_opacity=0.97
@@ -449,7 +453,7 @@ zen)
 	END
 	;;
 zen-content)
-	# userContent.css: Zen's own pages (settings, new tab, add-ons).
+	# userContent.css: Zen's own pages (settings, new tab, add-ons), and websites.
 	light; for v in bg surface surface_hi fg dim accent on_accent window_border; do eval "l_$v=\$$v"; done
 	dark
 	ld() { eval "printf 'light-dark(%s, %s)' \"\$l_$1\" \"\$$1\""; }
@@ -480,6 +484,34 @@ zen-content)
 		  }
 		}
 	END
+	# DuckDuckGo's links and switches. Dark Reader reads its own copy of each of a
+	# page's variables, named after what it colours.
+	for set in light dark; do
+		$set
+		echo "@-moz-document domain(\"duckduckgo.com\") {"
+		echo "  @media (prefers-color-scheme: $set) {"
+		echo "    :root, body {"
+		while read -r kind name value; do
+			echo "      --$name: $value !important;"
+			echo "      --darkreader-$kind--$name: $value !important;"
+		done <<-END
+			text theme-col-txt-title $web_link
+			text theme-col-txt-title-visited $web_visited
+			text sds-color-text-link-01 $web_link
+			text sds-color-text-link-01-visited $web_visited
+			text ds-link-primary $web_link
+			text ds-link-primary-visited $web_visited
+			text ds-link-header $web_link
+			bg ds-link-header $web_link
+			text ds-accent-primary-text-color $web_link
+			bg ds-accent-primary $web_link
+			border ds-accent-primary $web_link
+			text ds-accent-primary-content-color $bg
+		END
+		echo "    }"
+		echo "  }"
+		echo "}"
+	done
 	;;
 nvim)
 	# Read by lua/themes/desktop.lua in the Neovim config.

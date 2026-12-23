@@ -173,8 +173,17 @@ colours their syntax roles.
 Websites take the colours through the Dark Reader extension, which switches with
 the desktop. Import `~/.local/state/theme/dark-reader.json` in its settings, under
 Advanced → Import Settings, once and again after editing the palette. The import
-keeps the site lists. Set sites that have their own dark theme, such as GitHub, to
-light in their settings: Dark Reader makes the dark version from the light page.
+keeps the site lists. Set sites that have their own dark theme, such as GitHub and
+DuckDuckGo, to light in their settings: Dark Reader makes the dark version from the
+light page. A site that follows the desktop by itself changes at the same moment as
+Dark Reader, and keeps some of its dark colours until the page is reloaded.
+
+Dark Reader's own On/Off switch, and its Alt+Shift+D shortcut, stop it following the
+desktop. Tick Automation → Use system color scheme in its settings, or import the
+file again. To turn it off for one site only, use the site switch beside it.
+
+DuckDuckGo's links and switches take `web_link` from `userContent.css`, which `theme`
+writes into Zen's profile. Zen reads it when it starts.
 
 Spotify is themed with `spicetify`, by `.config/spicetify/Themes/palette`: the
 look of spotify-tui, from the `text` theme of `spicetify-themes`. Select it once,
