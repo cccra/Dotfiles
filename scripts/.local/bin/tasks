@@ -7,6 +7,7 @@ tasks add LIST TITLE [TAG...]  add a task
 tasks done ID                  complete one; ID is LIST/FILE, as in the JSON
 tasks undo ID                  open it again
 tasks sync                     run vdirsyncer now
+tasks app                      go to Planify, or start it
 """
 
 import fcntl
@@ -23,6 +24,7 @@ from icalendar import Calendar, Todo
 
 ROOT = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "tasks"
 PAIR = "nextcloud_tasks"
+APP = "io.github.alainm23.planify"       # both its command and its window class
 
 
 def write(path, cal):
@@ -125,6 +127,13 @@ def sync():
         sys.exit(run.stderr.strip() or "vdirsyncer failed")
 
 
+def app():
+    # Planify cannot take the focus itself, so Hyprland gives it.
+    focus = f'hl.dsp.focus({{ window = "class:^{APP}$" }})'
+    if subprocess.run(["hyprctl", "dispatch", focus], capture_output=True, text=True).stdout.strip() != "ok":
+        os.execvp(APP, [APP])
+
+
 def show():
     name = None
     for task in open_tasks():
@@ -148,6 +157,8 @@ def main(args):
             mark(task, False)
         case ["sync"]:
             sync()
+        case ["app"]:
+            app()
         case _:
             sys.exit(__doc__.strip())
 

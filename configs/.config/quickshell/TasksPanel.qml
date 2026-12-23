@@ -1,40 +1,63 @@
 import QtQuick
 import Quickshell
 
-// Nextcloud's task lists. Type to add a task to the list shown; words that start with
-// @ become its tags, and so do the tags the list is filtered by. Tab changes list.
-// Click the circle to complete a task, or again to undo that while the panel is open;
-// click the task for its whole title and notes. Thunderbird has the rest.
+// Nextcloud's tasks, by list, by context (tags that start with @) or by project (the
+// other tags). A context or a project has its tasks from every list, under the name of
+// each. Type to add a task to what is shown; words that start with @ become its tags,
+// and so do the tags in use as filters. Tab goes to the next list, context or project,
+// and Ctrl + Tab changes between the three. Click the circle to complete a task, or
+// again to undo that while the panel is open; click the task for its whole title and
+// notes. Planify has the rest.
 Panel {
     id: panel
     edge: "left"
     panelWidth: 420
 
-    property string list: "next"
+    readonly property var kinds: ["list", "context", "project"]
+    property string by: "list"
+    property var picked: ({ list: "next", context: "", project: "" })   // the last one shown of each
     property var filters: []             // only tasks with all of these tags
     property string expanded: ""         // id
     readonly property bool typed: input.text !== ""
 
-    readonly property var listed: Tasks.all.filter(t => t.list === list)
+    // What there is to show, and the one shown. A tag is gone after its last task.
+    readonly property var choices: by === "list" ? Tasks.lists : tagsOf(Tasks.all).filter(t => t.startsWith("@") === (by === "context"))
+    readonly property string current: choices.includes(picked[by]) ? picked[by] : choices[0] || ""
+    readonly property string target: by === "list" ? current : "next"      // where new tasks go
+
+    readonly property var listed: Tasks.all.filter(t => holds(current, t))
     readonly property var rows: listed.filter(t => filters.every(f => t.tags.includes(f)))
-    // Contexts (@) first, and the most used of each first.
-    readonly property var tags: {
+    readonly property var tags: tagsOf(listed, filters).filter(t => t !== current)
+    // Ids, so that a row stays as it is while its task is read again. The name of a
+    // list, which has no slash, is a heading.
+    readonly property var lines: by === "list" ? rows.map(t => t.id) : [].concat(...Tasks.lists.map(name => {
+        const ids = rows.filter(t => t.list === name).map(t => t.id);
+        return ids.length ? [name, ...ids] : [];
+    }))
+
+    function holds(name: string, task: var): bool { return by === "list" ? task.list === name : task.tags.includes(name); }
+    function count(name: string): int { return Tasks.all.filter(t => holds(name, t) && !(t.id in Tasks.ticked)).length; }
+    // Contexts first, and the most used of each first.
+    function tagsOf(tasks: var, others = []): var {
         const uses = {};
-        for (const t of listed) for (const tag of t.tags) uses[tag] = (uses[tag] || 0) + 1;
-        for (const tag of filters) uses[tag] = uses[tag] || 0;
+        for (const t of tasks) for (const tag of t.tags) uses[tag] = (uses[tag] || 0) + 1;
+        for (const tag of others) uses[tag] = uses[tag] || 0;
         return Object.keys(uses).sort((a, b) => b.startsWith("@") - a.startsWith("@") || uses[b] - uses[a] || a.localeCompare(b));
     }
 
-    function label(name: string): string { return name[0].toUpperCase() + name.slice(1); }
-    function go(name: string) {
-        list = name;
+    function label(name: string): string { return name.charAt(0).toUpperCase() + name.slice(1); }
+    function go(kind: string, name: string) {
+        by = kind;
+        picked = Object.assign({}, picked, { [kind]: name });
         filters = [];
         expanded = "";
         view.positionViewAtBeginning();
     }
-    function step(by: int) {
-        const n = Tasks.lists.length;
-        go(Tasks.lists[(Tasks.lists.indexOf(list) + by + n) % n]);
+    function after(names: var, name: string, by: int): string { return names[(names.indexOf(name) + by + names.length) % names.length] || ""; }
+    function step(by: int) { go(panel.by, after(choices, current, by)); }
+    function turn(by: int) {
+        const kind = after(kinds, panel.by, by);
+        go(kind, picked[kind]);
     }
     function submit() {
         const known = Tasks.all.reduce((tags, t) => tags.concat(t.tags), []);
@@ -42,9 +65,11 @@ Panel {
         const typedTags = words.filter(w => /^@\w/.test(w)).map(w => known.find(k => k.toLowerCase() === w.toLowerCase()) || w);
         const title = words.filter(w => !/^@\w/.test(w)).join(" ");
         if (!title) return;
-        Tasks.add(list, title, [...new Set([...filters, ...typedTags])]);
+        Tasks.add(target, title, [...new Set([...shownTags, ...typedTags])]);
         input.clear();
     }
+    // On every task shown, and on the ones added.
+    readonly property var shownTags: by === "list" || !current ? filters : [current, ...filters]
     function dueText(due: string): string {
         const day = new Date(due.slice(0, 10) + "T00:00"), today = new Date(Tasks.today + "T00:00");
         const days = Math.round((day - today) / 86400000);
@@ -67,10 +92,19 @@ Panel {
     }
 
     PanelHeader {
-        title: panel.label(panel.list) + "  " + Tasks.count(panel.list)
+        title: panel.label(panel.current) + "  " + panel.count(panel.current)
+        Repeater {
+            model: panel.kinds
+            IconBtn {
+                required property string modelData
+                icon: ({ list: "󰉹", context: "󰁥", project: "󰉋" })[modelData]
+                highlight: panel.by === modelData
+                onClicked: panel.go(modelData, panel.picked[modelData])
+            }
+        }
         IconBtn {
             icon: "󰏌"                  // the whole app
-            onClicked: { Panels.close(); Panels.run("$HOME/.local/bin/thunderbird-window tasks"); }
+            onClicked: { Panels.close(); Panels.run(Tasks.script + " app"); }
         }
         IconBtn {
             icon: "󰑐"
@@ -86,10 +120,18 @@ Panel {
     }
 
     SwitchBar {
+        visible: panel.by === "list"
         width: parent.width
         options: Tasks.lists.map(name => ({ name: name, label: panel.label(name) }))
-        current: panel.list
-        onChosen: name => panel.go(name)
+        current: panel.current
+        onChosen: name => panel.go("list", name)
+    }
+    Tags {
+        visible: panel.by !== "list" && options.length > 0
+        width: parent.width
+        options: panel.by === "list" ? [] : panel.choices.map(name => ({ name: name, label: name + "  " + panel.count(name) }))
+        used: [panel.current]
+        onChosen: name => panel.go(panel.by, name)
     }
 
     // ── New task ──
@@ -124,15 +166,18 @@ Panel {
             Keys.onPressed: e => {
                 if (e.key === Qt.Key_Escape) Panels.close();
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) panel.submit();
-                else if (e.key === Qt.Key_Tab) panel.step(1);
-                else if (e.key === Qt.Key_Backtab) panel.step(-1);
+                else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) {
+                    const by = e.key === Qt.Key_Tab ? 1 : -1;
+                    if (e.modifiers & Qt.ControlModifier) panel.turn(by);
+                    else panel.step(by);
+                }
                 else return;
                 e.accepted = true;
             }
 
             Txt {
                 visible: input.text === ""
-                text: "Add to " + [panel.label(panel.list), ...panel.filters].join(", ")
+                text: "Add to " + [panel.label(panel.target), ...panel.shownTags].join(", ")
                 color: Theme.dim
                 font.pixelSize: 13
             }
@@ -140,39 +185,14 @@ Panel {
     }
 
     // ── Tags, to filter by ──
-    Flow {
-        visible: panel.tags.length > 0
+    Tags {
+        visible: options.length > 0
         width: parent.width
-        spacing: 6
-        Repeater {
-            model: panel.tags
-            Rectangle {
-                id: tag
-                required property string modelData
-                readonly property bool on: panel.filters.includes(modelData)
-                width: tagText.implicitWidth + 16
-                height: 22
-                radius: on ? 7 : height / 2
-                color: on ? Theme.fill : tagMouse.containsMouse ? Theme.surfaceHi : Theme.surface
-                Txt {
-                    id: tagText
-                    anchors.centerIn: parent
-                    text: tag.modelData
-                    textFormat: Text.PlainText
-                    font.pixelSize: Theme.small
-                    color: tag.on ? Theme.ink : Theme.fg
-                }
-                MouseArea {
-                    id: tagMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        panel.filters = tag.on ? panel.filters.filter(f => f !== tag.modelData) : [...panel.filters, tag.modelData];
-                        view.positionViewAtBeginning();
-                    }
-                }
-            }
+        options: panel.tags.map(name => ({ name: name, label: name }))
+        used: panel.filters
+        onChosen: name => {
+            panel.filters = panel.filters.includes(name) ? panel.filters.filter(f => f !== name) : [...panel.filters, name];
+            view.positionViewAtBeginning();
         }
     }
 
@@ -202,29 +222,40 @@ Panel {
         visible: count > 0
         width: parent.width
         // Whatever height the screen leaves below the rest.
-        height: Math.min(contentHeight, Math.max(160, (panel.screen ? panel.screen.height : 720) - 330))
+        height: Math.min(contentHeight, Math.max(160, (panel.screen ? panel.screen.height : 720) - y - 110))
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        // Ids, so that a row stays as it is while its task is read again.
-        model: ScriptModel { values: panel.rows.map(t => t.id) }
+        model: ScriptModel { values: panel.lines }
         Glide { view: view }
 
         delegate: Rectangle {
             id: row
             required property string modelData
             readonly property var task: Tasks.byId[modelData] || { id: "", title: "", notes: "", tags: [], due: "" }
+            readonly property bool heading: !modelData.includes("/")
             readonly property bool done: modelData in Tasks.ticked
             readonly property bool whole: panel.expanded === modelData
-            // The tags in use as filters are on every row, so they are left out.
-            readonly property string about: task.tags.filter(t => !panel.filters.includes(t)).join("  ·  ")
+            readonly property string about: task.tags.filter(t => !panel.shownTags.includes(t)).join("  ·  ")
 
             width: ListView.view.width
-            height: text.implicitHeight + 14
+            height: heading ? 30 : text.implicitHeight + 14
             radius: Theme.radiusInner
-            color: whole || rowMouse.containsMouse ? Theme.surface : "transparent"
+            color: !heading && (whole || rowMouse.containsMouse) ? Theme.surface : "transparent"
+
+            Txt {
+                visible: row.heading
+                x: Theme.cardPad
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 5
+                text: panel.label(row.modelData)
+                font.pixelSize: Theme.small
+                font.bold: true
+                color: Theme.accent
+            }
 
             MouseArea {
                 id: rowMouse
+                visible: !row.heading
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
@@ -232,6 +263,7 @@ Panel {
             }
             IconBtn {
                 id: tick
+                visible: !row.heading
                 x: 2
                 y: 3
                 icon: row.done ? "󰄴" : "󰄰"
@@ -239,6 +271,7 @@ Panel {
             }
             Column {
                 id: text
+                visible: !row.heading
                 anchors.left: tick.right
                 anchors.leftMargin: 6
                 anchors.right: parent.right

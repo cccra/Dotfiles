@@ -233,9 +233,14 @@ Super + Shift + T, or the tick on the bar, opens the tasks panel
 (`TasksPanel.qml`) with Nextcloud's Inbox, Next, Waiting, Scheduled and Someday lists.
 The number on the bar counts the tasks due today or before.
 
-- Type and press <kbd>Return</kbd> to add a task to the list shown. Words that start
-  with @ become its tags, as do the tags the list is filtered by.
-- <kbd>Tab</kbd> changes list. Click a tag to filter by it.
+- The buttons at the top, or <kbd>Ctrl</kbd> + <kbd>Tab</kbd>, show the tasks by list, by
+  context or by project. Tags that start with @ are contexts and the others are projects.
+  A context or project has its tasks from every list, grouped by list.
+- <kbd>Tab</kbd> goes to the next list, context or project. Click a tag below the field
+  to filter by it.
+- Type and press <kbd>Return</kbd> to add a task to the list shown, or to Next from a
+  context or project. It gets that context or project as a tag, as well as the tags in
+  use as filters and any words that start with @.
 - Click a circle to complete a task, and again to undo that until the panel closes.
   A task that repeats has to be completed in Thunderbird or Nextcloud.
 
@@ -252,19 +257,22 @@ To add a list, add it to `collections` in `.config/vdirsyncer/config` and to `li
 `Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
 refuses to empty it here: run `vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
 
-### Calendar and task windows
+Super + Alt + T, or the arrow at the top of the panel, goes to Planify (`planify`), which
+has the rest. Connect it to Nextcloud in its own settings, under Accounts.
 
-Super + Alt + C and Super + Alt + T open Thunderbird's calendar and tasks in windows of
-their own, or go to them, as does the arrow at the top of either panel. Thunderbird
-cannot do this itself, so it needs the small add-on in `.config/thunderbird-windows`:
+### Calendar window
+
+Super + Alt + C, or the arrow at the top of the calendar panel, opens Thunderbird's
+calendar in a window of its own, or goes to it. Thunderbird cannot do this itself, so it
+needs the small add-on in `.config/thunderbird-windows`:
 
 1. Run `thunderbird-window pack ~/thunderbird-windows.xpi`.
 2. In Thunderbird, open Add-ons and Themes, choose Install Add-on From File in the
    cogwheel menu, and pick that file.
 
-Thunderbird syncs with Nextcloud by itself: add the calendars and task lists there with
-New Calendar → On the Network. The windows have the classes `thunderbird-calendar` and
-`thunderbird-tasks`.
+Thunderbird syncs with Nextcloud by itself: add the calendars there with New Calendar →
+On the Network. The window has the class `thunderbird-calendar`. `thunderbird-window tasks`
+opens Thunderbird's tasks in the same way, with the class `thunderbird-tasks`.
 
 ## Key bindings
 
@@ -286,7 +294,7 @@ New Calendar → On the Network. The windows have the classes `thunderbird-calen
 | Super + Alt + B              | Move the bar to the top or left    |
 | Super + BackSpace            | Power menu                         |
 | Super + Shift + C / T        | Calendar / tasks panel             |
-| Super + Alt + C / T          | Calendar / tasks in Thunderbird    |
+| Super + Alt + C / T          | Calendar in Thunderbird / Planify  |
 | Super + Shift + N            | Notification history               |
 | Super + O                    | Night light                        |
 | Super + T                    | Light or dark theme                |

@@ -30,7 +30,6 @@ Singleton {
     // Due today or before.
     readonly property var pressing: open.filter(t => !ticked[t.id] && isPressing(t))
     function isPressing(task: var): bool { return task.due !== "" && task.due.slice(0, 10) <= today; }
-    function count(list: string): int { return open.filter(t => t.list === list && !ticked[t.id]).length; }
 
     function add(list: string, title: string, tags: var): void { change(["add", list, title, ...tags]); }
     function toggle(task: var): void {
