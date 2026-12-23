@@ -357,6 +357,7 @@ hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Windows: Focus left, down, up, right" })
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("pidof hyprsunset != 0 && killall hyprsunset || setsid hyprsunset"), { description = "Look: Night light" })

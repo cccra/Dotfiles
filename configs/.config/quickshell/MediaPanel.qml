@@ -5,6 +5,9 @@ import Quickshell.Services.Mpris
 
 // Now-playing card: cover art, seekable progress, transport controls, and a
 // switcher when more than one player is running.
+//
+// Keys: Space plays and pauses, Left and Right seek 5 seconds, P and N change track,
+// Up and Down set the volume, and M mutes.
 Panel {
     id: panel
     edge: "left"
@@ -28,6 +31,31 @@ Panel {
         interval: 1000
         repeat: true
         onTriggered: panel.player.positionChanged()
+    }
+
+    function seekTo(seconds: real) {
+        if (player && player.canSeek && player.lengthSupported && player.length > 0)
+            player.position = Math.max(0, Math.min(player.length, seconds));
+    }
+    function seekBy(seconds: real) {
+        if (player) seekTo(player.position + seconds);
+    }
+
+    Keys.onPressed: e => {
+        if (e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return;
+        const once = !e.isAutoRepeat;    // holding the key does not repeat it
+        switch (e.key) {
+        case Qt.Key_Space: if (once && player && player.canTogglePlaying) player.togglePlaying(); break;
+        case Qt.Key_N: if (once && player && player.canGoNext) player.next(); break;
+        case Qt.Key_P: if (once && player && player.canGoPrevious) player.previous(); break;
+        case Qt.Key_M: if (once) Levels.toggleMute(); break;
+        case Qt.Key_Left: seekBy(-5); break;
+        case Qt.Key_Right: seekBy(5); break;
+        case Qt.Key_Up: Levels.nudgeVolume(0.05); break;
+        case Qt.Key_Down: Levels.nudgeVolume(-0.05); break;
+        default: return;
+        }
+        e.accepted = true;
     }
 
     function fmt(s) {
@@ -161,7 +189,7 @@ Panel {
             width: parent.width
             moving: panel.shown && panel.player !== null && panel.player.isPlaying
             value: panel.player ? panel.player.position / panel.player.length : 0
-            onMoved: v => { if (panel.player && panel.player.canSeek) panel.player.position = v * panel.player.length; }
+            onMoved: v => { if (panel.player) panel.seekTo(v * panel.player.length); }
         }
         Item {
             width: parent.width

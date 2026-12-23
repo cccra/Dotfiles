@@ -78,6 +78,19 @@ Workspace icons are Nerd Font glyphs chosen by window class in the
 `window-rewrite` rules of `.config/waybar/config`; add a line there for a new
 app.
 
+### Media panel
+
+Super + Shift + M, or a click on the media module, opens the media panel
+(`MediaPanel.qml`). While it is open:
+
+| Key                                         | Action                       |
+| ------------------------------------------- | ---------------------------- |
+| <kbd>Space</kbd>                            | Play or pause                |
+| <kbd>←</kbd> <kbd>→</kbd>                   | Seek 5 seconds               |
+| <kbd>P</kbd> <kbd>N</kbd>                   | Previous or next track       |
+| <kbd>↑</kbd> <kbd>↓</kbd>                   | Volume                       |
+| <kbd>M</kbd>                                | Mute                         |
+
 ### App launcher
 
 Super + D opens the launcher (`LauncherPanel.qml`) at the bottom of the focused

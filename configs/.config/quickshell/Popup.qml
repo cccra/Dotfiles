@@ -65,6 +65,7 @@ PanelWindow {
         border.color: Theme.windowBorder
         border.width: Theme.borderWidth
         focus: true
+        Keys.forwardTo: panel.item ? [panel.item] : []
         Keys.onEscapePressed: Panels.close()
 
         opacity: win.shown ? 1 : 0

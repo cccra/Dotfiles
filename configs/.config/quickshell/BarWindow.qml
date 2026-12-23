@@ -288,6 +288,7 @@ Scope {
         Item {
             id: keys
             focus: true
+            Keys.forwardTo: win.front && win.front.panel ? [win.front.panel] : []
             Keys.onEscapePressed: Panels.close()
         }
 
@@ -312,6 +313,7 @@ Scope {
                         }
                     }
                     readonly property Item chip: bar.chipFor(name, opener)
+                    readonly property Item panel: page.item
                     readonly property bool typed: page.item !== null && page.item.typed === true
                     readonly property real cardWidth: page.panelWidth
                     readonly property real cardHeight: page.height + 2 * Theme.pad
