@@ -30,7 +30,7 @@ Item {
     }
     // The chip a panel grows from: the one clicked, else the panel's usual one.
     function chipFor(name: string, clicked: Item): Item {
-        const usual = { calendar: [clock], media: [media, clock], system: [stats], quick: [levels], notifications: [bell] }[name] || [];
+        const usual = { calendar: [clock], tasks: [tasks], media: [media, clock], system: [stats], quick: [levels], notifications: [bell] }[name] || [];
         const also = { calendar: [agenda], quick: [toggles] }[name] || [];
         if (clicked && clicked.visible && (usual.includes(clicked) || also.includes(clicked))) return clicked;
         return usual.find(c => c.visible) || null;
@@ -77,6 +77,19 @@ Item {
                 id: sync
                 command: [Status.scripts + "/agenda.sh", "sync"]
                 onExited: Status.refreshAgenda()
+            }
+        }
+
+        BarChip {
+            id: tasks
+            readonly property int pressing: Tasks.pressing.length
+            alert: pressing > 0
+            BarItem {
+                icon: "󰄲"
+                label: tasks.pressing || ""
+                color: tasks.pressing ? Theme.accent : Theme.fg
+                tip: tasks.pressing ? "Due:\n" + Tasks.pressing.slice(0, 8).map(t => t.title).join("\n") : "Tasks"
+                onClicked: bar.panel("tasks", tasks)
             }
         }
 

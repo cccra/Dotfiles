@@ -44,7 +44,7 @@ BarChip {
         [/^zen/i, "󰗝"],
         [/^(firefox|librewolf)/i, "󰈹"],
         [/chromium|chrome|brave/i, "󰊯"],
-        [/thunderbird/i, "󰇮"],
+        [/thunderbird-calendar/i, "󰃭"], [/thunderbird-tasks/i, "󰄲"], [/thunderbird/i, "󰇮"],
         [/^spotify$/i, "󰓇"],
         [/^slack$/i, "󰒱"],
         [/^(discord|vesktop)$/i, "󰙯"],

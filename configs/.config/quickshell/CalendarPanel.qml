@@ -168,6 +168,14 @@ Panel {
             }
         }
         IconBtn {
+            anchors.right: syncBtn.left
+            anchors.rightMargin: 4
+            anchors.top: parent.top
+            icon: "󰏌"                  // the whole app
+            onClicked: { Panels.close(); Panels.run("$HOME/.local/bin/thunderbird-window calendar"); }
+        }
+        IconBtn {
+            id: syncBtn
             anchors.right: parent.right
             anchors.top: parent.top
             icon: "󰑐"

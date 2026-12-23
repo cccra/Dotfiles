@@ -104,9 +104,9 @@ Scope {
 
     // ── A panel closes once the pointer has been on it, or on its chip, and left ──
     // One opened from the keyboard waits for the pointer to visit first. The launcher
-    // stays wherever the pointer goes, unless the pointer opened it and nothing has
-    // been typed.
-    readonly property bool leavable: wanted !== "launcher" || (summoned && front !== null && !front.typed)
+    // stays wherever the pointer goes, unless the pointer opened it. Any panel stays
+    // while something is typed in it.
+    readonly property bool leavable: (wanted !== "launcher" || summoned) && front !== null && !front.typed
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
     readonly property bool onCard: {
@@ -298,7 +298,7 @@ Scope {
             anchors.fill: parent
             HoverHandler { id: overCard }
             Repeater {
-                model: ["calendar", "media", "system", "quick", "notifications", "launcher"]
+                model: ["calendar", "tasks", "media", "system", "quick", "notifications", "launcher"]
                 Drawer {
                     id: card
                     required property string modelData

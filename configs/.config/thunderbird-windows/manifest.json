@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "name": "Calendar and task windows",
+  "description": "Opens the calendar or the tasks in a window of their own, with `thunderbird-window calendar` or `thunderbird-window tasks`.",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "windows@dotfiles", "strict_min_version": "140.0" } },
+  "experiment_apis": {
+    "singleTabWindows": {
+      "schema": "schema.json",
+      "parent": { "scopes": ["addon_parent"], "script": "windows.js", "events": ["startup"] }
+    }
+  }
+}

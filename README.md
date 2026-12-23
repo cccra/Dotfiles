@@ -33,7 +33,7 @@ fuzzel dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
-libsecret khal vdirsyncer`
+libsecret khal vdirsyncer python-icalendar`
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
@@ -231,6 +231,45 @@ The server address and username are in `.config/vdirsyncer/config`. Calendars
 hidden from the eye button in the popup are listed in
 `.config/khal/hidden-calendars`.
 
+### Tasks
+
+Super + Shift + T, or the tick on Quickshell's bar, opens the tasks panel
+(`TasksPanel.qml`) with Nextcloud's Inbox, Next, Waiting, Scheduled and Someday lists.
+The number on the bar counts the tasks due today or before.
+
+- Type and press <kbd>Return</kbd> to add a task to the list shown. Words that start
+  with @ become its tags, as do the tags the list is filtered by.
+- <kbd>Tab</kbd> changes list. Click a tag to filter by it.
+- Click a circle to complete a task, and again to undo that until the panel closes.
+  A task that repeats has to be completed in Thunderbird or Nextcloud.
+
+vdirsyncer keeps the lists in `~/.local/share/tasks`, with the same password and timer as
+the calendars. The `tasks` script, which needs `python-icalendar`, reads and changes them:
+`tasks` prints the open ones, and `tasks add inbox "Buy milk" @Out` adds one. To set
+it up, after the calendars:
+
+```sh
+vdirsyncer discover nextcloud_tasks && tasks sync
+```
+
+To add a list, add it to `collections` in `.config/vdirsyncer/config` and to `lists` in
+`Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
+refuses to empty it here: run `vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
+
+### Calendar and task windows
+
+Super + Alt + C and Super + Alt + T open Thunderbird's calendar and tasks in windows of
+their own, or go to them, as does the arrow at the top of either panel. Thunderbird
+cannot do this itself, so it needs the small add-on in `.config/thunderbird-windows`:
+
+1. Run `thunderbird-window pack ~/thunderbird-windows.xpi`.
+2. In Thunderbird, open Add-ons and Themes, choose Install Add-on From File in the
+   cogwheel menu, and pick that file.
+
+Thunderbird syncs with Nextcloud by itself: add the calendars and task lists there with
+New Calendar → On the Network. The windows have the classes `thunderbird-calendar` and
+`thunderbird-tasks`.
+
 ## Key bindings
 
 <kbd>Super</kbd> is the modifier. Full list in `.config/hypr/hyprland.lua`.
@@ -250,7 +289,8 @@ hidden from the eye button in the popup are listed in
 | Super + B                    | Show/hide the bar                  |
 | Super + Alt + B              | Switch between top and left bar    |
 | Super + BackSpace            | Power menu                         |
-| Super + Shift + C            | Calendar                           |
+| Super + Shift + C / T        | Calendar / tasks panel             |
+| Super + Alt + C / T          | Calendar / tasks in Thunderbird    |
 | Super + Shift + N            | Notification history               |
 | Super + O                    | Night light                        |
 | Super + T                    | Light or dark theme                |

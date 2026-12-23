@@ -1,0 +1,13 @@
+#!/bin/sh
+# Open part of Thunderbird in a window of its own, or go to it if it is open.
+#   thunderbird-window calendar|tasks
+#   thunderbird-window pack [FILE]    write the add-on this needs, to install once in Thunderbird
+
+case $1 in
+	calendar|tasks)
+		THUNDERBIRD_WINDOW=$1 exec thunderbird -window "$1" ;;
+	pack)
+		file=$(realpath "${2:-thunderbird-windows.xpi}")
+		cd "$HOME/.config/thunderbird-windows" && rm -f "$file" && python3 -m zipfile -c "$file" * && echo "$file" ;;
+	*) sed -n '3,4s/^# *//p' "$0" >&2; exit 1 ;;
+esac

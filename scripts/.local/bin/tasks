@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Tasks from Nextcloud, in the files that vdirsyncer keeps in ~/.local/share/tasks.
+
+tasks                          print the open tasks
+tasks list                     the same as JSON, for Quickshell
+tasks add LIST TITLE [TAG...]  add a task
+tasks done ID                  complete one; ID is LIST/FILE, as in the JSON
+tasks undo ID                  open it again
+tasks sync                     run vdirsyncer now
+"""
+
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+from icalendar import Calendar, Todo
+
+ROOT = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "tasks"
+PAIR = "nextcloud_tasks"
+
+
+def write(path, cal):
+    """Replace the file in one step, so that a sync never reads half of it."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(cal.to_ical())
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+
+
+def when(prop):
+    """A date as YYYY-MM-DD, or a time as YYYY-MM-DDTHH:MM in the local time zone."""
+    if prop is None:
+        return ""
+    if isinstance(prop.dt, datetime):
+        return prop.dt.astimezone().strftime("%Y-%m-%dT%H:%M")
+    return prop.dt.isoformat()
+
+
+def tags(todo):
+    found = todo.get("CATEGORIES") or []
+    lines = found if isinstance(found, list) else [found]
+    return [str(tag) for line in lines for tag in line.cats if str(tag)]
+
+
+def open_tasks():
+    for path in sorted(ROOT.glob("*/*.ics")):
+        try:
+            data = path.read_bytes()
+            if b"\nSTATUS:COMPLETED" in data or b"\nSTATUS:CANCELLED" in data:
+                continue
+            for todo in Calendar.from_ical(data).walk("VTODO"):
+                yield {
+                    "id": f"{path.parent.name}/{path.name}",
+                    "list": path.parent.name,
+                    "title": str(todo.get("SUMMARY", "")),
+                    "notes": str(todo.get("DESCRIPTION", "")).strip(),
+                    "tags": tags(todo),
+                    "due": when(todo.get("DUE")),
+                    "priority": int(todo.get("PRIORITY", 0)) or 10,     # 1 is the highest, 0 is none
+                    "created": when(todo.get("CREATED")),
+                }
+        except (OSError, ValueError) as e:
+            print(f"{path}: {e}", file=sys.stderr)
+
+
+def add(name, title, *labels):
+    folder = ROOT / name
+    if not folder.is_dir():
+        sys.exit(f"No list called {name}")
+    if not title.strip():
+        sys.exit("A task needs a title")
+    now = datetime.now(timezone.utc)
+    todo = Todo()
+    todo.add("UID", str(uuid.uuid4()))
+    todo.add("SUMMARY", title.strip())
+    todo.add("STATUS", "NEEDS-ACTION")
+    for field in ("DTSTAMP", "CREATED", "LAST-MODIFIED"):
+        todo.add(field, now)
+    if labels:
+        todo.add("CATEGORIES", list(labels))
+    cal = Calendar()
+    cal.add("PRODID", "-//dotfiles//tasks//EN")
+    cal.add("VERSION", "2.0")
+    cal.add_component(todo)
+    write(folder / f"{todo['UID']}.ics", cal)
+
+
+def mark(task, done):
+    path = ROOT / task
+    if path.parent.parent != ROOT or ".." in path.parts or not path.is_file():
+        sys.exit("That task has moved or been deleted")
+    cal = Calendar.from_ical(path.read_bytes())
+    now = datetime.now(timezone.utc)
+    for todo in cal.walk("VTODO"):
+        if "RRULE" in todo:
+            sys.exit("It repeats: complete it in Nextcloud, which sets the next date")
+        for field in ("STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED", "DTSTAMP"):
+            todo.pop(field, None)
+        todo.add("STATUS", "COMPLETED" if done else "NEEDS-ACTION")
+        if done:
+            todo.add("COMPLETED", now)
+            todo.add("PERCENT-COMPLETE", 100)
+        todo.add("LAST-MODIFIED", now)
+        todo.add("DTSTAMP", now)
+        todo["SEQUENCE"] = int(todo.get("SEQUENCE", 0)) + 1
+    write(path, cal)
+
+
+def sync():
+    ROOT.mkdir(parents=True, exist_ok=True)
+    with open(ROOT / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        run = subprocess.run(["vdirsyncer", "sync", PAIR], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(run.stderr.strip() or "vdirsyncer failed")
+
+
+def show():
+    name = None
+    for task in open_tasks():
+        if task["list"] != name:
+            name = task["list"]
+            print(f"\n{name.capitalize()}")
+        print("  " + "  ".join(filter(None, [task["title"], task["due"].replace("T", " "), *task["tags"]])))
+
+
+def main(args):
+    match args:
+        case []:
+            show()
+        case ["list"]:
+            print(json.dumps(list(open_tasks())))
+        case ["add", name, title, *labels]:
+            add(name, title, *labels)
+        case ["done", task]:
+            mark(task, True)
+        case ["undo", task]:
+            mark(task, False)
+        case ["sync"]:
+            sync()
+        case _:
+            sys.exit(__doc__.strip())
+
+
+main(sys.argv[1:])
