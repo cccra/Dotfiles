@@ -55,6 +55,11 @@ dark() {
 	border="#ccba9a"        # focused window
 	window_border="#484848" # other windows, and panels
 	bg_alpha="0.7"          # bar chips and translucent surfaces: $bg at this opacity
+	# ── Websites (Dark Reader) ──
+	# Grey text on a page takes the hue and saturation of web_fg, so it is a muted
+	# cream: a saturated one turns greys yellow.
+	web_bg="$surface_hi"
+	web_fg="#d5c7b0"
 	# ── Window opacity ──
 	active_opacity=0.93
 	inactive_opacity=0.8
@@ -65,43 +70,46 @@ dark() {
 light() {
 	theme=light
 	# ── Terminal (ANSI 0–15) ──
-	color0="#f7efdf"
+	color0="#faf1dc"
 	color1="#b03a3c"
 	color2="#4b7324"
 	color3="#9a5700"
 	color4="#33707a"
 	color5="#96456a"
 	color6="#3f7655"
-	color7="#6a5c48"
-	color8="#7f7059"
+	color7="#69503f"
+	color8="#846753"
 	color9="#b84c12"
 	color10="#4f7d1f"
 	color11="#9a5700"
 	color12="#2d6b82"
 	color13="#b02f86"
 	color14="#1f7a72"
-	color15="#2e2723"
+	color15="#513f34"
 	# ── Base ──
-	bg="#f7efdf"
-	fg="#2e2723"
-	cursor="#2e2723"
-	cursor_text="#f7efdf"
+	bg="#faf1dc"
+	fg="#513f34"
+	cursor="#513f34"
+	cursor_text="#faf1dc"
 	# ── Desktop chrome ──
-	surface="#eee3cd"
-	surface_hi="#e2d4b9"
-	surface_top="#d6c6a7"
-	chrome="#51463a"
-	dim="#77684f"
+	surface="#f2e6cb"
+	surface_hi="#e8d8b7"
+	surface_top="#dbc9a4"
+	chrome="#69503f"
+	dim="#816450"
 	accent="#9a5700"
-	on_accent="#f7efdf"
-	accent_soft="#efdcb4"
+	on_accent="#faf1dc"
+	accent_soft="#f4deae"
 	second="#2d6b82"
 	red="#b03a3c"
-	on_red="#f7efdf"
+	on_red="#faf1dc"
 	green="#4b7324"
-	border="#7d6b50"
-	window_border="#bfae8e"
+	border="#826849"
+	window_border="#c5b18b"
 	bg_alpha="0.8"
+	# ── Websites (Dark Reader) ──
+	web_bg="$bg"
+	web_fg="#30261f"   # darker than $fg: Dark Reader lightens the text of most pages
 	# ── Window opacity ──
 	active_opacity=0.97
 	inactive_opacity=0.92
@@ -216,7 +224,7 @@ qt6ct)
 	# Light/Midlight/Dark/Mid are the bevel shades Fusion draws around buttons.
 	row() { printf '#ff%s' "$(echo "$1" | cut -c2-)"; shift; for c; do printf ', #ff%s' "$(echo "$c" | cut -c2-)"; done; echo; }
 	if [ "$theme" = light ]; then
-		bevel="#fffaf0 #f2e8d4 $window_border $surface_top" shadow="#8f8068"
+		bevel="#fffbf0 #f6ebd3 $window_border $surface_top" shadow="#948263"
 	else
 		bevel="$surface_top #332d2a #0c0a0a $surface" shadow="#000000"
 	fi
@@ -453,6 +461,43 @@ zen-content)
 		}
 	END
 	;;
+dark-reader)
+	# Settings to import in the Dark Reader extension. Both sets: it picks by the
+	# desktop's colour scheme. Brightness, contrast and sepia are neutral, so that
+	# a white page gets exactly $web_bg. An import replaces every key of "theme" and
+	# leaves the settings that are not in the file, such as the site lists.
+	light; l_bg=$web_bg l_fg=$web_fg
+	dark
+	cat <<-END
+		{
+		  "schemeVersion": 2,
+		  "enabled": true,
+		  "automation": { "enabled": true, "mode": "system", "behavior": "Scheme" },
+		  "theme": {
+		    "mode": 1,
+		    "brightness": 100,
+		    "contrast": 100,
+		    "grayscale": 0,
+		    "sepia": 0,
+		    "useFont": false,
+		    "fontFamily": "Open Sans",
+		    "textStroke": 0,
+		    "engine": "dynamicTheme",
+		    "stylesheet": "",
+		    "darkSchemeBackgroundColor": "$web_bg",
+		    "darkSchemeTextColor": "$web_fg",
+		    "lightSchemeBackgroundColor": "$l_bg",
+		    "lightSchemeTextColor": "$l_fg",
+		    "scrollbarColor": "",
+		    "selectionColor": "$fill",
+		    "styleSystemControls": false,
+		    "lightColorScheme": "Default",
+		    "darkColorScheme": "Default",
+		    "immediateModify": false
+		  }
+		}
+	END
+	;;
 "")
 	echo "$theme"
 	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
@@ -466,7 +511,7 @@ zen-content)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content | dark-reader]" >&2
 	exit 1
 	;;
 esac

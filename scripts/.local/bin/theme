@@ -55,6 +55,7 @@ apply() {
 	write "$set" waybar     "$out/waybar.css"
 	write "$set" zathura    "$out/zathurarc"
 	write "$set" gtk4       "$out/gtk-4.css"
+	write "$set" dark-reader "$out/dark-reader.json"
 	write "$set" dunst      "$HOME/.config/dunst/dunstrc.d/50-theme.conf"
 
 	hyprctl eval 'theme_changed()' >/dev/null 2>&1
@@ -114,6 +115,16 @@ neovim() {
 	done
 	return 0
 }
+
+# One switch at a time: a second one waits for the first, then reads the theme it
+# left. -o keeps the lock out of the programs started here.
+case ${1:-show} in
+	light|dark|toggle|apply)
+		if [ -z "$THEME_LOCKED" ]; then
+			mkdir -p "$out"
+			THEME_LOCKED=1 exec flock -o -w 60 "$out/.lock" "$0" "$@"
+		fi ;;
+esac
 
 case ${1:-show} in
 	show) current ;;
