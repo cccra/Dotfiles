@@ -7,7 +7,6 @@ cfvs	${XDG_CONFIG_HOME:-$HOME/.config}/nvim/snippets.vim
 cfl ${XDG_CONFIG_HOME:-$HOME/.config}/lf/lfrc
 cfm ${XDG_CONFIG_HOME:-$HOME/.config}/mutt/muttrc
 cfx ${XDG_CONFIG_HOME:-$HOME/.config}/x11/xresources
-cfd	${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc
 cfh	${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua
 cfk	${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf
 th	/home/gus/.local/share/templates/file.html

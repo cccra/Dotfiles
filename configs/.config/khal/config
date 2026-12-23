@@ -6,7 +6,7 @@ path = ~/.local/share/calendars/*
 type = discover
 
 # ISO dates keep `khal list` output machine-readable for the Quickshell panel
-# and the Waybar agenda script.
+# and its agenda script.
 [locale]
 timeformat = %H:%M
 dateformat = %Y-%m-%d

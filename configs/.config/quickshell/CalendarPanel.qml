@@ -11,7 +11,7 @@ Panel {
     edge: "left"
     panelWidth: 320
 
-    readonly property string agenda: Quickshell.env("HOME") + "/.config/waybar/scripts/agenda.sh"
+    readonly property string agenda: Status.scripts + "/agenda.sh"
 
     SystemClock {
         id: clock

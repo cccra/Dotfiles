@@ -1,11 +1,11 @@
 #!/bin/sh
 # Calendar events from khal (synced from Nextcloud by vdirsyncer).
-#   agenda.sh                  Waybar JSON: the next event starting within 12 h (empty hides the module)
-#   agenda.sh list START DAYS  for Quickshell: "@YYYY-MM-DD" day lines, each followed by
+#   agenda.sh                  JSON for the bar: the next event starting within 12 h (empty text hides its chip)
+#   agenda.sh list START DAYS  "@YYYY-MM-DD" day lines, each followed by
 #                              "start<TAB>end<TAB>title<TAB>location<TAB>calendar" event lines
 #   agenda.sh calendars        "name<TAB>#rrggbb<TAB>hidden(0|1)" per calendar that has events
-#   agenda.sh toggle NAME      hide or show a calendar, then refresh Waybar
-#   agenda.sh sync             run vdirsyncer now, then refresh Waybar
+#   agenda.sh toggle NAME      hide or show a calendar
+#   agenda.sh sync             run vdirsyncer now
 #
 # Hidden calendars are listed one per line in ~/.config/khal/hidden-calendars
 # and left out of every khal query below.
@@ -45,18 +45,16 @@ case $mode in
 			grep -vxF "$arg1" "$hidden" > "$hidden.tmp"; mv "$hidden.tmp" "$hidden"
 		else
 			printf '%s\n' "$arg1" >> "$hidden"
-		fi
-		pkill -RTMIN+13 waybar ;;
+		fi ;;
 	sync)
-		vdirsyncer sync >/dev/null 2>&1
-		pkill -RTMIN+13 waybar ;;
+		vdirsyncer sync >/dev/null 2>&1 ;;
 	*)
 		next=$(khal list "$@" now 12h --notstarted --day-format '' \
 			--format '{start-time}	{title}' 2>/dev/null | grep -v '^	' | head -n1)
 		[ -z "$next" ] && { echo '{"text":""}'; exit 0; }
 		time=${next%%	*} title=${next#*	}
-		tooltip=$(khal list "$@" today 2d --day-format '<b>{name}</b>' \
-			--format '{start-time} {title}' 2>/dev/null | sed 's/&/\&amp;/g; s/"/\\"/g' | awk '{printf "%s\\n", $0}')
-		title=$(printf '%s' "$title" | cut -c1-28 | sed 's/&/\&amp;/g; s/"/\\"/g')
-		printf '{"text":"󰃭 %s %s","tooltip":"%s"}\n' "$time" "$title" "${tooltip%\\n}" ;;
+		tooltip=$(khal list "$@" today 2d --day-format '{name}' \
+			--format '{start-time} {title}' 2>/dev/null | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
+		title=$(printf '%s' "$title" | cut -c1-28 | sed 's/"/\\"/g')
+		printf '{"text":"%s %s","tooltip":"%s"}\n' "$time" "$title" "${tooltip%\\n}" ;;
 esac

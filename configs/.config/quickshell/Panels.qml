@@ -11,9 +11,9 @@ Singleton {
     readonly property bool overlay: active === "power" || active === "keys"   // covers the screen, apart from the bar
     property ShellScreen screen: Quickshell.screens[0]
 
-    // Clicking a Waybar module while its own panel is open first dismisses the
-    // panel (focus grab lost), then delivers the click's toggle. Remembering the
-    // dismissal lets that toggle act as "close" instead of reopening.
+    // A click or key that toggles the open panel can dismiss it first, with the
+    // toggle arriving after. Remembering the dismissal lets that toggle act as
+    // "close" instead of reopening.
     property string _dismissed: ""
     property ShellScreen _dismissedOn: null
     property real _dismissedAt: 0

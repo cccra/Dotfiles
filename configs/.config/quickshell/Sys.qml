@@ -243,7 +243,7 @@ Singleton {
 
     Timer {
         interval: 120000
-        running: Mode.bar
+        running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: if (!dfProc.running) dfProc.running = true

@@ -61,8 +61,8 @@ Panel {
             label: "Wi-Fi"
             sub: Status.ssid || "Not connected"
             on: Status.ssid !== ""
-            onClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 400 500 impala")
-            onRightClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 400 500 impala")
+            onClicked: panel.launch(Status.scripts + "/float-term.sh 400 500 impala")
+            onRightClicked: panel.launch(Status.scripts + "/float-term.sh 400 500 impala")
         }
         Tile {
             width: parent.tileWidth
@@ -71,7 +71,7 @@ Panel {
             sub: Status.isOn("bluetooth") ? "On" : "Off"
             on: Status.isOn("bluetooth")
             onClicked: Status.toggle("bluetooth")
-            onRightClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 600 400 bluetoothctl")
+            onRightClicked: panel.launch(Status.scripts + "/float-term.sh 600 400 bluetoothctl")
         }
         Tile {
             width: parent.tileWidth
@@ -95,7 +95,7 @@ Panel {
             icon: "󰕾"
             label: "Mixer"
             sub: "wiremix"
-            onClicked: panel.launch("$HOME/.config/waybar/scripts/float-term.sh 600 400 wiremix")
+            onClicked: panel.launch(Status.scripts + "/float-term.sh 600 400 wiremix")
         }
         Tile {
             width: parent.tileWidth

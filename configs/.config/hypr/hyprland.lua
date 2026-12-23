@@ -410,7 +410,7 @@ local function slide(ms, curve)
   hl.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = style })
 end
 
--- `shellbar` calls this after switching bars.
+-- `shellbar` calls this after moving the bar.
 -- See https://wiki.hypr.land/Configuring/Basics/Gestures/
 function bar_changed()
   local file = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/shellbar")
@@ -538,8 +538,8 @@ hl.window_rule({ name = "float-size", match = { float = true }, size = "700 500"
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
-hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|waybar|notifications|quickshell|quickshell-bar)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|waybar|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

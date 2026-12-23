@@ -1,13 +1,13 @@
 # dotfiles
 
 Configs and scripts for an Arch Linux desktop running **Hyprland**, with a
-**Waybar** status bar and **Quickshell** popups. Deployed with GNU Stow.
+**Quickshell** status bar, panels and notifications. Deployed with GNU Stow.
 
 ## Layout
 
 | Package    | Target           | Contents                                                        |
 | ---------- | ---------------- | --------------------------------------------------------------- |
-| `configs/` | `~`              | `~/.config/*` (Hyprland, Waybar, Quickshell, Neovim, shell, apps) and `~/.zprofile` |
+| `configs/` | `~`              | `~/.config/*` (Hyprland, Quickshell, Neovim, shell, apps) and `~/.zprofile` |
 | `scripts/` | `~/.local/bin`   | Helper scripts (dmenu helpers, `setbg`, `shellbar`, `theme`, …)  |
 
 The Neovim config is built on NvChad. It installs its plugins the first time it
@@ -28,14 +28,17 @@ into the repo, then review them with `git diff`.
 
 ### Packages
 
-Core: `hyprland hyprlock hyprsunset hyprpolkitagent waybar quickshell kitty
-fuzzel dunst stow ttf-jetbrains-mono-nerd adw-gtk-theme`
+Core: `hyprland hyprlock hyprsunset hyprpolkitagent quickshell kitty
+fuzzel stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
-Used by the bar and popups: `playerctl brightnessctl wireplumber wiremix
+Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber wiremix
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
 libsecret khal vdirsyncer`
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
+
+Quickshell receives the notifications. Leave out other notification daemons, such as
+`dunst`: D-Bus can start one before Quickshell, which then receives nothing.
 
 ### Keyring
 
@@ -73,44 +76,37 @@ and run `journalctl -b | grep gkr-pam`.
 
 ## Status bar
 
-`shellbar` picks the bar: `shellbar waybar`, `shellbar top` or `shellbar left`
-(Super + Alt + B switches between top and left). The choice is kept in
-`~/.local/state/shellbar` and starts at login.
+Quickshell draws the bar (`.config/quickshell/`) along the top or the left edge:
+`shellbar top` or `shellbar left`, or Super + Alt + B to switch. The choice is kept in
+`~/.local/state/shellbar`, and is top until one is made.
 
-- **waybar**: Waybar, with Quickshell popups and dunst for notifications.
-- **top**, **left**: Quickshell's own bar along that edge. Panels and
-  notifications grow out of its chips, and Quickshell receives the
-  notifications itself. The bell opens the history, which lasts until logout;
-  right click it for do not disturb. A panel closes when the pointer leaves it.
-  Resting on volume or brightness slides out a slider to drag.
-  While it is hidden (Super + B), resting the pointer on the top or left edge of
-  the screen brings it out there, until the pointer leaves.
+Panels and notifications grow out of the bar's chips. A panel closes when the pointer
+leaves it, on <kbd>Esc</kbd> or on a click outside it; `qs ipc call panels toggle <name>`
+opens one from a script. Resting on volume or brightness slides out a slider to drag.
+While the bar is hidden (Super + B), resting the pointer on the top or left edge of
+the screen brings it out there, until the pointer leaves.
 
-With Waybar, Waybar draws the bar (`.config/waybar/`). Clicking a module opens a Quickshell
-popup (`.config/quickshell/`) through `qs ipc call panels toggle <name>`.
-Popups close on <kbd>Esc</kbd> or a click outside them.
-
-Changing the volume or brightness shows the new level briefly below the bar on
-the focused monitor (`Osd.qml`). The notification panel lists dunst's history:
-click an entry to show it again, or its cross to remove it.
+The bell opens the notification history, which lasts until logout: click an entry to
+open it, or its cross to remove it. Changing the volume or brightness shows the new
+level briefly on the focused monitor (`OsdCard.qml`).
 
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |
-| Clock               | Calendar popup        |                                         |
-| Next event          | Calendar popup        | Right click: sync calendars now         |
-| Media               | Media popup           | Right click: play/pause · scroll: skip  |
+| Clock               | Calendar panel        |                                         |
+| Next event          | Calendar panel        | Right click: sync calendars now         |
+| Media               | Media panel           | Right click: play/pause · scroll: skip  |
 | Workspaces          | Switch workspace      | Scroll: next/previous occupied          |
-| Stats (hover)       | System popup          | CPU, RAM, temperature, fan, disk        |
-| Toggles (hover)     | Toggle setting        | Night light, do not disturb (right click: notification history), Bluetooth, light or dark, screenshot |
+| Stats (hover)       | System panel          | CPU, RAM, temperature, fan, disk        |
+| Toggles (hover)     | Toggle setting        | Night light, Bluetooth, light or dark, screenshot |
 | Network             | Quick settings        | Right click: impala                     |
 | Brightness          | Quick settings        | Scroll: adjust                          |
 | Volume              | Quick settings        | Middle: mute · right: wiremix · scroll  |
 | Battery             | Quick settings        |                                         |
+| Bell                | Notification history  | Right click: do not disturb             |
 | ⏻                   | Power menu            |                                         |
 
-Workspace icons are Nerd Font glyphs chosen by window class in the
-`window-rewrite` rules of `.config/waybar/config`; add a line there for a new
-app.
+Workspace icons are Nerd Font glyphs chosen by window class in the `glyphs` list of
+`.config/quickshell/Workspaces.qml`; add a line there for a new app.
 
 ### Media panel
 
@@ -159,7 +155,7 @@ Super + T and the switch in quick settings. Both sets of colours are in
 `theme` writes each app's colours to `~/.local/state/theme`, which the configs
 include:
 
-- **While running**: Quickshell, Hyprland, kitty, Waybar, Neovim, Spotify, GTK and
+- **While running**: Quickshell, Hyprland, kitty, Neovim, Spotify, GTK and
   Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
 - **When next opened**: fuzzel and zathura.
 
@@ -215,7 +211,7 @@ spicetify backup apply
 
 ### Calendar
 
-The calendar popup shows Nextcloud calendars. vdirsyncer syncs them to
+The calendar panel shows Nextcloud calendars. vdirsyncer syncs them to
 `~/.local/share/calendars` every 15 minutes and khal reads them.
 
 1. Create an app password in Nextcloud (Settings → Security → Devices & sessions).
@@ -228,7 +224,7 @@ The calendar popup shows Nextcloud calendars. vdirsyncer syncs them to
    ```
 
 The server address and username are in `.config/vdirsyncer/config`. Calendars
-hidden from the eye button in the popup are listed in
+hidden from the eye button in the panel are listed in
 `.config/khal/hidden-calendars`.
 
 ## Key bindings
@@ -248,7 +244,7 @@ hidden from the eye button in the popup are listed in
 | Super + Tab                  | Previous workspace                 |
 | Super + Shift + Return       | Scratchpad workspace               |
 | Super + B                    | Show/hide the bar                  |
-| Super + Alt + B              | Switch between top and left bar    |
+| Super + Alt + B              | Move the bar to the top or left    |
 | Super + BackSpace            | Power menu                         |
 | Super + Shift + C            | Calendar                           |
 | Super + Shift + N            | Notification history               |
@@ -263,5 +259,5 @@ hidden from the eye button in the popup are listed in
 
 Hyprland is configured in Lua, so `hyprctl dispatch` takes a Lua expression,
 for example `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`.
-`.config/waybar/scripts/float-term.sh` wraps this for opening a TUI in a
+`.config/quickshell/scripts/float-term.sh` wraps this for opening a TUI in a
 floating window.

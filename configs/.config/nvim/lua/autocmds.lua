@@ -61,9 +61,6 @@ autocmd("BufWritePost", { pattern = "*dwmblocks/config.h", command = "!cd ~/.loc
 -- Update shortcuts when shortcut files are updated (requires external script)
 autocmd("BufWritePost", { pattern = {"bm-files", "bm-dirs"}, command = "!shortcuts" })
 
--- Restart dunst when dunstrc updated
-autocmd("BufWritePost", { pattern = "dunstrc", command = "!killall -q dunst;setsid dunst &" })
-
 -- Disables automatic commenting on newline
 autocmd("FileType", { pattern = "*",  command = "setlocal formatoptions-=c formatoptions-=r formatoptions-=o" })
 

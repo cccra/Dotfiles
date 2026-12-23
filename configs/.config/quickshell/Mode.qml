@@ -3,16 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Which bar is in use: "waybar", or Quickshell's own bar along the "top" or
-// "left" edge. The shellbar script stores the choice and passes on switches.
+// Where the bar is: along the "top" or the "left" edge. The shellbar script stores
+// the choice and passes on switches.
 Singleton {
     id: root
 
-    property string name: {
-        const saved = file.text().trim();
-        return saved === "top" || saved === "left" ? saved : "waybar";
-    }
-    readonly property bool bar: name !== "waybar"
+    property string name: file.text().trim() === "left" ? "left" : "top"
     readonly property bool vertical: (reached || name) === "left"
     property bool hidden: false
     onHiddenChanged: reached = ""

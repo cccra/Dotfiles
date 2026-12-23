@@ -50,19 +50,15 @@ apply() {
 	write "$set" kitty      "$out/kitty.conf"
 	write "$set" fuzzel     "$out/fuzzel.ini"
 	write "$set" qt6ct      "$out/qt6ct.conf"
-	write "$set" waybar     "$out/waybar.css"
 	write "$set" zathura    "$out/zathurarc"
 	write "$set" gtk4       "$out/gtk-4.css"
 	write "$set" nvim       "$out/nvim.lua"
 	write "$set" dark-reader "$out/dark-reader.json"
 	write "$set" claude     "$out/claude.json"
 	write "$set" whatsie    "$out/whatsie.css"
-	write "$set" dunst      "$HOME/.config/dunst/dunstrc.d/50-theme.conf"
 
 	hyprctl eval 'theme_changed()' >/dev/null 2>&1
 	pkill -USR1 -x kitty
-	pkill -USR2 -x waybar
-	pidof -q dunst && dunstctl reload
 
 	# qt6ct applies its settings again when something changes in this folder.
 	touch "$HOME/.config/qt6ct/.reload" && rm -f "$HOME/.config/qt6ct/.reload"

@@ -1,9 +1,8 @@
 #!/bin/sh
-# Quick toggles shared by Waybar and Quickshell.
-#   toggle.sh <nightlight|dnd|bluetooth>          print Waybar JSON for the current state
-#   toggle.sh <nightlight|dnd|bluetooth> toggle   flip it, then signal Waybar to redraw
-#   toggle.sh <name> state                        print just "on" or "off"
-# Waybar signals: nightlight 9, dnd 10, bluetooth 11.
+# Quick toggles for the bar and quick settings.
+#   toggle.sh <nightlight|bluetooth>          print the current state as JSON, for Status.qml
+#   toggle.sh <nightlight|bluetooth> toggle   flip it
+#   toggle.sh <name> state                    print just "on" or "off"
 
 name=$1 action=${2:-show}
 
@@ -26,7 +25,6 @@ bt() { systemctl -q is-active bluetooth && timeout 3 bluetoothctl "$@" 2>/dev/nu
 state() {
 	case $name in
 		nightlight) warm && echo on || echo off ;;
-		dnd) [ "$(dunstctl is-paused)" = true ] && echo on || echo off ;;
 		bluetooth) bt show | grep -q 'Powered: yes' && echo on || echo off ;;
 	esac
 }
@@ -46,11 +44,7 @@ flip() {
 			else
 				hyprctl hyprsunset temperature "$night_temp" >/dev/null
 				hyprctl hyprsunset gamma "$night_gamma" >/dev/null
-			fi
-			pkill -RTMIN+9 waybar ;;
-		dnd)
-			dunstctl set-paused toggle
-			pkill -RTMIN+10 waybar ;;
+			fi ;;
 		bluetooth)
 			# The ThinkPad soft-blocks the radio via rfkill; the adapter only
 			# exists once unblocked, so unblock and wait for it before powering on.
@@ -60,8 +54,7 @@ flip() {
 				rfkill unblock bluetooth
 				for _ in 1 2 3 4 5 6 7 8 9 10; do bt show >/dev/null && break; sleep 0.3; done
 				bt power on >/dev/null
-			fi
-			pkill -RTMIN+11 waybar ;;
+			fi ;;
 	esac
 }
 
@@ -72,7 +65,6 @@ case $action in
 		s=$(state)
 		case $name in
 			nightlight) on="󰖔" off="󰖙" label="Night light (hyprsunset)" ;;
-			dnd) on="󰂛" off="󰂚" label="Do not disturb" ;;
 			bluetooth) on="󰂯" off="󰂲" label="Bluetooth"
 				n=0; [ "$s" = on ] && n=$(bt devices Connected | grep -c "^Device")
 				[ "$n" -gt 0 ] && on="󰂱 $n" && s=connected ;;
