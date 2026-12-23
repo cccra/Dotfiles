@@ -37,14 +37,16 @@ Strip {
 
     // ── Opens after a moment, and stays for as long as it is dragged ──
     property bool rested: false
-    readonly property bool wanted: hover.hovered || over || held
+    readonly property real start: parent.parent.start + (Mode.vertical ? parent.y + y : parent.x + x)
+    readonly property real pointer: parent.parent.parent.parent.pointer
+    readonly property bool hovered: pointer >= start && pointer < start + (Mode.vertical ? height : width)
+    readonly property bool wanted: hovered || over || held
     onWantedChanged: wait.restart()
     Timer {
         id: wait
         interval: root.wanted ? 150 : 200
         onTriggered: root.rested = root.wanted
     }
-    HoverHandler { id: hover }
 
     // It swells out behind the icon first, then stretches away from it.
     Item {

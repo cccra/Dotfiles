@@ -12,6 +12,7 @@ Item {
 
     required property ShellScreen screen
     property var grown: []               // chips whose background a drawer draws
+    property real pointer: -1            // where the pointer is along the bar, -1 while it is elsewhere
     property string openPanel: ""        // the panel open on this monitor
     property Item opener: null           // the chip clicked to open it
 

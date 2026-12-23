@@ -493,6 +493,7 @@ Scope {
                 x: win.vertical ? win.slide : 0
                 y: win.vertical ? 0 : win.slide
                 openPanel: win.wanted
+                pointer: !overBar.hovered ? -1 : win.vertical ? overBar.point.position.y : overBar.point.position.x
                 grown: [
                     ...win.cards.map(c => c.joined ? c.chip : null),
                     toasts.joined && toasts.from && !toasts.below ? bar.bell : null

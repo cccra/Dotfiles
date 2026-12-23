@@ -8,7 +8,8 @@ Rectangle {
     property alias spacing: strip.spacing
     property int padding: 0
     property real pending: 0             // how far its start has yet to move out
-    readonly property bool hovered: hover.hovered
+    // Judged along the bar only, so that it holds out to the screen edge.
+    readonly property bool hovered: parent !== null && parent.parent.pointer >= start && parent.parent.pointer < end
     // Position along the bar.
     readonly property real start: parent ? (Mode.vertical ? parent.y + y : parent.x + x) : 0
     readonly property real end: start + (Mode.vertical ? height : width)
@@ -20,7 +21,6 @@ Rectangle {
     radius: Theme.chipRadius
     color: grown ? "transparent" : Theme.chip
 
-    HoverHandler { id: hover }
     Strip {
         id: strip
         anchors.centerIn: parent
