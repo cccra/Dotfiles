@@ -139,7 +139,7 @@ BarChip {
                             readonly property string glyph: root.glyph(modelData)
                             readonly property bool drawn: glyph.startsWith("M")
                             implicitWidth: drawn ? 10 : letter.implicitWidth
-                            implicitHeight: drawn ? 10 : letter.implicitHeight
+                            implicitHeight: letter.implicitHeight    // a line of text, for an outline too
                             BarText {
                                 id: letter
                                 visible: !win.drawn
@@ -148,11 +148,13 @@ BarChip {
                                 font.pixelSize: 11
                             }
                             Shape {
-                                anchors.fill: parent
+                                anchors.centerIn: parent
+                                width: 10
+                                height: 10
                                 visible: win.drawn
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
-                                    scale: Qt.size(win.width / 58, win.height / 58)
+                                    scale: Qt.size(10 / 58, 10 / 58)
                                     fillColor: letter.color
                                     strokeWidth: -1
                                     PathSvg { path: win.drawn ? win.glyph : "" }
