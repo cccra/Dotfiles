@@ -82,4 +82,4 @@ bindkey '^e' edit-command-line
 source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh 2>/dev/null
 source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh 2>/dev/null
 
-export GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
+# export GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
