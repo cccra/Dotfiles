@@ -6,3 +6,6 @@
 /configs/.config/spicetify/Themes/*
 !/configs/.config/spicetify/Themes/palette/
 /configs/.config/spicetify/Themes/palette/color.ini
+# Settings, written from the calendar and the launcher.
+/configs/.config/khal/hidden-calendars
+/configs/.config/quickshell/hidden-apps
