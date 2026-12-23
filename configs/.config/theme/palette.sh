@@ -327,6 +327,32 @@ quickshell)
 		}
 	END
 	;;
+spicetify)
+	# color.ini. spicetify makes each one a --spice-* variable. `header` is the
+	# title in a panel's border; `over-media` is text on artwork.
+	hx() { echo "$1" | cut -c2-; }
+	[ "$theme" = light ] && over_media=$bg || over_media=$fg
+	echo "[palette]"
+	while read -r name value; do
+		echo "$name = $(hx "$value")"
+	done <<-END
+		main $bg
+		text $fg
+		subtext $chrome
+		accent $accent
+		accent-active $accent
+		accent-inactive $bg
+		banner $accent
+		border-active $accent
+		border-inactive $window_border
+		header $dim
+		highlight $surface_top
+		notification $second
+		notification-error $red
+		misc $dim
+		over-media $over_media
+	END
+	;;
 zen)
 	# userChrome.css. Both sets: each colour is light-dark(light, dark), and Zen
 	# picks by the desktop's colour scheme. !important here outranks the inline
@@ -440,7 +466,7 @@ zen-content)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | zen | zen-content]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content]" >&2
 	exit 1
 	;;
 esac

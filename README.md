@@ -102,13 +102,22 @@ Super + T and the switch in quick settings. Both sets of colours are in
 `theme` writes each app's colours to `~/.local/state/theme`, which the configs
 include:
 
-- **While running**: Quickshell, Hyprland, kitty, Waybar, Neovim, GTK and Qt apps,
-  Zen, and any app or website that follows the desktop's colour scheme.
+- **While running**: Quickshell, Hyprland, kitty, Waybar, Neovim, Spotify, GTK and
+  Qt apps, Zen, and any app or website that follows the desktop's colour scheme.
 - **When next opened**: fuzzel and zathura.
 
 GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
+
+Spotify is themed with `spicetify`, by `.config/spicetify/Themes/palette`: the
+look of spotify-tui, from the `text` theme of `spicetify-themes`. Select it once,
+and run `spicetify backup apply` again after Spotify updates:
+
+```sh
+spicetify config current_theme palette color_scheme palette
+spicetify backup apply
+```
 
 ### Calendar
 

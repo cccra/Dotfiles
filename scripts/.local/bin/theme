@@ -86,7 +86,19 @@ apply() {
 		zen_prefs "$HOME/.zen/$zen/user.js"
 	fi
 
+	spotify "$set"
 	neovim
+}
+
+# spicetify copies the colours into Spotify, where the theme's theme.js loads them.
+spotify() { # set
+	theme_dir=$HOME/.config/spicetify/Themes/palette
+	[ -e "$theme_dir/theme.js" ] || return 0
+	write "$1" spicetify "$theme_dir/color.ini"
+	command -v spicetify >/dev/null || return 0
+	[ "$(spicetify config current_theme 2>/dev/null)" = palette ] || return 0
+	timeout 10 spicetify -q refresh >/dev/null 2>&1
+	return 0
 }
 
 # NvChad compiles its colours: compile them for the new theme, then load them in
