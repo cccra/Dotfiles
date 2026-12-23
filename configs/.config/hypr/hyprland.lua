@@ -109,6 +109,7 @@ local theme = read_theme()
 local look = {
   gaps_in          = 2,
   gaps_out         = 3,
+  gaps_workspaces  = 50,   -- between workspaces, seen only as they slide past
   border_size      = 2,
   rounding         = 8,
   active_opacity   = theme.active_opacity,
@@ -122,6 +123,7 @@ local function apply_gaps()
     general = {
       gaps_in     = gaps_on and look.gaps_in or 0,
       gaps_out    = gaps_on and look.gaps_out or 0,
+      gaps_workspaces = gaps_on and look.gaps_workspaces or 0,
     },
     decoration = { rounding = gaps_on and look.rounding or 0 },
   })
@@ -251,7 +253,7 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
@@ -404,7 +406,7 @@ hl.bind(
 -- swipe_to(n) goes to workspace n by way of the ones between it and the one on
 -- show: those that are open on the same monitor. Each passes at an even speed, and
 -- the last one eases in. Quickshell's bar calls it too.
-local SWIPE_STEP, SWIPE_MOST = 110, 450   -- ms for one workspace, and for all that are passed
+local SWIPE_STEP, SWIPE_MOST = 120, 400   -- ms for one workspace, and for all that are passed
 local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
@@ -427,7 +429,7 @@ local function swipe_step(run, ms)
   if run ~= swipe_run then return end     -- another swipe has started since
   local id = table.remove(swipe, 1)
   if #swipe == 0 then
-    slide(350, "easeOutQuint")
+    slide(400, "easeOutQuint")
     hl.dispatch(hl.dsp.focus({ workspace = id }))
     note_workspace()
   else
