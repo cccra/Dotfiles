@@ -167,6 +167,7 @@ hidden from the eye button in the popup are listed in
 | Super + B                    | Show/hide the bar                  |
 | Super + Alt + B              | Switch between top and left bar    |
 | Super + BackSpace            | Power menu                         |
+| Super + Shift + C            | Calendar                           |
 | Super + Shift + N            | Notification history               |
 | Super + O                    | Night light                        |
 | Super + T                    | Light or dark theme                |

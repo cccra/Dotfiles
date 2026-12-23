@@ -344,6 +344,7 @@ hl.bind(mainMod .. " + SHIFT + equal", function() bump_gaps("gaps_out",  GAP_STE
 hl.bind(mainMod .. " + SHIFT + minus", function() bump_gaps("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle calendar"), { description = "System: Calendar" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
 hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("nsxiv -tb ~/pix/walls", { float = true, size = "600 400" }), { description = "Look: Browse wallpapers" })
