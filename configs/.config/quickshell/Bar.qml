@@ -89,13 +89,17 @@ Item {
             readonly property bool playing: player !== null && player.isPlaying
             function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
 
+            readonly property int shortest: 40       // the title, however little room there is
+            readonly property int around: 28         // the glyph and the padding beside it
+            readonly property int least: shortest + around
+
             visible: player !== null
             BarItem {
                 icon: media.playing ? "󰎈" : "󰏤"
                 label: Mode.vertical || !media.player ? ""
                      : [media.cut(media.player.trackArtist, 20), media.cut(media.player.trackTitle, 32)].filter(s => s).join(" - ")
                 // Leave room for the workspaces.
-                maxLabel: Math.max(40, workspaces.start - startStrip.x - media.x - 40)
+                maxLabel: Math.max(media.shortest, workspaces.start - middle.apart - startStrip.x - media.x - media.around)
                 color: media.playing ? Theme.fg : Theme.dim
                 tip: media.player ? media.player.identity + "\n" + media.player.trackArtist + " - " + media.player.trackTitle : ""
                 onClicked: bar.panel("media", media)
@@ -105,22 +109,28 @@ Item {
         }
     }
 
-    // ── Middle: centred, and moved towards the start when the end needs the room ──
+    // ── Middle: centred, and moved along when the start or the end needs the room.
+    // A gap wider than the one between chips sets it apart from both. ──
     Strip {
         id: middle
+        readonly property int apart: 12
         readonly property real centre: Math.round((Mode.vertical ? bar.height - height : bar.width - width) / 2)
-        // How far it has to move for the end to fit.
-        readonly property real shift: centre - (Mode.vertical
-            ? Math.max(startStrip.y + startStrip.height + 4, Math.min(centre, endStrip.y - height - 4))
-            : Math.min(centre, endStrip.x - width - 4))
-        // It makes way as fast as the end grows, and glides back behind it. The end is
-        // itself moving, and a Behavior would start over at each step of it.
+        // As far as it can go each way. Across the top the media title is cut to fit,
+        // so only the least it can take counts.
+        readonly property real first: apart + (Mode.vertical ? startStrip.y + startStrip.height
+            : startStrip.x + (media.visible ? media.x + media.least : startStrip.width))
+        readonly property real last: (Mode.vertical ? endStrip.y - height : endStrip.x - width) - apart
+        function within(at: real): real { return Math.max(first, Math.min(last, at)); }
+        // How far it has to move for both to fit.
+        readonly property real shift: centre - within(centre)
+        // It makes way as fast as they grow, and glides back behind them. They are
+        // themselves moving, and a Behavior would start over at each step of it.
         property real eased: 0
         FrameAnimation {
             running: Math.abs(middle.shift - middle.eased) > 0.1
             onTriggered: middle.eased += (middle.shift - middle.eased) * (1 - Math.exp(-frameTime / 0.08))
         }
-        readonly property real along: centre - Math.round(Math.max(shift, eased))
+        readonly property real along: Math.round(within(centre - eased))
         x: Mode.vertical ? Theme.barGap : along
         y: Mode.vertical ? along : Theme.barGap
         Workspaces {

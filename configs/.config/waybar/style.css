@@ -42,7 +42,8 @@
    workspace shows the focused workspace's look.
    Inside the shared pill, each workspace is a solid dark tile. The one shown
    on this bar's monitor is lighter; the focused one also turns amber. */
-#workspaces { padding: 2px; }
+/* Set apart from the chips on either side, however full the bar gets. */
+#workspaces { padding: 2px; margin-left: 12px; margin-right: 12px; }
 #workspaces button,
 #workspaces button:hover {
   color: @fg;
