@@ -49,6 +49,7 @@ apply() {
 
 	write "$set" quickshell "$out/quickshell.json"
 	write "$set" hyprland   "$out/hyprland.lua"
+	write "$set" hyprlock   "$out/hyprlock.conf"
 	write "$set" kitty      "$out/kitty.conf"
 	write "$set" fuzzel     "$out/fuzzel.ini"
 	write "$set" qt6ct      "$out/qt6ct.conf"

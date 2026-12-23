@@ -314,6 +314,22 @@ hyprland)
 		}
 	END
 	;;
+hyprlock)
+	# Variables for hyprlock.conf. The lock screen is dark in both.
+	dark
+	hx() { echo "$1" | cut -c2-; }
+	cat <<-END
+		\$scrim = rgba($(hx "$bg")b3)
+		\$surface = rgb($(hx "$surface"))
+		\$chrome = rgb($(hx "$chrome"))
+		\$accent = rgb($(hx "$accent"))
+		\$second = rgb($(hx "$second"))
+		\$red = rgb($(hx "$red"))
+		\$window_border = rgb($(hx "$window_border"))
+		\$border_width = $border_width
+		\$font = $font
+	END
+	;;
 quickshell)
 	cat <<-END
 		{
@@ -538,7 +554,7 @@ dark-reader)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | quickshell | spicetify | zen | zen-content | nvim | dark-reader]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | waybar | dunst | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | nvim | dark-reader]" >&2
 	exit 1
 	;;
 esac
