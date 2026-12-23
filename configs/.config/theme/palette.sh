@@ -43,6 +43,8 @@ dark() {
 	surface="#1d1a19"
 	surface_hi="#2b2624"
 	surface_top="#3d3633"
+	window="$bg"            # GTK and Qt windows: headers, toolbars
+	view="$surface"         # GTK and Qt content: file lists, text, cards
 	chrome="#ccba9a"
 	dim="#7a6f5c"
 	accent="#ffb64d"
@@ -99,6 +101,8 @@ light() {
 	surface="#f2e6cb"
 	surface_hi="#e8d8b7"
 	surface_top="#dbc9a4"
+	window="$surface"
+	view="$bg"
 	chrome="#69503f"
 	dim="#816450"
 	accent="#9a5700"
@@ -167,14 +171,14 @@ adwaita() { # format, with %s for name and colour
 		warning_color $accent
 		warning_bg_color $fill
 		warning_fg_color $ink
-		window_bg_color $bg
+		window_bg_color $window
 		window_fg_color $fg
-		view_bg_color $surface
+		view_bg_color $view
 		view_fg_color $fg
-		headerbar_bg_color $bg
+		headerbar_bg_color $window
 		headerbar_fg_color $chrome
 		headerbar_border_color $chrome
-		headerbar_backdrop_color $bg
+		headerbar_backdrop_color $window
 		sidebar_bg_color $surface
 		sidebar_fg_color $chrome
 		sidebar_backdrop_color $surface
@@ -182,7 +186,7 @@ adwaita() { # format, with %s for name and colour
 		secondary_sidebar_bg_color $surface
 		secondary_sidebar_fg_color $chrome
 		secondary_sidebar_backdrop_color $surface
-		card_bg_color $surface
+		card_bg_color $view
 		card_fg_color $fg
 		dialog_bg_color $surface
 		dialog_fg_color $fg
@@ -238,7 +242,7 @@ qt6ct)
 	fi
 	text=$fg
 	set_roles() {
-		roles="$text $surface_hi $bevel $text $fg $text $surface $bg $shadow $fill $ink $color12 $color5 $bg $bg $surface_hi $fg $dim"
+		roles="$text $surface_hi $bevel $text $fg $text $view $window $shadow $fill $ink $color12 $color5 $window $bg $surface_hi $fg $dim"
 	}
 	echo "[ColorScheme]"
 	set_roles; printf 'active_colors=';   row $roles
@@ -250,6 +254,17 @@ gtk3)
 	[ "$theme" = light ] && base=adw-gtk3 || base=adw-gtk3-dark
 	echo "@import url(\"/usr/share/themes/$base/gtk-3.0/gtk.css\");"
 	adwaita '@define-color %s %s;\n'
+	# Caja's side pane is a list, which takes the content colour by default.
+	echo ".caja-side-pane .view:not(:selected) { background-color: @sidebar_bg_color; }"
+	# Smaller controls, for a screen of 1280x720 points.
+	cat <<-END
+		button { min-height: 18px; padding: 3px 8px; }
+		entry, spinbutton:not(.vertical) { min-height: 24px; }
+		headerbar { min-height: 34px; }
+		menubar > menuitem { min-height: 14px; padding: 3px 7px; }
+		menu menuitem, .menu menuitem { min-height: 14px; padding: 4px 8px; }
+		notebook > header > tabs > tab { min-height: 22px; padding: 2px 10px; }
+	END
 	;;
 gtk4)
 	# Both sets: GTK picks by the desktop's colour scheme, also while running.

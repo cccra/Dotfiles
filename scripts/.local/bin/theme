@@ -79,6 +79,8 @@ apply() {
 		[ "$set" = light ] && gsettings set org.gnome.desktop.interface gtk-theme Adwaita \
 			|| gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 	fi
+	# The same size as Qt's, in qt6ct.conf.
+	gsettings set org.gnome.desktop.interface font-name "Sans 9"
 	# GTK 4, browsers and Electron apps follow this one.
 	gsettings set org.gnome.desktop.interface color-scheme "prefer-$set"
 
