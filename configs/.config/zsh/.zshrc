@@ -27,7 +27,22 @@ bindkey '^R' history-incremental-search-backward
 autoload -U compinit
 zstyle ':completion:*' menu select
 zmodload zsh/complist
-compinit
+# Trust the completion cache (-C) unless a completion directory is newer than it, as after installing a package.
+() {
+    local dump=${ZDOTDIR:-$HOME}/.zcompdump dir
+    for dir in $fpath; do
+        if [[ ! -s $dump || $dir -nt $dump ]]; then
+            command rm -f $dump $dump.zwc
+            break
+        fi
+    done
+    if [[ -s $dump ]]; then
+        compinit -C -d $dump
+    else
+        compinit -d $dump
+    fi
+    [[ $dump.zwc -nt $dump ]] || zcompile $dump
+}
 _comp_options+=(globdots) # Include hidden files.
 
 # vi mode
