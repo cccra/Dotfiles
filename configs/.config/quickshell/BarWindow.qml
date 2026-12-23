@@ -23,7 +23,9 @@ Scope {
     onWantedChanged: {
         if (wanted) keys.forceActiveFocus();
         else bar.opener = null;
-        visited = pointed;
+        // `pointed` is about the last panel until the bindings catch up.
+        visited = false;
+        Qt.callLater(() => visited = pointed);
         leaving.stop();
         if (wanted !== "launcher") summoned = false;
     }
@@ -105,7 +107,8 @@ Scope {
     // ── A panel closes once the pointer has been on it, or on its chip, and left ──
     // One opened from the keyboard waits for the pointer to visit first. The launcher
     // stays wherever the pointer goes, unless the pointer opened it. Any panel stays
-    // while something is typed in it.
+    // while something is typed in it, and while the pointer is on the bar: closing
+    // under a click there, on the way to another panel, would lose the click.
     readonly property bool leavable: (wanted !== "launcher" || summoned) && front !== null && !front.typed
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
@@ -129,19 +132,16 @@ Scope {
     readonly property bool pointed: onCard || onChip
     property bool visited: false
     onPointedChanged: {
-        if (pointed) {
-            visited = true;
-            leaving.stop();
-        } else if (visited && front && leavable) {
-            // A card that shrinks away from under the pointer stays open.
-            if (front.resizing) visited = false;
-            else leaving.restart();
-        }
+        if (pointed) visited = true;
+        // A card that shrinks away from under the pointer stays open.
+        else if (front && front.resizing) visited = false;
     }
+    readonly property bool away: !pointed && !onBar
+    onAwayChanged: away && panelOpen ? leaving.restart() : leaving.stop()
     Timer {
         id: leaving
         interval: 400
-        onTriggered: if (win.panelOpen && win.leavable) Panels.close()
+        onTriggered: if (win.visited && win.panelOpen && win.leavable) Panels.close()
     }
 
     // ── Placement ──

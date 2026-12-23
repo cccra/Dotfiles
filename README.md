@@ -81,7 +81,7 @@ Quickshell draws the bar (`.config/quickshell/`) along the top or the left edge:
 `~/.local/state/shellbar`, and is top until one is made.
 
 Panels and notifications grow out of the bar's chips. A panel closes when the pointer
-leaves it, on <kbd>Esc</kbd> or on a click outside it; `qs ipc call panels toggle <name>`
+leaves it and the bar, on <kbd>Esc</kbd> or on a click outside it; `qs ipc call panels toggle <name>`
 opens one from a script. Resting on volume or brightness slides out a slider to drag.
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
 the screen brings it out there, until the pointer leaves.
