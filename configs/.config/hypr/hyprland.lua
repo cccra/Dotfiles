@@ -253,7 +253,6 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
@@ -301,13 +300,6 @@ hl.config({
     cursor = {
         inactive_timeout = 4,
     },
-})
-
--- See https://wiki.hypr.land/Configuring/Basics/Gestures/
-hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
 })
 
 -- Per-device config
@@ -410,9 +402,28 @@ local SWIPE_STEP, SWIPE_MOST = 120, 400   -- ms for one workspace, and for all t
 local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
+-- Workspaces lie along the bar: side by side with it across the top, one above the
+-- other with it down the left. Three fingers swipe the same way.
+local lie                                 -- "horizontal" or "vertical"
 local function slide(ms, curve)
-  hl.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = "slide" })
+  local style = lie == "vertical" and "slidevert" or "slide"
+  hl.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = style })
 end
+
+-- `shellbar` calls this after switching bars.
+-- See https://wiki.hypr.land/Configuring/Basics/Gestures/
+function bar_changed()
+  local file = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/shellbar")
+  local bar = file and file:read("l")
+  if file then file:close() end
+  local now = bar == "left" and "vertical" or "horizontal"
+  if now == lie then return end
+  if lie then hl.gesture({ fingers = 3, direction = lie, action = "unset" }) end
+  lie = now
+  hl.gesture({ fingers = 3, direction = lie, action = "workspace" })
+  slide(400, "easeOutQuint")
+end
+bar_changed()
 
 local function note_workspace()
   local ws = hl.get_active_workspace()
