@@ -481,6 +481,9 @@ Scope {
 
         Item {
             anchors.fill: parent
+            // A panel opened with the pointer on the bar leaves the keyboard here.
+            focus: true
+            Keys.forwardTo: [keys]
             HoverHandler { id: overBar }
             Bar {
                 id: bar
