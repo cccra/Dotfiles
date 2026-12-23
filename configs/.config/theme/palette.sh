@@ -53,7 +53,8 @@ dark() {
 	on_red="#131111"
 	green="#a6d189"
 	border="#ccba9a"        # focused window
-	window_border="#484848" # other windows, and panels
+	border_idle="#484848"   # other windows
+	window_border="#484848" # panels
 	bg_alpha="0.7"          # bar chips and translucent surfaces: $bg at this opacity
 	# ── Websites (Dark Reader) ──
 	# Grey text on a page takes the hue and saturation of web_fg, so it is a muted
@@ -106,6 +107,7 @@ light() {
 	on_red="#faf1dc"
 	green="#4b7324"
 	border="#826849"
+	border_idle="$surface_top"
 	window_border="#c5b18b"
 	bg_alpha="0.8"
 	# ── Websites (Dark Reader) ──
@@ -308,7 +310,7 @@ hyprland)
 	cat <<-END
 		return {
 		  active_border    = "rgba($(hx "$border")ff)",
-		  inactive_border  = "rgba($(hx "$window_border")ff)",
+		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  active_opacity   = $active_opacity,
 		  inactive_opacity = $inactive_opacity,
 		}
