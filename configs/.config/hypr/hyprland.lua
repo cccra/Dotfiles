@@ -526,7 +526,7 @@ hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })
 hl.window_rule({ name = "ws-thunderbird", match = { class = "org.mozilla.Thunderbird" }, workspace = "7 silent" })
 hl.window_rule({ name = "ws-slack", match = { class = "Slack" }, workspace = "8 silent" })
-hl.window_rule({ name = "ws-spotify", match = { class = "Spotify" }, workspace = "9 silent" })
+hl.window_rule({ name = "ws-spotify", match = { class = "spotify" }, workspace = "9 silent" })
 
 -- Ignore maximize requests from apps. You'll probably like this.
 hl.window_rule({
