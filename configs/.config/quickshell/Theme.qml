@@ -91,5 +91,6 @@ Singleton {
     readonly property int barSize: Mode.vertical ? 30 : 18
     readonly property int barGap: borderWidth
     readonly property int barZone: barSize + 3
+    readonly property real rest: 0.5           // opacity of what is on the bar while it is not in use
     readonly property int launcherWidth: 420   // and of the screen edge that opens it
 }

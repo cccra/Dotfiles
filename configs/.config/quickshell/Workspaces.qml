@@ -11,6 +11,7 @@ BarChip {
 
     required property HyprlandMonitor monitor
     padding: 2
+    lit: true                            // the tiles dim by themselves
     spacing: Mode.vertical ? 3 : 4
 
     property real room: Infinity         // the most it can take along the bar now
@@ -88,6 +89,10 @@ BarChip {
             required property HyprlandWorkspace modelData
             readonly property var windows: modelData.toplevels.values
             readonly property bool lit: modelData.active || mouse.containsMouse
+            // All are dimmed until the pointer is on any of them: the one on show in its
+            // fill, which keeps its text readable, and the rest in their text.
+            property real strength: lit || modelData.urgent || root.hovered ? 1 : Theme.rest
+            Behavior on strength { NumberAnimation { duration: 200 } }
             readonly property color ink: modelData.urgent ? Theme.overRed
                                        : modelData.focused ? Theme.ink : mouse.containsMouse ? Theme.accent
                                        : windows.length ? Theme.fg : Theme.dim
@@ -100,13 +105,14 @@ BarChip {
             implicitHeight: Mode.vertical ? bare + glyphs * root.shown : Theme.barSize - 4
             radius: 7
             // Fades from its own colour at no opacity: "transparent" is black, which shows as grey.
-            color: modelData.urgent ? Theme.red : modelData.focused ? Theme.fill : Qt.alpha(Theme.tile, lit ? Theme.tile.a : 0)
+            color: modelData.urgent ? Theme.red : modelData.focused ? Qt.alpha(Theme.fill, root.hovered ? 1 : Theme.rest) : Qt.alpha(Theme.tile, lit ? Theme.tile.a : 0)
             Behavior on color { ColorAnimation { duration: 200 } }
 
             BarText {
                 id: number
                 x: Mode.vertical ? Math.round((tile.width - width) / 2) : 4
                 y: Mode.vertical ? 3 : Math.round((tile.height - height) / 2)
+                opacity: tile.strength
                 text: tile.modelData.name
                 color: tile.ink
                 font.bold: tile.modelData.focused
@@ -118,7 +124,7 @@ BarChip {
                 width: Mode.vertical ? tile.width : tile.glyphs * root.shown
                 height: Mode.vertical ? tile.glyphs * root.shown : tile.height
                 visible: root.shown > 0
-                opacity: root.shown
+                opacity: root.shown * tile.strength
                 clip: true
                 Strip {
                     id: icons

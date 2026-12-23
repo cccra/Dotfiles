@@ -1,6 +1,7 @@
 import QtQuick
 
-// A rounded group on the bar. Sits in a Strip whose parent is the Bar.
+// A rounded group on the bar. Sits in a Strip whose parent is the Bar. What is in it
+// is dimmed until it is in use or needs attention.
 Rectangle {
     id: chip
 
@@ -16,6 +17,9 @@ Rectangle {
     // A drawer growing out of this chip draws its background.
     readonly property bool grown: parent !== null && parent.parent.grown.includes(chip)
 
+    property bool alert: false           // something in it needs attention
+    property bool lit: hovered || grown || alert
+
     implicitWidth: Mode.vertical ? Theme.barSize : strip.implicitWidth + 2 * padding
     implicitHeight: Mode.vertical ? strip.implicitHeight + 2 * padding : Theme.barSize
     radius: Theme.chipRadius
@@ -24,5 +28,7 @@ Rectangle {
     Strip {
         id: strip
         anchors.centerIn: parent
+        opacity: chip.lit ? 1 : Theme.rest
+        Behavior on opacity { NumberAnimation { duration: chip.lit ? 120 : 400 } }
     }
 }

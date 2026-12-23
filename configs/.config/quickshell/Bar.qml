@@ -100,7 +100,8 @@ Item {
                      : [media.cut(media.player.trackArtist, 20), media.cut(media.player.trackTitle, 32)].filter(s => s).join(" - ")
                 // Leave room for the workspaces.
                 maxLabel: Math.max(media.shortest, workspaces.start - middle.apart - startStrip.x - media.x - media.around)
-                color: media.playing ? Theme.fg : Theme.dim
+                // Grey while paused, but not on top of being dimmed.
+                color: media.playing || !media.lit ? Theme.fg : Theme.dim
                 tip: media.player ? media.player.identity + "\n" + media.player.trackArtist + " - " + media.player.trackTitle : ""
                 onClicked: bar.panel("media", media)
                 onRightClicked: media.player.togglePlaying()
@@ -256,8 +257,11 @@ Item {
 
         BarChip {
             id: levels
+            // The pointer on a slider is not on the bar.
+            alert: brightness.open || volume.open || battery.critical || network.offline
             pending: brightness.pending + volume.pending
             BarItem {
+                id: network
                 readonly property bool offline: !Status.wired && Status.signal === 0
                 icon: Status.wired ? "󰈀" : offline ? "󰤭" : bar.pick(["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], Status.signal / 100)
                 color: offline ? Theme.red : Theme.fg
@@ -318,6 +322,7 @@ Item {
 
         BarChip {
             id: bell
+            alert: Notifs.unseen > 0 && !Notifs.dnd
             BarItem {
                 icon: Notifs.dnd ? "󰂛" : Notifs.unseen ? "󰂚" : "󰂜"
                 label: Notifs.unseen || ""
