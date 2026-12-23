@@ -121,7 +121,7 @@ Singleton {
     }
     // For the count on the bar. vdirsyncer.timer brings in changes made elsewhere.
     Timer {
-        running: Mode.bar
+        running: true
         interval: 300000
         repeat: true
         triggeredOnStart: true
