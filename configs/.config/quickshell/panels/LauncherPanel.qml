@@ -178,7 +178,7 @@ Panel {
                     visible: text !== ""
                     text: item.modelData ? item.modelData.genericName || item.modelData.comment : ""
                     textFormat: Text.PlainText
-                    font.pixelSize: Theme.small
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.dim
                 }
             }

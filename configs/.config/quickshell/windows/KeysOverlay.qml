@@ -53,7 +53,7 @@ Scope {
         command: ["hyprctl", "-j", "binds"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const binds = Status.parse(text);
+                const binds = Utils.parseJson(text);
                 if (Array.isArray(binds)) root.read(binds);
             }
         }
@@ -70,7 +70,7 @@ Scope {
         Txt {
             id: label
             anchors.centerIn: parent
-            font.pixelSize: Theme.small
+            font.pixelSize: Theme.fontSmall
             color: parent.mod ? Theme.fg : parent.hue
         }
     }

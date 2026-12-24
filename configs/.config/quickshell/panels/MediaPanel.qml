@@ -48,11 +48,11 @@ Panel {
         case Qt.Key_Space: if (once && player && player.canTogglePlaying) player.togglePlaying(); break;
         case Qt.Key_N: if (once && player && player.canGoNext) player.next(); break;
         case Qt.Key_P: if (once && player && player.canGoPrevious) player.previous(); break;
-        case Qt.Key_M: if (once) Levels.toggleMute(); break;
+        case Qt.Key_M: if (once) Audio.toggleMute(); break;
         case Qt.Key_Left: seekBy(-5); break;
         case Qt.Key_Right: seekBy(5); break;
-        case Qt.Key_Up: Levels.nudgeVolume(0.05); break;
-        case Qt.Key_Down: Levels.nudgeVolume(-0.05); break;
+        case Qt.Key_Up: Audio.changeVolume(0.05); break;
+        case Qt.Key_Down: Audio.changeVolume(-0.05); break;
         default: return;
         }
         e.accepted = true;

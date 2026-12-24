@@ -8,14 +8,15 @@ import Quickshell.Services.Mpris
 Singleton {
     id: root
 
-    // playerctld repeats whichever player was used last.
-    readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName))
-    readonly property MprisPlayer current: playing || (isPaused(_last) ? _last : players.find(isPaused)) || null
+    // All but playerctld, which repeats whichever player was used last.
+    readonly property var players: Mpris.players.values.filter(player => !player.dbusName.endsWith("playerctld"))
+    readonly property MprisPlayer current: _playing || (_isPaused(_last) ? _last : players.find(_isPaused)) || null
 
-    readonly property MprisPlayer playing: players.find(p => p.isPlaying && p.trackTitle) || null
+    readonly property MprisPlayer _playing: players.find(player => player.isPlaying && player.trackTitle) || null
     property MprisPlayer _last: null
-    onPlayingChanged: if (playing) _last = playing
-    function isPaused(player: MprisPlayer): bool {
+    on_PlayingChanged: if (_playing) _last = _playing
+
+    function _isPaused(player: MprisPlayer): bool {
         return player !== null && player.playbackState === MprisPlaybackState.Paused && player.trackTitle !== "";
     }
 }

@@ -31,7 +31,7 @@ Scope {
             return;
         }
         Panels.close();
-        Panels.run(a.cmd);
+        Commands.run(a.cmd);
     }
 
     Variants {

@@ -120,7 +120,7 @@ Rectangle {
                     width: Math.min(label.implicitWidth + 20, parent.width)
                     height: 22
                     radius: 11
-                    color: mouse.containsMouse ? Theme.fill : Theme.tile
+                    color: mouse.containsMouse ? Theme.fill : Theme.accentSoft
                     Behavior on color { ColorAnimation { duration: 120 } }
                     Txt {
                         id: label

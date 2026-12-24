@@ -11,7 +11,7 @@ Item {
     default property alias trailing: end.data
 
     width: parent.width
-    height: Theme.control
+    height: Theme.buttonSize
 
     Txt {
         anchors.left: parent.left

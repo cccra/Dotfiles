@@ -8,52 +8,49 @@ Scope {
     id: root
 
     property Notification source: null   // null once closed
+
     property int serial: 0               // the notification's id
-    property real time: Date.now()
+    property real first: time            // tells apart ids that are used again after a restart
+    readonly property string key: serial + "-" + first
+
+    property real time: Date.now()       // in ms since 1970
     property string app: ""
     property string summary: ""
     property string body: ""
-    property string icon: ""
+    property string icon: ""             // where the picture is, as a URL
     property bool critical: false
-    readonly property string key: serial + "-" + first
-    property real first: time            // tells apart ids reused after a restart
 
-    property bool toast: false           // on screen now
+    property bool toast: false           // on the screen now
     property bool seen: false
-    property bool hovered: false         // the pointer keeps it on screen
+    property bool hovered: false         // the pointer keeps it on the screen
     property bool removed: false         // leaves the history when it closes
+
     signal changed()                     // the sender replaced its contents
     signal timedOut()
     signal closed()
 
-    function read() {
-        app = source.appName;
-        summary = Status.plain(source.summary);
-        body = Status.plain(source.body);
-        critical = source.urgency === NotificationUrgency.Critical;
-        icon = iconSource(source.image) || iconSource(source.appIcon);
-    }
-    function iconSource(p) {
-        if (!p) return "";
-        if (p.startsWith("/")) return "file://" + p;
-        return /^(file|image|https?|qrc):/.test(p) ? p : Quickshell.iconPath(p, true);
-    }
-    function adopt() { if (source) { serial = source.id; read(); } }
-    onSourceChanged: adopt()
-    Component.onCompleted: adopt()
-
-    // A click runs the action called "default"; the others get buttons.
-    readonly property var _default: source ? source.actions.find(a => a.identifier === "default") || null : null
+    // ── Actions ──
+    // A click runs the one called "default"; the others get buttons.
+    readonly property var _default: source?.actions.find(action => action.identifier === "default") ?? null
     readonly property bool clickable: _default !== null
-    readonly property var actions: source ? source.actions.filter(a => a.identifier !== "default" && a.text)
-                                                          .map(a => ({ text: a.text, run: () => a.invoke() })) : []
-    function click() { _default.invoke(); }
+    function click() {
+        _default.invoke();
+    }
+    readonly property var actions: {     // [{ text, run() }]
+        if (!source) return [];
+        return source.actions
+            .filter(action => action.identifier !== "default" && action.text)
+            .map(action => ({ text: action.text, run: () => action.invoke() }));
+    }
 
-    // The sender's own timeout in ms, where 0 means never; otherwise by urgency.
+    // ── How long the toast stays ──
+    // As long as the sender asks for, in ms, where 0 means until it is closed. Otherwise
+    // it depends on how urgent it is.
     readonly property int timeout: {
         if (!source) return 0;
         if (source.expireTimeout >= 0) return source.expireTimeout;
-        return critical ? 0 : source.urgency === NotificationUrgency.Low ? 5000 : 10000;
+        if (critical) return 0;
+        return source.urgency === NotificationUrgency.Low ? 5000 : 10000;
     }
     Timer {
         id: timer
@@ -62,14 +59,36 @@ Scope {
         onTriggered: root.timedOut()
     }
 
+    // ── Copying from the source ──
+    Component.onCompleted: _adopt()
+    onSourceChanged: _adopt()
+    function _adopt() {
+        if (!source) return;
+        serial = source.id;
+        _read();
+    }
+    function _read() {
+        app = source.appName;
+        summary = Utils.plainText(source.summary);
+        body = Utils.plainText(source.body);
+        critical = source.urgency === NotificationUrgency.Critical;
+        icon = _iconUrl(source.image) || _iconUrl(source.appIcon);
+    }
+    // A picture can be a file, a URL or the name of an icon.
+    function _iconUrl(picture: string): string {
+        if (!picture) return "";
+        if (picture.startsWith("/")) return "file://" + picture;
+        return /^(file|image|https?|qrc):/.test(picture) ? picture : Quickshell.iconPath(picture, true);
+    }
+
     Connections {
         target: root.source
         function onSummaryChanged() { root._update(); }
         function onBodyChanged() { root._update(); }
-        function onImageChanged() { root.read(); }
+        function onImageChanged() { root._read(); }
         function onClosed() {
-            // Pictures sent as data go with the notification; its app icon does not.
-            if (root.icon.startsWith("image://qsimage")) root.icon = root.iconSource(root.source.appIcon);
+            // A picture that was sent along goes with the notification. The program's icon does not.
+            if (root.icon.startsWith("image://qsimage")) root.icon = root._iconUrl(root.source.appIcon);
             if (root.source.transient) root.removed = true;
             root.source = null;
             root.toast = false;
@@ -77,7 +96,7 @@ Scope {
         }
     }
     function _update() {
-        read();
+        _read();
         time = Date.now();
         if (timer.running) timer.restart();
         changed();

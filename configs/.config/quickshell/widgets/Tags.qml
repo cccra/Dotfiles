@@ -25,7 +25,7 @@ Flow {
                 anchors.centerIn: parent
                 text: tag.modelData.label
                 textFormat: Text.PlainText
-                font.pixelSize: Theme.small
+                font.pixelSize: Theme.fontSmall
                 color: tag.on ? Theme.ink : Theme.fg
             }
             MouseArea {

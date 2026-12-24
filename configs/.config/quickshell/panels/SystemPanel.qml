@@ -19,14 +19,14 @@ Panel {
         title: "󰍹  System"
         Txt {
             anchors.verticalCenter: parent.verticalCenter
-            text: "up " + Sys.uptime
+            text: "up " + SystemStats.uptime
             color: Theme.dim
         }
         IconBtn {
             icon: "󰏌"                  // the whole app
             onClicked: {
                 Panels.close();
-                Panels.run(Status.scripts + "/float-term.sh 900 600 htop");
+                Commands.processes();
             }
         }
     }
@@ -41,29 +41,29 @@ Panel {
             width: rings.cell
             thickness: 5
             height: Math.min(width, 104)
-            value: Sys.cpu
-            text: Math.round(Sys.cpu * 100) + "%"
+            value: SystemStats.cpu
+            text: Math.round(SystemStats.cpu * 100) + "%"
             name: "CPU"
         }
         Ring {
             width: rings.cell
             thickness: 5
             height: Math.min(width, 104)
-            value: Sys.memUsed / Sys.memTotal
+            value: SystemStats.memoryUsed / SystemStats.memoryTotal
             fill: value > 0.9 ? Theme.red : Theme.second
-            text: Sys.memUsed.toFixed(1) + "G"
+            text: SystemStats.memoryUsed.toFixed(1) + "G"
             name: "Memory"
-            detail: "of " + Sys.memTotal.toFixed(1) + "G"
+            detail: "of " + SystemStats.memoryTotal.toFixed(1) + "G"
         }
         Ring {
             width: rings.cell
             thickness: 5
             height: Math.min(width, 104)
-            value: (Sys.temp - 30) / 70  // 30 to 100 °C
-            text: Math.round(Sys.temp) + "°"
+            value: (SystemStats.temperature - 30) / 70  // 30 to 100 °C
+            text: Math.round(SystemStats.temperature) + "°"
             name: "Temp"
-            detail: Sys.fan + " rpm"
-            fill: Sys.temp > 85 ? Theme.red : Theme.accent
+            detail: SystemStats.fan + " rpm"
+            fill: SystemStats.temperature > 85 ? Theme.red : Theme.accent
         }
     }
 
@@ -78,7 +78,7 @@ Panel {
             x: Theme.cardPad
             y: 8
             z: 1
-            text: "load " + Sys.load
+            text: "load " + SystemStats.load
             font.pixelSize: 10
             color: Theme.dim
         }
@@ -88,14 +88,14 @@ Panel {
             anchors.fill: parent
             anchors.margins: 1
             anchors.bottomMargin: 6
-            property var samples: Sys.cpuHistory
+            property var samples: SystemStats.history
             readonly property color line: Theme.accent
             onSamplesChanged: if (panel.shown) requestPaint()
             onLineChanged: if (panel.shown) requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
-                const n = Sys.historyLength, pts = samples;
+                const n = SystemStats.historyLength, pts = samples;
                 if (pts.length < 2) return;
                 const step = width / (n - 1), x0 = width - (pts.length - 1) * step;
                 const y = v => height - 2 - v * (height - 28);
@@ -119,22 +119,22 @@ Panel {
     }
 
     Meter {
-        visible: Sys.swapTotal > 0
+        visible: SystemStats.swapTotal > 0
         width: parent.width
         label: "󰾴  Swap"
-        detail: Sys.swapUsed.toFixed(1) + " / " + Sys.swapTotal.toFixed(1) + " GiB"
-        value: Sys.swapUsed / Sys.swapTotal
+        detail: SystemStats.swapUsed.toFixed(1) + " / " + SystemStats.swapTotal.toFixed(1) + " GiB"
+        value: SystemStats.swapUsed / SystemStats.swapTotal
     }
 
     // ── Disks ──
     Repeater {
-        model: Sys.disks
+        model: SystemStats.disks
         Meter {
             required property var modelData
             width: parent.width
             label: "󰋊  " + modelData.mount
             detail: modelData.used + " / " + modelData.size
-            value: modelData.pct
+            value: modelData.part
         }
     }
 
@@ -149,13 +149,13 @@ Panel {
             Txt { anchors.right: parent.right; text: "cpu    mem"; color: Theme.dim; font.pixelSize: 10 }
         }
         Repeater {
-            model: Sys.procs
+            model: SystemStats.processes
             Item {
                 required property var modelData
                 width: parent.width
                 height: 16
                 Txt { anchors.left: parent.left; width: parent.width - 100; text: modelData.name }
-                Txt { anchors.right: parent.right; width: 100; horizontalAlignment: Text.AlignRight; text: modelData.cpu.padStart(5) + "  " + modelData.mem.padStart(5); color: Theme.accent }
+                Txt { anchors.right: parent.right; width: 100; horizontalAlignment: Text.AlignRight; text: modelData.cpu.padStart(5) + "  " + modelData.memory.padStart(5); color: Theme.accent }
             }
         }
     }

@@ -60,7 +60,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: text !== ""
             text: root.detail
-            font.pixelSize: Theme.small
+            font.pixelSize: Theme.fontSmall
             color: Theme.dim
         }
     }
@@ -68,6 +68,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         text: root.name
-        font.pixelSize: Theme.small
+        font.pixelSize: Theme.fontSmall
     }
 }

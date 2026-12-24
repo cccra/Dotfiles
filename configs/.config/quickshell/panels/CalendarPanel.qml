@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.services
 import qs.widgets
 
@@ -13,8 +12,6 @@ Panel {
     edge: "left"
     panelWidth: 320
 
-    readonly property string agenda: Status.scripts + "/agenda.sh"
-
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -23,8 +20,7 @@ Panel {
     property int year: clock.date.getFullYear()
     property int month: clock.date.getMonth()
     property string selected: ""            // ISO date, or "" for upcoming
-    property var events: ({})               // ISO date -> [{start, end, title, location, calendar, color}]
-    property bool loaded: false
+    property bool choosing: false           // showing the calendar picker instead of the agenda
 
     function iso(d) {
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -52,92 +48,20 @@ Panel {
 
     onShownChanged: if (shown) { resetMonth(); refresh(); agendaView.contentY = 0; choosing = false; }
 
-    // ── Event loading ──
-    // One query covers the visible grid plus the next two weeks.
+    // One reading covers the visible grid plus the next two weeks.
     function refresh() {
         const today = new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate());
         const gridStart = addDays(new Date(year, month, 1), -grid.offset);
         const start = gridStart < today ? gridStart : today;
         const end = new Date(Math.max(addDays(gridStart, 42), addDays(today, 14)));
-        const days = Math.round((end - start) / 86400000);
-        khal.command = [agenda, "list", iso(start), String(days)];
-        colourProc.running = false;
-        colourProc.running = true;
-    }
-    function loadEvents() {
-        khal.running = false;
-        khal.running = true;
-    }
-
-    Process {
-        id: khal
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const map = {};
-                let day = "";
-                for (const line of text.split("\n")) {
-                    if (line.startsWith("@")) {
-                        day = line.slice(1).trim();
-                        map[day] = [];
-                    } else if (day && line.trim()) {
-                        const [start, end, title, location, calendar] = line.split("\t");
-                        map[day].push({ start: start, end: end, title: title, location: location || "",
-                                        calendar: calendar || "", color: panel.colours[calendar] || "" });
-                    }
-                }
-                panel.events = map;
-                panel.loaded = true;
-            }
-        }
-    }
-
-    // Calendars with events: [{name, colour, hidden}], plus name -> colour.
-    // Loaded before events so they can be tinted.
-    property var calendars: []
-    property var colours: ({})
-    property bool choosing: false           // showing the calendar picker instead of the agenda
-    Process {
-        id: colourProc
-        command: [panel.agenda, "calendars"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const list = [], map = {};
-                for (const line of text.trim().split("\n")) {
-                    const [name, colour, hidden] = line.split("\t");
-                    if (!name) continue;
-                    list.push({ name: name, colour: colour || "", hidden: hidden === "1" });
-                    if (colour) map[name] = colour;
-                }
-                panel.calendars = list;
-                panel.colours = map;
-                panel.loadEvents();
-            }
-        }
-    }
-
-    Process {
-        id: toggleCal
-        onExited: { panel.refresh(); Status.refreshAgenda(); }
-    }
-    function toggleCalendar(name: string) {
-        if (toggleCal.running) return;
-        // Flip it in the list straight away; the refresh confirms it.
-        calendars = calendars.map(c => c.name === name ? Object.assign({}, c, { hidden: !c.hidden }) : c);
-        toggleCal.command = [agenda, "toggle", name];
-        toggleCal.running = true;
-    }
-
-    Process {
-        id: sync
-        command: [panel.agenda, "sync"]
-        onExited: { panel.refresh(); Status.refreshAgenda(); }
+        Calendar.readDays(start, Math.round((end - start) / 86400000));
     }
 
     // The rows shown under the grid.
     readonly property var agendaRows: {
         const rows = [];
         if (selected) {
-            for (const e of (events[selected] || [])) rows.push({ day: "", ev: e });
+            for (const e of (Calendar.events[selected] || [])) rows.push({ day: "", ev: e });
             return rows;
         }
         const today = new Date(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate());
@@ -146,7 +70,7 @@ Panel {
             const d = addDays(today, i);
             const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : Qt.formatDate(d, "ddd d MMM");
             let first = true;
-            for (const e of (events[iso(d)] || [])) {
+            for (const e of (Calendar.events[iso(d)] || [])) {
                 // Hide today's timed events that have already ended.
                 if (i === 0 && e.end && e.end < nowTime) continue;
                 if (rows.length >= 12) break;
@@ -180,28 +104,28 @@ Panel {
             anchors.rightMargin: 4
             anchors.top: parent.top
             icon: "󰏌"                  // the whole app
-            onClicked: { Panels.close(); Panels.run("$HOME/.local/bin/thunderbird-window calendar"); }
+            onClicked: { Panels.close(); Commands.calendarApp(); }
         }
         IconBtn {
             id: syncBtn
             anchors.right: parent.right
             anchors.top: parent.top
             icon: "󰑐"
-            enabled: !sync.running
-            rotation: sync.running ? 360 : 0
+            enabled: !Calendar.syncing
+            rotation: Calendar.syncing ? 360 : 0
             RotationAnimation on rotation {
-                running: sync.running
+                running: Calendar.syncing
                 loops: Animation.Infinite
                 from: 0; to: 360; duration: 900
             }
-            onClicked: sync.running = true
+            onClicked: Calendar.sync()
         }
     }
 
     // ── Month header ──
     Item {
         width: parent.width
-        height: Theme.control
+        height: Theme.buttonSize
         IconBtn {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -260,7 +184,7 @@ Panel {
                 readonly property bool today: key === panel.iso(clock.date)
                 readonly property bool isSelected: key === panel.selected
                 // One dot per calendar with events that day, in the calendar's colour.
-                readonly property var colors: [...new Set((panel.events[key] || []).map(e => e.color || Theme.accent))].slice(0, 4)
+                readonly property var colors: [...new Set((Calendar.events[key] || []).map(e => e.color || Theme.accent))].slice(0, 4)
 
                 width: grid.cell
                 height: 30
@@ -336,7 +260,7 @@ Panel {
         Txt {
             anchors.verticalCenter: parent.verticalCenter
             text: "Week " + isoWeek(clock.date)
-            font.pixelSize: Theme.small
+            font.pixelSize: Theme.fontSmall
             color: Theme.dim
             function isoWeek(d) {
                 const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -346,7 +270,7 @@ Panel {
             }
         }
         IconBtn {
-            icon: panel.calendars.some(c => c.hidden) ? "󰈉" : "󰈈"
+            icon: Calendar.calendars.some(c => c.hidden) ? "󰈉" : "󰈈"
             highlight: panel.choosing
             onClicked: panel.choosing = !panel.choosing
         }
@@ -359,7 +283,7 @@ Panel {
         spacing: 2
 
         Repeater {
-            model: panel.calendars
+            model: Calendar.calendars
             Rectangle {
                 id: calRow
                 required property var modelData
@@ -376,9 +300,9 @@ Panel {
                     width: 10
                     height: 10
                     radius: 5
-                    color: calRow.modelData.hidden ? "transparent" : (calRow.modelData.colour || Theme.accent)
+                    color: calRow.modelData.hidden ? "transparent" : (calRow.modelData.color || Theme.accent)
                     border.width: 2
-                    border.color: calRow.modelData.colour || Theme.accent
+                    border.color: calRow.modelData.color || Theme.accent
                 }
                 Txt {
                     anchors.left: swatch.right
@@ -402,7 +326,7 @@ Panel {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: panel.toggleCalendar(calRow.modelData.name)
+                    onClicked: Calendar.toggleCalendar(calRow.modelData.name)
                 }
             }
         }
@@ -427,7 +351,7 @@ Panel {
                 visible: panel.agendaRows.length === 0
                 width: parent.width
                 color: Theme.dim
-                text: !panel.loaded ? "Loading…" : (panel.selected ? "No events" : "Nothing in the next two weeks")
+                text: !Calendar.loaded ? "Loading…" : (panel.selected ? "No events" : "Nothing in the next two weeks")
             }
 
             Repeater {

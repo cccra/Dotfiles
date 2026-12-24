@@ -415,7 +415,7 @@ Scope {
         // ── Volume and brightness ──
         OsdCard {
             id: osd
-            shown: Levels.shown && Levels.screen === win.screen
+            shown: Osd.shown && Osd.screen === win.screen
             anchors.horizontalCenter: parent.horizontalCenter
             y: (win.vertical || !win.barShown ? 0 : Theme.barZone) + 14
         }

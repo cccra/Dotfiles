@@ -6,7 +6,7 @@ Rectangle {
     id: btn
 
     property string icon: ""
-    property int size: Theme.control
+    property int size: Theme.buttonSize
     property bool highlight: false
     property bool square: false
     signal clicked()

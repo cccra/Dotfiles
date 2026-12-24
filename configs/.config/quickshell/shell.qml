@@ -15,7 +15,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "toggles"
-        function flip(name: string): void { Status.toggle(name); }     // nightlight | bluetooth
+        function flip(name: string): void { Toggles.toggle(name); }     // nightlight | bluetooth
     }
     IpcHandler {
         target: "bar"

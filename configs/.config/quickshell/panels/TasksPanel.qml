@@ -106,7 +106,7 @@ Panel {
         }
         IconBtn {
             icon: "󰏌"                  // the whole app
-            onClicked: { Panels.close(); Panels.run(Tasks.script + " app"); }
+            onClicked: { Panels.close(); Commands.tasksApp(); }
         }
         IconBtn {
             icon: "󰑐"
@@ -206,7 +206,7 @@ Panel {
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         maximumLineCount: 3
-        font.pixelSize: Theme.small
+        font.pixelSize: Theme.fontSmall
         color: Theme.red
     }
 
@@ -251,7 +251,7 @@ Panel {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 5
                 text: panel.label(row.modelData)
-                font.pixelSize: Theme.small
+                font.pixelSize: Theme.fontSmall
                 font.bold: true
                 color: Theme.accent
             }
@@ -298,7 +298,7 @@ Panel {
                         id: due
                         visible: row.task.due !== ""
                         text: visible ? "󰃭 " + panel.dueText(row.task.due) : ""
-                        font.pixelSize: Theme.small
+                        font.pixelSize: Theme.fontSmall
                         color: row.done ? Theme.dim : visible && Tasks.isPressing(row.task) ? Theme.red : Theme.accent
                     }
                     Txt {
@@ -307,7 +307,7 @@ Panel {
                         width: parent.width - (due.visible ? due.width + parent.spacing : 0)
                         text: row.about
                         textFormat: Text.PlainText
-                        font.pixelSize: Theme.small
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.dim
                     }
                 }

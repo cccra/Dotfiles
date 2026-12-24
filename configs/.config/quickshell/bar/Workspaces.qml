@@ -93,7 +93,7 @@ BarChip {
             readonly property bool lit: modelData.active || mouse.containsMouse
             // Unless the chip is bright all are dimmed: the one on show in its fill,
             // which keeps its text readable, and the rest in their text.
-            property real strength: lit || modelData.urgent || root.bright ? 1 : Theme.rest
+            property real strength: lit || modelData.urgent || root.bright ? 1 : Theme.dimOpacity
             Behavior on strength { NumberAnimation { duration: 200 } }
             readonly property color ink: modelData.urgent ? Theme.overRed
                                        : modelData.focused ? Theme.ink : mouse.containsMouse ? Theme.accent
@@ -107,7 +107,7 @@ BarChip {
             implicitHeight: BarMode.vertical ? bare + glyphs * root.shown : Theme.barSize - 4
             radius: 7
             // Fades from its own colour at no opacity: "transparent" is black, which shows as grey.
-            color: modelData.urgent ? Theme.red : modelData.focused ? Qt.alpha(Theme.fill, root.bright ? 1 : Theme.rest) : Qt.alpha(Theme.tile, lit ? Theme.tile.a : 0)
+            color: modelData.urgent ? Theme.red : modelData.focused ? Qt.alpha(Theme.fill, root.bright ? 1 : Theme.dimOpacity) : Qt.alpha(Theme.accentSoft, lit ? Theme.accentSoft.a : 0)
             Behavior on color { ColorAnimation { duration: 200 } }
 
             BarText {

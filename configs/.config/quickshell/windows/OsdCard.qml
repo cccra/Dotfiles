@@ -7,8 +7,8 @@ import qs.widgets
 Rectangle {
     id: root
 
-    readonly property real level: Math.min(1, Levels.value)
-    readonly property bool quiet: Levels.isVolume && Levels.muted
+    readonly property real level: Math.min(1, Osd.level)
+    readonly property bool quiet: Osd.muted
     property bool shown: false
 
     width: 300
@@ -38,7 +38,7 @@ Rectangle {
     }
     Txt {
         anchors.centerIn: badge
-        text: Levels.icon
+        text: Osd.icon
         font.pixelSize: 18
         color: root.quiet ? Theme.dim : Theme.accent
     }

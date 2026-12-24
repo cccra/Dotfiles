@@ -3,12 +3,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Which panel is open, and on which monitor. At most one panel is open at a time.
+// Which panel is open, and on which monitor. At most one is open at a time:
+//   calendar, tasks, media, system, quick, notifications or launcher   (panels/)
+//   power or keys, which cover the screen                              (windows/)
 Singleton {
     id: root
 
-    property string active: ""
-    readonly property bool overlay: active === "power" || active === "keys"   // covers the screen, apart from the bar
+    property string active: ""           // its name, or "" while all are closed
+    readonly property bool overlay: active === "power" || active === "keys"
     property ShellScreen screen: Quickshell.screens[0]
 
     // A click or key that toggles the open panel can dismiss it first, with the
@@ -23,6 +25,7 @@ Singleton {
         toggleOn(name, active === name ? screen : focusedScreen());
     }
 
+    // The same, on the given monitor.
     function toggleOn(name: string, target: ShellScreen) {
         if (active === name && screen === target) {
             active = "";
@@ -37,27 +40,20 @@ Singleton {
     }
 
     function focusedScreen(): ShellScreen {
-        const mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === mon) return screens[i];
-        return screens[0];
+        const name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "";
+        return Quickshell.screens.find(screen => screen.name === name) || Quickshell.screens[0];
     }
 
     function close() {
         active = "";
     }
 
+    // Close it because of a click or key outside it.
     function dismiss(name: string) {
         if (active !== name) return;
         _dismissed = name;
         _dismissedOn = screen;
         _dismissedAt = Date.now();
         active = "";
-    }
-
-    // Run a shell command outside Quickshell's process tree.
-    function run(cmd: string) {
-        Quickshell.execDetached(["sh", "-c", cmd]);
     }
 }

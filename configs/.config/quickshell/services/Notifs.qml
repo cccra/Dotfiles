@@ -1,37 +1,167 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Notifications
 
-// Notifications, for the bar, the panels and the toasts. NotificationStore receives
-// and keeps them.
-//
-// Entries, newest first, have: key, app, summary, body, icon (URL), time (ms
-// since the epoch), critical, clickable, and actions ([{text, run()}]).
+// Receives the notifications of all programs, and keeps them. Each one appears as a
+// toast, and stays in the history until it is removed there. The history is a file in
+// the runtime folder, which lasts until logout. NotificationEntry is one of them.
 Singleton {
     id: root
 
-    readonly property var items: store.items
-    readonly property var toasts: store.toasts           // on screen now
-    readonly property int unseen: store.unseen
-    readonly property bool dnd: store.dnd                // do not disturb
+    readonly property int historyLength: 50
+
+    property var items: []               // of NotificationEntry, newest first
+    readonly property var toasts: items.filter(entry => entry.toast)     // on the screen now
+    readonly property int unseen: items.filter(entry => !entry.seen).length
+
+    property alias dnd: kept.dnd         // do not disturb: no toasts
+    PersistentProperties {               // outlasts a reload of the shell
+        id: kept
+        reloadableId: "notifications"
+        property bool dnd: false
+    }
 
     // The monitor that shows the toasts: the focused one when the first appears.
     property ShellScreen screen: null
     readonly property bool toasting: toasts.length > 0
     onToastingChanged: if (toasting) screen = Panels.focusedScreen()
 
-    // For their ages.
+    // The time to the minute, for their ages.
     readonly property date now: clock.date
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
 
-    function open(entry) { store.open(entry); }          // a click on it
-    function remove(entry) { store.remove(entry); }
-    function hide(entry) { store.hide(entry); }          // take its toast off the screen
-    function clear() { store.clear(); }
-    function toggleDnd() { store.toggleDnd(); }
+    // ── What a click can do ──
+    function open(entry: var) {
+        entry.seen = true;
+        hide(entry);
+        if (entry.clickable) entry.click();
+        _save();
+    }
+    // Take its toast off the screen. It stays in the history, unless its program asked
+    // for it to be forgotten.
+    function hide(entry: var) {
+        if (!entry.toast) return;
+        entry.toast = false;
+        entry.hovered = false;
+        if (entry.source && entry.source.transient) entry.source.expire();
+    }
+    function remove(entry: var) {
+        entry.removed = true;
+        if (entry.source) entry.source.dismiss();            // ends in `closed`, in _track
+        else _drop(entry);
+    }
+    function clear() {
+        const all = items;
+        items = [];
+        for (const entry of all) remove(entry);
+    }
+    function toggleDnd() {
+        dnd = !dnd;
+        if (dnd) for (const entry of toasts) hide(entry);
+    }
 
-    NotificationStore { id: store }
+    // Opening the history marks all of them as seen.
+    readonly property bool _listed: Panels.active === "notifications"
+    on_ListedChanged: {
+        if (!_listed) return;
+        for (const entry of items) {
+            entry.seen = true;
+            hide(entry);
+        }
+        _save();
+    }
+
+    // ── Arrivals ──
+    NotificationServer {
+        keepOnReload: true
+        persistenceSupported: true
+        bodyMarkupSupported: true        // shown as plain text
+        actionsSupported: true
+        imageSupported: true
+        onNotification: notification => {
+            notification.tracked = true;
+            root._add(notification);
+        }
+    }
+    Component {
+        id: entryType
+        NotificationEntry {}
+    }
+
+    function _add(notification: Notification) {
+        _load();
+        // After a reload of the shell, open notifications arrive again: rejoin their entries.
+        const known = notification.lastGeneration
+            ? items.find(entry => entry.serial === notification.id && !entry.source) : null;
+        if (known) {
+            known.source = notification;
+            return;
+        }
+        const now = Date.now();
+        const entry = _track(entryType.createObject(root, { time: now, first: now, source: notification }));
+        items = [entry, ...items];
+        _announce(entry);
+        _arrange();
+    }
+    function _track(entry: var): var {
+        entry.changed.connect(() => {
+            _announce(entry);
+            _arrange();
+        });
+        entry.timedOut.connect(() => hide(entry));
+        entry.closed.connect(() => entry.removed ? _drop(entry) : _save());
+        return entry;
+    }
+    function _announce(entry: var) {
+        entry.seen = _listed;
+        entry.toast = !dnd && !_listed;
+    }
+    function _arrange() {
+        items = [...items].sort((a, b) => b.time - a.time);
+        for (const old of items.slice(historyLength)) remove(old);
+        _save();
+    }
+    function _drop(entry: var) {
+        if (items.includes(entry)) items = items.filter(other => other !== entry);
+        entry.destroy(1000);             // after its toast has faded
+        _save();
+    }
+
+    // ── The history file ──
+    readonly property var _stored: ["serial", "first", "time", "app", "summary", "body", "icon", "critical", "seen"]
+
+    FileView {
+        id: file
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-notifications.json"
+        blockLoading: true
+        printErrors: false
+    }
+    Component.onCompleted: _load()
+
+    property bool _loaded: false
+    function _load() {
+        if (_loaded) return;
+        _loaded = true;
+        let saved = [];
+        try {
+            saved = JSON.parse(file.text());
+        } catch (error) {}               // no file yet
+        items = saved.map(values => _track(entryType.createObject(root, values)));
+    }
+    // Many changes at once are written once.
+    function _save() {
+        Qt.callLater(_write);
+    }
+    function _write() {
+        file.setText(JSON.stringify(items.map(entry => {
+            const values = {};
+            for (const name of _stored) values[name] = entry[name];
+            return values;
+        })));
+    }
 }

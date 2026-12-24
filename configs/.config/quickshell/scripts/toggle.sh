@@ -1,6 +1,6 @@
 #!/bin/sh
 # Quick toggles for the bar and quick settings.
-#   toggle.sh <nightlight|bluetooth>          print the current state as JSON, for Status.qml
+#   toggle.sh <nightlight|bluetooth>          print the current state as JSON, for Toggles.qml
 #   toggle.sh <nightlight|bluetooth> toggle   flip it
 #   toggle.sh <name> state                    print just "on" or "off"
 

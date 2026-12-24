@@ -40,12 +40,6 @@ Item {
         if (clicked && clicked.visible && (usual.includes(clicked) || also.includes(clicked))) return clicked;
         return usual.find(c => c.visible) || null;
     }
-    function term(size: string, cmd: string) {
-        Panels.run(Status.scripts + "/float-term.sh " + size + " " + cmd);
-    }
-    function pick(icons, v) {            // v is 0..1
-        return icons[Math.max(0, Math.min(icons.length - 1, Math.floor(v * icons.length)))];
-    }
 
     // ── Start ──
     BarStrip {
@@ -69,19 +63,14 @@ Item {
 
         BarChip {
             id: agenda
-            visible: Status.event !== ""
+            visible: Calendar.nextEvent !== ""
             BarItem {
                 icon: "󰃭"
-                label: BarMode.vertical ? Status.event.split(" ")[0].replace(":", "\n") : Status.event
+                label: BarMode.vertical ? Calendar.nextEvent.split(" ")[0].replace(":", "\n") : Calendar.nextEvent
                 color: Theme.accent
-                tip: Status.eventTip
+                tip: Calendar.nextEventTip
                 onClicked: bar.panel("calendar", agenda)
-                onRightClicked: sync.running = true
-            }
-            Process {
-                id: sync
-                command: [Status.scripts + "/agenda.sh", "sync"]
-                onExited: Status.refreshAgenda()
+                onRightClicked: Calendar.sync()
             }
         }
 
@@ -171,11 +160,11 @@ Item {
             id: stats
             pending: readings.pending
             Timer {
-                running: readings.open && !Sys.detailed
+                running: readings.open && !SystemStats.panelOpen
                 interval: 2000
                 repeat: true
                 triggeredOnStart: true
-                onTriggered: Sys.refreshSensors()
+                onTriggered: SystemStats.readSensors()
             }
             Reveal {
                 id: readings
@@ -183,30 +172,30 @@ Item {
                 BarItem {
                     visible: !BarMode.vertical
                     icon: "󰋊"
-                    label: Sys.rootDisk ? Math.round(Sys.rootDisk.pct * 100) + "%" : ""
-                    tip: Sys.rootDisk ? Sys.rootDisk.used + " used of " + Sys.rootDisk.size + " on /" : ""
+                    label: SystemStats.rootDisk ? Math.round(SystemStats.rootDisk.part * 100) + "%" : ""
+                    tip: SystemStats.rootDisk ? SystemStats.rootDisk.used + " used of " + SystemStats.rootDisk.size + " on /" : ""
                     onClicked: bar.panel("system", stats)
                 }
                 BarItem {
                     visible: !BarMode.vertical
                     icon: "󰈐"
-                    label: Sys.fan
-                    color: Sys.fan > 4500 ? Theme.red : Theme.fg
-                    tip: "Fan: " + Sys.fan + " RPM"
+                    label: SystemStats.fan
+                    color: SystemStats.fan > 4500 ? Theme.red : Theme.fg
+                    tip: "Fan: " + SystemStats.fan + " RPM"
                     onClicked: bar.panel("system", stats)
                 }
                 BarItem {
                     icon: "󰔏"
-                    label: Math.round(Sys.temp) + "°"
-                    tip: "CPU temperature: " + Math.round(Sys.temp) + " °C"
-                    color: Sys.temp > 85 ? Theme.red : Theme.fg
+                    label: Math.round(SystemStats.temperature) + "°"
+                    tip: "CPU temperature: " + Math.round(SystemStats.temperature) + " °C"
+                    color: SystemStats.temperature > 85 ? Theme.red : Theme.fg
                     onClicked: bar.panel("system", stats)
                 }
                 BarItem {
                     icon: "󰘚"
-                    label: Sys.memUsed.toFixed(1) + "G"
-                    tip: "RAM " + Sys.memUsed.toFixed(1) + "G / " + Sys.memTotal.toFixed(1) + "G\nSwap "
-                         + Sys.swapUsed.toFixed(1) + "G / " + Sys.swapTotal.toFixed(1) + "G"
+                    label: SystemStats.memoryUsed.toFixed(1) + "G"
+                    tip: "RAM " + SystemStats.memoryUsed.toFixed(1) + "G / " + SystemStats.memoryTotal.toFixed(1) + "G\nSwap "
+                         + SystemStats.swapUsed.toFixed(1) + "G / " + SystemStats.swapTotal.toFixed(1) + "G"
                     onClicked: bar.panel("system", stats)
                 }
             }
@@ -214,8 +203,8 @@ Item {
                 id: cpu
                 icon: "󰍛"
                 bold: true
-                label: BarMode.vertical ? Math.round(Sys.cpu * 100) : String(Math.round(Sys.cpu * 100)).padStart(2) + "%"
-                tip: "CPU " + Math.round(Sys.cpu * 100) + "%"
+                label: BarMode.vertical ? Math.round(SystemStats.cpu * 100) : String(Math.round(SystemStats.cpu * 100)).padStart(2) + "%"
+                tip: "CPU " + Math.round(SystemStats.cpu * 100) + "%"
                 onClicked: bar.panel("system", stats)
                 Row {                    // a bar for each core
                     visible: !BarMode.vertical
@@ -227,7 +216,7 @@ Item {
                             required property int index
                             anchors.bottom: parent.bottom
                             width: 4
-                            height: Math.max(1, Math.round(10 * (Sys.cores[index] || 0)))
+                            height: Math.max(1, Math.round(10 * (SystemStats.cores[index] || 0)))
                             color: cpu.ink
                         }
                     }
@@ -243,7 +232,7 @@ Item {
                 interval: 5000
                 repeat: true
                 triggeredOnStart: true
-                onTriggered: Status.check()
+                onTriggered: Toggles.check()
             }
             Reveal {
                 id: switches
@@ -251,23 +240,23 @@ Item {
                 BarItem {
                     icon: "󰹑"
                     tip: "Screenshot\nleft: region   right: whole monitor"
-                    onClicked: Panels.run("sleep 0.3 && " + Status.scripts + "/screenshot.sh")
-                    onRightClicked: Panels.run("sleep 0.3 && " + Status.scripts + "/screenshot.sh full")
+                    onClicked: Commands.screenshotRegion()
+                    onRightClicked: Commands.screenshotMonitor()
                 }
                 BarItem {
-                    readonly property var state: Status.toggles.bluetooth || { icon: "", tip: "" }
+                    readonly property var state: Toggles.bluetooth
                     icon: state.icon || "󰂲"
-                    color: Status.isOn("bluetooth") ? Theme.accent : Theme.fg
+                    color: Toggles.bluetooth.on ? Theme.accent : Theme.fg
                     tip: state.tip
-                    onClicked: Status.toggle("bluetooth")
-                    onRightClicked: bar.term("600 400", "bluetoothctl")
+                    onClicked: Toggles.toggle("bluetooth")
+                    onRightClicked: Commands.bluetooth()
                 }
                 BarItem {
-                    readonly property var state: Status.toggles.nightlight || { icon: "", tip: "" }
+                    readonly property var state: Toggles.nightlight
                     icon: state.icon || "󰖙"
-                    color: Status.isOn("nightlight") ? Theme.accent : Theme.fg
+                    color: Toggles.nightlight.on ? Theme.accent : Theme.fg
                     tip: state.tip
-                    onClicked: Status.toggle("nightlight")
+                    onClicked: Toggles.toggle("nightlight")
                 }
                 BarItem {
                     readonly property string other: Theme.name === "light" ? "dark" : "light"
@@ -286,64 +275,55 @@ Item {
         BarChip {
             id: levels
             // The pointer on a slider is not on the bar.
-            alert: brightness.open || volume.open || battery.critical || network.offline
+            alert: brightness.open || volume.open || Battery.critical || Network.offline
             pending: brightness.pending + volume.pending
             BarItem {
                 id: network
-                readonly property bool offline: !Status.wired && Status.signal === 0
-                icon: Status.wired ? "󰈀" : offline ? "󰤭" : bar.pick(["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], Status.signal / 100)
-                color: offline ? Theme.red : Theme.fg
-                tip: Status.wired ? "Wired" : offline ? "Disconnected" : Status.ssid + " (" + Status.signal + "%)"
+                icon: Network.wired ? "󰈀" : Network.offline ? "󰤭" : Utils.iconFor(Network.strength / 100, ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"])
+                color: Network.offline ? Theme.red : Theme.fg
+                tip: Network.wired ? "Wired" : Network.offline ? "Disconnected" : Network.ssid + " (" + Network.strength + "%)"
                 onClicked: bar.panel("quick", levels)
-                onRightClicked: bar.term("400 500", "impala")
-                onHoveredChanged: if (hovered) Status.check()
+                onRightClicked: Commands.wifi()
+                onHoveredChanged: if (hovered) Network.check()
             }
             BarSlider {
                 id: brightness
                 kind: "brightness"
-                icon: bar.pick(["󰃞", "󰃟", "󰃝", "󰃠"], Sys.brightness)
-                value: Sys.brightness
+                icon: Utils.iconFor(Brightness.value, ["󰃞", "󰃟", "󰃝", "󰃠"])
+                value: Brightness.value
                 blocked: bar.openPanel === "quick"
-                onMoved: v => Sys.setBrightness(Math.max(0.01, v))
+                onMoved: v => Brightness.set(v)
                 onClicked: bar.panel("quick", levels)
-                onScrolled: step => Panels.run(step > 0 ? "brightnessctl -q set 5%+" : "brightnessctl -q -n2 set 5%-")
+                onScrolled: step => Brightness.step(step)
             }
             BarSlider {
                 id: volume
                 kind: "volume"
-                icon: Levels.muted ? "󰝟" : Status.headphones ? "󰋋" : bar.pick(["󰕿", "󰖀", "󰕾"], Levels.volume)
-                value: Levels.volume
-                muted: Levels.muted
+                icon: Audio.muted ? "󰝟" : Audio.headphones ? "󰋋" : Utils.iconFor(Audio.volume, ["󰕿", "󰖀", "󰕾"])
+                value: Audio.volume
+                muted: Audio.muted
                 blocked: bar.openPanel === "quick"
-                onMoved: v => Levels.setVolume(v)
-                color: Levels.muted ? Theme.red : Theme.fg
+                onMoved: v => Audio.setVolume(v)
+                color: Audio.muted ? Theme.red : Theme.fg
                 onClicked: bar.panel("quick", levels)
-                onMiddleClicked: Levels.toggleMute()
-                onRightClicked: bar.term("600 400", "wiremix")
-                onScrolled: step => Levels.nudgeVolume(step * 0.02)
+                onMiddleClicked: Audio.toggleMute()
+                onRightClicked: Commands.mixer()
+                onScrolled: step => Audio.changeVolume(step * 0.02)
             }
             BarItem {
                 id: battery
-                readonly property bool charging: Sys.batStatus === "Charging"
-                readonly property bool plugged: Sys.batStatus === "Not charging" || Sys.batStatus === "Full"
-                readonly property bool critical: !charging && !plugged && Sys.batPct <= 15
-                // Charging and discharging show the level, in steps of ten.
-                readonly property int tens: Math.max(0, Math.min(10, Math.round(Sys.batPct / 10)))
-                icon: ({
-                    "Charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"][tens],
-                    "Discharging": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][tens],
-                    "Not charging": "󱧥",
-                    "Full": "󱟢"
-                })[Sys.batStatus] || "󰂑"
-                label: Sys.batPct + (BarMode.vertical ? "" : "%")
-                color: charging || plugged ? Theme.green : critical ? Theme.red : Sys.batPct <= 30 ? Theme.accent : Theme.fg
-                tip: (Sys.batTime ? Sys.batTime + (charging ? " to full" : " left") + "\n" : "") + Sys.batWatts.toFixed(1) + " W"
+                icon: Battery.icon
+                label: Battery.percent + (BarMode.vertical ? "" : "%")
+                color: Battery.charging || Battery.pluggedIn ? Theme.green
+                     : Battery.critical ? Theme.red
+                     : Battery.percent <= 30 ? Theme.accent : Theme.fg
+                tip: (Battery.timeLeft ? Battery.timeLeft + "\n" : "") + Battery.watts.toFixed(1) + " W"
                 onClicked: bar.panel("quick", levels)
                 // It blinks without fading, which would draw the bar at every frame.
                 property bool faded: false
-                opacity: critical && faded ? 0.35 : 1
+                opacity: Battery.critical && faded ? 0.35 : 1
                 Timer {
-                    running: battery.critical
+                    running: Battery.critical
                     interval: 1000
                     repeat: true
                     onTriggered: battery.faded = !battery.faded

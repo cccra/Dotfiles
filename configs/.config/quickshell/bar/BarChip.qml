@@ -30,7 +30,7 @@ Rectangle {
     BarStrip {
         id: strip
         anchors.centerIn: parent
-        opacity: chip.lit ? 1 : Theme.rest
+        opacity: chip.lit ? 1 : Theme.dimOpacity
         Behavior on opacity { NumberAnimation { duration: chip.lit ? 120 : 400 } }
     }
 }

@@ -70,8 +70,8 @@ BarStrip {
         implicitWidth: BarMode.vertical ? Theme.barSize : size
         implicitHeight: BarMode.vertical ? size : Theme.barSize
         onOpenChanged: {
-            if (open) Levels.sliding = root.kind;
-            else if (Levels.sliding === root.kind) Levels.sliding = "";
+            if (open) Osd.sliding = root.kind;
+            else if (Osd.sliding === root.kind) Osd.sliding = "";
         }
         BarText {
             id: number
@@ -90,6 +90,8 @@ BarStrip {
             readonly property real out: longest * slider.stretch
             readonly property real length: out + item.glyphEnd
             readonly property int margin: 5
+            readonly property int thickness: BarMode.vertical ? 16 : 12
+            readonly property int rounding: BarMode.vertical ? 7 : 5
             readonly property real travel: Math.max(1, length - 2 * margin)
             readonly property color ink: root.muted ? Theme.dim : Theme.accent
             readonly property real part: BarMode.vertical ? 1 - root.at : root.at    // of the way along
@@ -139,19 +141,19 @@ BarStrip {
                 bottomRightRadius: endRadius
                 x: BarMode.vertical ? (track.width - width) / 2 : from
                 y: BarMode.vertical ? from : (track.height - height) / 2
-                width: BarMode.vertical ? Theme.level : size
-                height: BarMode.vertical ? size : Theme.level
+                width: BarMode.vertical ? track.thickness : size
+                height: BarMode.vertical ? size : track.thickness
             }
             Part {
                 to: track.knob - 4
-                startRadius: Theme.levelRadius
-                color: BarMode.vertical ? Theme.tile : track.ink
+                startRadius: track.rounding
+                color: BarMode.vertical ? Theme.accentSoft : track.ink
             }
             Part {
                 from: track.knob + 4
                 to: track.length
-                endRadius: Theme.levelRadius
-                color: BarMode.vertical ? track.ink : Theme.tile
+                endRadius: track.rounding
+                color: BarMode.vertical ? track.ink : Theme.accentSoft
             }
             Rectangle {
                 readonly property int thin: root.held ? 2 : 3

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Services.Pipewire
 import qs.services
 import qs.widgets
 
@@ -12,48 +11,45 @@ Panel {
     edge: "right"
     panelWidth: 340
 
-    readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property PwNode source: Pipewire.defaultAudioSource
-
-    PwObjectTracker {
-        objects: [panel.sink, panel.source]
-    }
-
     Timer {
         running: panel.shown
         interval: 5000
         repeat: true
         triggeredOnStart: true
-        onTriggered: Status.check()
+        onTriggered: {
+            Toggles.check();
+            Network.check();
+        }
     }
 
-    function launch(cmd: string) {
+    // Close the panel, then open a program.
+    function launch(open: var) {
         Panels.close();
-        Panels.run(cmd);
+        open();
     }
 
     // ── Sliders ──
     Slider {
         width: parent.width
-        icon: !panel.sink || panel.sink.audio.muted ? "󰝟" : "󰕾"
-        muted: panel.sink !== null && panel.sink.audio.muted
-        value: panel.sink ? panel.sink.audio.volume : 0
-        onMoved: v => { if (panel.sink) panel.sink.audio.volume = v; }
-        onIconClicked: if (panel.sink) panel.sink.audio.muted = !panel.sink.audio.muted
+        icon: Audio.muted || !Audio.speaker ? "󰝟" : "󰕾"
+        muted: Audio.muted
+        value: Audio.volume
+        onMoved: v => Audio.setVolume(v)
+        onIconClicked: Audio.toggleMute()
     }
     Slider {
         width: parent.width
-        icon: !panel.source || panel.source.audio.muted ? "󰍭" : "󰍬"
-        muted: panel.source !== null && panel.source.audio.muted
-        value: panel.source ? panel.source.audio.volume : 0
-        onMoved: v => { if (panel.source) panel.source.audio.volume = v; }
-        onIconClicked: if (panel.source) panel.source.audio.muted = !panel.source.audio.muted
+        icon: Audio.micMuted || !Audio.mic ? "󰍭" : "󰍬"
+        muted: Audio.micMuted
+        value: Audio.micVolume
+        onMoved: v => Audio.setMicVolume(v)
+        onIconClicked: Audio.toggleMicMute()
     }
     Slider {
         width: parent.width
         icon: "󰃠"
-        value: Sys.brightness
-        onMoved: v => Sys.setBrightness(Math.max(0.01, v))
+        value: Brightness.value
+        onMoved: v => Brightness.set(v)
     }
 
     // ── Tiles ──
@@ -65,29 +61,29 @@ Panel {
 
         Tile {
             width: parent.tileWidth
-            icon: Status.ssid ? "󰤨" : "󰤭"
+            icon: Network.ssid ? "󰤨" : "󰤭"
             label: "Wi-Fi"
-            sub: Status.ssid || "Not connected"
-            on: Status.ssid !== ""
-            onClicked: panel.launch(Status.scripts + "/float-term.sh 400 500 impala")
-            onRightClicked: panel.launch(Status.scripts + "/float-term.sh 400 500 impala")
+            sub: Network.ssid || "Not connected"
+            on: Network.ssid !== ""
+            onClicked: panel.launch(Commands.wifi)
+            onRightClicked: panel.launch(Commands.wifi)
         }
         Tile {
             width: parent.tileWidth
-            icon: Status.isOn("bluetooth") ? "󰂯" : "󰂲"
+            icon: Toggles.bluetooth.on ? "󰂯" : "󰂲"
             label: "Bluetooth"
-            sub: Status.isOn("bluetooth") ? "On" : "Off"
-            on: Status.isOn("bluetooth")
-            onClicked: Status.toggle("bluetooth")
-            onRightClicked: panel.launch(Status.scripts + "/float-term.sh 600 400 bluetoothctl")
+            sub: Toggles.bluetooth.on ? "On" : "Off"
+            on: Toggles.bluetooth.on
+            onClicked: Toggles.toggle("bluetooth")
+            onRightClicked: panel.launch(Commands.bluetooth)
         }
         Tile {
             width: parent.tileWidth
             icon: "󰖔"
             label: "Night light"
-            sub: Status.isOn("nightlight") ? "On" : "Off"
-            on: Status.isOn("nightlight")
-            onClicked: Status.toggle("nightlight")
+            sub: Toggles.nightlight.on ? "On" : "Off"
+            on: Toggles.nightlight.on
+            onClicked: Toggles.toggle("nightlight")
         }
         Tile {
             width: parent.tileWidth
@@ -103,15 +99,15 @@ Panel {
             icon: "󰕾"
             label: "Mixer"
             sub: "wiremix"
-            onClicked: panel.launch(Status.scripts + "/float-term.sh 600 400 wiremix")
+            onClicked: panel.launch(Commands.mixer)
         }
         Tile {
             width: parent.tileWidth
             icon: "󰹑"
             label: "Screenshot"
             sub: "Region · right: screen"
-            onClicked: panel.launch("sleep 0.3; " + Status.scripts + "/screenshot.sh")
-            onRightClicked: panel.launch("sleep 0.3; " + Status.scripts + "/screenshot.sh full")
+            onClicked: panel.launch(Commands.screenshotRegion)
+            onRightClicked: panel.launch(Commands.screenshotMonitor)
         }
     }
 
@@ -130,10 +126,10 @@ Panel {
             anchors.leftMargin: Theme.cardPad
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: 32
-            text: Sys.batPct + "%"
+            text: Battery.percent + "%"
             font.pixelSize: 24
             font.bold: true
-            color: Sys.batStatus === "Charging" ? Theme.green : (Sys.batPct <= 15 ? Theme.red : Theme.fg)
+            color: Battery.charging ? Theme.green : Battery.critical ? Theme.red : Theme.fg
         }
         Column {
             anchors.left: batPct.right
@@ -144,14 +140,14 @@ Panel {
             spacing: 2
             Txt {
                 width: parent.width
-                text: Sys.batStatus + (Sys.batTime ? "  ·  " + Sys.batTime + (Sys.batStatus === "Charging" ? " to full" : " left") : "")
+                text: [Battery.status, Battery.timeLeft].filter(part => part).join("  ·  ")
             }
             Txt {
                 width: parent.width
                 color: Theme.dim
                 font.pixelSize: 10
-                text: (Sys.batWatts > 0 ? Sys.batWatts.toFixed(1) + " W  ·  " : "")
-                      + "health " + Math.round(Sys.batHealth * 100) + "%  ·  " + Sys.batCycles + " cycles"
+                text: (Battery.watts > 0 ? Battery.watts.toFixed(1) + " W  ·  " : "")
+                      + "health " + Math.round(Battery.health * 100) + "%  ·  " + Battery.cycles + " cycles"
             }
         }
         PowerSwitch {

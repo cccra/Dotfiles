@@ -9,7 +9,9 @@ Singleton {
     id: root
 
     property string name: file.text().trim() === "left" ? "left" : "top"
+    // Whether things on the bar go down instead of across. Much of bar/ looks at this.
     readonly property bool vertical: (reached || name) === "left"
+
     property bool hidden: false
     onHiddenChanged: reached = ""
     // While hidden, the bar comes out along the edge that the pointer reaches for:
@@ -19,7 +21,7 @@ Singleton {
 
     FileView {
         id: file
-        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/shellbar"
+        path: Utils.stateDir + "/shellbar"
         blockLoading: true
         printErrors: false
     }
