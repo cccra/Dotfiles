@@ -357,7 +357,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Sp
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("pidof hyprsunset != 0 && killall hyprsunset || setsid hyprsunset"), { description = "Look: Night light" })
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Look: Night light" })
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo(), { description = "Windows: Pseudo-tile" }) -- dwindle
 hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("grim"), { description = "System: Screenshot" })

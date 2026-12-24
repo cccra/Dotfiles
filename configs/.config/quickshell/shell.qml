@@ -12,6 +12,10 @@ ShellRoot {
         function close(): void { Panels.close(); }
     }
     IpcHandler {
+        target: "toggles"
+        function flip(name: string): void { Status.toggle(name); }     // nightlight | bluetooth
+    }
+    IpcHandler {
         target: "bar"
         function mode(name: string): void { Panels.close(); Mode.hidden = false; Mode.name = name; }
         function gaps(): void { Gaps.refresh(); }
