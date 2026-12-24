@@ -75,6 +75,7 @@ Scope {
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
                 Keys.onPressed: e => {
+                    if (e.isAutoRepeat) return;      // holding a key does not confirm it
                     if (e.key === Qt.Key_Escape) { Panels.close(); return; }
                     for (const a of root.actions)
                         if (e.text === a.key) root.activate(a);
