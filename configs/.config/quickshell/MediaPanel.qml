@@ -12,6 +12,9 @@ Panel {
     id: panel
     edge: "left"
     panelWidth: 360
+    spacing: 18
+    topPadding: 6
+    bottomPadding: 6
 
     // playerctld repeats whichever player was used last.
     readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName))
