@@ -79,7 +79,11 @@ Item {
             function update(x) { s.moved(Math.min(1, Math.max(0, (x - 8) / track.width))); }
             onPressed: e => update(e.x)
             onPositionChanged: e => { if (pressed) update(e.x); }
-            onWheel: e => s.moved(Math.min(1, Math.max(0, s.value + (e.angleDelta.y > 0 ? 0.05 : -0.05))))
+            Notches { id: notches }
+            onWheel: e => {
+                const turned = notches.take(e);
+                if (turned) s.moved(Math.min(1, Math.max(0, s.value + turned * 0.05)));
+            }
         }
     }
 

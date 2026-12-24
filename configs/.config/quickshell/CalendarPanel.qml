@@ -39,7 +39,13 @@ Panel {
         const d = new Date(year, month + delta, 1);
         year = d.getFullYear();
         month = d.getMonth();
-        refresh();
+        turning.restart();
+    }
+    // The events are read once the month stays put.
+    Timer {
+        id: turning
+        interval: 150
+        onTriggered: panel.refresh()
     }
 
     onShownChanged: if (shown) { resetMonth(); refresh(); agendaView.contentY = 0; choosing = false; }
@@ -302,8 +308,16 @@ Panel {
             }
         }
 
+        Notches {
+            id: notches
+            swipe: 0.2                   // a swipe turns a few months, not a year
+        }
         WheelHandler {
-            onWheel: e => panel.shift(e.angleDelta.y > 0 ? -1 : 1)
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: e => {
+                const turned = notches.take(e);
+                if (turned) panel.shift(-turned);
+            }
         }
     }
 
