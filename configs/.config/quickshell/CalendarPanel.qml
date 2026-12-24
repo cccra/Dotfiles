@@ -15,7 +15,7 @@ Panel {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        precision: SystemClock.Minutes
     }
 
     property int year: clock.date.getFullYear()

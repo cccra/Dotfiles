@@ -123,6 +123,7 @@ Item {
     // One side of the outline is worked out as points along (u) and away from (v)
     // the bar, then walked down the start side and back up the end side.
     readonly property string outline: {
+        if (progress <= 0) return "";                // not on screen: nothing to follow
         const e = edges, k = 0.5523;                 // cubic approximation of a quarter circle
         const at = (u, v) => vertical ? v.toFixed(2) + " " + u.toFixed(2) : u.toFixed(2) + " " + (fromBottom ? height - v : v).toFixed(2);
         const line = p => "L" + at(p[0], p[1]);

@@ -228,7 +228,6 @@ Item {
                             width: 4
                             height: Math.max(1, Math.round(10 * (Sys.cores[index] || 0)))
                             color: cpu.ink
-                            Behavior on height { NumberAnimation { duration: 300 } }
                         }
                     }
                 }
@@ -339,12 +338,14 @@ Item {
                 color: charging || plugged ? Theme.green : critical ? Theme.red : Sys.batPct <= 30 ? Theme.accent : Theme.fg
                 tip: (Sys.batTime ? Sys.batTime + (charging ? " to full" : " left") + "\n" : "") + Sys.batWatts.toFixed(1) + " W"
                 onClicked: bar.panel("quick", levels)
-                SequentialAnimation on opacity {
+                // It blinks without fading, which would draw the bar at every frame.
+                property bool faded: false
+                opacity: critical && faded ? 0.35 : 1
+                Timer {
                     running: battery.critical
-                    loops: Animation.Infinite
-                    onStopped: battery.opacity = 1
-                    NumberAnimation { to: 0.35; duration: 500 }
-                    NumberAnimation { to: 1; duration: 500 }
+                    interval: 1000
+                    repeat: true
+                    onTriggered: battery.faded = !battery.faded
                 }
             }
         }
