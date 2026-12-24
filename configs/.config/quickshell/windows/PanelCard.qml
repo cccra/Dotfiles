@@ -5,24 +5,42 @@ import qs.services
 // A panel in the card that grows out of its chip, or out of the bottom of the screen:
 //     PanelCard { window: root; name: "media"; page: MediaPanel {} }
 // The panel is created when it is first opened, and then kept.
+//
+// It can have a second panel, which the first leads to. The card then stays, and glides to
+// the size of the other one while that slides in:
+//     PanelCard { …; name: "quick"; page: QuickPanel {}; nextName: "displays"; nextPage: DisplaysPanel {} }
 Drawer {
     id: root
 
     required property Scope window       // the BarWindow it is in
     required property string name        // as in Panels
     required property Component page     // a panel from panels/
+    property string nextName: ""
+    property Component nextPage: null
 
-    readonly property Item panel: loader.item
-    readonly property bool typed: loader.item !== null && loader.item.typed      // there is text in it
+    function has(panel: string): bool {
+        return panel !== "" && (panel === name || panel === nextName);
+    }
+
+    // ── Which of the two is in it ──
+    // While it closes, that is still the one that was open.
+    property string _current: name
+    readonly property string _asked: has(window.openPanel) ? window.openPanel : ""
+    on_AskedChanged: {
+        if (!_asked) return;
+        (_asked === name ? first : next).active = true;
+        _current = _asked;
+    }
+    readonly property Loader _loader: _current === name ? first : next
+    readonly property Item panel: _loader.item
+    readonly property bool typed: panel !== null && panel.typed      // there is text in it
 
     // ── The chip it grows from ──
     // The one clicked to open it, which it also closes into.
     readonly property Item chip: window.bar.chipFor(name, _clicked)
     property Item _clicked: null
     onOpenChanged: {
-        if (!open) return;
-        _clicked = window.bar.clicked;
-        loader.active = true;
+        if (open) _clicked = window.bar.clicked;
     }
     Connections {
         target: root.window.bar
@@ -34,8 +52,8 @@ Drawer {
     }
 
     // ── Its place ──
-    readonly property real _width: loader.item ? loader.item.panelWidth : 320
-    readonly property real _height: loader.height + 2 * Theme.pad
+    readonly property real _width: panel ? panel.panelWidth : 320
+    readonly property real _height: _loader.height + 2 * Theme.pad
     readonly property var _place: {
         if (fromBottom) {
             const start = Math.round((width - _width) / 2);
@@ -48,7 +66,7 @@ Drawer {
 
     anchors.fill: parent
     z: open ? 1 : 0
-    open: window.openPanel === name
+    open: _asked !== ""
     vertical: BarMode.vertical && !fromBottom
     growTime: fromBottom ? 340 : 450
     from: chip ? window.placement.ofChip(chip) : null
@@ -62,20 +80,19 @@ Drawer {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
     }
-    Loader {
-        id: loader
-        x: Theme.pad
-        y: Theme.pad
-        active: false
+
+    CardPage {
+        id: first
+        card: root
+        side: -1
+        current: root._current === root.name
         sourceComponent: root.page
-        onLoaded: {
-            item.screen = Qt.binding(() => root.window.screen);
-            item.shown = Qt.binding(() => root.open);
-            // As wide as the card, when that is wider than the panel.
-            item.width = Qt.binding(() => {
-                const cardWidth = root.vertical ? 0 : root.bodyEnd - root.bodyStart;
-                return Math.max(item.panelWidth, cardWidth) - 2 * Theme.pad;
-            });
-        }
+    }
+    CardPage {
+        id: next
+        card: root
+        side: 1
+        current: !first.current
+        sourceComponent: root.nextPage
     }
 }

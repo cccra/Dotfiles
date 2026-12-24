@@ -113,12 +113,14 @@ any of this: what is where, how to read QML, and how to add a chip or a panel.
 
 ### Displays panel
 
-The Displays tile in quick settings opens the displays panel (`panels/DisplaysPanel.qml`):
+The Displays tile in quick settings leads to the displays panel (`panels/DisplaysPanel.qml`),
+and the arrow at its top leads back:
 
 - Extend, mirror, or use only the laptop's screen or only the external one.
 - Drag a monitor in the map to where it stands. The outline shows where it will go.
-- Turn a monitor on or off, give it workspace 1, and set its resolution, refresh rate,
-  scale and rotation.
+- Choose the primary monitor, which has workspace 1.
+- Pick a monitor, in the map or by its name, to turn it on or off and set its resolution,
+  refresh rate, scale and rotation.
 
 **Apply** tries the changes for 15 seconds, and then they go back unless you choose **Keep**
 (<kbd>Enter</kbd> does either). A layout is kept for each set of monitors that is connected

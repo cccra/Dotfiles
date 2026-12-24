@@ -28,9 +28,10 @@ Scope {
 
     // ── The open panel ──
     readonly property string openPanel: Panels.screen === screen && !Panels.overlay ? Panels.active : ""
-    // Its card. Each panel has one, so that one can close while another opens.
+    // Its card. Panels have their own, so that one can close while another opens, except
+    // for one that leads to another: those two share a card.
     readonly property var cards: [...panels.children]
-    readonly property PanelCard front: cards.find(card => card.name === openPanel) || null
+    readonly property PanelCard front: cards.find(card => card.has(openPanel)) || null
     onOpenPanelChanged: {
         if (openPanel) keys.forceActiveFocus();
         if (openPanel !== "launcher") summoned = false;
@@ -157,8 +158,13 @@ Scope {
             PanelCard { window: root; name: "tasks"; page: TasksPanel {} }
             PanelCard { window: root; name: "media"; page: MediaPanel {} }
             PanelCard { window: root; name: "system"; page: SystemPanel {} }
-            PanelCard { window: root; name: "quick"; page: QuickPanel {} }
-            PanelCard { window: root; name: "displays"; page: DisplaysPanel {} }
+            PanelCard {
+                window: root
+                name: "quick"
+                page: QuickPanel {}
+                nextName: "displays"
+                nextPage: DisplaysPanel {}
+            }
             PanelCard { window: root; name: "notifications"; page: NotificationPanel {} }
             PanelCard { window: root; name: "launcher"; fromBottom: true; page: LauncherPanel {} }
         }

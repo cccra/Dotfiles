@@ -7,6 +7,7 @@ Flow {
 
     property var options: []             // [{ name, label }]
     property var used: []                // the names of the ones in use
+    property bool onCard: false          // lighter, to stand out from a card
     signal chosen(name: string)
 
     spacing: 6
@@ -21,7 +22,11 @@ Flow {
             width: label.implicitWidth + 16
             height: 22
             radius: inUse ? 7 : height / 2
-            color: inUse ? Theme.fill : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
+            color: {
+                if (inUse) return Theme.fill;
+                if (root.onCard) return mouse.containsMouse ? Theme.accentTrack : Theme.surfaceHi;
+                return mouse.containsMouse ? Theme.surfaceHi : Theme.surface;
+            }
 
             Txt {
                 id: label

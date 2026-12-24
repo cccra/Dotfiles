@@ -80,7 +80,7 @@ Rectangle {
                     width: parent.width
                     visible: screen.height > 40
                     horizontalAlignment: Text.AlignHCenter
-                    text: (Displays.draftMain === screen.modelData ? "󰓎 " : "") + screen.box.width + "×" + screen.box.height
+                    text: screen.box.width + "×" + screen.box.height
                     font.pixelSize: Theme.fontSmall
                     color: screen.inUse ? Theme.ink : Theme.dim
                 }

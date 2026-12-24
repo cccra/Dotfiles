@@ -210,6 +210,10 @@ Say which chip it grows from, in `panelChips` in `bar/Bar.qml`:
         hello: [hello],
 ```
 
+A panel that another one leads to can share the card of that one, which then glides from one
+to the other: the `PanelCard` of `quick` has `nextName` and `nextPage` for `displays`. In the
+second panel, `PanelHeader { title: "Displays"; backTo: "quick" }` has the way back.
+
 Then open it from that chip, with `onClicked: root.togglePanel("hello")`, or from a terminal
 or a keybinding, with `qs ipc call panels toggle hello`.
 
