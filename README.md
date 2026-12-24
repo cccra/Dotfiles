@@ -35,7 +35,8 @@ Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber w
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
 libsecret khal vdirsyncer python-icalendar`
 
-Wallpapers: `awww python-numpy python-pillow`
+Wallpapers: `awww python-numpy python-pillow`, with `libjxl` for JPEG XL and `librsvg` for
+SVG pictures
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
@@ -150,6 +151,23 @@ choice is kept in `~/.local/state/wallpaper`. `scripts/.local/bin/recolour` make
 a dark version of it from the palette, in `~/.cache/wallpapers`, and `theme` fades to the one
 that belongs to the theme. Each version is made from the picture itself: first its lightness is
 fitted to the theme, and then its colours to the palette. The pictures are never changed.
+
+Two files named like `city-l.jpg` and `city-d.jpg`, of the same kind, are a pair: the light
+and the dark half of one wallpaper, which the list shows once. Their lightness stays as it
+is, and their colours move only some of the way to the palette (`PAIR_TINT` in `recolour`).
+The packages `gnome-backgrounds` and `plasma-workspace-wallpapers` have such pairs:
+
+```sh
+cp /usr/share/backgrounds/gnome/*-[ld].* ~/pix/walls
+
+for dark in /usr/share/wallpapers/*/contents/images_dark; do
+	name=$(basename "${dark%/contents/*}")
+	for half in "l ${dark%_dark}" "d $dark"; do
+		file=$(ls "${half#* }"/* | sort -V | tail -1)    # the largest
+		cp "$file" ~/pix/walls/"$name-${half%% *}.${file##*.}"
+	done
+done
+```
 
 ### Media panel
 

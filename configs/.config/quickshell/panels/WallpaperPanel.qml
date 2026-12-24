@@ -72,7 +72,7 @@ Panel {
     }
 
     PanelHeader {
-        title: root.chosen ? root.chosen.split("/").pop() : "Wallpaper"
+        title: root.chosen ? Wallpapers.title(root.chosen) : "Wallpaper"
         backTo: root.chosen ? "" : "quick"           // Cancel goes back to the list
         Txt {
             anchors.verticalCenter: parent.verticalCenter

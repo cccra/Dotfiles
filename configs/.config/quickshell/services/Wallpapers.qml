@@ -11,7 +11,7 @@ Singleton {
     readonly property string folder: Utils.home + "/pix/walls"
     property string current: ""          // the path of the one that is set
     // { path, light, dark }, newest first. The last two are small versions, or "" until
-    // they are drawn.
+    // they are drawn. Two files that are a pair are one picture, with the path of the light half.
     property var pictures: []
     property int waiting: 0              // how many are still to be drawn, in the theme that is being listed
     readonly property bool loading: lister.running
@@ -21,6 +21,10 @@ Singleton {
     function set(path: string) {
         current = path;
         Quickshell.execDetached([Utils.home + "/.local/bin/setbg", path]);
+    }
+    // The name of its file, without what marks it as the light half of a pair.
+    function title(path: string): string {
+        return path.split("/").pop().replace(/-l(\.\w+)$/, "$1");
     }
     // One that is not set, or "".
     function random(): string {

@@ -4,6 +4,9 @@
 #   setbg FOLDER     use a random one from it
 #   setbg            show the chosen one again, in the current colours
 #
+# Two pictures named like city-l.jpg and city-d.jpg are the light and the dark half of one
+# wallpaper, and either of them sets both.
+#
 # The choice is kept in ~/.local/state/wallpaper. `recolour` makes a light and a dark
 # version of it, and `theme` calls this after switching between the two.
 
@@ -14,11 +17,15 @@ fail() { notify-send "Wallpaper" "$1"; echo "setbg: $1" >&2; exit 1; }
 
 if [ -n "$1" ]; then
 	picture=$(readlink -f "$1")
-	[ -d "$picture" ] && picture=$(find "$picture" -type f -iregex '.*\.\(jpg\|jpeg\|png\|webp\|gif\)' | shuf -n 1)
+	[ -d "$picture" ] && picture=$(find "$picture" -type f -iregex '.*\.\(jpg\|jpeg\|png\|webp\|gif\|jxl\|svg\)' | shuf -n 1)
 	case $(file --mime-type -b "$picture") in
 		image/*) ;;
 		*) fail "Not a picture: $1" ;;
 	esac
+	# The light half of a pair stands for both, as in the list of wallpapers.
+	kind=${picture##*.}
+	light=${picture%-d."$kind"}-l.$kind
+	[ -f "$light" ] && picture=$light
 	mkdir -p "${choice%/*}"
 	echo "$picture" > "$choice"
 	transition=any

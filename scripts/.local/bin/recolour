@@ -10,6 +10,10 @@ With --thumbs, a picture that has no small one yet has nothing after the tab. Th
 drawn after a line with only a dot, with a line for each as it is done. If there is
 nothing after the tab then, the file is not a picture.
 
+Two pictures named like city-l.jpg and city-d.jpg are a pair: the light and the dark half
+of one wallpaper. They are listed once, by the light half, and either of them stands for
+both. Each half keeps its lightness, and its colours only move some of the way.
+
 Greys take the palette's neutral colours, and other colours move to the nearest hues in
 it. Dark pictures are lightened for the light set, and light ones darkened for the dark
 set. A drawing on a plain ground swaps light and dark where that suits the set.
@@ -17,18 +21,23 @@ set. A drawing on a plain ground swaps light and dark where that suits the set.
 Results are kept in ~/.cache/wallpapers, in a folder for each version of the palette.
 """
 import hashlib
+import io
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 VERSION = "1"                # change it with the look, so that pictures are drawn again
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wallpapers"
 PALETTE = Path.home() / ".config/theme/palette.sh"
 KINDS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+READERS = {".jxl": "djxl", ".svg": "rsvg-convert"}       # kinds that need another program
+PAIR_TINT = 0.35             # how far the colours of a pair move to the palette, from 0 to 1
 KEEP = 60                    # how many full versions to keep of each theme, and previews
 PREVIEW = (1280, 720)
 THUMB = (320, 180)
@@ -77,7 +86,7 @@ class Palette:
         self.colours = [[[int(name[i:i + 2], 16) for i in (1, 3, 5)] for name in line.split()]
                         for line in text.splitlines()]
 
-    def table(self, picture, steps):
+    def table(self, picture, steps, paired=False):
         """The new colour for each old one, fitted to how light or dark the picture is."""
         neutrals, hues = (to_lab(np.array(colours) / 255) for colours in self.colours)
         neutrals = neutrals[np.argsort(neutrals[:, 0])]
@@ -115,6 +124,8 @@ class Palette:
         power = np.clip(np.log(middle_to) / np.log(middle), 0.5, 2.2)
         new = np.clip((old[:, 0] - low) / (high - low), 0, 1)
         new = first + (last - first) * (1 - new if flipped else new) ** power
+        if paired:
+            new = old[:, 0]                          # it was made for the theme
 
         # Colour: the neutrals for greys, and the nearest hues for the rest.
         grey = np.stack([np.interp(new, neutrals[:, 0], neutrals[:, i]) for i in (1, 2)], -1)
@@ -131,20 +142,64 @@ class Palette:
         else:
             amount = amount * smooth((last - new) / 0.12 + 0.15)
         colour = grey + (hue - grey) * amount[:, None]
+        if paired:
+            colour = old[:, 1:] + (colour - old[:, 1:]) * PAIR_TINT
 
         table = to_rgb(np.column_stack([new, colour])).astype(np.float32)
         return ImageFilter.Color3DLUT(steps, table.ravel())
 
 
 # ── Pictures ──
+def half(path, theme):
+    """The picture to draw for the theme, and whether it is half of a pair."""
+    if path.stem.endswith(("-l", "-d")):
+        light, dark = (path.with_name(path.stem[:-2] + end + path.suffix) for end in ("-l", "-d"))
+        if light.is_file() and dark.is_file():
+            return light if theme == "light" else dark, True
+    return path, False
+
+
+def decode(path, size):
+    """The picture the right way up. Pillow reads neither JPEG XL nor SVG, so those become a PNG."""
+    program = READERS.get(path.suffix.lower())
+    if not program:
+        picture = Image.open(path)
+        picture.draft("RGB", size)                   # JPEGs can be read at a lower resolution
+        return ImageOps.exif_transpose(picture)
+
+    def run(*args):
+        done = subprocess.run([program, *args], capture_output=True)
+        if done.returncode:
+            raise ValueError(done.stderr.decode(errors="replace").strip() or f"{program} failed")
+        return done.stdout
+
+    if program == "djxl":
+        with tempfile.TemporaryDirectory() as folder:
+            ppm, png = Path(folder) / "picture.ppm", Path(folder) / "picture.png"
+            subprocess.run([program, path, ppm], capture_output=True)
+            data = ppm.read_bytes() if ppm.exists() else b""
+            header = re.match(rb"P6\s(\d+)\s(\d+)\s(255|65535)\s", data)
+            if header:                               # many times faster than a PNG
+                width, height, most = map(int, header.groups())
+                colours = data[header.end():]
+                # Of two bytes for each value, the first is enough.
+                return Image.frombytes("RGB", (width, height), colours if most == 255 else colours[::2])
+            run(path, png)                           # a grey or transparent one, or not a picture
+            return Image.open(io.BytesIO(png.read_bytes()))
+    # An SVG can be drawn at any size: as wide as `size`, or as high if that leaves a gap.
+    for side, length in zip(("--width", "--height"), size):
+        picture = Image.open(io.BytesIO(run("--keep-aspect-ratio", side, str(length), path)))
+        if picture.width >= size[0] and picture.height >= size[1]:
+            break
+    return picture
+
+
 def load(path, size):
     """The picture, or the first image of an animation, no larger than it takes to cover `size`."""
     try:
-        picture = Image.open(path)
-    except Image.DecompressionBombError as error:
+        picture = decode(path, size).convert("RGB")
+    except (Image.DecompressionBombError, SyntaxError) as error:     # the latter from broken files
         raise ValueError(error) from error
-    picture.draft("RGB", size)                       # JPEGs can be read at a lower resolution
-    picture = ImageOps.exif_transpose(picture).convert("RGB")
     scale = max(size[0] / picture.width, size[1] / picture.height)
     if scale < 1:
         picture = picture.resize((round(picture.width * scale), round(picture.height * scale)),
@@ -180,9 +235,10 @@ def recolour_gif(data, table):
     return bytes(data)
 
 
-def place(folder, path, info, suffix):
-    """Where the redrawn picture goes. A picture that changes gets another place."""
-    key = hashlib.sha1(f"{path}\n{info.st_mtime_ns}\n{info.st_size}".encode()).hexdigest()[:16]
+def place(folder, path, info, paired, suffix):
+    """Where the redrawn picture goes. A picture that changes, or gets a pair, gets another place."""
+    key = f"{path}\n{info.st_mtime_ns}\n{info.st_size}" + (f"\npair {PAIR_TINT}" if paired else "")
+    key = hashlib.sha1(key.encode()).hexdigest()[:16]
     return folder / (key + suffix)
 
 
@@ -217,12 +273,13 @@ def save(target, write):
 
 
 def redraw(palette, path, preview=False):
+    path, paired = half(path, palette.theme)
     with open(path, "rb") as file:
         is_gif = file.read(4) == b"GIF8"
     preview = preview and not is_gif                 # a GIF takes no time, and plays
     size = PREVIEW if preview else monitor_size()
     folder = CACHE / palette.id / ("animated" if is_gif else "previews" if preview else "%dx%d" % size)
-    target = place(folder, path, path.stat(), ".gif" if is_gif else ".jpg")
+    target = place(folder, path, path.stat(), paired, ".gif" if is_gif else ".jpg")
     if target.exists():
         target.touch()
         return target
@@ -231,7 +288,7 @@ def redraw(palette, path, preview=False):
             shutil.rmtree(old, ignore_errors=True)
     load_tools()
     picture = load(path, size)
-    table = palette.table(picture, 33 if preview else 65)
+    table = palette.table(picture, 33 if preview else 65, paired)
     if is_gif:
         data = recolour_gif(path.read_bytes(), table)
         save(target, lambda part: part.write_bytes(data))
@@ -244,9 +301,10 @@ def redraw(palette, path, preview=False):
 
 def draw_thumb(job):
     palette, path, target = job
+    source, paired = half(path, palette.theme)
     try:
-        picture = ImageOps.fit(load(path, THUMB), THUMB)
-        picture = picture.filter(palette.table(picture, 33))
+        picture = ImageOps.fit(load(source, THUMB), THUMB)
+        picture = picture.filter(palette.table(picture, 33, paired))
         save(target, lambda part: picture.save(part, "JPEG", quality=88))
         return f"{path}\t{target}"
     except (OSError, ValueError):
@@ -255,9 +313,10 @@ def draw_thumb(job):
 
 
 def thumbs(palette, folder):
+    kinds = KINDS | {kind for kind, program in READERS.items() if shutil.which(program)}
     with os.scandir(folder) as files:
         found = [(folder / file.name, file.stat()) for file in files
-                 if Path(file.name).suffix.lower() in KINDS and file.is_file()]
+                 if Path(file.name).suffix.lower() in kinds and file.is_file()]
     found.sort(key=lambda entry: entry[1].st_mtime, reverse=True)
     kept = CACHE / palette.id / "thumbs"
     try:
@@ -268,7 +327,12 @@ def thumbs(palette, folder):
 
     jobs = []
     for path, info in found:
-        target = place(kept, path, info, ".jpg")
+        source, paired = half(path, palette.theme)
+        if paired and path.stem.endswith("-d"):
+            continue                                 # the light half stands for both
+        if source != path:
+            info = source.stat()
+        target = place(kept, source, info, paired, ".jpg")
         size = drawn.get(target.name)
         if size is None:
             jobs.append((palette, path, target))
