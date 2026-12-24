@@ -8,6 +8,9 @@
 #
 # Colours are written to ~/.local/state/theme, which each app's config includes.
 # Zen's and Thunderbird's go into their profiles. Apps that can reload are told to.
+#
+# What is on the screen changes at once, in `switch`. The rest takes seconds, in `finish`,
+# which stops when there is another switch in the meantime.
 
 palette=$HOME/.config/theme/palette.sh
 out=$HOME/.local/state/theme
@@ -17,10 +20,15 @@ current() { [ "$(cat "$out/name" 2>/dev/null)" = light ] && echo light || echo d
 
 # Written in place, so that Quickshell's watch on its file keeps working.
 write() { # set, app, file
+	stop_if_replaced
 	mkdir -p "$(dirname "$3")"
-	THEME=$1 sh "$palette" "$2" > "$out/.new" && cat "$out/.new" > "$3"
-	rm -f "$out/.new"
+	THEME=$1 sh "$palette" "$2" > "$out/.new.$$" && cat "$out/.new.$$" > "$3"
+	rm -f "$out/.new.$$"
 }
+
+# Each switch has a number of its own. End here when there has been another one since.
+latest() { cat "$out/switch" 2>/dev/null; }
+stop_if_replaced() { [ "$number" = "$(latest)" ] || exit 0; }
 
 # The profile that Zen or Thunderbird opens, given the folder that holds them.
 profile() {
@@ -39,46 +47,58 @@ user_prefs() { # file
 	done
 }
 
-apply() {
+switch() {
 	set=$1
-	mkdir -p "$out"
+	number=$(date +%s%N)
+	echo "$number" > "$out/switch"
 	echo "$set" > "$out/name"
 	setbg >/dev/null 2>&1 &      # first, as it fades while the rest is written
 
 	write "$set" quickshell "$out/quickshell.json"
 	write "$set" hyprland   "$out/hyprland.lua"
-	write "$set" hyprlock   "$out/hyprlock.conf"
-	write "$set" kitty      "$out/kitty.conf"
-	write "$set" fuzzel     "$out/fuzzel.ini"
-	write "$set" qt6ct      "$out/qt6ct.conf"
-	write "$set" zathura    "$out/zathurarc"
-	write "$set" gtk4       "$out/gtk-4.css"
-	write "$set" nvim       "$out/nvim.lua"
-	write "$set" dark-reader "$out/dark-reader.json"
-	write "$set" claude     "$out/claude.json"
-	write "$set" whatsie    "$out/whatsie.css"
-
 	hyprctl eval 'theme_changed()' >/dev/null 2>&1
+	write "$set" kitty      "$out/kitty.conf"
 	pkill -USR1 -x kitty
+	# The first time, `finish` does this once there is a theme to load.
+	[ -e "$themes/palette-$set/index.theme" ] && desktop_settings
+}
 
-	# qt6ct applies its settings again when something changes in this folder.
-	touch "$HOME/.config/qt6ct/.reload" && rm -f "$HOME/.config/qt6ct/.reload"
-
-	# GTK 3: running apps load the theme again when its name changes.
-	for s in light dark; do
-		write $s gtk3 "$themes/palette-$s/gtk-3.0/gtk.css"
-		printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=palette-%s\n\n[X-GNOME-Metatheme]\nGtkTheme=palette-%s\n' $s $s > "$themes/palette-$s/index.theme"
-	done
+# GTK 3 apps load their theme again when its name changes. GTK 4, browsers and Electron
+# apps follow the colour scheme.
+desktop_settings() {
 	if [ -d /usr/share/themes/adw-gtk3 ]; then
 		gsettings set org.gnome.desktop.interface gtk-theme "palette-$set"
 	else
 		[ "$set" = light ] && gsettings set org.gnome.desktop.interface gtk-theme Adwaita \
 			|| gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 	fi
+	gsettings set org.gnome.desktop.interface color-scheme "prefer-$set"
 	# The same size as Qt's, in qt6ct.conf.
 	gsettings set org.gnome.desktop.interface font-name "Sans 9"
-	# GTK 4, browsers and Electron apps follow this one.
-	gsettings set org.gnome.desktop.interface color-scheme "prefer-$set"
+}
+
+finish() {
+	number=$(latest)
+	set=$(current)
+	[ "$number" = "$(cat "$out/finished" 2>/dev/null)" ] && return
+	write "$set" qt6ct      "$out/qt6ct.conf"
+	# qt6ct applies its settings again when something changes in this folder.
+	touch "$HOME/.config/qt6ct/.reload" && rm -f "$HOME/.config/qt6ct/.reload"
+	write "$set" nvim       "$out/nvim.lua"
+	neovim
+	spotify "$set"
+
+	write "$set" hyprlock   "$out/hyprlock.conf"
+	write "$set" fuzzel     "$out/fuzzel.ini"
+	write "$set" zathura    "$out/zathurarc"
+	write "$set" gtk4       "$out/gtk-4.css"
+	write "$set" dark-reader "$out/dark-reader.json"
+	write "$set" claude     "$out/claude.json"
+	for s in light dark; do
+		write $s gtk3 "$themes/palette-$s/gtk-3.0/gtk.css"
+		printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=palette-%s\n\n[X-GNOME-Metatheme]\nGtkTheme=palette-%s\n' $s $s > "$themes/palette-$s/index.theme"
+	done
+	desktop_settings
 
 	# Both load the two stylesheets. Zen follows the desktop in the window
 	# (2: automatic) and in web pages (2: system).
@@ -102,8 +122,8 @@ apply() {
 		END
 	fi
 
-	spotify "$set"
-	neovim
+	write "$set" whatsie "$out/whatsie.css"      # last, as it takes the longest
+	echo "$number" > "$out/finished"
 }
 
 # spicetify copies the colours into Spotify, where the theme's theme.js loads them.
@@ -131,20 +151,24 @@ neovim() {
 	return 0
 }
 
-# One switch at a time: a second one waits for the first, then reads the theme it
-# left. -o keeps the lock out of the programs started here.
-case ${1:-show} in
-	light|dark|toggle|apply)
-		if [ -z "$THEME_LOCKED" ]; then
-			mkdir -p "$out"
-			THEME_LOCKED=1 exec flock -o -w 60 "$out/.lock" "$0" "$@"
-		fi ;;
-esac
+# One at a time of each: a second switch waits for the first, then reads the theme it left.
+# -o keeps the lock out of the programs started here.
+start() {
+	mkdir -p "$out"
+	flock -o -w 10 "$out/.lock" "$0" --switch "$1" || exit 1
+	exec flock -o -w 60 "$out/.lock-finish" "$0" --finish
+}
 
 case ${1:-show} in
 	show) current ;;
-	light|dark) apply "$1" ;;
-	toggle) if [ "$(current)" = dark ]; then apply light; else apply dark; fi ;;
-	apply) apply "$(current)" ;;
+	light|dark|toggle|apply) start "$1" ;;
+	--switch)
+		case $2 in
+			toggle) if [ "$(current)" = dark ]; then switch light; else switch dark; fi ;;
+			apply) switch "$(current)" ;;
+			*) switch "$2" ;;
+		esac
+		exit 0 ;;
+	--finish) finish ;;
 	*) sed -n '2,7s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
 esac
