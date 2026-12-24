@@ -62,7 +62,8 @@ BarChip {
         }
         return { bare: bare, icons: icons };
     }
-    readonly property bool _fits: _lengths.bare + _lengths.icons <= room - roomPending
+    readonly property real fullLength: _lengths.bare + _lengths.icons
+    readonly property bool _fits: fullLength <= room - roomPending
     property real _unfolded: _fits ? 1 : 0
     Behavior on _unfolded { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     // How much of the icons shows, 0 to 1. On the way it is never more than fits.
@@ -71,7 +72,7 @@ BarChip {
 
     // ── Tiles ──
     padding: 2
-    spacing: BarMode.vertical ? 3 : 4
+    spacing: bar.tight ? 3 : 4
     lit: true                            // the tiles dim by themselves
 
     Repeater {
@@ -82,6 +83,7 @@ BarChip {
                 .filter(workspace => workspace.id > 0 && workspace.monitor === root.bar.monitor)
         }
         WorkspaceTile {
+            tight: root.bar.tight
             bright: !root.bar.dims || root.hovered
             iconsShown: root.iconsShown
             iconFor: root.iconFor

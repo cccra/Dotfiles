@@ -22,6 +22,8 @@ Rectangle {
     readonly property real start: parent ? (BarMode.vertical ? parent.y + y : parent.x + x) : 0
     readonly property real end: start + (BarMode.vertical ? height : width)
     property real pending: 0             // how much longer it is about to get
+    property real out: 0                 // how much of it the pointer has brought out
+    property real most: 0                // the most that the pointer can bring out
     // Judged along the bar only, so that it holds out to the screen edge.
     readonly property bool hovered: bar.pointer >= start && bar.pointer < end
     // A card that grows out of this chip draws its background.

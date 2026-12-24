@@ -6,6 +6,8 @@ BarChip {
     id: root
 
     pending: more.pending
+    out: more.out
+    most: more.most
 
     // Another program can change the switches, so look every few seconds while they show.
     Timer {

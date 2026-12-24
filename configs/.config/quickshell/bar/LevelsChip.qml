@@ -12,6 +12,8 @@ BarChip {
         return volume.open ? volume : null;
     }
     pending: brightness.pending + volume.pending
+    out: brightness.out + volume.out
+    most: Math.max(brightness.most, volume.most)
     // The pointer on a slider is not on the bar, so a slider keeps the chip lit too.
     alert: slider !== null || Battery.critical || Network.offline
 
@@ -56,7 +58,7 @@ BarChip {
     BarItem {
         id: battery
         icon: Battery.icon
-        label: Battery.percent + (BarMode.vertical ? "" : "%")
+        label: Battery.percent + (root.bar.tight ? "" : "%")
         color: Battery.charging || Battery.pluggedIn ? Theme.green
              : Battery.critical ? Theme.red
              : Battery.percent <= 30 ? Theme.accent : Theme.fg

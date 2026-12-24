@@ -6,6 +6,8 @@ BarChip {
     id: root
 
     pending: more.pending
+    out: more.out
+    most: more.most
 
     // The sensors are read only while they show. The system panel sees to it by itself.
     Timer {
@@ -22,14 +24,14 @@ BarChip {
 
         BarItem {
             readonly property var disk: SystemStats.rootDisk
-            visible: !BarMode.vertical
+            visible: !root.bar.tight
             icon: "󰋊"
             label: disk ? Math.round(disk.part * 100) + "%" : ""
             tip: disk ? disk.used + " used of " + disk.size + " on /" : ""
             onClicked: root.togglePanel("system")
         }
         BarItem {
-            visible: !BarMode.vertical
+            visible: !root.bar.tight
             icon: "󰈐"
             label: SystemStats.fan
             color: SystemStats.fan > 4500 ? Theme.red : Theme.fg
@@ -56,14 +58,14 @@ BarChip {
         id: processor
         readonly property int percent: Math.round(SystemStats.cpu * 100)
         icon: "󰍛"
-        label: BarMode.vertical ? percent : String(percent).padStart(2) + "%"
+        label: root.bar.tight ? percent : BarMode.vertical ? percent + "%" : String(percent).padStart(2) + "%"
         bold: true
         tip: "CPU " + percent + "%"
         onClicked: root.togglePanel("system")
 
         // A small bar for each core.
         Row {
-            visible: !BarMode.vertical
+            visible: !root.bar.tight
             height: 10
             spacing: 1
             Repeater {

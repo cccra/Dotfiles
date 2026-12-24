@@ -131,6 +131,8 @@ They all go in the same order, so you know where to look:
 - The outermost thing always has the id `root`, so `root.` is always something of this file.
 - A name that starts with `_` is only for use in its own file.
 - The bar can be at the top or on the left. `BarMode.vertical` is true on the left.
+- Down the left there can be too little room for everything. `bar.tight` is true then, for
+  each monitor by itself, and chips leave out what matters least.
 - Chips and panels only show things and ask for changes. How to read the battery or add a task
   is in a service.
 

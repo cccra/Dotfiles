@@ -11,6 +11,7 @@ Rectangle {
     id: root
 
     required property HyprlandWorkspace modelData        // the workspace
+    required property bool tight         // the bar is short of room
     required property bool bright        // not dimmed
     required property real iconsShown    // how much of the icons, 0 to 1
     required property var iconFor        // the function that finds the icon of a window
@@ -21,9 +22,10 @@ Rectangle {
     readonly property bool lit: modelData.active || mouse.containsMouse
 
     // Its length along the bar without the icons, and what they add.
-    readonly property real bareLength: BarMode.vertical ? number.implicitHeight + 6 : number.implicitWidth + 8
+    readonly property real bareLength: BarMode.vertical ? number.implicitHeight + 2 * _padding : number.implicitWidth + 8
     readonly property real iconsLength: !windows.length ? 0
         : icons.spacing + (BarMode.vertical ? icons.implicitHeight : icons.implicitWidth)
+    readonly property int _padding: tight ? 3 : 5        // above the number and below the rest, down the left
     readonly property real _length: bareLength + iconsLength * iconsShown
 
     // Unless all is bright, the one on show is dimmed in its fill, which keeps its text
@@ -48,7 +50,7 @@ Rectangle {
     BarText {
         id: number
         x: BarMode.vertical ? Math.round((root.width - width) / 2) : 4
-        y: BarMode.vertical ? 3 : Math.round((root.height - height) / 2)
+        y: BarMode.vertical ? root._padding : Math.round((root.height - height) / 2)
         text: root.modelData.name
         color: root._ink
         font.bold: root.focused
@@ -69,7 +71,7 @@ Rectangle {
             id: icons
             x: BarMode.vertical ? Math.round((root.width - width) / 2) : spacing
             y: BarMode.vertical ? spacing : Math.round((root.height - height) / 2)
-            spacing: BarMode.vertical ? 1 : 5
+            spacing: BarMode.vertical ? (root.tight ? 1 : 3) : 5
             Repeater {
                 model: root.windows
                 Item {

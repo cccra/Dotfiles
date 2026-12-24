@@ -21,6 +21,28 @@ Item {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property bool dims: (monitor?.activeWorkspace?.toplevels.values.length ?? 0) > 0
 
+    // ── Room ──
+    // Down the left the bar is short on most screens. While it is tight there, the chips
+    // leave out some of what they show and move closer together.
+    readonly property bool tight: BarMode.vertical && _tight
+    property bool _tight: true
+    // What everything takes now, with room for whichever chip gets longest under the
+    // pointer. What the pointer has brought out does not count by itself, so the layout
+    // stays the same while the bar is in use.
+    readonly property real _needed: startStrip.y + startStrip.height
+        + workspaces.fullLength + 2 * middleStrip.apart
+        + endStrip.height - stats.out - toggles.out - levels.out
+        + Math.max(stats.most, toggles.most, levels.most)
+        + Gaps.end + Theme.borderWidth
+    // More than the chips grow by when they are no longer tight. Without it they could
+    // go back and forth between the two.
+    readonly property int _margin: 300
+    on_NeededChanged: Qt.callLater(_judgeRoom)
+    onHeightChanged: Qt.callLater(_judgeRoom)
+    function _judgeRoom() {
+        if (BarMode.vertical) _tight = _needed + (_tight ? _margin : 0) > height;
+    }
+
     // ── Panels ──
     // The chips that each panel can grow from, the usual one first.
     readonly property var panelChips: ({

@@ -10,13 +10,14 @@ Item {
 
     property real shown: open ? 1 : 0    // how far they are out, 0 to 1
     Behavior on shown { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    readonly property real most: BarMode.vertical ? strip.implicitHeight : strip.implicitWidth
+    readonly property real out: most * shown
     // How much longer it is about to get.
-    readonly property real pending: !open ? 0
-        : (BarMode.vertical ? strip.implicitHeight : strip.implicitWidth) * (1 - shown)
+    readonly property real pending: open ? most - out : 0
 
     visible: shown > 0
-    implicitWidth: BarMode.vertical ? Theme.barSize : strip.implicitWidth * shown
-    implicitHeight: BarMode.vertical ? strip.implicitHeight * shown : Theme.barSize
+    implicitWidth: BarMode.vertical ? Theme.barSize : out
+    implicitHeight: BarMode.vertical ? out : Theme.barSize
 
     // Cut off along the bar only: the items reach the screen edge.
     Item {

@@ -2,8 +2,8 @@ import QtQuick
 import qs.services
 
 // A bar item for a level. Resting the pointer on it grows a small slider out of the
-// icon, which stays where it is. Down the left there is less room, so the number shows
-// only beside the slider.
+// icon, which stays where it is. While the bar is tight, the number shows only beside the
+// slider.
 //
 // The pointer on the slider is not handled here but in windows/SliderGrip.qml, which
 // sets `over` and `held` and calls moveTo().
@@ -50,6 +50,8 @@ BarStrip {
     readonly property real iconStart: track.out          // from trackStart to where the icon rests
     // How much longer it is about to get. Below 0 while the slider goes back in.
     readonly property real pending: slider.open ? slider.fullSize - slider.size : -slider.size
+    readonly property alias out: slider.size
+    readonly property alias most: slider.fullSize
 
     // Set the level to this place along the bar.
     function moveTo(along: real) {
@@ -79,7 +81,7 @@ BarStrip {
         readonly property real swell: Utils.clamp(shown / swelling, 0, 1)
         readonly property real stretch: Math.max(0, (shown - swelling) / (1 - swelling))
 
-        readonly property real fullSize: track.longest + (BarMode.vertical ? number.implicitHeight : 0)
+        readonly property real fullSize: track.longest + (root.chip.bar.tight ? number.implicitHeight : 0)
         readonly property real size: fullSize * stretch
 
         visible: shown > 0
@@ -92,7 +94,7 @@ BarStrip {
             anchors.bottom: track.top
             scale: Math.min(1, slider.stretch)
             transformOrigin: Item.Bottom
-            visible: BarMode.vertical
+            visible: root.chip.bar.tight
             text: root.muted ? "󰝟" : root._percent
             color: root.muted ? Theme.red : Theme.accent
         }
@@ -190,7 +192,7 @@ BarStrip {
         glyph.color: track.iconOnFill ? Theme.ink : slider.swell > 0.5 ? (root.muted ? Theme.fg : Theme.accent) : item.ink
         glyph.fades: slider.swell === 0
         glyph.shift: BarMode.vertical ? Qt.point(0, track.iconShift) : Qt.point(track.iconShift, 0)
-        label: BarMode.vertical || root.muted ? "" : root._percent + "%"
+        label: root.chip.bar.tight || root.muted ? "" : root._percent + "%"
         onClicked: root.clicked()
         onRightClicked: root.rightClicked()
         onMiddleClicked: root.middleClicked()

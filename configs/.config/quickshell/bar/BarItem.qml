@@ -21,6 +21,12 @@ Item {
     signal middleClicked()
     signal scrolled(steps: int)          // above 0 is up, below 0 is down
 
+    // Whether the bar it is on is short of room.
+    readonly property bool tight: {
+        let item = parent;
+        while (item && !(item instanceof BarChip)) item = item.parent;
+        return item !== null && item.bar.tight;
+    }
     readonly property bool hovered: mouse.containsMouse
     readonly property color ink: hovered ? Theme.accent : color      // the colour now
 
@@ -29,15 +35,15 @@ Item {
     readonly property alias glyph: glyph
     readonly property real glyphAt: BarMode.vertical ? strip.y + glyph.y + glyph.height / 2
                                                      : strip.x + glyph.x + glyph.width / 2
-    readonly property real glyphEnd: BarMode.vertical ? height - 1 : strip.x + glyph.width + 3
+    readonly property real glyphEnd: BarMode.vertical ? strip.y + glyph.y + glyph.height + 2 : strip.x + glyph.width + 3
 
     implicitWidth: BarMode.vertical ? Theme.barSize : strip.implicitWidth + 12
-    implicitHeight: BarMode.vertical ? strip.implicitHeight + 6 : Theme.barSize
+    implicitHeight: BarMode.vertical ? strip.implicitHeight + (tight ? 6 : 10) : Theme.barSize
 
     BarStrip {
         id: strip
         anchors.centerIn: parent
-        spacing: BarMode.vertical ? 1 : 5
+        spacing: BarMode.vertical ? (root.tight ? 1 : 2) : 5
         BarText {
             id: glyph
             visible: text !== ""
