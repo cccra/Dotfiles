@@ -6,10 +6,26 @@ Rectangle {
 
     property var options: []             // [{ name, label }]
     property string current: ""
+    property bool fitted: false          // as wide as their labels need, instead of all the same
     signal chosen(name: string)
 
-    readonly property real cell: (width - 8) / Math.max(1, options.length)
     readonly property int at: options.findIndex(o => o.name === current)
+    readonly property var cells: {       // [{ x, width }]
+        const labels = options.map(o => fitted ? metrics.advanceWidth(o.label) : 0);
+        const spare = (width - 8 - labels.reduce((sum, w) => sum + w, 0)) / Math.max(1, options.length);
+        let x = 4;
+        return labels.map(w => {
+            const cell = { x: x, width: w + spare };
+            x += cell.width;
+            return cell;
+        });
+    }
+    FontMetrics {
+        id: metrics
+        font.family: Theme.font
+        font.pixelSize: 12
+        font.bold: true
+    }
 
     implicitHeight: 40
     radius: height / 2
@@ -17,13 +33,14 @@ Rectangle {
 
     Rectangle {
         visible: root.at >= 0
-        x: 4 + root.at * root.cell
+        x: root.at >= 0 ? root.cells[root.at].x : 4
         y: 4
-        width: root.cell
+        width: root.at >= 0 ? root.cells[root.at].width : 0
         height: root.height - 8
         radius: height / 2
         color: Theme.fill
         Behavior on x { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+        Behavior on width { NumberAnimation { duration: 200 } }
     }
     Repeater {
         model: root.options
@@ -32,8 +49,8 @@ Rectangle {
             required property var modelData
             required property int index
             readonly property bool inUse: root.at === index
-            x: 4 + index * root.cell
-            width: root.cell
+            x: root.cells[index]?.x ?? 0
+            width: root.cells[index]?.width ?? 0
             height: root.height
 
             Txt {

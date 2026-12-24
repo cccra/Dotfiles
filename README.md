@@ -230,8 +230,9 @@ hidden from the eye button in the panel are listed in
 ### Tasks
 
 Super + Shift + T, or the tick on the bar, opens the tasks panel
-(`TasksPanel.qml`) with Nextcloud's Inbox, Next, Waiting, Scheduled and Someday lists.
-The number on the bar counts the tasks due today or before.
+(`TasksPanel.qml`) with Nextcloud's Inbox, Next, Later, Waiting, Scheduled and Someday
+lists. Later holds what is committed to but not ready to start. The number on the bar
+counts the tasks due today or before.
 
 - The buttons at the top, or <kbd>Ctrl</kbd> + <kbd>Tab</kbd>, show the tasks by list, by
   context or by project. Tags that start with @ are contexts and the others are projects.

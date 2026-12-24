@@ -11,7 +11,7 @@ import Quickshell
 Panel {
     id: panel
     edge: "left"
-    panelWidth: 420
+    panelWidth: 470
 
     readonly property var kinds: ["list", "context", "project"]
     property string by: "list"
@@ -122,6 +122,7 @@ Panel {
     SwitchBar {
         visible: panel.by === "list"
         width: parent.width
+        fitted: true
         options: Tasks.lists.map(name => ({ name: name, label: panel.label(name) }))
         current: panel.current
         onChosen: name => panel.go("list", name)

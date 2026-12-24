@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property string script: Quickshell.env("HOME") + "/.local/bin/tasks"
-    readonly property var lists: ["inbox", "next", "waiting", "scheduled", "someday"]
+    readonly property var lists: ["inbox", "next", "later", "waiting", "scheduled", "someday"]
 
     property var open: []                // [{ id, list, title, notes, tags, due, priority, created }]
     property var ticked: ({})            // id -> task completed while the panel is open, so it can be undone

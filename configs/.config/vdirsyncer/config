@@ -33,7 +33,7 @@ fileext = ".ics"
 [pair nextcloud_tasks]
 a = "nextcloud_tasks_remote"
 b = "nextcloud_tasks_local"
-collections = [["inbox", "inbox-2", "inbox"], ["next", "next", "next"], ["waiting", "waiting", "waiting"], ["scheduled", "scheduled", "scheduled"], ["someday", "someday", "someday"]]
+collections = [["inbox", "inbox-2", "inbox"], ["next", "next", "next"], ["later", "later", "later"], ["waiting", "waiting", "waiting"], ["scheduled", "scheduled", "scheduled"], ["someday", "someday", "someday"]]
 conflict_resolution = "a wins"
 
 [storage nextcloud_tasks_remote]
