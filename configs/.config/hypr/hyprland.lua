@@ -406,7 +406,7 @@ local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
 -- Workspaces lie along the bar: side by side with it across the top, one above the
--- other with it down the left. Three fingers swipe the same way.
+-- other with it down the left.
 local lie                                 -- "horizontal" or "vertical"
 local function slide(ms, curve)
   local style = lie == "vertical" and "slidevert" or "slide"
@@ -414,19 +414,23 @@ local function slide(ms, curve)
 end
 
 -- `shellbar` calls this after moving the bar.
--- See https://wiki.hypr.land/Configuring/Basics/Gestures/
 function bar_changed()
   local file = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/shellbar")
   local bar = file and file:read("l")
   if file then file:close() end
   local now = bar == "left" and "vertical" or "horizontal"
   if now == lie then return end
-  if lie then hl.gesture({ fingers = 3, direction = lie, action = "unset" }) end
   lie = now
-  hl.gesture({ fingers = 3, direction = lie, action = "workspace" })
   slide(400, "easeOutQuint")
 end
 bar_changed()
+
+-- Three fingers swipe between workspaces sideways or up and down, wherever the bar is.
+-- One gesture for each: direction = "swipe" takes both, but only ever goes one way.
+-- See https://wiki.hypr.land/Configuring/Basics/Gestures/
+for _, direction in ipairs({ "horizontal", "vertical" }) do
+  hl.gesture({ fingers = 3, direction = direction, action = "workspace" })
+end
 
 local function note_workspace()
   local ws = hl.get_active_workspace()
