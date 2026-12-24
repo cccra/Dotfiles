@@ -34,9 +34,9 @@ Singleton {
 
     Connections {
         target: Audio
-        function onVolumeChanged() { root.show("volume"); }
-        function onMutedChanged() { root.show("volume"); }
-        function onSpeakerChanged() { root._ready = false; settling.restart(); }
+        function onVolumeChanged() { root._volumeChanged(); }
+        function onMutedChanged() { root._volumeChanged(); }
+        function onSpeakerChanged() { root._settle(); }
     }
     Connections {
         target: Brightness
@@ -46,6 +46,17 @@ Singleton {
     // The levels also "change" as they are first read, and when the sound moves to
     // another output. Those changes are ignored until things settle.
     property bool _ready: false
+    property var _speaker: null          // the output that the last volume was of
+    function _settle() {
+        _speaker = Audio.speaker;
+        _ready = false;
+        settling.restart();
+    }
+    function _volumeChanged() {
+        // The volume of a new output can be told before the output itself.
+        if (Audio.speaker === _speaker) show("volume");
+        else _settle();
+    }
     Timer {
         id: settling
         interval: 800
