@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
+import qs.windows
 
 // The bar, with its panels and notifications, on every monitor. The shellbar script
 // moves and hides it. Keybindings use
@@ -17,9 +19,9 @@ ShellRoot {
     }
     IpcHandler {
         target: "bar"
-        function mode(name: string): void { Panels.close(); Mode.hidden = false; Mode.name = name; }
+        function mode(name: string): void { Panels.close(); BarMode.hidden = false; BarMode.name = name; }
         function gaps(): void { Gaps.refresh(); }
-        function toggle(): void { Mode.hidden = !Mode.hidden; }
+        function toggle(): void { BarMode.hidden = !BarMode.hidden; }
     }
 
     Variants {

@@ -88,7 +88,7 @@ the screen brings it out there, until the pointer leaves.
 
 The bell opens the notification history, which lasts until logout: click an entry to
 open it, or its cross to remove it. Changing the volume or brightness shows the new
-level briefly on the focused monitor (`OsdCard.qml`).
+level briefly on the focused monitor (`windows/OsdCard.qml`).
 
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |
@@ -106,12 +106,12 @@ level briefly on the focused monitor (`OsdCard.qml`).
 | ⏻                   | Power menu            |                                         |
 
 Workspace icons are Nerd Font glyphs chosen by window class in the `glyphs` list of
-`.config/quickshell/Workspaces.qml`; add a line there for a new app.
+`.config/quickshell/bar/Workspaces.qml`; add a line there for a new app.
 
 ### Media panel
 
 Super + Shift + M, or a click on the media module, opens the media panel
-(`MediaPanel.qml`). While it is open:
+(`panels/MediaPanel.qml`). While it is open:
 
 | Key                                         | Action                       |
 | ------------------------------------------- | ---------------------------- |
@@ -123,7 +123,7 @@ Super + Shift + M, or a click on the media module, opens the media panel
 
 ### App launcher
 
-Super + D opens the launcher (`LauncherPanel.qml`) at the bottom of the focused
+Super + D opens the launcher (`panels/LauncherPanel.qml`) at the bottom of the focused
 monitor, as does resting the pointer on the middle of the screen's bottom edge, except over a
 fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
 something has been typed. Type to search names and keywords; the apps
@@ -230,7 +230,7 @@ hidden from the eye button in the panel are listed in
 ### Tasks
 
 Super + Shift + T, or the tick on the bar, opens the tasks panel
-(`TasksPanel.qml`) with Nextcloud's Inbox, Next, Later, Waiting, Scheduled and Someday
+(`panels/TasksPanel.qml`) with Nextcloud's Inbox, Next, Later, Waiting, Scheduled and Someday
 lists. Later holds what is committed to but not ready to start. The number on the bar
 counts the tasks due today or before.
 
@@ -255,7 +255,7 @@ vdirsyncer discover nextcloud_tasks && tasks sync
 ```
 
 To add a list, add it to `collections` in `.config/vdirsyncer/config` and to `lists` in
-`Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
+`services/Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
 refuses to empty it here: run `vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
 
 Super + Alt + T, or the arrow at the top of the panel, goes to Planify (`planify`), which
