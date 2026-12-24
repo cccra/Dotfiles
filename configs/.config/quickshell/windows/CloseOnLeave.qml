@@ -12,7 +12,7 @@ Scope {
     property string panel: ""            // the one that is open, or ""
     property bool allowed: true          // it may close
     property bool pointed: false         // the pointer is on it or on its chip
-    property bool onBar: false
+    property bool pointerOnBar: false
     property bool resizing: false        // it grows or shrinks
 
     property bool _visited: false
@@ -28,7 +28,7 @@ Scope {
         else if (panel && resizing) _visited = false;
     }
 
-    readonly property bool _away: !pointed && !onBar
+    readonly property bool _away: !pointed && !pointerOnBar
     on_AwayChanged: _away && panel ? leaving.restart() : leaving.stop()
     Timer {
         id: leaving

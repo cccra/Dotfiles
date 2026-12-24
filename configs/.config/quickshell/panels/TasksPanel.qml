@@ -38,9 +38,9 @@ Panel {
     readonly property var lines: {
         if (kind === "list") return tasks.map(task => task.id);
         const lines = [];
-        for (const list of Tasks.lists) {
-            const ids = tasks.filter(task => task.list === list).map(task => task.id);
-            if (ids.length) lines.push(list, ...ids);
+        for (const name of Tasks.lists) {
+            const ids = tasks.filter(task => task.list === name).map(task => task.id);
+            if (ids.length) lines.push(name, ...ids);
         }
         return lines;
     }
@@ -70,7 +70,7 @@ Panel {
         picked = Object.assign({}, picked, { [newKind]: name });
         filters = [];
         expanded = "";
-        view.positionViewAtBeginning();
+        list.positionViewAtBeginning();
     }
     // The one after this one, or before it when `by` is -1, and round again.
     function neighbour(names: var, name: string, by: int): string {
@@ -78,19 +78,20 @@ Panel {
     }
     function toggleFilter(tag: string) {
         filters = filters.includes(tag) ? filters.filter(other => other !== tag) : [...filters, tag];
-        view.positionViewAtBeginning();
+        list.positionViewAtBeginning();
     }
 
     // ── Adding ──
     readonly property string target: kind === "list" ? current : "next"      // the list for new tasks
-    function add() {
+    function addTask() {
         const words = field.text.trim().split(/\s+/);
         const isTag = word => /^@\w/.test(word);
         const title = words.filter(word => !isTag(word)).join(" ");
         if (!title) return;
-        // As a tag in use is written, if there is one.
+        // Written like the tag in use, if there is one.
         const known = tagsOf(Tasks.all);
-        const typedTags = words.filter(isTag).map(word => known.find(tag => tag.toLowerCase() === word.toLowerCase()) || word);
+        const asKnown = word => known.find(tag => tag.toLowerCase() === word.toLowerCase()) || word;
+        const typedTags = words.filter(isTag).map(asKnown);
         Tasks.add(target, title, [...new Set([...sharedTags, ...typedTags])]);
         field.clear();
     }
@@ -101,7 +102,7 @@ Panel {
         if (!shown) return Tasks.settle();
         field.clear();
         expanded = "";
-        view.positionViewAtBeginning();
+        list.positionViewAtBeginning();
         Tasks.refresh();
         Tasks.sync();
         // Later, as the window gives focus to its own item when it opens.
@@ -116,7 +117,7 @@ Panel {
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            add();
+            addTask();
             break;
         case Qt.Key_Tab:
         case Qt.Key_Backtab: {           // Shift + Tab
@@ -214,7 +215,7 @@ Panel {
     }
 
     ListView {
-        id: view
+        id: list
         visible: count > 0
         width: parent.width
         // Whatever height the screen leaves below the rest.
@@ -223,11 +224,11 @@ Panel {
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel { values: root.lines }
         delegate: TaskRow {
-            width: view.width
+            width: list.width
             expanded: root.expanded === modelData
             sharedTags: root.sharedTags
             onClicked: root.expanded = expanded ? "" : modelData
         }
-        SmoothScroll { view: view }
+        SmoothScroll { view: list }
     }
 }

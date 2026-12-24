@@ -109,6 +109,7 @@ Overlay {
         // Many keys are shown as the first and the last.
         readonly property var keys: modelData.keys
         readonly property bool isRange: keys.length > 4
+        readonly property var shownKeys: isRange ? [keys[0], "…", keys[keys.length - 1]] : keys
 
         Item {
             width: 150
@@ -124,7 +125,7 @@ Overlay {
                     }
                 }
                 Repeater {
-                    model: shortcut.isRange ? [shortcut.keys[0], "…", shortcut.keys[shortcut.keys.length - 1]] : shortcut.keys
+                    model: shortcut.shownKeys
                     Key {
                         required property string modelData
                         readonly property bool dots: shortcut.isRange && modelData === "…"

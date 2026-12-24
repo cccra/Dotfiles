@@ -15,7 +15,8 @@ Drawer {
     readonly property int padding: 8
 
     readonly property PanelCard _panel: window.front
-    readonly property bool belowPanel: window.barShown && _panel !== null && !_panel.fromBottom && _panel.bodyEnd > bodyStart
+    readonly property bool belowPanel: window.barShown && _panel !== null && !_panel.fromBottom
+        && _panel.bodyEnd > bodyStart
 
     // The height of the list, which it keeps while it closes and the list is already empty.
     property real _listHeight: 0

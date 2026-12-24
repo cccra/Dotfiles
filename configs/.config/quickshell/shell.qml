@@ -4,26 +4,10 @@ import Quickshell.Io
 import qs.services
 import qs.windows
 
-// The bar, with its panels and notifications, on every monitor. The shellbar script
-// moves and hides it. Keybindings use
-//   qs ipc call panels toggle <calendar|tasks|media|system|quick|notifications|launcher|power|keys>
+// Quickshell starts here. README.md, beside this file, says what is where and how to
+// change it.
 ShellRoot {
-    IpcHandler {
-        target: "panels"
-        function toggle(name: string): void { Panels.toggle(name); }
-        function close(): void { Panels.close(); }
-    }
-    IpcHandler {
-        target: "toggles"
-        function flip(name: string): void { Toggles.toggle(name); }     // nightlight | bluetooth
-    }
-    IpcHandler {
-        target: "bar"
-        function mode(name: string): void { Panels.close(); BarMode.hidden = false; BarMode.name = name; }
-        function gaps(): void { Gaps.refresh(); }
-        function toggle(): void { BarMode.hidden = !BarMode.hidden; }
-    }
-
+    // ── On every monitor: the bar, with its panels and notifications ──
     Variants {
         model: Quickshell.screens
         BarWindow {
@@ -32,6 +16,44 @@ ShellRoot {
         }
     }
 
+    // ── In the middle of the screen ──
     PowerMenu {}
     KeysOverlay {}
+
+    // ── What other programs can ask for ──
+    // `qs ipc call panels toggle media` calls toggle("media") of the first one. The
+    // keybindings in hyprland.lua and the shellbar script use these.
+    IpcHandler {
+        target: "panels"
+        // calendar, tasks, media, system, quick, notifications, launcher, power or keys
+        function toggle(name: string): void {
+            Panels.toggle(name);
+        }
+        function close(): void {
+            Panels.close();
+        }
+    }
+    IpcHandler {
+        target: "toggles"
+        // nightlight or bluetooth
+        function flip(name: string): void {
+            Toggles.toggle(name);
+        }
+    }
+    IpcHandler {
+        target: "bar"
+        // top or left
+        function mode(name: string): void {
+            Panels.close();
+            BarMode.hidden = false;
+            BarMode.name = name;
+        }
+        function toggle(): void {
+            BarMode.hidden = !BarMode.hidden;
+        }
+        // After a change of the gaps around windows.
+        function gaps(): void {
+            Gaps.refresh();
+        }
+    }
 }

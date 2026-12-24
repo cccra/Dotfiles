@@ -15,7 +15,7 @@ Scope {
     property bool panelOnBar: false      // one that grows out of the bar
     property bool atTop: false           // the pointer is on the top edge
     property bool atLeft: false
-    property bool onBar: false
+    property bool pointerOnBar: false
 
     readonly property bool reachable: BarMode.hidden && !fullscreen      // the edges bring it out
     readonly property bool shown: panelOnBar || (!fullscreen && (!BarMode.hidden || _peeking))
@@ -34,17 +34,17 @@ Scope {
         return atTop ? "top" : atLeft ? "left" : "";
     }
     on_EdgeChanged: rest.restart()
-    onOnBarChanged: rest.restart()
+    onPointerOnBarChanged: rest.restart()
     Timer {
         id: rest
-        interval: root._turning ? 60 : root._edge || root.onBar ? 120 : 400
+        interval: root._turning ? 60 : root._edge || root.pointerOnBar ? 120 : 400
         onTriggered: root._look()
     }
     function _look() {
-        const comes = _edge && !onBar && !panelOpen && reachable;
+        const comes = _edge && !pointerOnBar && !panelOpen && reachable;
         if (!comes) {
             _turning = false;
-            _peeking = reachable && (onBar || _edge !== "");
+            _peeking = reachable && (pointerOnBar || _edge !== "");
             return;
         }
         // From the other edge it goes in first, then turns, then comes out.

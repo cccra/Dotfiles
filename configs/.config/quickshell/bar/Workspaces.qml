@@ -77,7 +77,9 @@ BarChip {
     Repeater {
         id: tiles
         model: ScriptModel {
-            values: Hyprland.workspaces.values.filter(workspace => workspace.id > 0 && workspace.monitor === root.bar.monitor)
+            // Those below 1 are special ones, such as a scratchpad.
+            values: Hyprland.workspaces.values
+                .filter(workspace => workspace.id > 0 && workspace.monitor === root.bar.monitor)
         }
         WorkspaceTile {
             bright: !root.bar.dims || root.hovered
@@ -90,9 +92,11 @@ BarChip {
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
-            // "e-1" is the one before among those that have windows.
             const steps = notches.take(event);
-            if (steps) Hyprland.dispatch('hl.dsp.focus({ workspace = "e' + (steps > 0 ? "-" : "+") + Math.abs(steps) + '" })');
+            if (!steps) return;
+            // "e-1" is the one before among those that have windows.
+            const target = "e" + (steps > 0 ? "-" : "+") + Math.abs(steps);
+            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${target}" })`);
         }
     }
 }

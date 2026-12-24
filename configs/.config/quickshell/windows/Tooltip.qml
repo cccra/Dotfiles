@@ -23,14 +23,14 @@ Rectangle {
     visible: item !== null
     x: Math.round(_place.x)
     y: Math.round(_place.y)
-    width: text.width + 16
-    height: text.height + 10
+    width: label.width + 16
+    height: label.height + 10
     radius: 8
     color: Theme.bg
     border.color: Theme.border
 
     Txt {
-        id: text
+        id: label
         anchors.centerIn: parent
         width: Math.min(implicitWidth, 300)
         text: root.item ? root.item.tip : ""

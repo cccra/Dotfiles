@@ -105,8 +105,11 @@ level briefly on the focused monitor (`windows/OsdCard.qml`).
 | Bell                | Notification history  | Right click: do not disturb             |
 | ⏻                   | Power menu            |                                         |
 
-Workspace icons are Nerd Font glyphs chosen by window class in the `glyphs` list of
+Workspace icons are Nerd Font glyphs chosen by window class in the `icons` list of
 `.config/quickshell/bar/Workspaces.qml`; add a line there for a new app.
+
+[`.config/quickshell/README.md`](configs/.config/quickshell/README.md) is a guide to changing
+any of this: what is where, how to read QML, and how to add a chip or a panel.
 
 ### Media panel
 

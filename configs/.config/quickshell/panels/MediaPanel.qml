@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Services.Mpris
 import qs.services
 import qs.widgets
@@ -13,7 +12,8 @@ Panel {
     id: root
 
     property MprisPlayer picked: null
-    readonly property MprisPlayer player: Media.players.includes(picked) ? picked : Media.current || Media.players[0] || null
+    readonly property MprisPlayer player: Media.players.includes(picked) ? picked
+        : Media.current || Media.players[0] || null
     readonly property bool playing: player !== null && player.isPlaying
     readonly property real position: player ? player.position : 0        // both in seconds
     readonly property real length: player && player.lengthSupported ? player.length : 0
@@ -185,7 +185,10 @@ Panel {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 6
         // As wide as all of them in one line, which wraps when that is too much for the card.
-        width: Math.min(parent.width, [...children].reduce((sum, pill) => pill.width > 0 ? sum + pill.width + spacing : sum, 0))
+        width: {
+            const pills = [...children].filter(child => child.width > 0);
+            return Math.min(parent.width, pills.reduce((sum, pill) => sum + pill.width + spacing, 0));
+        }
         Repeater {
             model: Media.players
             Rectangle {

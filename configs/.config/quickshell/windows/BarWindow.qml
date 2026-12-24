@@ -52,10 +52,10 @@ Scope {
     }
 
     // ── Where the pointer is ──
-    readonly property bool onBar: overBar.hovered || grip.containsMouse || grip.pressed
+    readonly property bool pointerOnBar: overBar.hovered || grip.containsMouse || grip.pressed
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
-    readonly property bool onCard: {
+    readonly property bool pointerOnCard: {
         if (!front) return false;
         // The bottom edge lies over the foot of the launcher, and takes the hover there.
         if (front.fromBottom && atBottom) return true;
@@ -65,7 +65,7 @@ Scope {
         const card = front.body;
         return at.x >= card.x && at.x < card.x + card.width && at.y >= card.y && at.y < card.y + card.height;
     }
-    readonly property bool onChip: {
+    readonly property bool pointerOnChip: {
         const chip = front ? front.chip : null;
         if (!chip) return false;
         if (chip.hovered) return true;
@@ -85,7 +85,7 @@ Scope {
         panelOnBar: root.openPanel !== "" && root.openPanel !== "launcher"
         atTop: topEdge.hovered
         atLeft: leftEdge.hovered
-        onBar: root.onBar
+        pointerOnBar: root.pointerOnBar
     }
     Placement {
         id: placement
@@ -94,8 +94,8 @@ Scope {
     }
     CloseOnLeave {
         panel: root.openPanel
-        pointed: root.onCard || root.onChip
-        onBar: root.onBar
+        pointed: root.pointerOnCard || root.pointerOnChip
+        pointerOnBar: root.pointerOnBar
         resizing: root.front !== null && root.front.resizing
         // The launcher stays wherever the pointer goes, unless the pointer opened it. Any
         // panel stays while something is typed in it.
