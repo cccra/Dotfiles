@@ -21,7 +21,7 @@ Panel {
             color: Theme.dim
         }
         IconBtn {
-            icon: "󰄨"
+            icon: "󰏌"                  // the whole app
             onClicked: {
                 Panels.close();
                 Panels.run(Status.scripts + "/float-term.sh 900 600 htop");
