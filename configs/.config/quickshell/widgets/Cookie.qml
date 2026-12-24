@@ -15,15 +15,19 @@ Shape {
         fillColor: root.color
         strokeWidth: -1
         PathSvg {
+            // Many short lines around the middle, each to a point a little nearer or further.
             path: {
-                const r = Math.min(root.width, root.height) / 2, n = root.lobes * 12;
-                let s = "";
-                for (let i = 0; i < n; i++) {
-                    const a = i / n * 2 * Math.PI;
-                    const q = r * (1 - root.depth + root.depth * Math.cos(root.lobes * a));
-                    s += (i ? "L" : "M") + (root.width / 2 + q * Math.sin(a)).toFixed(2) + " " + (root.height / 2 - q * Math.cos(a)).toFixed(2);
+                const centerX = root.width / 2, centerY = root.height / 2;
+                const radius = Math.min(centerX, centerY);
+                const count = root.lobes * 12;
+                const points = [];
+                for (let i = 0; i < count; i++) {
+                    const angle = i / count * 2 * Math.PI;
+                    const away = radius * (1 - root.depth + root.depth * Math.cos(root.lobes * angle));
+                    points.push((centerX + away * Math.sin(angle)).toFixed(2) + " "
+                                + (centerY - away * Math.cos(angle)).toFixed(2));
                 }
-                return s + "Z";
+                return "M" + points.join("L") + "Z";
             }
         }
     }

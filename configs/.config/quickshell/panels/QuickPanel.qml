@@ -63,7 +63,7 @@ Panel {
             width: parent.tileWidth
             icon: Network.ssid ? "󰤨" : "󰤭"
             label: "Wi-Fi"
-            sub: Network.ssid || "Not connected"
+            detail: Network.ssid || "Not connected"
             on: Network.ssid !== ""
             onClicked: panel.launch(Commands.wifi)
             onRightClicked: panel.launch(Commands.wifi)
@@ -72,7 +72,7 @@ Panel {
             width: parent.tileWidth
             icon: Toggles.bluetooth.on ? "󰂯" : "󰂲"
             label: "Bluetooth"
-            sub: Toggles.bluetooth.on ? "On" : "Off"
+            detail: Toggles.bluetooth.on ? "On" : "Off"
             on: Toggles.bluetooth.on
             onClicked: Toggles.toggle("bluetooth")
             onRightClicked: panel.launch(Commands.bluetooth)
@@ -81,7 +81,7 @@ Panel {
             width: parent.tileWidth
             icon: "󰖔"
             label: "Night light"
-            sub: Toggles.nightlight.on ? "On" : "Off"
+            detail: Toggles.nightlight.on ? "On" : "Off"
             on: Toggles.nightlight.on
             onClicked: Toggles.toggle("nightlight")
         }
@@ -89,7 +89,7 @@ Panel {
             width: parent.tileWidth
             icon: Notifs.dnd ? "󰂛" : "󰂚"
             label: "Do not disturb"
-            sub: Notifs.dnd ? "Notifications held" : "Off"
+            detail: Notifs.dnd ? "Notifications held" : "Off"
             on: Notifs.dnd
             onClicked: Notifs.toggleDnd()
             onRightClicked: Panels.toggle("notifications")
@@ -98,14 +98,14 @@ Panel {
             width: parent.tileWidth
             icon: "󰕾"
             label: "Mixer"
-            sub: "wiremix"
+            detail: "wiremix"
             onClicked: panel.launch(Commands.mixer)
         }
         Tile {
             width: parent.tileWidth
             icon: "󰹑"
             label: "Screenshot"
-            sub: "Region · right: screen"
+            detail: "Region · right: screen"
             onClicked: panel.launch(Commands.screenshotRegion)
             onRightClicked: panel.launch(Commands.screenshotMonitor)
         }

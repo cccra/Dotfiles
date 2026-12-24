@@ -8,34 +8,46 @@ ClippingRectangle {
     id: root
 
     property color tint: Theme.fg
+
+    function press(x: real, y: real) {
+        drop.centerX = x;
+        drop.centerY = y;
+        spread.restart();
+    }
+
     anchors.fill: parent
     radius: parent.radius
     color: "transparent"
 
-    function press(x: real, y: real) {
-        drop.cx = x;
-        drop.cy = y;
-        spread.restart();
-    }
     Rectangle {
         id: drop
-        property real cx: 0
-        property real cy: 0
-        readonly property real reach: 2 * Math.hypot(Math.max(cx, root.width - cx), Math.max(cy, root.height - cy))
-        property real grown: 0
-        width: reach * grown
+        property real centerX: 0
+        property real centerY: 0
+        property real grown: 0           // 0 to 1
+        // Across, once it covers the corner that is furthest away.
+        readonly property real full: 2 * Math.hypot(Math.max(centerX, root.width - centerX),
+                                                    Math.max(centerY, root.height - centerY))
+        width: full * grown
         height: width
         radius: width / 2
-        x: cx - width / 2
-        y: cy - height / 2
+        x: centerX - width / 2
+        y: centerY - height / 2
         color: root.tint
         opacity: 0
     }
     ParallelAnimation {
         id: spread
-        NumberAnimation { target: drop; property: "grown"; from: 0.1; to: 1; duration: 450; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            target: drop
+            property: "grown"
+            from: 0.1
+            to: 1
+            duration: 450
+            easing.type: Easing.OutCubic
+        }
         SequentialAnimation {
-            NumberAnimation { target: drop; property: "opacity"; from: 0.16; to: 0.16; duration: 200 }
+            PropertyAction { target: drop; property: "opacity"; value: 0.16 }
+            PauseAnimation { duration: 200 }
             NumberAnimation { target: drop; property: "opacity"; to: 0; duration: 300 }
         }
     }

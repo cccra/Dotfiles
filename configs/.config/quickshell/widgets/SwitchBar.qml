@@ -1,22 +1,26 @@
 import QtQuick
 import qs.services
 
-// Options side by side. The amber thumb slides to the one in use.
+// Options side by side, of which one is in use. The amber thumb slides to it.
 Rectangle {
     id: root
 
     property var options: []             // [{ name, label }]
-    property string current: ""
+    property string current: ""          // the name of the one in use
     property bool fitted: false          // as wide as their labels need, instead of all the same
     signal chosen(name: string)
 
-    readonly property int at: options.findIndex(o => o.name === current)
-    readonly property var cells: {       // [{ x, width }]
-        const labels = options.map(o => fitted ? metrics.advanceWidth(o.label) : 0);
-        const spare = (width - 8 - labels.reduce((sum, w) => sum + w, 0)) / Math.max(1, options.length);
-        let x = 4;
-        return labels.map(w => {
-            const cell = { x: x, width: w + spare };
+    readonly property int margin: 4      // around the thumb
+    readonly property int currentIndex: options.findIndex(option => option.name === current)
+
+    // Where each option goes: [{ x, width }].
+    readonly property var cells: {
+        const labels = options.map(option => fitted ? metrics.advanceWidth(option.label) : 0);
+        const taken = labels.reduce((sum, width) => sum + width, 0);
+        const spare = (width - 2 * margin - taken) / Math.max(1, options.length);
+        let x = margin;
+        return labels.map(label => {
+            const cell = { x: x, width: label + spare };
             x += cell.width;
             return cell;
         });
@@ -24,7 +28,7 @@ Rectangle {
     FontMetrics {
         id: metrics
         font.family: Theme.font
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontSize
         font.bold: true
     }
 
@@ -33,14 +37,15 @@ Rectangle {
     color: Theme.surface
 
     Rectangle {
-        visible: root.at >= 0
-        x: root.at >= 0 ? root.cells[root.at].x : 4
-        y: 4
-        width: root.at >= 0 ? root.cells[root.at].width : 0
-        height: root.height - 8
+        id: thumb
+        visible: root.currentIndex >= 0
+        x: root.cells[root.currentIndex]?.x ?? root.margin
+        y: root.margin
+        width: root.cells[root.currentIndex]?.width ?? 0
+        height: root.height - 2 * root.margin
         radius: height / 2
         color: Theme.fill
-        Behavior on x { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+        Behavior on x { Spring { duration: 500 } }
         Behavior on width { NumberAnimation { duration: 200 } }
     }
     Repeater {
@@ -49,7 +54,8 @@ Rectangle {
             id: option
             required property var modelData
             required property int index
-            readonly property bool inUse: root.at === index
+            readonly property bool inUse: root.currentIndex === index
+
             x: root.cells[index]?.x ?? 0
             width: root.cells[index]?.width ?? 0
             height: root.height
@@ -60,11 +66,8 @@ Rectangle {
                 font.bold: true
                 color: option.inUse ? Theme.ink : mouse.containsMouse ? Theme.accent : Theme.fg
             }
-            MouseArea {
+            ClickArea {
                 id: mouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: if (!option.inUse) root.chosen(option.modelData.name)
             }
         }

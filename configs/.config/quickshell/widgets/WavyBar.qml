@@ -2,38 +2,43 @@ import QtQuick
 import QtQuick.Shapes
 import qs.services
 
-// Seekable progress whose played part ripples while `moving`.
+// How far a song is, to click or drag. The played part ripples while `moving`.
 Item {
     id: root
 
-    property real value: 0               // 0..1
+    property real value: 0               // 0 to 1
     property bool moving: false
-    signal moved(real v)
+    signal moved(value: real)
 
-    implicitHeight: 24
-    readonly property real at: 4 + (width - 8) * Math.max(0, Math.min(1, value))
-    property real swell: moving ? 3.5 : 0
-    Behavior on swell { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-    property real phase: 0
-    NumberAnimation on phase {
-        running: root.visible && root.swell > 0
+    readonly property real _handleAt: 4 + (width - 8) * Utils.clamp(value, 0, 1)
+    property real _swell: moving ? 3.5 : 0       // height of the waves
+    Behavior on _swell { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+    property real _phase: 0
+    NumberAnimation on _phase {
+        running: root.visible && root._swell > 0
         loops: Animation.Infinite
         from: 0
         to: 2 * Math.PI
         duration: 4500
     }
 
-    readonly property string wave: {
-        const end = at - 6 - Theme.track / 2, mid = height / 2;
-        let s = "";
-        for (let x = Theme.track / 2; x <= end; x += 2) {
+    // The played part, as many short lines.
+    readonly property string _wave: {
+        const start = Theme.track / 2;
+        const end = _handleAt - 6 - start;
+        const middle = height / 2;
+        const points = [];
+        for (let x = start; x <= end; x += 2) {
             // The wave settles towards both ends of the line.
-            const calm = Math.min(1, (x - Theme.track / 2) / 14, (end - x) / 14);
-            s += (s ? "L" : "M") + x + " " + (mid + swell * calm * Math.sin(x / 5.5 - phase)).toFixed(2);
+            const calm = Math.min(1, (x - start) / 14, (end - x) / 14);
+            points.push(x + " " + (middle + _swell * calm * Math.sin(x / 5.5 - _phase)).toFixed(2));
         }
-        return s || "M3 " + mid + "L3.1 " + mid;
+        if (!points.length) points.push("3 " + middle, "3.1 " + middle);
+        return "M" + points.join("L");
     }
-    onWaveChanged: if (Window.window) Window.window.requestUpdate()
+    on_WaveChanged: if (Window.window) Window.window.requestUpdate()
+
+    implicitHeight: 24
 
     Shape {
         anchors.fill: parent
@@ -44,19 +49,19 @@ Item {
             strokeWidth: Theme.track
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: root.wave }
+            PathSvg { path: root._wave }
         }
     }
     Rectangle {                          // still to play
-        x: root.at + 6
+        x: root._handleAt + 6
         width: Math.max(0, root.width - x)
         height: Theme.track
         radius: height / 2
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.surfaceHi
     }
-    Rectangle {                          // handle
-        x: root.at - width / 2
+    Rectangle {                          // the handle
+        x: root._handleAt - width / 2
         width: mouse.pressed ? 2 : 4
         height: Theme.handle + (mouse.pressed ? 4 : 0)
         radius: 2
@@ -68,8 +73,10 @@ Item {
         id: mouse
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        function seek(x) { root.moved(Math.max(0, Math.min(1, (x - 4) / (root.width - 8)))); }
-        onPressed: e => seek(e.x)
-        onPositionChanged: e => { if (pressed) seek(e.x); }
+        function seek(x: real) {
+            root.moved(Utils.clamp((x - 4) / (root.width - 8), 0, 1));
+        }
+        onPressed: event => seek(event.x)
+        onPositionChanged: event => { if (pressed) seek(event.x); }
     }
 }

@@ -7,30 +7,35 @@ import qs.services
 Item {
     id: root
 
-    property real value: 0               // 0..1
+    property real value: 0               // 0 to 1
     property string text: ""
     property string detail: ""
     property string name: ""
     property color fill: value > 0.9 ? Theme.red : Theme.accent
     property real thickness: 7
-    readonly property real sweep: 270
-    property real _shown: Math.max(0, Math.min(1, value))
-    Behavior on _shown { NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+
+    readonly property real sweep: 270    // degrees, of the whole ring
+
+    // The filled part follows the value. A change to a shape does not make the window
+    // draw again by itself.
+    property real _shown: Utils.clamp(value, 0, 1)
+    Behavior on _shown { Spring { duration: 700 } }
     on_ShownChanged: if (Window.window) Window.window.requestUpdate()
 
     component Arc: ShapePath {
         id: arc
-        property real from: 0            // 0..1 of the sweep
+        property real from: 0            // 0 to 1, along the ring
         property real to: 1
-        readonly property real r: Math.min(root.width, root.height) / 2 - root.thickness / 2
+        readonly property real radius: Math.min(root.width, root.height) / 2 - root.thickness / 2
+
         fillColor: "transparent"
         strokeWidth: root.thickness
         capStyle: ShapePath.RoundCap
         PathAngleArc {
             centerX: root.width / 2
             centerY: root.height / 2
-            radiusX: arc.r
-            radiusY: arc.r
+            radiusX: arc.radius
+            radiusY: arc.radius
             startAngle: 135 + root.sweep * arc.from
             sweepAngle: root.sweep * Math.max(0.001, arc.to - arc.from)
         }
@@ -48,6 +53,7 @@ Item {
             strokeColor: root.fill
         }
     }
+
     Column {
         anchors.centerIn: parent
         Txt {

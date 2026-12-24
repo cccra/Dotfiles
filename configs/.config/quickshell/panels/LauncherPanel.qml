@@ -37,7 +37,7 @@ Panel {
         // The row beyond it stays in view too. From more than a row away the list jumps
         // closer, to keep up with a held key.
         const scrolled = list.start() - glide.aim;
-        glide.to(list.start() - Math.max((selected + 2) * list.row - list.height, Math.min(scrolled, (selected - 1) * list.row)), list.row);
+        glide.scrollTo(list.start() - Math.max((selected + 2) * list.row - list.height, Math.min(scrolled, (selected - 1) * list.row)), list.row);
     }
     // Drop or add apps where the list stands: the selected one keeps its place on the
     // screen, or gives it to the next that is listed.

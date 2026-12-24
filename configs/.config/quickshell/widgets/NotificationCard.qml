@@ -4,38 +4,41 @@ import qs.services
 // One notification, in the history panel or as a toast. Text is shown plain:
 // any program can send one.
 Rectangle {
-    id: card
+    id: root
 
-    required property var entry
+    required property var entry          // a NotificationEntry
     property bool toast: false
     readonly property bool hovered: hover.hovered
     signal clicked()
-    signal closed()
+    signal closed()                      // by the cross, or a right click
 
-    implicitHeight: Math.max(col.implicitHeight, pic.visible ? pic.height : 0) + 2 * Theme.cardPad
+    // How long ago it came, such as "5m".
+    readonly property string age: {
+        Notifs.now;                      // looked at only to work this out again as time passes
+        const minutes = Math.floor((Date.now() - entry.time) / 60000);
+        if (minutes < 1) return "now";
+        if (minutes < 60) return minutes + "m";
+        if (minutes < 1440) return Math.floor(minutes / 60) + "h";
+        return Math.floor(minutes / 1440) + "d";
+    }
+
+    implicitHeight: Math.max(column.implicitHeight, picture.visible ? picture.height : 0) + 2 * Theme.cardPad
     radius: Theme.radiusInner
     color: hovered ? Theme.surfaceHi : Theme.surface
     Behavior on color { ColorAnimation { duration: 120 } }
 
-    function age(ms) {
-        Notifs.now;                      // re-evaluated as time passes
-        const m = Math.floor((Date.now() - ms) / 60000);
-        if (m < 1) return "now";
-        if (m < 60) return m + "m";
-        return m < 1440 ? Math.floor(m / 60) + "h" : Math.floor(m / 1440) + "d";
-    }
-
     HoverHandler { id: hover }
     MouseArea {
         anchors.fill: parent
-        enabled: card.toast || card.entry.clickable
+        enabled: root.toast || root.entry.clickable
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: e => e.button === Qt.RightButton ? card.closed() : card.clicked()
+        onClicked: event => event.button === Qt.RightButton ? root.closed() : root.clicked()
     }
 
+    // A red line beside a critical one.
     Rectangle {
-        visible: card.entry.critical
+        visible: root.entry.critical
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -47,14 +50,14 @@ Rectangle {
     }
 
     Image {
-        id: pic
+        id: picture
         visible: source.toString() !== "" && status !== Image.Error
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.margins: Theme.cardPad
         width: 32
         height: 32
-        source: card.entry.icon
+        source: root.entry.icon
         sourceSize.width: 64
         sourceSize.height: 64
         fillMode: Image.PreserveAspectFit
@@ -62,58 +65,62 @@ Rectangle {
     }
 
     Column {
-        id: col
-        anchors.left: pic.visible ? pic.right : parent.left
+        id: column
+        anchors.left: picture.visible ? picture.right : parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: Theme.cardPad
         spacing: 2
 
+        // ── Program and age ──
         Item {
             width: parent.width
             height: 14
             Txt {
                 anchors.left: parent.left
-                anchors.right: when.left
+                anchors.right: ageText.left
                 anchors.rightMargin: 8
-                text: card.entry.app
+                text: root.entry.app
                 textFormat: Text.PlainText
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSmall
                 color: Theme.dim
             }
             Txt {
-                id: when
+                id: ageText
                 anchors.right: parent.right
-                visible: !hover.hovered
-                text: card.age(card.entry.time)
-                font.pixelSize: 10
+                visible: !root.hovered           // the cross takes its place
+                text: root.age
+                font.pixelSize: Theme.fontSmall
                 color: Theme.dim
             }
         }
+
+        // ── Text ──
         Txt {
             width: parent.width
-            text: card.entry.summary
+            text: root.entry.summary
             textFormat: Text.PlainText
             font.bold: true
-            color: card.entry.critical ? Theme.red : Theme.fg
+            color: root.entry.critical ? Theme.red : Theme.fg
         }
         Txt {
             visible: text !== ""
             width: parent.width
-            text: card.entry.body
+            text: root.entry.body
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
-            maximumLineCount: card.toast ? 5 : 3
+            maximumLineCount: root.toast ? 5 : 3
             font.pixelSize: 11
         }
 
+        // ── Buttons, for what the program offers to do ──
         Flow {
-            visible: card.entry.actions.length > 0
+            visible: root.entry.actions.length > 0
             width: parent.width
             topPadding: 6
             spacing: 6
             Repeater {
-                model: card.entry.actions
+                model: root.entry.actions
                 Rectangle {
                     id: button
                     required property var modelData
@@ -122,20 +129,18 @@ Rectangle {
                     radius: 11
                     color: mouse.containsMouse ? Theme.fill : Theme.accentSoft
                     Behavior on color { ColorAnimation { duration: 120 } }
+
                     Txt {
                         id: label
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, parent.width - 16)
                         text: button.modelData.text
                         textFormat: Text.PlainText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSmall
                         color: mouse.containsMouse ? Theme.ink : Theme.fg
                     }
-                    MouseArea {
+                    ClickArea {
                         id: mouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         onClicked: button.modelData.run()
                     }
                 }
@@ -144,12 +149,12 @@ Rectangle {
     }
 
     IconBtn {
-        visible: card.hovered
+        visible: root.hovered
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 4
         icon: "󰅖"
         size: 22
-        onClicked: card.closed()
+        onClicked: root.closed()
     }
 }

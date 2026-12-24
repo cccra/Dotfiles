@@ -1,22 +1,24 @@
 import QtQuick
 import qs.services
 
-// Quick-settings tile: left click toggles, right click opens the detailed tool.
+// A tile of quick settings: an icon with two lines of text, filled in while it is on.
 Rectangle {
-    id: tile
+    id: root
 
     property string icon: ""
     property string label: ""
-    property string sub: ""
+    property string detail: ""           // the second line
     property bool on: false
     signal clicked()
     signal rightClicked()
 
+    readonly property color _ink: on ? Theme.ink : Theme.fg
+
     implicitHeight: 52
     // On: a rounded square. Off: a pill. Pressed: squarer still.
     radius: mouse.pressed ? 10 : on ? 16 : height / 2
-    Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
-    color: on ? Theme.fill : (mouse.containsMouse ? Theme.surfaceHi : Theme.surface)
+    Behavior on radius { Spring {} }
+    color: on ? Theme.fill : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
     Behavior on color { ColorAnimation { duration: 150 } }
 
     Txt {
@@ -24,11 +26,10 @@ Rectangle {
         anchors.left: parent.left
         anchors.leftMargin: 16
         anchors.verticalCenter: parent.verticalCenter
-        text: tile.icon
+        text: root.icon
         font.pixelSize: 18
-        color: tile.on ? Theme.ink : Theme.fg
+        color: root._ink
     }
-
     Column {
         anchors.left: glyph.right
         anchors.leftMargin: 10
@@ -37,27 +38,26 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         Txt {
             width: parent.width
-            text: tile.label
+            text: root.label
             font.bold: true
-            color: tile.on ? Theme.ink : Theme.fg
+            color: root._ink
         }
         Txt {
             width: parent.width
             visible: text !== ""
-            text: tile.sub
-            font.pixelSize: 10
-            color: tile.on ? Theme.ink : Theme.dim
+            text: root.detail
+            font.pixelSize: Theme.fontSmall
+            color: root.on ? Theme.ink : Theme.dim
         }
     }
-
-    Ripple { id: ripple; tint: tile.on ? Theme.ink : Theme.fg }
-    MouseArea {
+    Ripple {
+        id: ripple
+        tint: root._ink
+    }
+    ClickArea {
         id: mouse
-        onPressed: e => ripple.press(e.x, e.y)
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: e => e.button === Qt.RightButton ? tile.rightClicked() : tile.clicked()
+        onPressed: event => ripple.press(event.x, event.y)
+        onClicked: event => event.button === Qt.RightButton ? root.rightClicked() : root.clicked()
     }
 }
