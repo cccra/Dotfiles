@@ -70,7 +70,12 @@ Singleton {
     property string ssid: ""
 
     function isOn(name: string): bool { return toggles[name] ? toggles[name].on : false; }
+    // They can change without the bar, so they are checked now and then, and by what
+    // shows them: as it appears, and every few seconds until it goes.
+    property real _checked: 0            // when, in ms
+    function check() { if (Date.now() - _checked > 2000) refresh(); }
     function refresh() {
+        _checked = Date.now();
         if (!stateProc.running) stateProc.running = true;
         if (!ssidProc.running) ssidProc.running = true;
     }
@@ -120,7 +125,7 @@ Singleton {
     }
     Timer {
         running: true
-        interval: 30000
+        interval: 120000
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

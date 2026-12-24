@@ -17,7 +17,13 @@ Panel {
         objects: [panel.sink, panel.source]
     }
 
-    onShownChanged: if (shown) Status.refresh()
+    Timer {
+        running: panel.shown
+        interval: 5000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: Status.check()
+    }
 
     function launch(cmd: string) {
         Panels.close();

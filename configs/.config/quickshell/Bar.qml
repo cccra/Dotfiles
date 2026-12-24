@@ -231,6 +231,13 @@ Item {
         BarChip {
             id: toggles
             pending: switches.pending
+            Timer {
+                running: switches.open
+                interval: 5000
+                repeat: true
+                triggeredOnStart: true
+                onTriggered: Status.check()
+            }
             Reveal {
                 id: switches
                 open: toggles.hovered
@@ -282,6 +289,7 @@ Item {
                 tip: Status.wired ? "Wired" : offline ? "Disconnected" : Status.ssid + " (" + Status.signal + "%)"
                 onClicked: bar.panel("quick", levels)
                 onRightClicked: bar.term("400 500", "impala")
+                onHoveredChanged: if (hovered) Status.check()
             }
             LevelItem {
                 id: brightness
