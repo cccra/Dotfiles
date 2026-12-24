@@ -169,6 +169,13 @@ Item {
         BarChip {
             id: stats
             pending: readings.pending
+            Timer {
+                running: readings.open && !Sys.detailed
+                interval: 2000
+                repeat: true
+                triggeredOnStart: true
+                onTriggered: Sys.refreshSensors()
+            }
             Reveal {
                 id: readings
                 open: stats.hovered || bar.openPanel === "system"

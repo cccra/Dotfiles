@@ -17,7 +17,7 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: 120 } }
 
     function age(ms) {
-        Sys.uptimeSeconds;               // re-evaluated as time passes
+        Notifs.now;                      // re-evaluated as time passes
         const m = Math.floor((Date.now() - ms) / 60000);
         if (m < 1) return "now";
         if (m < 60) return m + "m";

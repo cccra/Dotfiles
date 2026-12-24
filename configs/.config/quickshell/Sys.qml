@@ -3,13 +3,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// System readings for the panels. Cheap /proc and /sys reads run every 2 s so
-// the CPU graph has history when the panel opens; process and disk listings
-// run while the system panel is open, and disks every 2 min for Quickshell's bar.
+// System readings for the bar and the panels. CPU and battery are read every 2 s, so
+// the CPU graph has history when the panel opens. The other sensors are read while
+// something shows them, processes while the system panel is open, and disks also every
+// 2 min for the bar.
 Singleton {
     id: root
-
-    readonly property string home: Quickshell.env("HOME")
 
     // CPU
     property real cpu: 0                 // 0..1
@@ -29,7 +28,6 @@ Singleton {
     property int fan: 0                  // RPM
     property string load: ""
     property string uptime: ""
-    property real uptimeSeconds: 0
 
     // Battery
     property int batPct: 0
@@ -50,7 +48,14 @@ Singleton {
     readonly property bool detailed: Panels.active === "system"
     readonly property bool quick: Panels.active === "quick"
 
-    onDetailedChanged: if (detailed) refreshListings()
+    onDetailedChanged: if (detailed) { refreshSensors(); refreshListings(); }
+    function refreshSensors() {
+        memFile.reload();
+        if (tempPath) tempFile.reload();
+        if (fanPath) fanFile.reload();
+        loadFile.reload();
+        uptimeFile.reload();
+    }
     function refreshListings() {
         if (!psProc.running) psProc.running = true;
         if (!dfProc.running) dfProc.running = true;
@@ -136,7 +141,6 @@ Singleton {
         path: "/proc/uptime"
         onLoaded: {
             const s = Math.floor(Number(text().split(" ")[0]));
-            root.uptimeSeconds = s;
             const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
             root.uptime = (d ? d + "d " : "") + (h ? h + "h " : "") + m + "m";
         }
@@ -224,13 +228,10 @@ Singleton {
         triggeredOnStart: true
         onTriggered: {
             statFile.reload();
-            memFile.reload();
-            if (root.tempPath) tempFile.reload();
-            if (root.fanPath) fanFile.reload();
-            loadFile.reload();
-            uptimeFile.reload();
             batFile.reload();
-            if (root.detailed) root.refreshListings();
+            if (!root.detailed) return;
+            root.refreshSensors();
+            root.refreshListings();
         }
     }
 

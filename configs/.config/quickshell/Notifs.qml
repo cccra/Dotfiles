@@ -20,6 +20,13 @@ Singleton {
     readonly property bool toasting: toasts.length > 0
     onToastingChanged: if (toasting) screen = Panels.focusedScreen()
 
+    // For their ages.
+    readonly property date now: clock.date
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+
     function open(entry) { store.open(entry); }          // a click on it
     function remove(entry) { store.remove(entry); }
     function hide(entry) { store.hide(entry); }          // take its toast off the screen
