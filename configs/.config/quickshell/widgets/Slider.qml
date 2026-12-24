@@ -1,39 +1,30 @@
 import QtQuick
 import qs.services
 
-// A slider from 0 to 1: a button with an icon, a track split by an upright handle, and
-// the percentage. It does not move by itself: `moved` asks for a new value while the
+// A slider from 0 to 1: a thick track split by an upright handle, with an icon in its far
+// end, and the percentage. It does not move by itself: `moved` asks for a new value while the
 // handle is dragged, and `value` says where the handle is.
 Item {
     id: root
 
     property real value: 0
-    property string icon: ""             // no button without one
+    property string icon: ""             // none without one
+    property bool iconActs: false        // a tap on the icon is `iconClicked`, and does not move the handle
     property bool muted: false           // grey instead of amber
     signal moved(value: real)
     signal iconClicked()
 
-    readonly property color _color: muted ? Theme.dim : Theme.accent
+    readonly property color _color: muted ? Theme.dim : Theme.fill
 
-    implicitHeight: 32
-
-    IconBtn {
-        id: button
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        visible: root.icon !== ""
-        icon: root.icon
-        onClicked: root.iconClicked()
-    }
+    implicitHeight: Theme.sliderHandle
 
     Item {
         id: track
-        anchors.left: button.visible ? button.right : parent.left
-        anchors.leftMargin: button.visible ? 8 : 0
+        anchors.left: parent.left
         anchors.right: percentage.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        height: Theme.track
+        height: Theme.slider
 
         // The handle glides to a new value, but keeps up with a drag.
         property real shown: Utils.clamp(root.value, 0, 1)
@@ -42,55 +33,91 @@ Item {
             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
         }
         readonly property real handleAt: 2 + (width - 4) * shown
+        readonly property int gap: 6     // from the middle of the handle to either part
 
         Rectangle {                      // up to the handle
             visible: width > 1
-            width: Math.max(0, track.handleAt - 6)
+            width: Math.max(0, track.handleAt - track.gap)
             height: parent.height
-            topLeftRadius: height / 2
-            bottomLeftRadius: height / 2
+            topLeftRadius: Theme.sliderRadius
+            bottomLeftRadius: Theme.sliderRadius
             topRightRadius: 2
             bottomRightRadius: 2
             color: root._color
         }
         Rectangle {                      // after it
             visible: width > 1
-            x: track.handleAt + 6
+            x: track.handleAt + track.gap
             width: Math.max(0, track.width - x)
             height: parent.height
             topLeftRadius: 2
             bottomLeftRadius: 2
-            topRightRadius: height / 2
-            bottomRightRadius: height / 2
+            topRightRadius: Theme.sliderRadius
+            bottomRightRadius: Theme.sliderRadius
             color: Theme.surfaceHi
         }
         Rectangle {                      // the handle
             x: track.handleAt - width / 2
             anchors.verticalCenter: parent.verticalCenter
             width: mouse.pressed ? 2 : 4
-            height: Theme.handle + (mouse.pressed ? 4 : 0)
-            radius: 2
+            height: Theme.sliderHandle
+            radius: width / 2
             color: root._color
             Behavior on width { NumberAnimation { duration: 120 } }
-            Behavior on height { NumberAnimation { duration: 120 } }
         }
 
-        // Reaches a little past the track, so that it is easy to hit.
+        // The icon rests at the far end. When the handle gets there it hops onto the
+        // filled part, and rides along.
+        Txt {
+            id: glyph
+            readonly property int reach: 15      // from the end of a part to the middle of the icon
+            readonly property real rest: track.width - reach
+            readonly property real middle: hopped ? track.handleAt - track.gap - reach : rest
+            readonly property bool passed: track.handleAt + track.gap > rest - reach
+            property bool hopped: false
+            Component.onCompleted: hopped = passed
+            onPassedChanged: hop.restart()
+            SequentialAnimation {
+                id: hop
+                NumberAnimation { target: glyph; property: "opacity"; to: 0; duration: 60 }
+                ScriptAction { script: glyph.hopped = glyph.passed }
+                NumberAnimation { target: glyph; property: "opacity"; to: 1; duration: 90 }
+            }
+            visible: root.icon !== ""
+            x: middle - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.icon
+            font.pixelSize: 16
+            color: hopped ? Theme.ink : root._color
+        }
+
+        // As tall as the handle, and a little longer than the track, so that the ends are
+        // easy to hit.
         MouseArea {
             id: mouse
             readonly property int beside: 8
+            property real tappedAt: -1   // where the icon was pressed, until that becomes a drag
             anchors.fill: parent
             anchors.leftMargin: -beside
             anchors.rightMargin: -beside
-            anchors.topMargin: -12
-            anchors.bottomMargin: -12
+            anchors.topMargin: (Theme.slider - Theme.sliderHandle) / 2
+            anchors.bottomMargin: anchors.topMargin
             cursorShape: Qt.PointingHandCursor
 
             function moveTo(x: real) {
                 root.moved(Utils.clamp((x - beside) / track.width, 0, 1));
             }
-            onPressed: event => moveTo(event.x)
-            onPositionChanged: event => { if (pressed) moveTo(event.x); }
+            onPressed: event => {
+                const onIcon = root.iconActs && glyph.visible && Math.abs(event.x - beside - glyph.middle) <= glyph.reach;
+                tappedAt = onIcon ? event.x : -1;
+                if (!onIcon) moveTo(event.x);
+            }
+            onPositionChanged: event => {
+                if (!pressed || (tappedAt >= 0 && Math.abs(event.x - tappedAt) < 5)) return;
+                tappedAt = -1;
+                moveTo(event.x);
+            }
+            onReleased: if (tappedAt >= 0) root.iconClicked()
 
             WheelNotches { id: notches }
             onWheel: event => {

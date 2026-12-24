@@ -31,6 +31,7 @@ Panel {
     Slider {
         width: parent.width
         icon: Audio.muted || !Audio.speaker ? "󰝟" : "󰕾"
+        iconActs: true
         muted: Audio.muted
         value: Audio.volume
         onMoved: value => Audio.setVolume(value)
@@ -39,6 +40,7 @@ Panel {
     Slider {
         width: parent.width
         icon: Audio.micMuted || !Audio.mic ? "󰍭" : "󰍬"
+        iconActs: true
         muted: Audio.micMuted
         value: Audio.micVolume
         onMoved: value => Audio.setMicVolume(value)

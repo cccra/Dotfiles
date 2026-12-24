@@ -81,8 +81,11 @@ Singleton {
     readonly property int gap: 8                         // between cards or tiles of one group
     readonly property int cardPad: 12                    // inside a card
     readonly property int buttonSize: 28                 // icon buttons, and the lines that hold them
-    readonly property int track: 6                       // thickness of sliders and other level bars
-    readonly property int handle: 20                     // height of a slider's handle
+    readonly property int track: 6                       // thickness of meters and the media bar
+    readonly property int handle: 20                     // height of the media bar's handle
+    readonly property int slider: 28                     // thickness of the sliders in panels
+    readonly property int sliderRadius: 9
+    readonly property int sliderHandle: 36               // height of their handle
     readonly property int launcherWidth: 420             // and of the screen edge that opens it
 
     // ── The bar ──
