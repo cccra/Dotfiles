@@ -122,7 +122,7 @@ return {
       local ts = require "nvim-treesitter"
       local parsers = {
         "bash", "css", "html", "lua", "luadoc", "markdown", "markdown_inline",
-        "printf", "query", "vim", "vimdoc",
+        "printf", "qmljs", "query", "vim", "vimdoc",
       }
 
       -- Install only what is missing; install() is async and a no-op otherwise.
@@ -133,6 +133,9 @@ return {
       if #missing > 0 then
         ts.install(missing)
       end
+
+      -- The parser for .qml files has another name than their filetype.
+      vim.treesitter.language.register("qmljs", "qml")
 
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
