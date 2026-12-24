@@ -973,6 +973,11 @@ whatsie)
 	done
 	echo "::selection { background-color: $fill; color: $ink; }"
 	;;
+wallpaper)
+	# For `recolour`: the neutral colours on one line, and the others on the next.
+	echo "$bg $surface $surface_hi $surface_top $dim $chrome $fg"
+	echo "$color1 $color2 $color3 $color4 $color5 $color6 $color9 $color10 $color12 $color14"
+	;;
 "")
 	echo "$theme"
 	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft accent_track fill ink second red green border window_border; do
@@ -986,7 +991,7 @@ whatsie)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie | wallpaper]" >&2
 	exit 1
 	;;
 esac

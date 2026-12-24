@@ -165,6 +165,7 @@ Scope {
                 nextName: "displays"
                 nextPage: DisplaysPanel {}
             }
+            PanelCard { window: root; name: "wallpapers"; page: WallpaperPanel {} }
             PanelCard { window: root; name: "notifications"; page: NotificationPanel {} }
             PanelCard { window: root; name: "launcher"; fromBottom: true; page: LauncherPanel {} }
         }

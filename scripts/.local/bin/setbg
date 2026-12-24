@@ -1,20 +1,76 @@
 #!/bin/sh
+# Set the wallpaper, in the colours of the desktop's light or dark theme.
+#   setbg PICTURE    use this one
+#   setbg FOLDER     use a random one from it
+#   setbg            show the chosen one again, in the current colours
+#
+# The choice is kept in ~/.local/state/wallpaper. `recolour` makes a light and a dark
+# version of it, and `theme` calls this after switching between the two.
 
-# This script does the following:
-#	Run by itself, set the wallpaper (at X start).
-#	If given a file, set that as the new wallpaper.
-#	If given a directory, choose random file in it.
-#	If wal is installed, also generates a colorscheme.
+choice=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/wallpapers
 
-trueloc="$(readlink -f "$1")" &&
-case "$(file --mime-type -b "$trueloc")" in
-	image/* ) awww img --transition-duration=1 --transition-type=any "$(readlink -f "$1")" && notify-send -i "$trueloc" "Changing wallpaper..." ;;
-	inode/directory ) awww img --transition-duration=1 --transition-type=any "$(find "$trueloc" -iregex '.*.\(jpg\|jpeg\|png\|gif\)' -type f | shuf -n 1)" && notify-send -i "$trueloc" "Random Wallpaper chosen." ;;
-	*) notify-send "Error" "Not a valid image." ; exit 1;;
-esac
+fail() { notify-send "Wallpaper" "$1"; echo "setbg: $1" >&2; exit 1; }
 
-# # If pywal is installed, use it.
-# command -v wal >/dev/null 2>&1 &&
-# 		G"@comment"] = { italic = true },
-# 	wal -i "$trueloc" -o "${XDG_CONFIG_HOME:-$HOME/.config}/wal/postrun" >/dev/null 2>&1 &&
-# 	pidof dwm >/dev/null && xdotool key super+F12
+if [ -n "$1" ]; then
+	picture=$(readlink -f "$1")
+	[ -d "$picture" ] && picture=$(find "$picture" -type f -iregex '.*\.\(jpg\|jpeg\|png\|webp\|gif\)' | shuf -n 1)
+	case $(file --mime-type -b "$picture") in
+		image/*) ;;
+		*) fail "Not a picture: $1" ;;
+	esac
+	mkdir -p "${choice%/*}"
+	echo "$picture" > "$choice"
+	transition=any
+	duration=1
+else
+	[ -s "$choice" ] || exit 0
+	transition=fade
+	duration=0.4
+fi
+
+show() {
+	awww img --transition-type "$transition" --transition-duration "$duration" --transition-fps 60 "$1" ||
+		fail "awww-daemon is not running"
+	shown=$1
+}
+
+# What to show. Another picture or theme can be chosen while one is being made or shown.
+read_choice() { picture=$(cat "$choice"); theme=$(theme); }
+changed() { [ "$picture" != "$(cat "$choice")" ] || [ "$theme" != "$(theme)" ]; }
+
+# The last version made for each theme is noted as two lines, the picture and the version,
+# so that a switch of theme can show it without `recolour`.
+note() { printf '%s\n' "$picture" "$2" > "$cache/last-$1"; }
+noted() {
+	{ read -r of && read -r version; } 2>/dev/null < "$cache/last-$theme" || return 1
+	[ "$of" = "$picture" ] && [ -e "$version" ]
+}
+
+# Show the version that `recolour` makes, and have the other one ready for the next switch.
+make() {
+	while
+		read_choice
+		made=$(recolour "$theme" "$picture") || fail "Could not recolour $picture"
+		changed
+	do :; done
+	[ "$made" = "$shown" ] || show "$made"
+	note "$theme" "$made"
+	[ "$theme" = light ] && other=dark || other=light
+	{ made=$(recolour "$other" "$picture") && note "$other" "$made"; } >/dev/null 2>&1 &
+}
+
+shown=
+read_choice
+while noted; do
+	[ "$version" = "$shown" ] || show "$version"
+	changed || break
+	read_choice
+done
+if [ -n "$shown" ] && [ "$version" = "$shown" ]; then
+	# The palette or the monitors can be others than it was made for. That is checked once
+	# the theme has settled, by whichever call was the last.
+	{ sleep 4; changed || make; } >/dev/null 2>&1 &
+else
+	make
+fi

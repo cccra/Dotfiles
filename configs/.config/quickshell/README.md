@@ -51,6 +51,7 @@ To change…
 | the tiles in quick settings                        | `panels/QuickPanel.qml`                        |
 | what can be set for a monitor                      | `panels/DisplaysPanel.qml`                     |
 | how monitor changes are applied and saved          | `services/Displays.qml`, `hypr/displays.lua`   |
+| the folder of wallpapers                           | `folder` in `services/Wallpapers.qml`          |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
 | what the power menu offers                         | `actions` in `windows/PowerMenu.qml`           |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |

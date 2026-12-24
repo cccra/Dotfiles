@@ -111,14 +111,20 @@ Panel {
             onClicked: root.launch(Commands.screenshotRegion)
             onRightClicked: root.launch(Commands.screenshotMonitor)
         }
-    }
-
-    Tile {
-        width: parent.width
-        icon: "󰍺"
-        label: "Displays"
-        detail: Quickshell.screens.length === 1 ? "1 in use" : Quickshell.screens.length + " in use"
-        onClicked: Panels.toggleOn("displays", root.screen)
+        Tile {
+            width: parent.tileWidth
+            icon: "󰍺"
+            label: "Displays"
+            detail: Quickshell.screens.length === 1 ? "1 in use" : Quickshell.screens.length + " in use"
+            onClicked: Panels.toggleOn("displays", root.screen)
+        }
+        Tile {
+            width: parent.tileWidth
+            icon: "󰸉"
+            label: "Wallpaper"
+            detail: "Light and dark"
+            onClicked: Panels.toggleOn("wallpapers", root.screen)
+        }
     }
 
     ThemeSwitch { width: parent.width }

@@ -43,6 +43,7 @@ apply() {
 	set=$1
 	mkdir -p "$out"
 	echo "$set" > "$out/name"
+	setbg >/dev/null 2>&1 &      # first, as it fades while the rest is written
 
 	write "$set" quickshell "$out/quickshell.json"
 	write "$set" hyprland   "$out/hyprland.lua"

@@ -70,6 +70,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
 end)
 
+-- A monitor comes on with the last wallpaper it had, which can be of the other theme.
+hl.on("monitor.added", function()
+    hl.timer(function() hl.exec_cmd("setbg") end, { timeout = 1500, type = "oneshot" })
+end)
+
 
 ---------------------------------
 ------ ENVIRONMENT VARIABLES ----
@@ -356,7 +361,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle ca
 hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("thunderbird-window calendar"), { description = "Apps: Calendar" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
 hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("nsxiv -tb ~/pix/walls", { float = true, size = "600 400" }), { description = "Look: Browse wallpapers" })
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Look: Wallpapers" })
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu), { description = "Apps: Launcher" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"), { description = "Apps: Email" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })

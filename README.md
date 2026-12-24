@@ -35,6 +35,8 @@ Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber w
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
 libsecret khal vdirsyncer python-icalendar`
 
+Wallpapers: `awww python-numpy python-pillow`
+
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
 Quickshell receives the notifications. Leave out other notification daemons, such as
@@ -127,6 +129,27 @@ and the arrow at its top leads back:
 together, in `~/.local/state/displays.lua`, and used whenever exactly those are connected.
 Other sets get the defaults at the top of `.config/hypr/hyprland.lua`; delete the file to
 have those everywhere. `.config/hypr/displays.lua` applies and saves the layouts.
+
+### Wallpapers
+
+Super + Shift + B, or the Wallpaper tile in quick settings, opens the wallpapers in
+`~/pix/walls` (`panels/WallpaperPanel.qml`), drawn in the colours of the theme. Click one to
+see it large, and then **Set wallpaper** or **Cancel**. The switch previews them in light or
+dark, and leaves the desktop as it is. To add a wallpaper, put a picture or GIF in the
+folder: only new and changed files are drawn when the panel opens.
+
+| Key                                         | In the list                  | While one is large  |
+| ------------------------------------------- | ---------------------------- | ------------------- |
+| Arrows                                      | Move the selection           | Previous or next    |
+| <kbd>Return</kbd>                           | See it large                 | Set it and close    |
+| <kbd>R</kbd>                                | See a random one             | Another random one  |
+| <kbd>Esc</kbd>                              | Close                        | Back to the list    |
+
+`setbg <picture>` does the same from a terminal, and `setbg <folder>` picks at random. The
+choice is kept in `~/.local/state/wallpaper`. `scripts/.local/bin/recolour` makes a light and
+a dark version of it from the palette, in `~/.cache/wallpapers`, and `theme` fades to the one
+that belongs to the theme. Each version is made from the picture itself: first its lightness is
+fitted to the theme, and then its colours to the palette. The pictures are never changed.
 
 ### Media panel
 
