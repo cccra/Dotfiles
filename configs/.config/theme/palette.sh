@@ -49,7 +49,8 @@ dark() {
 	dim="#7a6f5c"
 	accent="#ffb64d"
 	on_accent="#131111"
-	accent_soft="#4d453c"   # behind amber glyphs, and lit workspaces
+	accent_soft="#4d453c"   # behind amber glyphs
+	accent_track="#4d453c"  # the unfilled part of sliders, meters and gauges, and lit workspaces
 	second="#90c3d5"
 	red="#e78284"
 	on_red="#131111"
@@ -108,6 +109,7 @@ light() {
 	accent="#9a5700"
 	on_accent="#faf1dc"
 	accent_soft="#f4deae"
+	accent_track="#d3c19b"  # neutral, so that $fill stands out beside it; $accent and $chrome read on it
 	second="#2d6b82"
 	red="#b03a3c"
 	on_red="#faf1dc"
@@ -336,6 +338,7 @@ quickshell)
 		  "dim": "$dim",
 		  "accent": "$accent",
 		  "accentSoft": "$accent_soft",
+		  "accentTrack": "$accent_track",
 		  "fill": "$fill",
 		  "ink": "$ink",
 		  "second": "$second",
@@ -972,7 +975,7 @@ whatsie)
 	;;
 "")
 	echo "$theme"
-	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft fill ink second red green border window_border; do
+	for n in bg fg cursor surface surface_hi surface_top chrome dim accent accent_soft accent_track fill ink second red green border window_border; do
 		eval "swatch $n \$$n"
 	done
 	echo

@@ -11,7 +11,7 @@ Item {
     property string text: ""
     property string detail: ""
     property string name: ""
-    property color fill: value > 0.9 ? Theme.red : Theme.accent
+    property color fill: value > 0.9 ? Theme.red : Theme.fill
     property real thickness: 7
 
     readonly property real sweep: 270    // degrees, of the whole ring
@@ -46,7 +46,7 @@ Item {
         // The unfilled part starts a little after the fill ends.
         Arc {
             from: Math.min(1, root._shown + 0.07)
-            strokeColor: root._shown < 0.93 ? Theme.surfaceHi : "transparent"
+            strokeColor: root._shown < 0.93 ? Theme.accentTrack : "transparent"
         }
         Arc {
             to: root._shown

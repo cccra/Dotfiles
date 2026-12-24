@@ -30,8 +30,7 @@ Rectangle {
     // readable, and the rest in their text.
     readonly property color _ink: urgent ? Theme.overRed
         : focused ? Theme.ink
-        : mouse.containsMouse ? Theme.accent
-        : windows.length ? Theme.fg : Theme.dim
+        : lit || windows.length ? Theme.fg : Theme.dim
     property real _strength: lit || urgent || bright ? 1 : Theme.dimOpacity
     Behavior on _strength { NumberAnimation { duration: 200 } }
 
@@ -42,7 +41,7 @@ Rectangle {
         if (urgent) return Theme.red;
         if (focused) return Qt.alpha(Theme.fill, bright ? 1 : Theme.dimOpacity);
         // It fades from its own colour at no opacity: "transparent" is black, which shows as grey.
-        return lit ? Theme.accentSoft : Qt.alpha(Theme.accentSoft, 0);
+        return lit ? Theme.accentTrack : Qt.alpha(Theme.accentTrack, 0);
     }
     Behavior on color { ColorAnimation { duration: 200 } }
 

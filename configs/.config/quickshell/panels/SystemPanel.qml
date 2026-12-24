@@ -51,7 +51,7 @@ Panel {
             text: Math.round(SystemStats.temperature) + "°"
             detail: SystemStats.fan + " rpm"
             value: (SystemStats.temperature - 30) / 70       // from 30 to 100 °C
-            fill: SystemStats.temperature > 85 ? Theme.red : Theme.accent
+            fill: SystemStats.temperature > 85 ? Theme.red : Theme.fill
         }
     }
 

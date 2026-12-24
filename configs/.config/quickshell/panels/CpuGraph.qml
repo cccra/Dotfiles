@@ -27,7 +27,7 @@ Rectangle {
         id: canvas
 
         readonly property var readings: SystemStats.history
-        readonly property color line: Theme.accent
+        readonly property color line: Theme.fill
         onReadingsChanged: if (root.active) requestPaint()
         onLineChanged: if (root.active) requestPaint()
 

@@ -104,7 +104,7 @@ BarStrip {
             readonly property int thickness: BarMode.vertical ? 16 : 12
             readonly property int rounding: BarMode.vertical ? 7 : 5
             readonly property int margin: 5              // from either end to where the handle stops
-            readonly property color ink: root.muted ? Theme.dim : Theme.accent
+            readonly property color fill: root.muted ? Theme.dim : Theme.fill
 
             readonly property real out: longest * slider.stretch
             readonly property real length: out + item.glyphEnd
@@ -164,13 +164,13 @@ BarStrip {
             Part {
                 to: track.handleAt - 4
                 startRadius: track.rounding
-                color: BarMode.vertical ? Theme.accentSoft : track.ink
+                color: BarMode.vertical ? Theme.accentTrack : track.fill
             }
             Part {
                 from: track.handleAt + 4
                 to: track.length
                 endRadius: track.rounding
-                color: BarMode.vertical ? track.ink : Theme.accentSoft
+                color: BarMode.vertical ? track.fill : Theme.accentTrack
             }
             Rectangle {                  // the handle
                 readonly property int thin: root.held ? 2 : 3
@@ -179,7 +179,7 @@ BarStrip {
                 width: BarMode.vertical ? 22 : thin
                 height: BarMode.vertical ? thin : 14
                 radius: 1.5
-                color: track.ink
+                color: track.fill
             }
         }
     }
@@ -187,7 +187,7 @@ BarStrip {
     // ── The item ──
     BarItem {
         id: item
-        glyph.color: track.iconOnFill ? Theme.ink : slider.swell > 0.5 ? track.ink : item.ink
+        glyph.color: track.iconOnFill ? Theme.ink : slider.swell > 0.5 ? (root.muted ? Theme.fg : Theme.accent) : item.ink
         glyph.fades: slider.swell === 0
         glyph.shift: BarMode.vertical ? Qt.point(0, track.iconShift) : Qt.point(track.iconShift, 0)
         label: BarMode.vertical || root.muted ? "" : root._percent + "%"

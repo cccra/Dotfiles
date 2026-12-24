@@ -25,6 +25,7 @@ Singleton {
     property color dim: file.dim;                        Behavior on dim { Fade {} }             // text that matters less
     property color accent: file.accent;                  Behavior on accent { Fade {} }          // amber text, icons and lines
     property color accentSoft: file.accentSoft;          Behavior on accentSoft { Fade {} }      // behind amber icons and art
+    property color accentTrack: file.accentTrack;        Behavior on accentTrack { Fade {} }     // the unfilled part of sliders, meters and gauges, and lit workspaces
     property color second: file.second;                  Behavior on second { Fade {} }          // a second reading beside an amber one
     property color red: file.red;                        Behavior on red { Fade {} }
     property color overRed: file.overRed;                Behavior on overRed { Fade {} }         // text on red
@@ -33,7 +34,7 @@ Singleton {
     property color scrim: Qt.alpha(file.bg, 0.7);        Behavior on scrim { Fade {} }           // over the whole screen
     property color chip: Qt.alpha(file.bg, file.bgAlpha); Behavior on chip { Fade {} }           // behind a group on the bar
     property color windowBorder: file.windowBorder;      Behavior on windowBorder { Fade {} }    // as Hyprland's, around panels
-    readonly property color fill: file.fill              // an amber area
+    readonly property color fill: file.fill              // an amber area, and how far a level reaches
     readonly property color ink: file.ink                // text on it
     readonly property var hues: file.hues                // to tell groups apart, neighbours well distinct
 
@@ -56,6 +57,7 @@ Singleton {
             property color dim: "#7a6f5c"
             property color accent: "#ffb64d"
             property color accentSoft: "#4d453c"
+            property color accentTrack: "#4d453c"
             property color fill: "#ffb64d"
             property color ink: "#131111"
             property color second: "#90c3d5"

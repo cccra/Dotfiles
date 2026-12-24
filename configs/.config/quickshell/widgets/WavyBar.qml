@@ -45,7 +45,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             fillColor: "transparent"
-            strokeColor: Theme.accent
+            strokeColor: Theme.fill
             strokeWidth: Theme.track
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
@@ -58,7 +58,7 @@ Item {
         height: Theme.track
         radius: height / 2
         anchors.verticalCenter: parent.verticalCenter
-        color: Theme.surfaceHi
+        color: Theme.accentTrack
     }
     Rectangle {                          // the handle
         x: root._handleAt - width / 2
@@ -66,7 +66,7 @@ Item {
         height: Theme.handle + (mouse.pressed ? 4 : 0)
         radius: 2
         anchors.verticalCenter: parent.verticalCenter
-        color: Theme.accent
+        color: Theme.fill
         Behavior on height { NumberAnimation { duration: 150 } }
     }
     MouseArea {

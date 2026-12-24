@@ -14,7 +14,7 @@ Item {
     signal moved(value: real)
     signal iconClicked()
 
-    readonly property color _color: muted ? Theme.dim : Theme.fill
+    readonly property color _fill: muted ? Theme.dim : Theme.fill
 
     implicitHeight: Theme.sliderHandle
 
@@ -43,7 +43,7 @@ Item {
             bottomLeftRadius: Theme.sliderRadius
             topRightRadius: 2
             bottomRightRadius: 2
-            color: root._color
+            color: root._fill
         }
         Rectangle {                      // after it
             visible: width > 1
@@ -54,7 +54,7 @@ Item {
             bottomLeftRadius: 2
             topRightRadius: Theme.sliderRadius
             bottomRightRadius: Theme.sliderRadius
-            color: Theme.surfaceHi
+            color: Theme.accentTrack
         }
         Rectangle {                      // the handle
             x: track.handleAt - width / 2
@@ -62,7 +62,7 @@ Item {
             width: mouse.pressed ? 2 : 4
             height: Theme.sliderHandle
             radius: width / 2
-            color: root._color
+            color: root._fill
             Behavior on width { NumberAnimation { duration: 120 } }
         }
 
@@ -88,7 +88,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.icon
             font.pixelSize: 16
-            color: hopped ? Theme.ink : root._color
+            color: hopped ? Theme.ink : root.muted ? Theme.fg : Theme.accent
         }
 
         // As tall as the handle, and a little longer than the track, so that the ends are

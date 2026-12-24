@@ -29,12 +29,12 @@ Column {
         width: parent.width
         height: Theme.track
         radius: height / 2
-        color: Theme.surfaceHi
+        color: Theme.accentTrack
         Rectangle {
             width: parent.width * Utils.clamp(root.value, 0, 1)
             height: parent.height
             radius: parent.radius
-            color: root.value > 0.9 ? Theme.red : Theme.accent
+            color: root.value > 0.9 ? Theme.red : Theme.fill
             Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         }
     }
