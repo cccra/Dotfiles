@@ -263,13 +263,9 @@ rarely as you can, or only while someone is looking.
 - To undo your changes to a file: `git restore <file>`.
 
 **Have Neovim complete names and mark mistakes.** Run
-`touch ~/.config/quickshell/.qmlls.ini`, which the running shell fills in, and add this to
-`~/.config/nvim/lua/configs/lspconfig.lua`:
-
-```lua
-vim.lsp.config("qmlls", { cmd = { "qmlls6" }, filetypes = { "qml" }, root_markers = { ".qmlls.ini" } })
-vim.lsp.enable("qmlls")
-```
+`touch ~/.config/quickshell/.qmlls.ini` once, which the running shell fills in. The Neovim
+config here does the rest, in `lua/configs/lspconfig.lua`. If every `import qs.…` is marked as
+a mistake, that file is missing.
 
 Not all that it marks is wrong, as it does not know everything about Quickshell. The message
 after saving is the one that counts.
