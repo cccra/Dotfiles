@@ -15,6 +15,10 @@ Item {
     property real pointer: -1            // where the pointer is along the bar, -1 while it is elsewhere
     property string openPanel: ""        // the panel open on this monitor
     property Item opener: null           // the chip clicked to open it
+    // What is not in use dims while there are windows below; over an empty workspace all is lit.
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+    readonly property bool dims: monitor !== null && monitor.activeWorkspace !== null
+        && monitor.activeWorkspace.toplevels.values.length > 0
 
     property alias workspaces: workspaces
     property alias bell: bell
@@ -150,7 +154,7 @@ Item {
         y: Mode.vertical ? along : Theme.barGap
         Workspaces {
             id: workspaces
-            monitor: Hyprland.monitorFor(bar.screen)
+            monitor: bar.monitor
             room: middle.end - middle.first
             pending: stats.pending + toggles.pending + levels.pending
         }
