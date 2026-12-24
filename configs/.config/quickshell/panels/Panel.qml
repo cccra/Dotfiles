@@ -11,6 +11,7 @@ Column {
     // Set by the card:
     property bool shown: false           // it is open
     property ShellScreen screen: null    // the monitor it is on
+    readonly property int screenHeight: screen ? screen.height : 720
 
     width: panelWidth - 2 * Theme.pad
     spacing: Theme.spacing

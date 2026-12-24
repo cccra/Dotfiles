@@ -2,10 +2,10 @@ import QtQuick
 import qs.services
 import qs.widgets
 
-// The title line of a panel or of a section in one. Anything declared inside it
-// sits at the end of the line.
+// The title line of a panel, or of a section in one. Anything declared inside it sits
+// at the end of the line.
 Item {
-    id: header
+    id: root
 
     property string title: ""
     default property alias trailing: end.data
@@ -18,7 +18,7 @@ Item {
         anchors.right: end.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: header.title
+        text: root.title
         font.bold: true
     }
     Row {

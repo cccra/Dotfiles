@@ -21,6 +21,11 @@ Singleton {
         return icons[clamp(Math.floor(level * icons.length), 0, icons.length - 1)];
     }
 
+    // The text with its first letter in upper case.
+    function capitalized(text: string): string {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
     // What a program printed as JSON, or an empty object if it is not JSON.
     function parseJson(text: string): var {
         try {

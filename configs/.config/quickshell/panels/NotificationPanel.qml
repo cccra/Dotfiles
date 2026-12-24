@@ -3,14 +3,13 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Past notifications, newest first. Click one to open it; the cross removes it.
+// Past notifications, the newest first. A click opens one, and the cross removes it.
 Panel {
-    id: panel
-    panelWidth: 360
+    id: root
 
+    panelWidth: 360
     onShownChanged: if (shown) list.contentY = 0
 
-    // ── Header ──
     PanelHeader {
         title: "󰂚  Notifications"
         IconBtn {
@@ -24,39 +23,31 @@ Panel {
             onClicked: Notifs.clear()
         }
     }
-
     Txt {
         visible: Notifs.dnd
         width: parent.width
         text: "Do not disturb" + (Notifs.unseen ? "  ·  " + Notifs.unseen + " held" : "")
+        font.pixelSize: Theme.fontSmall
         color: Theme.accent
-        font.pixelSize: 10
     }
-
-    Txt {
+    EmptyNote {
         visible: Notifs.items.length === 0
-        width: parent.width
-        height: 60
-        horizontalAlignment: Text.AlignHCenter
         text: "No past notifications"
-        color: Theme.dim
     }
 
-    // ── List ──
     Flickable {
         id: list
         visible: Notifs.items.length > 0
         width: parent.width
         height: Math.min(contentHeight, 480)
-        contentHeight: rows.implicitHeight
+        contentHeight: column.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         Column {
-            id: rows
+            id: column
             width: parent.width
             spacing: Theme.gap
-
             Repeater {
                 model: ScriptModel {
                     values: Notifs.items
@@ -64,7 +55,7 @@ Panel {
                 }
                 NotificationCard {
                     required property var modelData
-                    width: rows.width
+                    width: column.width
                     entry: modelData
                     onClicked: Notifs.open(entry)
                     onClosed: Notifs.remove(entry)

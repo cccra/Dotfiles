@@ -3,15 +3,14 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// Quick settings: volume, mic and brightness sliders, toggle tiles, light or dark theme,
-// battery with the power mode.
-// Tiles: left click toggles, right click opens the full tool.
+// Quick settings: levels, switches, light or dark, and the battery. A click on a tile
+// switches it, and a right click opens the program for it.
 Panel {
-    id: panel
-    panelWidth: 340
+    id: root
 
+    // Another program can change these too, so look every few seconds while it is open.
     Timer {
-        running: panel.shown
+        running: root.shown
         interval: 5000
         repeat: true
         triggeredOnStart: true
@@ -21,19 +20,21 @@ Panel {
         }
     }
 
-    // Close the panel, then open a program.
-    function launch(open: var) {
+    // Close the panel, then run one of the functions of Commands.
+    function launch(command: var) {
         Panels.close();
-        open();
+        command();
     }
 
-    // ── Sliders ──
+    panelWidth: 340
+
+    // ── Levels ──
     Slider {
         width: parent.width
         icon: Audio.muted || !Audio.speaker ? "󰝟" : "󰕾"
         muted: Audio.muted
         value: Audio.volume
-        onMoved: v => Audio.setVolume(v)
+        onMoved: value => Audio.setVolume(value)
         onIconClicked: Audio.toggleMute()
     }
     Slider {
@@ -41,14 +42,14 @@ Panel {
         icon: Audio.micMuted || !Audio.mic ? "󰍭" : "󰍬"
         muted: Audio.micMuted
         value: Audio.micVolume
-        onMoved: v => Audio.setMicVolume(v)
+        onMoved: value => Audio.setMicVolume(value)
         onIconClicked: Audio.toggleMicMute()
     }
     Slider {
         width: parent.width
         icon: "󰃠"
         value: Brightness.value
-        onMoved: v => Brightness.set(v)
+        onMoved: value => Brightness.set(value)
     }
 
     // ── Tiles ──
@@ -64,8 +65,8 @@ Panel {
             label: "Wi-Fi"
             detail: Network.ssid || "Not connected"
             on: Network.ssid !== ""
-            onClicked: panel.launch(Commands.wifi)
-            onRightClicked: panel.launch(Commands.wifi)
+            onClicked: root.launch(Commands.wifi)
+            onRightClicked: root.launch(Commands.wifi)
         }
         Tile {
             width: parent.tileWidth
@@ -74,7 +75,7 @@ Panel {
             detail: Toggles.bluetooth.on ? "On" : "Off"
             on: Toggles.bluetooth.on
             onClicked: Toggles.toggle("bluetooth")
-            onRightClicked: panel.launch(Commands.bluetooth)
+            onRightClicked: root.launch(Commands.bluetooth)
         }
         Tile {
             width: parent.tileWidth
@@ -98,64 +99,18 @@ Panel {
             icon: "󰕾"
             label: "Mixer"
             detail: "wiremix"
-            onClicked: panel.launch(Commands.mixer)
+            onClicked: root.launch(Commands.mixer)
         }
         Tile {
             width: parent.tileWidth
             icon: "󰹑"
             label: "Screenshot"
             detail: "Region · right: screen"
-            onClicked: panel.launch(Commands.screenshotRegion)
-            onRightClicked: panel.launch(Commands.screenshotMonitor)
+            onClicked: root.launch(Commands.screenshotRegion)
+            onRightClicked: root.launch(Commands.screenshotMonitor)
         }
     }
 
     ThemeSwitch { width: parent.width }
-
-    // ── Battery ──
-    Rectangle {
-        width: parent.width
-        height: power.visible ? 64 + power.height + Theme.cardPad : 64
-        radius: Theme.radiusInner
-        color: Theme.surface
-
-        Txt {
-            id: batPct
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.cardPad
-            anchors.verticalCenter: parent.top
-            anchors.verticalCenterOffset: 32
-            text: Battery.percent + "%"
-            font.pixelSize: 24
-            font.bold: true
-            color: Battery.charging ? Theme.green : Battery.critical ? Theme.red : Theme.fg
-        }
-        Column {
-            anchors.left: batPct.right
-            anchors.leftMargin: 14
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.cardPad
-            anchors.verticalCenter: batPct.verticalCenter
-            spacing: 2
-            Txt {
-                width: parent.width
-                text: [Battery.status, Battery.timeLeft].filter(part => part).join("  ·  ")
-            }
-            Txt {
-                width: parent.width
-                color: Theme.dim
-                font.pixelSize: 10
-                text: (Battery.watts > 0 ? Battery.watts.toFixed(1) + " W  ·  " : "")
-                      + "health " + Math.round(Battery.health * 100) + "%  ·  " + Battery.cycles + " cycles"
-            }
-        }
-        PowerSwitch {
-            id: power
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Theme.cardPad
-            color: Theme.surfaceHi
-        }
-    }
+    BatteryCard { width: parent.width }
 }

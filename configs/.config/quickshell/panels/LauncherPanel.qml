@@ -1,279 +1,193 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// Application launcher, at the bottom of the screen. The best match is the one just
-// above the search field, which stays in place as the list changes length. Type to
-// search; Return launches the selected one. Up and Down, Tab, or Ctrl with J/K or
-// N/P move the selection. The eye on the selected app, or Ctrl+H, hides it; the eye in
-// the search field, or Ctrl+Shift+H, includes the hidden ones, where the same shows it again.
+// Starts apps, from the bottom of the screen. Type to search: the best match is the one
+// just above the search field, which stays in place as the list changes length.
+// services/Apps.qml finds them, and remembers which are used most and which are hidden.
+//
+// Keys: Return starts the selected app. Up and Down, Tab, or Ctrl with J/K or N/P move
+// the selection. Ctrl + H, or the eye on the selected app, hides it. Ctrl + Shift + H, or
+// the eye in the search field, includes the hidden ones, where the same shows one again.
 Panel {
-    id: panel
-    panelWidth: Theme.launcherWidth
+    id: root
 
-    property var results: []
-    property var ids: []                 // of the results, which outlast the entries
-    onResultsChanged: ids = results.map(app => app.id)
-    property int selected: 0
-    typed: input.text !== ""
     property bool showingHidden: false   // including the hidden apps
-    property var rested: null            // where the pointer last lay still
+    property int selected: 0             // its place in the results
+    // Worked out by the functions below instead of a binding, so that starting an app does
+    // not reorder them while the panel closes.
+    property var results: []
+    property var _ids: []                // of the results, which outlast the apps themselves
+    onResultsChanged: _ids = results.map(app => app.id)
 
-    // The list is worked out here rather than bound, so that a launch does not
-    // reorder it while the panel closes.
-    function refresh() {
-        results = Apps.search(input.text, showingHidden);
+    // ── The list ──
+    // Search again, from the top.
+    function search() {
+        results = Apps.search(field.text, showingHidden);
         selected = 0;
-        glide.stop();
+        scroll.stop();
         list.positionViewAtBeginning();
     }
-    function move(step: int) {
+    function moveSelection(by: int) {
         if (!results.length) return;
-        selected = (selected + step + results.length) % results.length;
+        selected = (selected + by + results.length) % results.length;
         // The row beyond it stays in view too. From more than a row away the list jumps
         // closer, to keep up with a held key.
-        const scrolled = list.start() - glide.aim;
-        glide.scrollTo(list.start() - Math.max((selected + 2) * list.row - list.height, Math.min(scrolled, (selected - 1) * list.row)), list.row);
+        const lowest = (selected + 2) * list.rowHeight - list.height;
+        const highest = (selected - 1) * list.rowHeight;
+        const scrolled = Math.max(lowest, Math.min(list.start() - scroll.aim, highest));
+        scroll.scrollTo(list.start() - scrolled, list.rowHeight);
     }
-    // Drop or add apps where the list stands: the selected one keeps its place on the
-    // screen, or gives it to the next that is listed.
+    // Add or drop apps where the list stands: the selected one keeps its place on the
+    // screen, or gives it to the next that is still listed.
     function update() {
-        glide.settle();
-        const at = selected, scrolled = list.start() - list.contentY;
-        const now = Apps.search(input.text, showingHidden);
-        const places = new Map(now.map((app, i) => [app.id, i]));
-        const next = ids.slice(at).find(id => places.has(id));
-        const to = at === 0 && scrolled < 1 ? 0 : next !== undefined ? places.get(next) : Math.max(0, now.length - 1);
+        scroll.settle();
+        const before = selected;
+        const scrolled = list.start() - list.contentY;
+        const found = Apps.search(field.text, showingHidden);
+        const places = new Map(found.map((app, place) => [app.id, place]));
+        const next = _ids.slice(before).find(id => places.has(id));
+
         list.cancelFlick();
-        results = now;
-        selected = to;
+        results = found;
+        if (before === 0 && scrolled < 1) selected = 0;
+        else selected = next !== undefined ? places.get(next) : Math.max(0, found.length - 1);
         list.forceLayout();
-        list.contentY = list.start() - Math.max(0, Math.min(scrolled + (to - at) * list.row, list.contentHeight - list.height));
+        const moved = scrolled + (selected - before) * list.rowHeight;
+        list.contentY = list.start() - Math.max(0, Math.min(moved, list.contentHeight - list.height));
     }
+    onShowingHiddenChanged: update()
+    Connections {
+        target: Apps
+        enabled: root.shown
+        function onEntriesChanged() { root.update(); }
+        function onLaunchesChanged() { root.update(); }      // read from disk after the first opening
+        function onHiddenChanged() { root.update(); }
+    }
+
     function launch(app: var) {
         if (!app) return;
         Panels.close();
         Apps.launch(app);
     }
 
-    onShownChanged: {
-        if (!shown) return;
-        input.clear();
-        showingHidden = false;
-        superHeld = false;
-        rested = null;
-        settling.restart();
-        refresh();
-        // The window gives focus to its own item as it opens.
-        Qt.callLater(() => input.forceActiveFocus());
+    // ── Pointer ──
+    // Only a pointer that moves selects, as rows also pass beneath one that lies still.
+    property var _rested: null           // where it last lay still
+    function pointAt(place: int, at: point) {
+        if (settling.running) return;
+        if (_rested && Math.hypot(at.x - _rested.x, at.y - _rested.y) < 3) return;
+        if (_rested) selected = place;
+        _rested = at;
     }
-    onShowingHiddenChanged: update()
-    // Rows move beneath the pointer while the card grows.
+    // Rows move beneath it while the card grows.
     Timer {
         id: settling
         interval: 500
     }
-    Connections {
-        target: Apps
-        enabled: panel.shown
-        function onEntriesChanged() { panel.update(); }
-        function onLaunchesChanged() { panel.update(); }     // read from disk after the first opening
-        function onHiddenChanged() { panel.update(); }
+
+    // ── Opening and keys ──
+    typed: field.text !== ""
+    onShownChanged: {
+        if (!shown) return;
+        field.clear();
+        showingHidden = false;
+        _superHeld = false;
+        _rested = null;
+        settling.restart();
+        search();
+        // Later, as the window gives focus to its own item when it opens.
+        Qt.callLater(field.takeKeyboard);
+    }
+    function handleKey(event: var) {
+        const key = event.key;
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        const shift = event.modifiers & Qt.ShiftModifier;
+        const isUp = [Qt.Key_Up, Qt.Key_Tab].includes(key) || ctrl && [Qt.Key_K, Qt.Key_P].includes(key);
+        const isDown = [Qt.Key_Down, Qt.Key_Backtab].includes(key) || ctrl && [Qt.Key_J, Qt.Key_N].includes(key);
+
+        if (_isSuper(key)) _superHeld = true;
+        if (key === Qt.Key_Escape) Panels.close();
+        else if (key === Qt.Key_Return || key === Qt.Key_Enter) launch(results[selected]);
+        else if (isUp) moveSelection(1);
+        else if (isDown) moveSelection(-1);
+        else if (ctrl && shift && key === Qt.Key_H) showingHidden = !showingHidden;
+        else if (ctrl && key === Qt.Key_H) { if (results.length) Apps.toggleHidden(results[selected]); }
+        else return;                     // the field gets it
+        event.accepted = true;
     }
 
     // ── Hyprland's own keybindings close it ──
     // Their keys never arrive here, but Super does, so it closes as Super comes up.
     // A change of workspace closes it at once. Super + D's own toggle can arrive after
     // Super is up, and dismissing it keeps that from opening it again.
-    property bool superHeld: false       // pressed since the launcher opened
-    function isSuper(key: int): bool {
-        return key === Qt.Key_Super_L || key === Qt.Key_Super_R || key === Qt.Key_Meta;
+    property bool _superHeld: false      // pressed since the launcher opened
+    function _isSuper(key: int): bool {
+        return [Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Meta].includes(key);
+    }
+    function handleRelease(event: var) {
+        if (_isSuper(event.key) && !event.isAutoRepeat && _superHeld) Panels.dismiss("launcher");
     }
     Connections {
         target: Hyprland
-        enabled: panel.shown
+        enabled: root.shown
         function onRawEvent(event) {
             if (event.name === "workspace" || event.name === "activespecial") Panels.close();
         }
     }
 
-    Txt {
-        visible: panel.results.length === 0
-        width: parent.width
-        height: 60
-        horizontalAlignment: Text.AlignHCenter
-        text: "No apps found"
-        color: Theme.dim
-    }
+    panelWidth: Theme.launcherWidth
 
-    // ── Results ──
+    EmptyNote {
+        visible: root.results.length === 0
+        text: "No apps found"
+    }
     ListView {
         id: list
-        readonly property int row: 44
-        // Where the content stands with the first row, at the bottom, in view.
-        function start(): real { return originY + contentHeight - height; }
+
+        readonly property int rowHeight: 44
+        // Where the content stands with the first row, which is at the bottom, in view.
+        function start(): real {
+            return originY + contentHeight - height;
+        }
+
         visible: count > 0
         width: parent.width
-        height: Math.min(count, 8) * row
+        height: Math.min(count, 8) * rowHeight
         clip: true
         verticalLayoutDirection: ListView.BottomToTop
         boundsBehavior: Flickable.StopAtBounds
-        model: ScriptModel { values: panel.results }
-        SmoothScroll {
-            id: glide
-            view: list
-            notch: 3 * list.row
+        model: ScriptModel { values: root.results }
+        delegate: AppRow {
+            width: list.width
+            height: list.rowHeight
+            selected: index === root.selected
+            onPointed: at => root.pointAt(index, at)
+            onClicked: root.launch(modelData)
         }
-
-        delegate: Rectangle {
-            id: item
-            required property var modelData
-            required property int index
-            readonly property bool current: index === panel.selected
-            readonly property bool off: modelData !== null && Apps.hidden.includes(modelData.id)
-            readonly property string icon: modelData ? Apps.icon(modelData) : ""
-
-            width: ListView.view.width
-            height: list.row
-            radius: Theme.radiusInner
-            color: current ? Theme.surfaceHi : "transparent"
-
-            IconImage {
-                id: art
-                x: Theme.cardPad
-                anchors.verticalCenter: parent.verticalCenter
-                implicitSize: 24
-                visible: item.icon !== ""
-                opacity: item.off ? 0.4 : 1
-                source: item.icon
-                asynchronous: true
-            }
-            Txt {
-                visible: !art.visible
-                anchors.centerIn: art
-                text: "󰣆"
-                font.pixelSize: 20
-                color: Theme.dim
-            }
-            Column {
-                anchors.left: art.right
-                anchors.leftMargin: 12
-                anchors.right: item.current ? eye.left : parent.right
-                anchors.rightMargin: item.current ? 6 : Theme.cardPad
-                anchors.verticalCenter: parent.verticalCenter
-                Txt {
-                    width: parent.width
-                    text: item.modelData ? item.modelData.name : ""
-                    textFormat: Text.PlainText
-                    font.bold: item.current
-                    font.strikeout: item.off
-                    color: item.current ? Theme.accent : item.off ? Theme.dim : Theme.fg
-                }
-                Txt {
-                    width: parent.width
-                    visible: text !== ""
-                    text: item.modelData ? item.modelData.genericName || item.modelData.comment : ""
-                    textFormat: Text.PlainText
-                    font.pixelSize: Theme.fontSmall
-                    color: Theme.dim
-                }
-            }
-            Ripple { id: ripple }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                // Only a pointer that moves selects: rows also pass beneath a still one.
-                onPositionChanged: e => {
-                    if (settling.running) return;
-                    const at = mapToItem(null, e.x, e.y), from = panel.rested;
-                    if (from && Math.hypot(at.x - from.x, at.y - from.y) < 3) return;
-                    panel.rested = at;
-                    if (from) panel.selected = item.index;
-                }
-                onPressed: e => ripple.press(e.x, e.y)
-                onClicked: panel.launch(item.modelData)
-            }
-            IconBtn {
-                id: eye
-                visible: item.current
-                anchors.right: parent.right
-                anchors.rightMargin: 4
-                anchors.verticalCenter: parent.verticalCenter
-                icon: item.off ? "󰈈" : "󰈉"
-                onClicked: Apps.toggleHidden(item.modelData)
-            }
+        SmoothScroll {
+            id: scroll
+            view: list
+            notch: 3 * list.rowHeight
         }
     }
 
-    // ── Search ──
-    Rectangle {
+    TextField {
+        id: field
         width: parent.width
-        height: 36
-        radius: Theme.radiusInner
-        color: Theme.surface
+        icon: "󰍉"
+        placeholder: "Search apps"
+        onTextChanged: root.search()
+        onKeyPressed: event => root.handleKey(event)
+        onKeyReleased: event => root.handleRelease(event)
 
-        Txt {
-            id: glass
-            x: Theme.cardPad
-            anchors.verticalCenter: parent.verticalCenter
-            text: "󰍉"
-            font.pixelSize: 16
-            color: Theme.accent
-        }
-        TextInput {
-            id: input
-            anchors.left: glass.right
-            anchors.leftMargin: 10
-            anchors.right: hiddenBtn.visible ? hiddenBtn.left : parent.right
-            anchors.rightMargin: hiddenBtn.visible ? 6 : Theme.cardPad
-            anchors.verticalCenter: parent.verticalCenter
-            clip: true
-            color: Theme.fg
-            selectionColor: Theme.fill
-            selectedTextColor: Theme.ink
-            font.family: Theme.font
-            font.pixelSize: 13
-            onTextChanged: panel.refresh()
-
-            Keys.onPressed: e => {
-                const ctrl = e.modifiers & Qt.ControlModifier;
-                if (panel.isSuper(e.key)) panel.superHeld = true;
-                if (e.key === Qt.Key_Escape) Panels.close();
-                else if (ctrl && e.key === Qt.Key_H) {
-                    if (e.modifiers & Qt.ShiftModifier) panel.showingHidden = !panel.showingHidden;
-                    else if (panel.results.length) Apps.toggleHidden(panel.results[panel.selected]);
-                }
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) panel.launch(panel.results[panel.selected]);
-                else if (e.key === Qt.Key_Up || e.key === Qt.Key_Tab || ctrl && (e.key === Qt.Key_K || e.key === Qt.Key_P)) panel.move(1);
-                else if (e.key === Qt.Key_Down || e.key === Qt.Key_Backtab || ctrl && (e.key === Qt.Key_J || e.key === Qt.Key_N)) panel.move(-1);
-                else return;
-                e.accepted = true;
-            }
-            Keys.onReleased: e => {
-                if (panel.isSuper(e.key) && !e.isAutoRepeat && panel.superHeld) Panels.dismiss("launcher");
-            }
-
-            Txt {
-                visible: input.text === ""
-                text: "Search apps"
-                color: Theme.dim
-                font.pixelSize: 13
-            }
-        }
         IconBtn {
-            id: hiddenBtn
-            visible: Apps.hidden.length > 0 || panel.showingHidden
-            anchors.right: parent.right
-            anchors.rightMargin: 4
-            anchors.verticalCenter: parent.verticalCenter
+            visible: Apps.hidden.length > 0 || root.showingHidden
             icon: "󰈉"
-            highlight: panel.showingHidden
-            onClicked: panel.showingHidden = !panel.showingHidden
+            highlight: root.showingHidden
+            onClicked: root.showingHidden = !root.showingHidden
         }
     }
 }
