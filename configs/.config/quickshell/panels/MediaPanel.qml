@@ -14,7 +14,7 @@ Panel {
     property MprisPlayer picked: null
     readonly property MprisPlayer player: Media.players.includes(picked) ? picked
         : Media.current || Media.players[0] || null
-    readonly property bool playing: player !== null && player.isPlaying
+    readonly property bool playing: Media.isPlaying(player)
     readonly property real position: player ? player.position : 0        // both in seconds
     readonly property real length: player && player.lengthSupported ? player.length : 0
 
@@ -42,7 +42,7 @@ Panel {
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return;
         const once = !event.isAutoRepeat;        // holding the key does not repeat it
         switch (event.key) {
-        case Qt.Key_Space: if (once && player && player.canTogglePlaying) player.togglePlaying(); break;
+        case Qt.Key_Space: if (once) Media.togglePlaying(player); break;
         case Qt.Key_N: if (once && player && player.canGoNext) player.next(); break;
         case Qt.Key_P: if (once && player && player.canGoPrevious) player.previous(); break;
         case Qt.Key_M: if (once) Audio.toggleMute(); break;
@@ -169,7 +169,7 @@ Panel {
             square: root.playing
             highlight: true
             enabled: root.player !== null && root.player.canTogglePlaying
-            onClicked: root.player.togglePlaying()
+            onClicked: Media.togglePlaying(root.player)
         }
         IconBtn {
             anchors.verticalCenter: parent.verticalCenter
@@ -206,7 +206,7 @@ Panel {
                     id: label
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, 130)
-                    text: (pill.modelData.isPlaying ? "󰎈 " : "") + (pill.modelData.trackTitle || pill.modelData.identity)
+                    text: (Media.isPlaying(pill.modelData) ? "󰎈 " : "") + (pill.modelData.trackTitle || pill.modelData.identity)
                     font.pixelSize: Theme.fontSmall
                     color: pill.inUse ? Theme.fg : Theme.dim
                 }

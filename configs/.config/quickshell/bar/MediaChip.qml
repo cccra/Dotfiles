@@ -11,7 +11,7 @@ BarChip {
     readonly property int _besides: 28   // what the icon and the space around it take of that
 
     readonly property MprisPlayer player: Media.current
-    readonly property bool playing: player !== null && player.isPlaying
+    readonly property bool playing: Media.isPlaying(player)
 
     readonly property string title: {
         if (!player) return "";
@@ -32,7 +32,7 @@ BarChip {
         color: root.playing || !root.lit ? Theme.fg : Theme.dim
         tip: root.player ? root.player.identity + "\n" + root.player.trackArtist + " - " + root.player.trackTitle : ""
         onClicked: root.togglePanel("media")
-        onRightClicked: root.player.togglePlaying()
+        onRightClicked: Media.togglePlaying(root.player)
         onScrolled: steps => steps > 0 ? root.player.next() : root.player.previous()
     }
 }
