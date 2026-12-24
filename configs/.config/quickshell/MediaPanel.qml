@@ -16,17 +16,12 @@ Panel {
     topPadding: 6
     bottomPadding: 6
 
-    // playerctld repeats whichever player was used last.
-    readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName))
-    property int index: 0
-    readonly property MprisPlayer player: players.length ? players[Math.min(index, players.length - 1)] : null
+    readonly property var players: Media.players
+    property MprisPlayer picked: null
+    readonly property MprisPlayer player: players.includes(picked) ? picked : Media.current || players[0] || null
 
-    // Open on whichever player is currently playing.
-    onShownChanged: {
-        if (!shown) return;
-        for (let i = 0; i < players.length; i++)
-            if (players[i].isPlaying) { index = i; return; }
-    }
+    // Open on the player that the bar shows, and stay on it.
+    onShownChanged: if (shown) picked = Media.current
 
     // MPRIS does not push position updates; poll while visible.
     Timer {
@@ -243,7 +238,6 @@ Panel {
             model: panel.players
             Rectangle {
                 required property var modelData
-                required property int index
                 readonly property bool current: modelData === panel.player
                 height: 22
                 width: label.width + 16
@@ -261,7 +255,7 @@ Panel {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: panel.index = parent.index
+                    onClicked: panel.picked = parent.modelData
                 }
             }
         }

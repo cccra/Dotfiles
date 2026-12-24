@@ -99,10 +99,7 @@ Item {
 
         BarChip {
             id: media
-            // playerctld repeats whichever player was used last.
-            readonly property var players: Mpris.players.values.filter(p => !/playerctld$/.test(p.dbusName) && p.trackTitle)
-            readonly property MprisPlayer player: players.find(p => p.isPlaying)
-                || players.find(p => p.playbackState === MprisPlaybackState.Paused) || null
+            readonly property MprisPlayer player: Media.current
             readonly property bool playing: player !== null && player.isPlaying
             function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
 
