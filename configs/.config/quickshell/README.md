@@ -49,6 +49,8 @@ To change…
 | one thing on the bar: icon, label, tooltip, clicks | its chip in `bar/`                             |
 | the icon of an app's windows                       | `icons` in `bar/Workspaces.qml`                |
 | the tiles in quick settings                        | `panels/QuickPanel.qml`                        |
+| what can be set for a monitor                      | `panels/DisplaysPanel.qml`                     |
+| how monitor changes are applied and saved          | `services/Displays.qml`, `hypr/displays.lua`   |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
 | what the power menu offers                         | `actions` in `windows/PowerMenu.qml`           |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |

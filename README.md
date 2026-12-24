@@ -111,6 +111,21 @@ Workspace icons are Nerd Font glyphs chosen by window class in the `icons` list 
 [`.config/quickshell/README.md`](configs/.config/quickshell/README.md) is a guide to changing
 any of this: what is where, how to read QML, and how to add a chip or a panel.
 
+### Displays panel
+
+The Displays tile in quick settings opens the displays panel (`panels/DisplaysPanel.qml`):
+
+- Extend, mirror, or use only the laptop's screen or only the external one.
+- Drag a monitor in the map to where it stands. The outline shows where it will go.
+- Turn a monitor on or off, give it workspace 1, and set its resolution, refresh rate,
+  scale and rotation.
+
+**Apply** tries the changes for 15 seconds, and then they go back unless you choose **Keep**
+(<kbd>Enter</kbd> does either). A layout is kept for each set of monitors that is connected
+together, in `~/.local/state/displays.lua`, and used whenever exactly those are connected.
+Other sets get the defaults at the top of `.config/hypr/hyprland.lua`; delete the file to
+have those everywhere. `.config/hypr/displays.lua` applies and saves the layouts.
+
 ### Media panel
 
 Super + Shift + M, or a click on the media module, opens the media panel

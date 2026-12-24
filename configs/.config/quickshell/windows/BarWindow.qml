@@ -158,6 +158,7 @@ Scope {
             PanelCard { window: root; name: "media"; page: MediaPanel {} }
             PanelCard { window: root; name: "system"; page: SystemPanel {} }
             PanelCard { window: root; name: "quick"; page: QuickPanel {} }
+            PanelCard { window: root; name: "displays"; page: DisplaysPanel {} }
             PanelCard { window: root; name: "notifications"; page: NotificationPanel {} }
             PanelCard { window: root; name: "launcher"; fromBottom: true; page: LauncherPanel {} }
         }

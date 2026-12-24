@@ -12,20 +12,23 @@
 --------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({
-    output = "",
-    mode = "preferred",
-    position = "auto",
-    scale = "auto",
-})
-
--- The LG 27GL850 has a 2560x1440 panel and also accepts 4K, which it shrinks to fit,
--- blurring text. 60 Hz is the fastest native mode this HDMI link carries.
-hl.monitor({
-    output = "desc:LG Electronics 27GL850",
-    mode = "2560x1440@59.95",
-    position = "auto",
-    scale = 1,
+-- What the Displays panel of the bar saves comes on top of these (displays.lua).
+require("displays").setup({
+    main = "HDMI-A-2",   -- the external monitor has workspace 1
+    {
+        output = "",
+        mode = "preferred",
+        position = "auto",
+        scale = "auto",
+    },
+    -- The LG 27GL850 has a 2560x1440 panel and also accepts 4K, which it shrinks to fit,
+    -- blurring text. 60 Hz is the fastest native mode this HDMI link carries.
+    {
+        output = "desc:LG Electronics 27GL850",
+        mode = "2560x1440@59.95",
+        position = "auto",
+        scale = 1,
+    },
 })
 
 hl.config({
@@ -585,6 +588,3 @@ hl.window_rule({
 })
 
 hl.workspace_rule({ workspace = "name:special:magic", gaps_out = 60 })
-
--- Make external monitor the main monitor
-hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-2" })

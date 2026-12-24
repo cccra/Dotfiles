@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 
 // Which panel is open, and on which monitor. At most one is open at a time:
-//   calendar, tasks, media, system, quick, notifications or launcher   (panels/)
+//   calendar, tasks, media, system, quick, displays, notifications or launcher   (panels/)
 //   power or keys, which cover the screen                              (windows/)
 Singleton {
     id: root
@@ -46,6 +46,14 @@ Singleton {
 
     function close() {
         active = "";
+    }
+
+    // When its monitor goes, an open panel moves to one that is left.
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            if (!Quickshell.screens.includes(root.screen)) root.screen = root.focusedScreen() || null;
+        }
     }
 
     // Close it because of a click or key outside it.

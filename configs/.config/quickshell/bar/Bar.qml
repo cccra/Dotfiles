@@ -51,6 +51,7 @@ Item {
         media: [media, clock],
         system: [stats],
         quick: [levels, toggles],
+        displays: [levels, toggles],
         notifications: [bell]
     })
     property Item clicked: null          // the chip that the open panel was opened from

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.services
 import qs.widgets
 
@@ -110,6 +111,14 @@ Panel {
             onClicked: root.launch(Commands.screenshotRegion)
             onRightClicked: root.launch(Commands.screenshotMonitor)
         }
+    }
+
+    Tile {
+        width: parent.width
+        icon: "󰍺"
+        label: "Displays"
+        detail: Quickshell.screens.length === 1 ? "1 in use" : Quickshell.screens.length + " in use"
+        onClicked: Panels.toggleOn("displays", root.screen)
     }
 
     ThemeSwitch { width: parent.width }
