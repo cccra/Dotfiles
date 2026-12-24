@@ -155,19 +155,13 @@ fitted to the theme, and then its colours to the palette. The pictures are never
 Two files named like `city-l.jpg` and `city-d.jpg`, of the same kind, are a pair: the light
 and the dark half of one wallpaper, which the list shows once. Their lightness stays as it
 is, and their colours move only some of the way to the palette (`PAIR_TINT` in `recolour`).
-The packages `gnome-backgrounds` and `plasma-workspace-wallpapers` have such pairs:
+Good places to find some:
 
-```sh
-cp /usr/share/backgrounds/gnome/*-[ld].* ~/pix/walls
-
-for dark in /usr/share/wallpapers/*/contents/images_dark; do
-	name=$(basename "${dark%/contents/*}")
-	for half in "l ${dark%_dark}" "d $dark"; do
-		file=$(ls "${half#* }"/* | sort -V | tail -1)    # the largest
-		cp "$file" ~/pix/walls/"$name-${half%% *}.${file##*.}"
-	done
-done
-```
+- [Waaallpaper](https://waaallpaper.com/category/duo/): drawings in cream and near-black,
+  close to the palette
+- [Fedora](https://fedoraproject.org/wiki/Wallpapers): a day and a night one for each release
+- [Dynamic Wallpaper](https://cinnamon-spices.linuxmint.com/extensions/view/97), an extension
+  for Cinnamon: landscapes at ten times of the day, in `included_image_sets` in its zip
 
 ### Media panel
 
