@@ -161,7 +161,8 @@ Singleton {
             let hours = 0;
             if (power > 0 && v.STATUS === "Discharging") hours = now / power;
             else if (power > 0 && v.STATUS === "Charging") hours = (full - now) / power;
-            root.batTime = hours > 0 ? Math.floor(hours) + "h " + Math.round(hours % 1 * 60) + "m" : "";
+            const minutes = Math.round(hours * 60);
+            root.batTime = minutes > 0 ? Math.floor(minutes / 60) + "h " + minutes % 60 + "m" : "";
         }
     }
 

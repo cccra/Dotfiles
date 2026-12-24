@@ -7,7 +7,6 @@ Rectangle {
     property string icon: ""
     property int size: Theme.control
     property bool highlight: false
-    property bool enabled: true
     property bool square: false
     signal clicked()
 
@@ -16,7 +15,7 @@ Rectangle {
     radius: mouse.pressed ? size * 0.22 : square ? size * 0.32 : size / 2
     Behavior on radius { NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
     opacity: enabled ? 1 : 0.35
-    color: highlight ? Theme.fill : Qt.alpha(Theme.surfaceHi, mouse.containsMouse ? 1 : 0)
+    color: highlight ? Theme.fill : Qt.alpha(Theme.surfaceHi, enabled && mouse.containsMouse ? 1 : 0)
     Behavior on color { ColorAnimation { duration: 120 } }
 
     Txt {
@@ -32,7 +31,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPressed: e => { if (btn.enabled) ripple.press(e.x, e.y); }
-        onClicked: if (btn.enabled) btn.clicked()
+        onPressed: e => ripple.press(e.x, e.y)
+        onClicked: btn.clicked()
     }
 }
