@@ -19,6 +19,15 @@ hl.monitor({
     scale = "auto",
 })
 
+-- The LG 27GL850 has a 2560x1440 panel and also accepts 4K, which it shrinks to fit,
+-- blurring text. 60 Hz is the fastest native mode this HDMI link carries.
+hl.monitor({
+    output = "desc:LG Electronics 27GL850",
+    mode = "2560x1440@59.95",
+    position = "auto",
+    scale = 1,
+})
+
 hl.config({
     xwayland = {
         force_zero_scaling = true,
