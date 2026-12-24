@@ -1,29 +1,36 @@
 import QtQuick
 import qs.services
+import qs.widgets
 
-// A glyph with an optional label, and anything declared inside it between the
-// two. Turns amber under the pointer.
+// An icon with an optional label, in a chip. It turns amber under the pointer, and shows
+// its `tip` once the pointer rests on it. Anything declared inside it goes between the
+// icon and the label.
 Item {
-    id: item
+    id: root
 
     property string icon: ""
     property string label: ""
-    property real maxLabel: Infinity     // longest label, in px
+    property string tip: ""
     property color color: Theme.fg
     property bool bold: false
-    property alias glyph: glyph
-    // Along the bar: the middle of the glyph, and the end of the room it takes.
-    readonly property real glyphAt: BarMode.vertical ? strip.y + glyph.y + glyph.height / 2 : strip.x + glyph.x + glyph.width / 2
-    readonly property real glyphEnd: BarMode.vertical ? height - 1 : strip.x + glyph.width + 3
-    property string tip: ""
+    property real maxLabel: Infinity     // the longest label in px, which cuts it off
     default property alias extra: extras.data
-    readonly property bool hovered: mouse.containsMouse
+
     signal clicked()
     signal rightClicked()
     signal middleClicked()
-    signal scrolled(int step)            // 1 up, -1 down
+    signal scrolled(steps: int)          // above 0 is up, below 0 is down
 
-    readonly property color ink: hovered ? Theme.accent : color
+    readonly property bool hovered: mouse.containsMouse
+    readonly property color ink: hovered ? Theme.accent : color      // the colour now
+
+    // For BarSlider, which moves the icon. Along the bar: the middle of the icon, and the
+    // end of the room it takes.
+    readonly property alias glyph: glyph
+    readonly property real glyphAt: BarMode.vertical ? strip.y + glyph.y + glyph.height / 2
+                                                     : strip.x + glyph.x + glyph.width / 2
+    readonly property real glyphEnd: BarMode.vertical ? height - 1 : strip.x + glyph.width + 3
+
     implicitWidth: BarMode.vertical ? Theme.barSize : strip.implicitWidth + 12
     implicitHeight: BarMode.vertical ? strip.implicitHeight + 6 : Theme.barSize
 
@@ -34,8 +41,8 @@ Item {
         BarText {
             id: glyph
             visible: text !== ""
-            text: item.icon
-            color: item.ink
+            text: root.icon
+            color: root.ink
             font.pixelSize: BarMode.vertical ? 13 : 11
         }
         BarStrip {
@@ -45,39 +52,31 @@ Item {
         }
         BarText {
             visible: text !== ""
-            width: Math.min(implicitWidth, item.maxLabel)
-            text: item.label
-            color: item.ink
-            font.bold: item.bold
+            width: Math.min(implicitWidth, root.maxLabel)
+            text: root.label
+            color: root.ink
+            font.bold: root.bold
             horizontalAlignment: Text.AlignHCenter
         }
     }
 
-    MouseArea {
+    WheelNotches { id: notches }
+    ClickArea {
         id: mouse
-        property int turned: 0
-        anchors.fill: parent
         // Reach the screen edge, so the pointer can be thrown at it.
         anchors.topMargin: BarMode.vertical ? 0 : -Theme.barGap
         anchors.leftMargin: BarMode.vertical ? -Theme.barGap : 0
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onContainsMouseChanged: containsMouse ? Tooltips.enter(item) : Tooltips.leave(item)
-        onClicked: e => {
-            Tooltips.leave(item);
-            if (e.button === Qt.RightButton) item.rightClicked();
-            else if (e.button === Qt.MiddleButton) item.middleClicked();
-            else item.clicked();
+        onContainsMouseChanged: containsMouse ? Tooltips.enter(root) : Tooltips.leave(root)
+        onClicked: event => {
+            Tooltips.leave(root);
+            if (event.button === Qt.RightButton) root.rightClicked();
+            else if (event.button === Qt.MiddleButton) root.middleClicked();
+            else root.clicked();
         }
-        // Touchpads send many small steps; count them up to one notch of a wheel.
-        onWheel: e => {
-            turned += e.angleDelta.y;
-            while (Math.abs(turned) >= 120) {
-                const step = Math.sign(turned);
-                turned -= step * 120;
-                item.scrolled(step);
-            }
+        onWheel: event => {
+            const steps = notches.take(event);
+            if (steps) root.scrolled(steps);
         }
     }
 }

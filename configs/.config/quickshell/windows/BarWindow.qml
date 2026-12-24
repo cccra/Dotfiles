@@ -25,7 +25,6 @@ Scope {
     readonly property bool panelOpen: wanted !== ""
     onWantedChanged: {
         if (wanted) keys.forceActiveFocus();
-        else bar.opener = null;
         // `pointed` is about the last panel until the bindings catch up.
         visited = false;
         Qt.callLater(() => visited = pointed);
@@ -270,14 +269,10 @@ Scope {
                 else if (e.button === Qt.MiddleButton) slider.middleClicked();
                 else if (tapped >= 0) slider.clicked();
             }
-            property int turned: 0
+            WheelNotches { id: notches }
             onWheel: e => {
-                turned += e.angleDelta.y;
-                while (Math.abs(turned) >= 120) {
-                    const step = Math.sign(turned);
-                    turned -= step * 120;
-                    slider.scrolled(step);
-                }
+                const steps = notches.take(e);
+                if (steps) slider.scrolled(steps);
             }
         }
 
@@ -308,11 +303,11 @@ Scope {
                     readonly property string name: modelData
                     // The chip clicked to open it, which it also closes into.
                     property Item opener: null
-                    onOpenChanged: if (open) opener = bar.opener
+                    onOpenChanged: if (open) opener = bar.clicked
                     Connections {
                         target: bar
-                        function onOpenerChanged() {
-                            if (card.open && bar.opener && bar.chipFor(card.name, bar.opener) === bar.opener) card.opener = bar.opener;
+                        function onClickedChanged() {
+                            if (card.open && bar.clicked && bar.chipFor(card.name, bar.clicked) === bar.clicked) card.opener = bar.clicked;
                         }
                     }
                     readonly property Item chip: bar.chipFor(name, opener)
