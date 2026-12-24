@@ -23,6 +23,7 @@ Scope {
 
     readonly property bool listed: Panels.active === "notifications"
     onListedChanged: {
+        if (!listed) return;
         for (const e of items) {
             e.seen = true;
             hide(e);
@@ -47,7 +48,8 @@ Scope {
         items = saved.map(o => track(entryType.createObject(root, o)));
     }
     Component.onCompleted: load()
-    function save() {
+    function save() { Qt.callLater(write); }     // once for many changes
+    function write() {
         file.setText(JSON.stringify(items.map(e => {
             const o = {};
             for (const k of stored) o[k] = e[k];
@@ -102,7 +104,7 @@ Scope {
         save();
     }
     function drop(entry) {
-        items = items.filter(e => e !== entry);
+        if (items.includes(entry)) items = items.filter(e => e !== entry);
         entry.destroy(1000);             // after its toast has faded
         save();
     }
@@ -126,7 +128,11 @@ Scope {
         if (entry.source) entry.source.dismiss();        // comes back through closed()
         else drop(entry);
     }
-    function clear() { for (const e of items.slice()) remove(e); }
+    function clear() {
+        const all = items;
+        items = [];
+        for (const e of all) remove(e);
+    }
     function toggleDnd() {
         dnd = !dnd;
         if (dnd) for (const e of toasts) hide(e);
