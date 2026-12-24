@@ -12,18 +12,44 @@ Singleton {
     readonly property string scripts: Quickshell.shellPath("scripts")
 
     // ── Next event ──
-    property string event: ""            // "14:00 Title", empty when nothing is close
-    property string eventTip: ""
+    // The events of today and tomorrow, read again only when the calendars or the day
+    // change. Which of them is next follows from the time.
+    property var events: []              // [{ day, date, time, title }], day and date in ISO; time is "" for all day
+    property string _agendaStamp: ""     // of the calendars as last read
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+    }
+    // "14:00 Title" of the next one within 12 hours, empty when nothing is close.
+    readonly property string event: {
+        const at = d => Qt.formatDateTime(d, "yyyy-MM-dd HH:mm");
+        const now = at(clock.date), until = at(new Date(clock.date.getTime() + 12 * 3600000));
+        const next = events.map(e => ({ at: e.date + " " + e.time, e: e })).find(n => n.e.time && n.at > now && n.at <= until);
+        return next ? next.e.time + " " + [...next.e.title].slice(0, 28).join("") : "";
+    }
+    readonly property string eventTip: {
+        const today = Qt.formatDate(clock.date, "yyyy-MM-dd");
+        return events.map((e, i) => (i && events[i - 1].day === e.day ? "" : (e.day === today ? "Today" : "Tomorrow") + "\n")
+                                    + [e.time, e.title].filter(s => s).join(" ")).join("\n");
+    }
 
     function refreshAgenda() { if (!agendaProc.running) agendaProc.running = true; }
     Process {
         id: agendaProc
-        command: [root.scripts + "/agenda.sh"]
+        command: [root.scripts + "/agenda.sh", "soon", root._agendaStamp]
         stdout: StdioCollector {
             onStreamFinished: {
-                const o = root.parse(text);
-                root.event = o.text || "";
-                root.eventTip = o.tooltip || "";
+                const list = [], lines = text.trim().split("\n"), stamp = lines.pop();
+                if (!stamp.startsWith("#")) return;          // nothing new, or khal failed
+                let day = "";
+                for (const line of lines) {
+                    if (line.startsWith("@")) { day = line.slice(1); continue; }
+                    const [date, time, ...title] = line.split("\t");
+                    if (title.length) list.push({ day: day, date: date, time: time, title: title.join(" ") });
+                }
+                root.events = list;
+                root._agendaStamp = stamp.slice(1);
             }
         }
     }

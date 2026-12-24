@@ -1,6 +1,8 @@
 #!/bin/sh
 # Calendar events from khal (synced from Nextcloud by vdirsyncer).
-#   agenda.sh                  JSON for the bar: the next event starting within 12 h (empty text hides its chip)
+#   agenda.sh soon [STAMP]     for the bar: "@YYYY-MM-DD" lines for today and tomorrow, each followed by
+#                              "start date<TAB>start<TAB>title" event lines, then "#STAMP". Prints nothing
+#                              while the calendars and the day are the same as at STAMP, without running khal.
 #   agenda.sh list START DAYS  "@YYYY-MM-DD" day lines, each followed by
 #                              "start<TAB>end<TAB>title<TAB>location<TAB>calendar" event lines
 #   agenda.sh calendars        "name<TAB>#rrggbb<TAB>hidden(0|1)" per calendar that has events
@@ -48,13 +50,10 @@ case $mode in
 		fi ;;
 	sync)
 		vdirsyncer sync >/dev/null 2>&1 ;;
-	*)
-		next=$(khal list "$@" now 12h --notstarted --day-format '' \
-			--format '{start-time}	{title}' 2>/dev/null | grep -v '^	' | head -n1)
-		[ -z "$next" ] && { echo '{"text":""}'; exit 0; }
-		time=${next%%	*} title=${next#*	}
-		tooltip=$(khal list "$@" today 2d --day-format '{name}' \
-			--format '{start-time} {title}' 2>/dev/null | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
-		title=$(printf '%s' "$title" | cut -c1-28 | sed 's/"/\\"/g')
-		printf '{"text":"%s %s","tooltip":"%s"}\n' "$time" "$title" "${tooltip%\\n}" ;;
+	soon)
+		# Every change to an event replaces a file, which shows on its folder.
+		stamp="$(date +%F)$(stat --printf=' %.9Y' "$calendars" "$calendars"/*/ "$hidden" 2>/dev/null)"
+		[ "$stamp" = "$arg1" ] && exit 0
+		khal list "$@" today 2d --day-format '@{date}' \
+			--format '{start-date-long}	{start-time}	{title}' 2>/dev/null && printf '#%s\n' "$stamp" ;;
 esac
