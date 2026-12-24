@@ -6,7 +6,6 @@ import qs.widgets
 // CPU, memory and temperature gauges, a CPU graph, disks and the busiest processes.
 Panel {
     id: panel
-    edge: "right"
     panelWidth: 300
 
     Connections {

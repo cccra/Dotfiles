@@ -12,14 +12,13 @@ import qs.widgets
 // the search field, or Ctrl+Shift+H, includes the hidden ones, where the same shows it again.
 Panel {
     id: panel
-    edge: "bottom"
     panelWidth: Theme.launcherWidth
 
     property var results: []
     property var ids: []                 // of the results, which outlast the entries
     onResultsChanged: ids = results.map(app => app.id)
     property int selected: 0
-    readonly property bool typed: input.text !== ""
+    typed: input.text !== ""
     property bool showingHidden: false   // including the hidden apps
     property var rested: null            // where the pointer last lay still
 

@@ -3,85 +3,38 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services
-import qs.widgets
 import qs.bar
+import qs.panels
 
-// Quickshell's bar on one monitor, and everything that grows out of it: the open
-// panel, notification toasts and tooltips. The launcher grows from the bottom of the
-// screen, and the volume and brightness readout floats on its own.
+// The bar on one monitor, and everything that grows out of it: the open panel, new
+// notifications and tooltips. The launcher grows from the bottom of the screen, and the
+// volume and brightness readout floats on its own.
 //
 // There are two windows, and neither ever changes size, which would flicker. The
-// stage covers the monitor and holds what grows; the strip holds the bar, and is
-// mapped second so that it sits on top. Hyprland blurs a window's whole area
-// again whenever anything beneath it moves, so the stage asks for blur only while
-// something is on it.
+// stage covers the monitor and holds what grows. The strip holds the bar, and is
+// mapped second so that it sits on top.
 Scope {
-    id: win
+    id: root
 
     required property ShellScreen screen
 
-    readonly property bool vertical: BarMode.vertical
-    readonly property string wanted: Panels.screen === screen && !Panels.overlay ? Panels.active : ""
-    readonly property bool panelOpen: wanted !== ""
-    onWantedChanged: {
-        if (wanted) keys.forceActiveFocus();
-        // `pointed` is about the last panel until the bindings catch up.
-        visited = false;
-        Qt.callLater(() => visited = pointed);
-        leaving.stop();
-        if (wanted !== "launcher") summoned = false;
-    }
+    readonly property alias bar: bar
+    readonly property alias placement: placement
+    readonly property bool barShown: hiddenBar.shown
 
-    // ── Over a fullscreen window the bar steps aside, and comes back for a panel ──
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property bool fullscreen: monitor !== null && monitor.activeWorkspace !== null
-        && monitor.activeWorkspace.toplevels.values.some(t => t.wayland && t.wayland.fullscreen)
-    readonly property bool barShown: (panelOpen && wanted !== "launcher") || (!fullscreen && (!BarMode.hidden || peeking))
+    readonly property bool fullscreen:
+        monitor?.activeWorkspace?.toplevels.values.some(window => window.wayland?.fullscreen) ?? false
 
-    // ── While hidden, it comes out along whichever edge the pointer rests on, top or left ──
-    // The edges are as deep as the gap and border beside a window, so windows lose
-    // nothing to them. Over a fullscreen window they are the window's own.
-    readonly property bool reachable: BarMode.hidden && !fullscreen
-    readonly property bool atTop: topEdge.hovered
-    readonly property bool atLeft: leftEdge.hovered
-    // In the corner, the layout in use wins.
-    readonly property string reaching: atTop && atLeft ? (BarMode.vertical ? "left" : "top") : atTop ? "top" : atLeft ? "left" : ""
-    readonly property bool onBar: overBar.hovered || grip.containsMouse || grip.pressed
-    property bool peeking: false
-    property bool turning: false
-    onReachingChanged: rest.restart()
-    onOnBarChanged: rest.restart()
-    Timer {
-        id: rest
-        interval: win.turning ? 60 : win.reaching || win.onBar ? 120 : 400
-        onTriggered: {
-            if (win.reaching && !win.onBar && !win.panelOpen && win.reachable) {
-                // It turns while it is out of sight: in first, then round, then out.
-                const turn = (win.reaching === "left") !== win.vertical;
-                win.turning = turn && win.out === 0;
-                if (turn && win.out > 0) {
-                    win.peeking = false;
-                    return;
-                }
-                BarMode.reachedOn = win.screen;
-                BarMode.reached = win.reaching;
-                if (win.turning) restart();
-                else win.peeking = true;
-            } else {
-                win.turning = false;
-                win.peeking = win.reachable && (win.onBar || win.reaching !== "");
-            }
-        }
+    // ── The open panel ──
+    readonly property string openPanel: Panels.screen === screen && !Panels.overlay ? Panels.active : ""
+    // Its card. Each panel has one, so that one can close while another opens.
+    readonly property var cards: [...panels.children]
+    readonly property PanelCard front: cards.find(card => card.name === openPanel) || null
+    onOpenPanelChanged: {
+        if (openPanel) keys.forceActiveFocus();
+        if (openPanel !== "launcher") summoned = false;
     }
-    // Back in, it returns to the layout that was chosen.
-    onOutChanged: {
-        if (out > 0 || BarMode.reachedOn !== screen) return;
-        BarMode.reached = "";
-        if (reaching) rest.restart();
-    }
-    property real out: barShown ? 1 : 0  // how far it has come out from the screen edge
-    readonly property real slide: -(Theme.barZone + 2) * (1 - out)
-    Behavior on out { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
     // ── The launcher opens when the pointer rests on the bottom edge, where it comes from ──
     // It opens as the pointer arrives, so closing it there leaves it closed.
@@ -92,103 +45,85 @@ Scope {
         id: summoning
         interval: 400
         onTriggered: {
-            if (Panels.active || win.fullscreen) return;
-            Panels.toggleOn("launcher", win.screen);
-            win.summoned = win.wanted === "launcher";
+            if (Panels.active || root.fullscreen) return;
+            Panels.toggleOn("launcher", root.screen);
+            root.summoned = root.openPanel === "launcher";
         }
     }
 
-    readonly property bool busy: tipped !== null || panelOpen || toasts.open || osd.visible
-        || cards.some(c => c.progress > 0) || toasts.progress > 0
-    readonly property Item tipped: Tooltips.item && Tooltips.item.tip && Tooltips.item.QsWindow.window === strip && !panelOpen ? Tooltips.item : null
-
-    // One card per panel, so that one can close while another opens.
-    readonly property var cards: [...panels.children].filter(c => c instanceof Drawer)
-    readonly property Drawer front: cards.find(c => c.name === wanted) || null
-
-    // ── A panel closes once the pointer has been on it, or on its chip, and left ──
-    // One opened from the keyboard waits for the pointer to visit first. The launcher
-    // stays wherever the pointer goes, unless the pointer opened it. Any panel stays
-    // while something is typed in it, and while the pointer is on the bar: closing
-    // under a click there, on the way to another panel, would lose the click.
-    readonly property bool leavable: (wanted !== "launcher" || summoned) && front !== null && !front.typed
+    // ── Where the pointer is ──
+    readonly property bool onBar: overBar.hovered || grip.containsMouse || grip.pressed
     // While a panel is open the stage hears about the pointer everywhere on this
     // monitor, so check where it is. A drag that leaves the card still counts.
     readonly property bool onCard: {
         if (!front) return false;
-        const at = overCard.point.position, b = front.body;
         // The bottom edge lies over the foot of the launcher, and takes the hover there.
         if (front.fromBottom && atBottom) return true;
-        if (!overCard.hovered) return false;
-        return overCard.point.pressedButtons !== Qt.NoButton
-            || (at.x >= b.x && at.x < b.x + b.width && at.y >= b.y && at.y < b.y + b.height);
+        if (!overStage.hovered) return false;
+        if (overStage.point.pressedButtons !== Qt.NoButton) return true;
+        const at = overStage.point.position;
+        const card = front.body;
+        return at.x >= card.x && at.x < card.x + card.width && at.y >= card.y && at.y < card.y + card.height;
     }
-    // The stage can have the pointer over a chip too, after a click on a slider.
     readonly property bool onChip: {
         const chip = front ? front.chip : null;
         if (!chip) return false;
         if (chip.hovered) return true;
-        const at = overCard.point.position, u = vertical ? at.y : at.x, v = vertical ? at.x : at.y;
-        return overCard.hovered && v < Theme.barZone && u >= chip.start && u < chip.end;
-    }
-    readonly property bool pointed: onCard || onChip
-    property bool visited: false
-    onPointedChanged: {
-        if (pointed) visited = true;
-        // A card that shrinks away from under the pointer stays open.
-        else if (front && front.resizing) visited = false;
-    }
-    readonly property bool away: !pointed && !onBar
-    onAwayChanged: away && panelOpen ? leaving.restart() : leaving.stop()
-    Timer {
-        id: leaving
-        interval: 400
-        onTriggered: if (win.visited && win.panelOpen && win.leavable) Panels.close()
+        // The stage can have the pointer over a chip too, after a click on a slider.
+        const at = overStage.point.position;
+        const along = BarMode.vertical ? at.y : at.x;
+        const away = BarMode.vertical ? at.x : at.y;
+        return overStage.hovered && away < Theme.barZone && along >= chip.start && along < chip.end;
     }
 
-    // ── Placement ──
-    // The border around a card is level with the edges of the windows, and the card
-    // starts inside it.
-    readonly property int join: Theme.barZone + Gaps.near + Theme.borderWidth - Theme.barGap - Theme.barSize
-    readonly property real length: vertical ? screen.height : screen.width
-    function chipBounds(chip) {
-        return { key: chip.toString(), start: chip.start, end: chip.end,
-                 near: Theme.barGap + slide, far: Theme.barGap + Theme.barSize + slide };
+    // ── What each part does is in a file of its own ──
+    HiddenBar {
+        id: hiddenBar
+        screen: root.screen
+        fullscreen: root.fullscreen
+        panelOpen: root.openPanel !== ""
+        panelOnBar: root.openPanel !== "" && root.openPanel !== "launcher"
+        atTop: topEdge.hovered
+        atLeft: leftEdge.hovered
+        onBar: root.onBar
     }
-    // Where a card of the given size goes: against the edge of the windows on its
-    // side of the screen if it can still cover its chip from there, stretching up
-    // to `stretch` to do so, and otherwise centred on the chip. A chip that is still
-    // sliding open counts at its full length, so the card opens in its final place.
-    function placed(chip, size, stretch) {
-        const lo = Gaps.start + Theme.borderWidth, hi = length - Gaps.end - Theme.borderWidth, from = chip.start - chip.pending, chipSize = chip.end - from;
-        size = Math.max(size, chipSize);
-        if (from + chip.end < length) {
-            const reach = Math.max(size, chip.end - lo);
-            if (reach <= size + stretch) return { start: lo, end: lo + reach };
-        } else {
-            const reach = Math.max(size, hi - from);
-            if (reach <= size + stretch) return { start: hi - reach, end: hi };
-        }
-        const start = Math.round(Math.max(lo, Math.min(hi - size, (from + chip.end - size) / 2)));
-        return { start: start, end: start + size };
+    Placement {
+        id: placement
+        screen: root.screen
+        barOffset: hiddenBar.offset
+    }
+    CloseOnLeave {
+        panel: root.openPanel
+        pointed: root.onCard || root.onChip
+        onBar: root.onBar
+        resizing: root.front !== null && root.front.resizing
+        // The launcher stays wherever the pointer goes, unless the pointer opened it. Any
+        // panel stays while something is typed in it.
+        allowed: root.front !== null && !root.front.typed && (root.openPanel !== "launcher" || root.summoned)
     }
 
+    // ── The stage ──
     PanelWindow {
         id: stage
-        screen: win.screen
+        screen: root.screen
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell-stage"
-        WlrLayershell.keyboardFocus: win.panelOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: root.openPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
+        // Hyprland blurs a window's whole area again whenever anything beneath it moves, so
+        // ask for that only while something is on the stage.
+        readonly property bool busy: tooltip.visible || osd.visible
+            || root.openPanel !== "" || root.cards.some(card => card.progress > 0)
+            || toasts.open || toasts.progress > 0
         readonly property Region everything: Region { width: stage.width; height: stage.height }
-        BackgroundEffect.blurRegion: win.busy ? everything : null
+        BackgroundEffect.blurRegion: busy ? everything : null
 
-        // Clicks reach the panel and the toasts; everywhere else they pass through.
+        // Clicks reach what is listed here; everywhere else they pass through.
         mask: Region {
-            Region { item: win.front ? win.front.body : null }
+            Region { item: root.front ? root.front.body : null }
             Region { item: toasts.body }
             Region { item: grip.visible ? grip : null }
             Region { width: topEdge.width; height: topEdge.height }
@@ -197,277 +132,118 @@ Scope {
             Region { width: grip.pressed ? stage.width : 0; height: stage.height }
         }
 
+        // ── Keyboard ──
+        Item {
+            id: keys
+            focus: true
+            Keys.forwardTo: root.front && root.front.panel ? [root.front.panel] : []
+            Keys.onEscapePressed: Panels.close()
+        }
+        HyprlandFocusGrab {
+            // The keyboard follows the pointer between these windows. The launcher is
+            // typed into, so it has the grab to itself: a click on the bar closes it.
+            windows: root.openPanel === "launcher" ? [stage] : [stage, strip]
+            active: root.openPanel !== ""
+            onCleared: Panels.dismiss(root.openPanel)
+        }
+
+        // ── Panels: to add one, make it in panels/ and list it here and in bar/Bar.qml ──
+        Item {
+            id: panels
+            anchors.fill: parent
+            HoverHandler { id: overStage }
+
+            PanelCard { window: root; name: "calendar"; page: CalendarPanel {} }
+            PanelCard { window: root; name: "tasks"; page: TasksPanel {} }
+            PanelCard { window: root; name: "media"; page: MediaPanel {} }
+            PanelCard { window: root; name: "system"; page: SystemPanel {} }
+            PanelCard { window: root; name: "quick"; page: QuickPanel {} }
+            PanelCard { window: root; name: "notifications"; page: NotificationPanel {} }
+            PanelCard { window: root; name: "launcher"; fromBottom: true; page: LauncherPanel {} }
+        }
+
+        // ── The rest ──
+        Toasts {
+            id: toasts
+            window: root
+        }
+        OsdCard {
+            id: osd
+            shown: Osd.shown && Osd.screen === root.screen
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (BarMode.vertical || !root.barShown ? 0 : Theme.barZone) + 14
+        }
+        Tooltip {
+            id: tooltip
+            length: placement.length
+            item: {
+                const item = Tooltips.item;
+                const here = item && item.tip && item.QsWindow.window === strip;
+                return here && !root.openPanel ? item : null;
+            }
+        }
+
+        // ── Edges that the pointer can reach for ──
+        // They are as deep as the gap and border beside a window, so windows lose nothing
+        // to them.
         component Edge: Item {
             readonly property alias hovered: over.hovered
-            visible: win.reachable
             z: 2
             HoverHandler { id: over }
         }
         Edge {
             id: topEdge
-            width: win.reachable ? stage.width : 0
-            height: win.reachable ? Gaps.top + Theme.borderWidth : 0
+            visible: hiddenBar.reachable
+            width: visible ? stage.width : 0
+            height: visible ? Gaps.top + Theme.borderWidth : 0
         }
         Edge {
             id: leftEdge
-            width: win.reachable ? Gaps.left + Theme.borderWidth : 0
-            height: win.reachable ? stage.height : 0
+            visible: hiddenBar.reachable
+            width: visible ? Gaps.left + Theme.borderWidth : 0
+            height: visible ? stage.height : 0
         }
         Edge {
             id: bottomEdge
-            visible: !win.fullscreen
+            visible: !root.fullscreen
             x: Math.round((stage.width - width) / 2)
             y: stage.height - height
-            width: win.fullscreen ? 0 : Theme.launcherWidth
-            height: win.fullscreen ? 0 : Gaps.bottom + Theme.borderWidth
+            width: visible ? Theme.launcherWidth : 0
+            height: visible ? Gaps.bottom + Theme.borderWidth : 0
         }
 
-        // The pointer on a slider that is out on the bar. A drag ends when the pointer
-        // leaves its window, so this one takes it: it reaches across the monitor.
-        MouseArea {
+        // The pointer on a slider that is out on the bar.
+        SliderGrip {
             id: grip
+            bar: bar
             z: 2                         // above the panels, which would take the hover
-            property BarSlider slider: null
-            readonly property BarSlider out: bar.slider
-            onOutChanged: if (!pressed) take()
-            function take() {
-                if (slider) slider.over = slider.held = false;
-                slider = out;
-                if (slider) slider.over = containsMouse;
-            }
-            readonly property real from: slider ? slider.trackStart : 0
-            visible: slider !== null
-            x: win.vertical ? 0 : from
-            y: win.vertical ? from : 0
-            width: win.vertical ? Theme.barZone : slider ? slider.trackLength : 0
-            height: win.vertical ? (slider ? slider.trackLength : 0) : Theme.barZone
-            hoverEnabled: true
-            preventStealing: true
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            // A press on the icon's own place is a click unless it moves.
-            property real tapped: -1
-            function along(e) { return win.vertical ? e.y : e.x; }
-            function follow(e) {
-                if (tapped >= 0 && Math.abs(along(e) - tapped) < 4) return;
-                tapped = -1;
-                slider.moveTo(from + along(e));
-            }
-            onContainsMouseChanged: if (slider) slider.over = containsMouse
-            onPressedChanged: {
-                if (slider) slider.held = pressed && pressedButtons === Qt.LeftButton;
-                if (!pressed && slider !== out) take();
-            }
-            onPressed: e => {
-                if (e.button !== Qt.LeftButton) return;
-                tapped = along(e) >= slider.iconStart ? along(e) : -1;
-                follow(e);
-            }
-            onPositionChanged: e => { if (e.buttons & Qt.LeftButton) follow(e); }
-            onClicked: e => {
-                if (e.button === Qt.RightButton) slider.rightClicked();
-                else if (e.button === Qt.MiddleButton) slider.middleClicked();
-                else if (tapped >= 0) slider.clicked();
-            }
-            WheelNotches { id: notches }
-            onWheel: e => {
-                const steps = notches.take(e);
-                if (steps) slider.scrolled(steps);
-            }
-        }
-
-        HyprlandFocusGrab {
-            // The keyboard follows the pointer between these windows. The launcher is
-            // typed into, so it has the grab to itself: a click on the bar closes it.
-            windows: win.wanted === "launcher" ? [stage] : [stage, strip]
-            active: win.panelOpen
-            onCleared: Panels.dismiss(win.wanted)
-        }
-        Item {
-            id: keys
-            focus: true
-            Keys.forwardTo: win.front && win.front.panel ? [win.front.panel] : []
-            Keys.onEscapePressed: Panels.close()
-        }
-
-        // ── Panels ──
-        Item {
-            id: panels
-            anchors.fill: parent
-            HoverHandler { id: overCard }
-            Repeater {
-                model: ["calendar", "tasks", "media", "system", "quick", "notifications", "launcher"]
-                Drawer {
-                    id: card
-                    required property string modelData
-                    readonly property string name: modelData
-                    // The chip clicked to open it, which it also closes into.
-                    property Item opener: null
-                    onOpenChanged: if (open) opener = bar.clicked
-                    Connections {
-                        target: bar
-                        function onClickedChanged() {
-                            if (card.open && bar.clicked && bar.chipFor(card.name, bar.clicked) === bar.clicked) card.opener = bar.clicked;
-                        }
-                    }
-                    readonly property Item chip: bar.chipFor(name, opener)
-                    readonly property Item panel: page.item
-                    readonly property bool typed: page.item !== null && page.item.typed === true
-                    readonly property real cardWidth: page.panelWidth
-                    readonly property real cardHeight: page.height + 2 * Theme.pad
-                    readonly property var spot: {
-                        if (fromBottom) {
-                            const start = Math.round((width - cardWidth) / 2);
-                            return { start: start, end: start + cardWidth };
-                        }
-                        return chip ? win.placed(chip, vertical ? cardHeight : cardWidth, vertical ? 0 : 150) : { start: 0, end: 0 };
-                    }
-
-                    anchors.fill: parent
-                    z: open ? 1 : 0
-                    fromBottom: name === "launcher"
-                    vertical: win.vertical && !fromBottom
-                    open: win.wanted === name
-                    from: chip ? win.chipBounds(chip) : null
-                    join: win.join
-                    bodyStart: spot.start
-                    bodyEnd: spot.end
-                    depth: vertical ? cardWidth : cardHeight
-
-                    // Clicks on the card's padding stay on the card.
-                    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-                    PanelLoader {
-                        id: page
-                        x: Theme.pad
-                        y: Theme.pad
-                        name: card.name
-                        shown: card.open
-                        stretched: card.vertical ? 0 : card.bodyEnd - card.bodyStart
-                        screen: win.screen
-                    }
-                }
-            }
-        }
-
-        // ── Toasts ──
-        // They grow from the bell, or from the far edge of a panel that is in the way,
-        // or from the screen edge while the bar is hidden.
-        Drawer {
-            id: toasts
-            readonly property int cardWidth: 340
-            readonly property bool below: win.barShown && win.front !== null && !win.front.fromBottom && win.front.bodyEnd > bodyStart
-            readonly property real inset: Math.min(40, (bodyEnd - bodyStart) / 4)
-            readonly property real listSize: listHeight + 16
-            readonly property var spot: win.vertical ? win.placed(bar.bell, listSize, 0)
-                : { start: win.length - Gaps.end - Theme.borderWidth - cardWidth, end: win.length - Gaps.end - Theme.borderWidth }
-            readonly property int count: 4   // most shown at once
-
-            anchors.fill: parent
-            vertical: win.vertical
-            open: Notifs.toasting && Notifs.screen === win.screen && win.wanted !== "notifications"
-            from: !win.barShown ? null
-                : below ? { key: "panel", start: bodyStart + inset, end: bodyEnd - inset, near: win.front.bodyFar + 3, far: win.front.bodyFar + 3 }
-                : win.chipBounds(bar.bell)
-            join: below ? 8 : win.join
-            bodyStart: spot.start
-            bodyEnd: spot.end
-            // Keep the size while closing, when the list is already empty.
-            property real listHeight: 0
-            depth: win.vertical ? cardWidth : listSize
-
-            Column {
-                id: list
-                x: 8
-                y: 8
-                width: toasts.cardWidth - 16
-                spacing: 6
-                onImplicitHeightChanged: if (Notifs.toasting) toasts.listHeight = implicitHeight
-                Repeater {
-                    model: ScriptModel { values: Notifs.toasts.slice(0, toasts.count) }
-                    NotificationCard {
-                        id: card
-                        required property var modelData
-                        toast: true
-                        width: list.width
-                        entry: modelData
-                        onHoveredChanged: entry.hovered = hovered
-                        onClicked: Notifs.open(entry)
-                        onClosed: { entry.seen = true; Notifs.hide(entry); }
-                        NumberAnimation on opacity { from: 0; to: 1; duration: 250 }
-                    }
-                }
-                Txt {
-                    visible: Notifs.toasts.length > toasts.count
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: "+" + (Notifs.toasts.length - toasts.count) + " more"
-                    color: Theme.dim
-                    font.pixelSize: 10
-                }
-            }
-        }
-
-        // ── Volume and brightness ──
-        OsdCard {
-            id: osd
-            shown: Osd.shown && Osd.screen === win.screen
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: (win.vertical || !win.barShown ? 0 : Theme.barZone) + 14
-        }
-
-        // ── Tooltip ──
-        Rectangle {
-            id: tip
-            readonly property point at: {
-                const t = win.tipped;
-                if (!t) return Qt.point(0, 0);
-                t.x; t.width; t.height;
-                const p = t.mapToItem(null, 0, 0);
-                return win.vertical
-                    ? Qt.point(Theme.barZone + 5, Math.max(4, Math.min(win.length - height - 4, p.y + (t.height - height) / 2)))
-                    : Qt.point(Math.max(4, Math.min(win.length - width - 4, p.x + (t.width - width) / 2)), Theme.barZone + 5);
-            }
-            visible: win.tipped !== null
-            x: Math.round(at.x)
-            y: Math.round(at.y)
-            width: tipText.width + 16
-            height: tipText.height + 10
-            radius: 8
-            color: Theme.bg
-            border.color: Theme.border
-            Txt {
-                id: tipText
-                anchors.centerIn: parent
-                width: Math.min(implicitWidth, 300)
-                text: win.tipped ? win.tipped.tip : ""
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
-                font.pixelSize: 11
-            }
         }
     }
 
+    // ── The strip ──
     PanelWindow {
         id: strip
-        screen: win.screen
+        screen: root.screen
         visible: stage.backingWindowVisible
         color: "transparent"
         anchors.top: true
         anchors.left: true
-        anchors.right: !win.vertical
-        anchors.bottom: win.vertical
-        implicitWidth: win.vertical ? Theme.barZone + 1 : win.screen.width
-        implicitHeight: win.vertical ? win.screen.height : Theme.barZone + 1
+        anchors.right: !BarMode.vertical
+        anchors.bottom: BarMode.vertical
+        implicitWidth: BarMode.vertical ? Theme.barZone + 1 : root.screen.width
+        implicitHeight: BarMode.vertical ? root.screen.height : Theme.barZone + 1
+        // Windows make room while it is out.
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: !BarMode.hidden || (win.barShown && !win.fullscreen) ? Theme.barZone : 0   // windows make room while it is out
+        exclusiveZone: !BarMode.hidden || (root.barShown && !root.fullscreen) ? Theme.barZone : 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell-bar"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        // All of the bar, but for a slider that is out; nothing while it is dragged.
+        // Clicks reach all of the bar but a slider that is out, and nothing while that is dragged.
         mask: Region {
-            width: grip.pressed ? 0 : win.vertical ? Math.max(0, Theme.barZone + win.slide) : strip.width
-            height: win.vertical ? strip.height : Math.max(0, Theme.barZone + win.slide)
+            readonly property real depth: Math.max(0, Theme.barZone + hiddenBar.offset)
+            width: grip.pressed ? 0 : BarMode.vertical ? depth : strip.width
+            height: BarMode.vertical ? strip.height : depth
             Region {
                 intersection: Intersection.Subtract
                 x: grip.x
@@ -483,19 +259,24 @@ Scope {
             focus: true
             Keys.forwardTo: [keys]
             HoverHandler { id: overBar }
+
             Bar {
                 id: bar
-                screen: win.screen
-                width: win.vertical ? Theme.barZone : strip.width
-                height: win.vertical ? strip.height : Theme.barZone
-                x: win.vertical ? win.slide : 0
-                y: win.vertical ? 0 : win.slide
-                openPanel: win.wanted
-                pointer: !overBar.hovered ? -1 : win.vertical ? overBar.point.position.y : overBar.point.position.x
-                grown: [
-                    ...win.cards.map(c => c.joined ? c.chip : null),
-                    toasts.joined && toasts.from && !toasts.below ? bar.bell : null
-                ]
+                screen: root.screen
+                x: BarMode.vertical ? hiddenBar.offset : 0
+                y: BarMode.vertical ? 0 : hiddenBar.offset
+                width: BarMode.vertical ? Theme.barZone : strip.width
+                height: BarMode.vertical ? strip.height : Theme.barZone
+                openPanel: root.openPanel
+                pointer: {
+                    if (!overBar.hovered) return -1;
+                    return BarMode.vertical ? overBar.point.position.y : overBar.point.position.x;
+                }
+                grown: {
+                    const chips = root.cards.filter(card => card.joined).map(card => card.chip);
+                    if (toasts.joined && toasts.from && !toasts.belowPanel) chips.push(bar.bell);
+                    return chips;
+                }
             }
         }
     }

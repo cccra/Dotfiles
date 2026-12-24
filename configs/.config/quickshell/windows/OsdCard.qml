@@ -3,13 +3,12 @@ import qs.services
 import qs.widgets
 
 // The volume and brightness readout: a pill of its own near the top of the screen.
-// The scalloped badge turns with the level.
+// The scalloped badge turns with the level. services/Osd.qml says when it shows.
 Rectangle {
     id: root
 
-    readonly property real level: Math.min(1, Osd.level)
-    readonly property bool quiet: Osd.muted
     property bool shown: false
+    readonly property real _level: Math.min(1, Osd.level)
 
     width: 300
     height: 56
@@ -22,9 +21,7 @@ Rectangle {
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.8
     Behavior on opacity { NumberAnimation { duration: 180 } }
-    Behavior on scale {
-        NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springFast }
-    }
+    Behavior on scale { Spring { duration: 350; easing.bezierCurve: Theme.springFast } }
 
     Cookie {
         id: badge
@@ -32,23 +29,23 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 40
         height: 40
-        color: root.quiet ? Theme.surfaceHi : Theme.accentSoft
-        rotation: root.level * 200
-        Behavior on rotation { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.spring } }
+        color: Osd.muted ? Theme.surfaceHi : Theme.accentSoft
+        rotation: root._level * 200
+        Behavior on rotation { Spring {} }
     }
     Txt {
         anchors.centerIn: badge
         text: Osd.icon
         font.pixelSize: 18
-        color: root.quiet ? Theme.dim : Theme.accent
+        color: Osd.muted ? Theme.dim : Theme.accent
     }
     Slider {
         anchors.left: badge.right
-        anchors.right: parent.right
         anchors.leftMargin: 12
+        anchors.right: parent.right
         anchors.rightMargin: 20
         anchors.verticalCenter: parent.verticalCenter
-        muted: root.quiet
-        value: root.level
+        muted: Osd.muted
+        value: root._level
     }
 }

@@ -8,7 +8,6 @@ import qs.widgets
 // Tiles: left click toggles, right click opens the full tool.
 Panel {
     id: panel
-    edge: "right"
     panelWidth: 340
 
     Timer {

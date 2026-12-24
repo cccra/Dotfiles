@@ -1,0 +1,80 @@
+import QtQuick
+import Quickshell
+import qs.services
+
+// A panel in the card that grows out of its chip, or out of the bottom of the screen:
+//     PanelCard { window: root; name: "media"; page: MediaPanel {} }
+// The panel is created when it is first opened, and then kept.
+Drawer {
+    id: root
+
+    required property Scope window       // the BarWindow it is in
+    required property string name        // as in Panels
+    required property Component page     // a panel from panels/
+
+    readonly property Item panel: loader.item
+    readonly property bool typed: loader.item !== null && loader.item.typed      // there is text in it
+
+    // ── The chip it grows from ──
+    // The one clicked to open it, which it also closes into.
+    readonly property Item chip: window.bar.chipFor(name, _clicked)
+    property Item _clicked: null
+    onOpenChanged: {
+        if (!open) return;
+        _clicked = window.bar.clicked;
+        loader.active = true;
+    }
+    Connections {
+        target: root.window.bar
+        // A click on the other chip that has it moves it there.
+        function onClickedChanged() {
+            const clicked = root.window.bar.clicked;
+            if (root.open && clicked && root.window.bar.chipFor(root.name, clicked) === clicked) root._clicked = clicked;
+        }
+    }
+
+    // ── Its place ──
+    readonly property real _width: loader.item ? loader.item.panelWidth : 320
+    readonly property real _height: loader.height + 2 * Theme.pad
+    readonly property var _place: {
+        if (fromBottom) {
+            const start = Math.round((width - _width) / 2);
+            return { start: start, end: start + _width };
+        }
+        if (!chip) return { start: 0, end: 0 };
+        // Across the top it can be a little wider than the panel needs.
+        return vertical ? window.placement.ofCard(chip, _height, 0) : window.placement.ofCard(chip, _width, 150);
+    }
+
+    anchors.fill: parent
+    z: open ? 1 : 0
+    open: window.openPanel === name
+    vertical: BarMode.vertical && !fromBottom
+    from: chip ? window.placement.ofChip(chip) : null
+    join: window.placement.join
+    bodyStart: _place.start
+    bodyEnd: _place.end
+    depth: vertical ? _width : _height
+
+    // Clicks beside what is in the panel stay on the card.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+    }
+    Loader {
+        id: loader
+        x: Theme.pad
+        y: Theme.pad
+        active: false
+        sourceComponent: root.page
+        onLoaded: {
+            item.screen = Qt.binding(() => root.window.screen);
+            item.shown = Qt.binding(() => root.open);
+            // As wide as the card, when that is wider than the panel.
+            item.width = Qt.binding(() => {
+                const cardWidth = root.vertical ? 0 : root.bodyEnd - root.bodyStart;
+                return Math.max(item.panelWidth, cardWidth) - 2 * Theme.pad;
+            });
+        }
+    }
+}

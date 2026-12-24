@@ -9,7 +9,6 @@ import qs.widgets
 // click a day to list its events, click it again for the upcoming list.
 Panel {
     id: panel
-    edge: "left"
     panelWidth: 320
 
     SystemClock {

@@ -12,7 +12,6 @@ import qs.widgets
 // Up and Down set the volume, and M mutes.
 Panel {
     id: panel
-    edge: "left"
     panelWidth: 360
     spacing: 18
     topPadding: 6

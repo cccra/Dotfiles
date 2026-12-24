@@ -6,7 +6,6 @@ import qs.widgets
 // Past notifications, newest first. Click one to open it; the cross removes it.
 Panel {
     id: panel
-    edge: "right"
     panelWidth: 360
 
     onShownChanged: if (shown) list.contentY = 0

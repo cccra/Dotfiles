@@ -1,207 +1,184 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.services
 import qs.widgets
 
-// Full-screen keybinding cheatsheet on the focused monitor, read from Hyprland each
-// time it opens: every bind in hyprland.lua with a "Group: what it does" description.
-// Each group has a colour of its own. Esc or a click closes.
-Scope {
+// The keybindings, on the focused monitor. They are read from Hyprland each time it
+// opens: every bind in hyprland.lua with a description such as "Apps: Browser", under
+// the name before the colon. Each group has a colour of its own.
+Overlay {
     id: root
 
-    readonly property bool shown: Panels.active === "keys"
-    onShownChanged: if (shown) proc.running = true
-
     readonly property int columnCount: 3
-    property var columns: []             // [[{name, hue, rows: [{mods, keys, label}]}]]
 
-    readonly property var modNames: [[64, "Super"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]]
+    // How Hyprland calls the keys, and how they are shown.
+    readonly property var modifiers: [
+        { bit: 64, name: "Super" },
+        { bit: 4, name: "Ctrl" },
+        { bit: 8, name: "Alt" },
+        { bit: 1, name: "Shift" }
+    ]
     readonly property var keyNames: ({
-        "return": "Enter", backspace: "Backspace", escape: "Esc", space: "Space", tab: "Tab",
-        minus: "-", equal: "=", comma: ",", period: ".",
-        "mouse:272": "Left drag", "mouse:273": "Right drag", mouse_down: "Scroll", mouse_up: "Scroll"
+        "return": "Enter",
+        "backspace": "Backspace",
+        "escape": "Esc",
+        "space": "Space",
+        "tab": "Tab",
+        "minus": "-",
+        "equal": "=",
+        "comma": ",",
+        "period": ".",
+        "mouse:272": "Left drag",
+        "mouse:273": "Right drag",
+        "mouse_down": "Scroll",
+        "mouse_up": "Scroll"
     })
 
-    function read(binds: var): void {
-        const groups = {};
-        for (const b of binds) {
-            const described = (b.description || "").match(/^([^:]+): (.+)$/);
-            if (!described) continue;
-            const name = described[1], label = described[2];
-            const mods = modNames.filter(m => b.modmask & m[0]).map(m => m[1]);
-            const key = keyNames[b.key.toLowerCase()] || b.key.replace(/^XF86/, "");
-            const rows = groups[name] = groups[name] || [];
-            const same = rows.find(r => r.label === label && r.mods.join() === mods.join());
-            if (!same) rows.push({ mods: mods, keys: [key], label: label });
-            else if (!same.keys.includes(key)) same.keys.push(key);
-        }
-        const names = Object.keys(groups);   // in the order of hyprland.lua, which gives the colours
-        // The longest group first, each into the shortest column so far.
-        const out = Array.from({ length: columnCount }, () => ({ size: 0, groups: [] }));
-        for (const name of names.slice().sort((a, b) => groups[b].length - groups[a].length)) {
-            const column = out.reduce((a, b) => b.size < a.size ? b : a);
-            column.groups.push({ name: name, hue: names.indexOf(name), rows: groups[name] });
-            column.size += groups[name].length + 2;
-        }
-        columns = out.map(c => c.groups);
-    }
+    name: "keys"
+    onOpenChanged: if (open) bindsProcess.running = true
+
+    // ── Reading ──
+    // The groups of each column: [[{ name, color, shortcuts: [{ modifiers, keys, label }] }]]
+    property var columns: []
 
     Process {
-        id: proc
+        id: bindsProcess
         command: ["hyprctl", "-j", "binds"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const binds = Utils.parseJson(text);
-                if (Array.isArray(binds)) root.read(binds);
+                if (Array.isArray(binds)) root.columns = root._inColumns(root._inGroups(binds));
             }
         }
     }
+    function _inGroups(binds: var): var {
+        const groups = [];
+        for (const bind of binds) {
+            const described = (bind.description || "").match(/^([^:]+): (.+)$/);
+            if (!described) continue;
+            const [, name, label] = described;
+            const held = modifiers.filter(modifier => bind.modmask & modifier.bit).map(modifier => modifier.name);
+            const key = keyNames[bind.key.toLowerCase()] || bind.key.replace(/^XF86/, "");
 
+            let group = groups.find(group => group.name === name);
+            if (!group) {
+                // In the order of hyprland.lua, which gives the colours.
+                group = { name: name, color: Theme.hues[groups.length % Theme.hues.length], shortcuts: [] };
+                groups.push(group);
+            }
+            // Keys that do the same share a line.
+            const same = group.shortcuts.find(other => other.label === label && other.modifiers.join() === held.join());
+            if (!same) group.shortcuts.push({ modifiers: held, keys: [key], label: label });
+            else if (!same.keys.includes(key)) same.keys.push(key);
+        }
+        return groups;
+    }
+    // The longest group first, each into the shortest column so far.
+    function _inColumns(groups: var): var {
+        const columns = Array.from({ length: columnCount }, () => ({ lines: 0, groups: [] }));
+        for (const group of [...groups].sort((a, b) => b.shortcuts.length - a.shortcuts.length)) {
+            const shortest = columns.reduce((a, b) => b.lines < a.lines ? b : a);
+            shortest.groups.push(group);
+            shortest.lines += group.shortcuts.length + 2;
+        }
+        return columns.map(column => column.groups);
+    }
+
+    // ── The sheet ──
     component Key: Rectangle {
-        property alias text: label.text
-        property bool mod: false
-        property color hue: Theme.accent
+        id: key
+        property string text: ""
+        property color textColor: Theme.fg
+
         width: Math.max(height, label.implicitWidth + 10)
         height: 18
         radius: 5
-        color: mod ? Theme.surfaceHi : Qt.alpha(hue, 0.2)
         Txt {
             id: label
             anchors.centerIn: parent
+            text: key.text
             font.pixelSize: Theme.fontSmall
-            color: parent.mod ? Theme.fg : parent.hue
+            color: key.textColor
+        }
+    }
+    // One line: the keys, and what they do.
+    component Shortcut: Row {
+        id: shortcut
+        required property var modelData
+        property color color: Theme.accent
+        // Many keys are shown as the first and the last.
+        readonly property var keys: modelData.keys
+        readonly property bool isRange: keys.length > 4
+
+        Item {
+            width: 150
+            height: 18
+            Row {
+                spacing: 3
+                Repeater {
+                    model: shortcut.modelData.modifiers
+                    Key {
+                        required property string modelData
+                        text: modelData
+                        color: Theme.surfaceHi
+                    }
+                }
+                Repeater {
+                    model: shortcut.isRange ? [shortcut.keys[0], "…", shortcut.keys[shortcut.keys.length - 1]] : shortcut.keys
+                    Key {
+                        required property string modelData
+                        readonly property bool dots: shortcut.isRange && modelData === "…"
+                        text: modelData
+                        textColor: dots ? Theme.dim : shortcut.color
+                        color: dots ? "transparent" : Qt.alpha(shortcut.color, 0.2)
+                    }
+                }
+            }
+        }
+        Txt {
+            width: 220
+            height: 18
+            text: shortcut.modelData.label
+            font.pixelSize: 11
         }
     }
 
-    Variants {
-        model: Quickshell.screens
+    content: Rectangle {
+        width: sheet.width + 48
+        height: sheet.height + 48
+        radius: Theme.radius
+        color: Theme.bg
+        border.color: Theme.windowBorder
+        border.width: Theme.borderWidth
 
-        PanelWindow {
-            id: win
+        Row {
+            id: sheet
+            anchors.centerIn: parent
+            spacing: 32
 
-            required property ShellScreen modelData
-            readonly property bool shown: root.shown && modelData === Panels.screen
+            Repeater {
+                model: root.columns
+                Column {
+                    id: column
+                    required property var modelData
+                    spacing: 20
 
-            screen: modelData
-            visible: false
-            color: "transparent"
-            anchors { top: true; bottom: true; left: true; right: true }
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quickshell"
-            WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+                    Repeater {
+                        model: column.modelData
+                        Column {
+                            id: group
+                            required property var modelData
+                            spacing: 5
 
-            onShownChanged: {
-                if (shown) {
-                    hideTimer.stop();
-                    visible = true;
-                    backdrop.forceActiveFocus();
-                } else {
-                    hideTimer.restart();
-                }
-            }
-            Timer {
-                id: hideTimer
-                interval: 200
-                onTriggered: win.visible = false
-            }
-
-            Rectangle {
-                id: backdrop
-                anchors.fill: parent
-                color: Theme.scrim
-                focus: true
-                opacity: win.shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-
-                Keys.onEscapePressed: Panels.close()
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: Panels.close()
-                }
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: sheet.width + 48
-                    height: sheet.height + 48
-                    radius: Theme.radius
-                    color: Theme.bg
-                    border.color: Theme.windowBorder
-                    border.width: Theme.borderWidth
-                    // Shrinks to fit a small screen.
-                    readonly property real fit: Math.min(1, (backdrop.width - 32) / width, (backdrop.height - 32) / height)
-                    scale: fit * (win.shown ? 1 : 0.94)
-                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-
-                    Row {
-                        id: sheet
-                        anchors.centerIn: parent
-                        spacing: 32
-
-                        Repeater {
-                            model: root.columns
-                            Column {
-                                required property var modelData
-                                spacing: 20
-
-                                Repeater {
-                                    model: parent.modelData
-                                    Column {
-                                        id: group
-                                        required property var modelData
-                                        readonly property color hue: Theme.hues[modelData.hue % Theme.hues.length]
-                                        spacing: 5
-
-                                        Txt {
-                                            text: group.modelData.name
-                                            font.bold: true
-                                            color: group.hue
-                                            bottomPadding: 3
-                                        }
-
-                                        Repeater {
-                                            model: group.modelData.rows
-                                            Row {
-                                                id: line
-                                                required property var modelData
-                                                // Many keys are shown as the first and the last.
-                                                readonly property bool range: modelData.keys.length > 4
-                                                readonly property var keys: range ? [modelData.keys[0], modelData.keys[modelData.keys.length - 1]] : modelData.keys
-
-                                                Item {
-                                                    width: 150
-                                                    height: 18
-                                                    Row {
-                                                        spacing: 3
-                                                        Repeater {
-                                                            model: line.modelData.mods
-                                                            Key { required property string modelData; text: modelData; mod: true }
-                                                        }
-                                                        Repeater {
-                                                            model: line.keys
-                                                            Row {
-                                                                required property string modelData
-                                                                required property int index
-                                                                spacing: 3
-                                                                Txt { visible: line.range && parent.index > 0; height: 18; text: "…"; color: Theme.dim }
-                                                                Key { text: parent.modelData; hue: group.hue }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                Txt {
-                                                    width: 220
-                                                    height: 18
-                                                    text: line.modelData.label
-                                                    font.pixelSize: 11
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            Txt {
+                                text: group.modelData.name
+                                font.bold: true
+                                color: group.modelData.color
+                                bottomPadding: 3
+                            }
+                            Repeater {
+                                model: group.modelData.shortcuts
+                                Shortcut { color: group.modelData.color }
                             }
                         }
                     }

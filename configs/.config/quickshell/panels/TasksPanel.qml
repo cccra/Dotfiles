@@ -12,7 +12,6 @@ import qs.widgets
 // notes. Planify has the rest.
 Panel {
     id: panel
-    edge: "left"
     panelWidth: 470
 
     readonly property var kinds: ["list", "context", "project"]
@@ -20,7 +19,7 @@ Panel {
     property var picked: ({ list: "next", context: "", project: "" })   // the last one shown of each
     property var filters: []             // only tasks with all of these tags
     property string expanded: ""         // id
-    readonly property bool typed: input.text !== ""
+    typed: input.text !== ""
 
     // What there is to show, and the one shown. A tag is gone after its last task.
     readonly property var choices: by === "list" ? Tasks.lists : tagsOf(Tasks.all).filter(t => t.startsWith("@") === (by === "context"))
