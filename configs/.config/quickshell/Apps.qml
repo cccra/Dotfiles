@@ -12,12 +12,22 @@ Singleton {
     property var launches: ({})          // desktop entry id → times launched
     property var hidden: []              // desktop entry ids
 
+    // What a search looks at, worked out once.
+    readonly property var entries: all.map(app => {
+        const name = plain(app.name), parts = split(name);
+        return {
+            app: app, name: name, parts: parts,
+            initials: parts.map(p => p[0]).join(""),
+            about: [].concat(...[app.genericName, app.id, ...app.keywords].map(s => split(plain(s))))
+        };
+    })
+
     // Entries matching every word of the query, best first.
     function search(query: string, withHidden: bool): var {
         const words = plain(query).split(/\s+/).filter(w => w);
-        return all
-            .filter(app => withHidden || !hidden.includes(app.id))
-            .map(app => ({ app: app, score: words.reduce((sum, w) => sum + (score(app, w) || -Infinity), 0), used: launches[app.id] || 0 }))
+        return entries
+            .filter(e => withHidden || !hidden.includes(e.app.id))
+            .map(e => ({ app: e.app, score: words.reduce((sum, w) => sum + (score(e, w) || -Infinity), 0), used: launches[e.app.id] || 0 }))
             .filter(m => m.score >= 0)
             .sort((a, b) => b.score - a.score || b.used - a.used || a.app.name.localeCompare(b.app.name))
             .map(m => m.app);
@@ -33,15 +43,13 @@ Singleton {
     }
 
     // How well one word matches, or 0.
-    function score(app: var, word: string): int {
-        const name = plain(app.name);
+    function score(entry: var, word: string): int {
+        const name = entry.name;
         if (name.startsWith(word)) return 5;
-        const parts = split(name);
-        if (parts.some(p => p.startsWith(word))) return 4;
+        if (entry.parts.some(p => p.startsWith(word))) return 4;
         if (name.includes(word)) return 3;
-        if (parts.map(p => p[0]).join("").startsWith(word)) return 3;     // initials
-        const about = [app.genericName, app.id, ...app.keywords].map(plain);
-        if (about.some(a => split(a).some(p => p.startsWith(word)))) return 2;
+        if (entry.initials.startsWith(word)) return 3;
+        if (entry.about.some(p => p.startsWith(word))) return 2;
         // Its letters in order, for names typed in haste.
         let at = 0;
         for (const c of name) if (c === word[at]) at++;

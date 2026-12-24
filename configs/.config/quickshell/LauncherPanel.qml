@@ -78,7 +78,7 @@ Panel {
     Connections {
         target: Apps
         enabled: panel.shown
-        function onAllChanged() { panel.update(); }
+        function onEntriesChanged() { panel.update(); }
         function onLaunchesChanged() { panel.update(); }     // read from disk after the first opening
         function onHiddenChanged() { panel.update(); }
     }
