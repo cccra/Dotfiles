@@ -20,6 +20,7 @@ Item {
     property real bodyStart: 0           // the card
     property real bodyEnd: 0
     property real depth: 0               // how far the card reaches past the join
+    property int growTime: 450           // ms to open
     property int join: 8                 // length of the neck between chip and card
     readonly property int curve: 8       // of the corners between them
     default property alias content: holder.data
@@ -32,7 +33,7 @@ Item {
     onOpenChanged: {
         grow.stop();
         grow.to = open ? 1 : 0;
-        grow.duration = open ? 450 : 200;
+        grow.duration = open ? growTime : 200;
         grow.easing.bezierCurve = open ? Theme.spring : [0.3, 0, 0.8, 0.15, 1, 1];
         grow.start();
     }

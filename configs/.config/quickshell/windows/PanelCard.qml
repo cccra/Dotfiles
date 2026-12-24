@@ -50,6 +50,7 @@ Drawer {
     z: open ? 1 : 0
     open: window.openPanel === name
     vertical: BarMode.vertical && !fromBottom
+    growTime: fromBottom ? 340 : 450
     from: chip ? window.placement.ofChip(chip) : null
     join: window.placement.join
     bodyStart: _place.start
