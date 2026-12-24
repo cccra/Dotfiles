@@ -124,7 +124,8 @@ Panel {
     // ── Progress ──
     Column {
         visible: root.length > 0
-        width: parent.width
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - 2 * 18
         spacing: 2
         WavyBar {
             width: parent.width
