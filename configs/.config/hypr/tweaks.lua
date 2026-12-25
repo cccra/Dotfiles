@@ -158,18 +158,36 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
+-- How wide the edges of the bar are, in pixels: it is too thin for what is set for the rest.
+local bar_edge = 3
+
+-- The colours of glass in each theme.
+local glass_colours = {
+  dark  = { tint_color = 0x1a1a1a4a, brightness = 1.1, contrast = 0.9 },
+  light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1 },
+}
+
+-- What it looks like with an edge of this many pixels. The bending is a share of that.
+local function lens(edge)
+  local values = { edge_thickness_px = edge, refraction_strength = get("lens_bend") * edge / 50 }   -- 1 is 50 pixels
+  for name, value in pairs(glass_colours[theme.name]) do values[name] = value end
+  return values
+end
+
 local function apply_glass()
   if not hl.plugin.hyprglass then return end
   local blur = glass_blur()
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
-    default_theme        = theme.name,
     blur_strength        = blur,
     blur_iterations      = 5,
-    edge_thickness_px    = get("lens_edge"),
-    refraction_strength  = get("lens_bend") * get("lens_edge") / 50,   -- 1 is 50 pixels
     chromatic_aberration = get("lens_rainbow"),
+    -- The plugin can change two sets of values while it runs, meant for dark and for light.
+    -- Here "light" is for the bar and "dark" for the rest, both in the colours of the theme.
+    default_theme        = "dark",
+    dark                 = lens(get("lens_edge")),
+    light                = lens(bar_edge),
   })
   blur_afresh(blur)
 end

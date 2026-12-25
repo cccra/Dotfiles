@@ -533,13 +533,14 @@ if hl.plugin.hyprglass then
         specular_strength = 0,   -- light from above
         fresnel_strength  = 0,   -- a glow all along the edge
         bevel_strength    = 0,   -- a bright line round it
-        dark  = { tint_color = 0x1a1a1a4a, brightness = 1.1, contrast = 0.9, saturation = 1, vibrancy = 0, adaptive_dim = 0 },
-        light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1, saturation = 1, vibrancy = 0, adaptive_boost = 0 },
+        saturation        = 1,
+        vibrancy          = 0,
+        adaptive_dim      = 0,
+        adaptive_boost    = 0,
     })
-    -- The bar is too thin for the edge that is set for the rest, and has a small one of its own.
-    glass.preset("bar", { edge_thickness_px = 5 })
     -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
-    glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, preset = "bar" })
+    -- "light" has the values of the bar, in both themes: see tweaks.lua.
+    glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
     glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
 end
 

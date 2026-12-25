@@ -189,8 +189,8 @@ hyprpm reload
   more makes no difference while it is on.
 - It takes more power while something moves behind it.
 
-`.config/hypr/tweaks.lua` applies what is set in the panel. The rest of how it looks, such as
-its tint, is under `glass` in `.config/hypr/hyprland.lua`.
+`.config/hypr/tweaks.lua` applies what is set in the panel. It also has the tint, and the edge
+width of the bar. The rest of how it looks is under `glass` in `.config/hypr/hyprland.lua`.
 
 ### Wallpapers
 
