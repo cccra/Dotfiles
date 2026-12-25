@@ -1,8 +1,8 @@
 -- How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations,
 -- for hyprland.lua and the UI tweaks panel of the bar.
 --
--- The defaults are in hyprland.lua, and for transparency in the theme. What is changed in
--- the panel, or with the keys for the gaps, is saved and comes on top of them.
+-- The defaults are in hyprland.lua. What is changed in the panel, or with the keys for the
+-- gaps, is saved and comes on top of them. All of it is the same in light and in dark.
 --
 -- The panel calls these with `hyprctl eval`:
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
@@ -29,20 +29,9 @@ local costly = { blur = true, glass = true, animations = true }
 local saver = false
 
 -- ── What counts ──
-local function default(name)
-  if theme[name] ~= nil then return theme[name] end
-  return defaults[name]
-end
-
--- Light and dark each have their own opacities, saved as "dark.active_opacity".
-local function key(name)
-  return name:match("_opacity$") and theme.name .. "." .. name or name
-end
-
 local function get(name)
-  local own = saved[key(name)]
-  if own ~= nil then return own end
-  return default(name)
+  if saved[name] ~= nil then return saved[name] end
+  return defaults[name]
 end
 
 -- What is in use right now.
@@ -161,8 +150,8 @@ end
 function tweaks.set(changes)
   local gaps = false
   for name, value in pairs(changes) do
-    if value == default(name) then value = nil end      -- not a change any more
-    saved[key(name)] = value
+    if value == defaults[name] then value = nil end     -- not a change any more
+    saved[name] = value
     local switch = switch_of[name]
     if switch then on[switch] = true end                -- adjusting implies you want to see it
     gaps = gaps or switch == "gaps"
@@ -204,12 +193,27 @@ function tweaks.use_theme(now)
   apply()
 end
 
+-- Light and dark used to have opacities of their own, saved as "dark.active_opacity". Those
+-- of the theme in use become the ones for both.
+local function share_opacities()
+  local old, found = saved, false
+  saved = {}
+  for name, value in pairs(old) do
+    local set, shared = name:match("^(%a+)%.(.+)$")
+    if not set then saved[name] = value
+    elseif set == theme.name and value ~= defaults[shared] then saved[shared] = value end
+    found = found or set ~= nil
+  end
+  if found then save() end
+end
+
 -- hyprland.lua calls this with its own values, and the theme in use.
 function tweaks.setup(values, now)
   defaults, theme, animations = values, now, {}
   on = { gaps = true, borders = true, opacity = true }
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
+  share_opacities()
   apply()
 end
 

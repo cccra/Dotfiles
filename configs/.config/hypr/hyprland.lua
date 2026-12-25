@@ -119,7 +119,6 @@ local function read_theme()   -- written by ~/.local/bin/theme from ~/.config/th
   local theme = {
     name = "dark",
     active_border = "rgba(ccba9aff)", inactive_border = "rgba(484848ff)",
-    active_opacity = 0.93, inactive_opacity = 0.8, panel_opacity = 0.9, bar_opacity = 0.7,
   }
   for key, value in pairs(ok and written or {}) do theme[key] = value end
   return theme
@@ -133,6 +132,10 @@ require("tweaks").setup({
   gaps_workspaces  = 50,   -- between workspaces, seen only as they slide past
   border_size      = 2,
   rounding         = 8,
+  active_opacity   = 0.93, -- the focused window
+  inactive_opacity = 0.8,  -- the others
+  panel_opacity    = 0.9,
+  bar_opacity      = 0.7,  -- the chips on the bar
   blur             = true,
   blur_size        = 8,
   blur_passes      = 2,

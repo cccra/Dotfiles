@@ -3,7 +3,7 @@ import qs.services
 import qs.widgets
 
 // How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations.
-// Changes show at once and are kept, on top of the defaults in hyprland.lua and the palette.
+// Changes show at once and are kept, on top of the defaults in hyprland.lua.
 Panel {
     id: root
 
@@ -87,7 +87,7 @@ Panel {
         Tweak { title: "Borders"; name: "border_size"; to: 6 }
     }
     Card {
-        Heading { title: "Transparency"; note: "in " + Theme.name }      // the other theme has its own
+        Heading { title: "Transparency" }
         Transparency { title: "Focused"; name: "active_opacity" }
         Transparency { title: "Unfocused"; name: "inactive_opacity" }
         Transparency { title: "Panels"; name: "panel_opacity" }

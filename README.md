@@ -140,8 +140,7 @@ which sets for windows, the bar and its panels alike:
 
 - **Windows**: the gaps between and around them, how round their corners are, and the width
   of their borders, in pixels.
-- **Transparency**: of the focused window, the others, the panels and the bar. Light and dark
-  each have their own.
+- **Transparency**: of the focused window, the others, the panels and the bar.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
 - **Glass**: on or off, once [its plugin](#glass) is installed. It has a blur of its own.
 - **Animations**: on or off, and their speed.
@@ -149,9 +148,9 @@ which sets for windows, the bar and its panels alike:
 Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it
 as they were.
 
-Changes show at once and are kept, in `~/.local/state/tweaks.lua`. **Reset** goes back to the
-defaults, which are in `.config/hypr/hyprland.lua`, and for transparency in
-`.config/theme/palette.sh`. `.config/hypr/tweaks.lua` applies and saves them.
+Changes show at once, are the same in light and in dark, and are kept in
+`~/.local/state/tweaks.lua`. **Reset** goes back to the defaults, which are in
+`.config/hypr/hyprland.lua`. `.config/hypr/tweaks.lua` applies and saves them.
 
 These keys go with it. What the last two change is kept as well:
 

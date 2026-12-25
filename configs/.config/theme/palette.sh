@@ -66,11 +66,6 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	# ── Opacity, unless it is changed in the UI tweaks panel ──
-	active_opacity=0.93     # focused window
-	inactive_opacity=0.8    # other windows
-	panel_opacity=0.9       # panels of the bar
-	bar_opacity=0.7         # chips on it
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -124,11 +119,6 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	# ── Opacity, unless it is changed in the UI tweaks panel ──
-	active_opacity=0.97
-	inactive_opacity=0.92
-	panel_opacity=0.9
-	bar_opacity=0.8
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
@@ -308,10 +298,6 @@ hyprland)
 		  name             = "$theme",
 		  active_border    = "rgba($(hx "$border")ff)",
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
-		  active_opacity   = $active_opacity,
-		  inactive_opacity = $inactive_opacity,
-		  panel_opacity    = $panel_opacity,
-		  bar_opacity      = $bar_opacity,
 		}
 	END
 	;;
