@@ -56,6 +56,7 @@ To change…
 | what is in the UI tweaks panel                     | `panels/TweaksPanel.qml`, and `services/Tweaks.qml` and `hypr/tweaks.lua` for a new setting |
 | the folder of wallpapers                           | `folder` in `services/Wallpapers.qml`          |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
+| the power mode on mains power                      | `services/MainsPower.qml`                      |
 | what the power menu offers                         | `actions` in `windows/PowerMenu.qml`           |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |
 

@@ -257,6 +257,10 @@ Saver, Balanced and Fast, by the battery in quick settings, set the `power-profi
 profile, which is kept across restarts. The switch shows when the daemon is
 running: `sudo systemctl enable --now power-profiles-daemon`.
 
+Fast comes on when mains power is connected, and the mode from before it comes back on
+battery, each with a notification. A mode chosen in the meantime stays. What was last seen is
+in `~/.local/state/mains-power.json`.
+
 Saver also turns off blur, glass and animations, which cost the most of what is in the UI
 tweaks panel.
 

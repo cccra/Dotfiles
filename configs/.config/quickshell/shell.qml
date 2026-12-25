@@ -20,6 +20,9 @@ ShellRoot {
     PowerMenu {}
     KeysOverlay {}
 
+    // ── In the background ──
+    MainsPower {}
+
     // ── What other programs can ask for ──
     // `qs ipc call panels toggle media` calls toggle("media") of the first one. The
     // keybindings in hyprland.lua and the shellbar script use these.
