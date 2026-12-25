@@ -140,6 +140,9 @@ require("tweaks").setup({
   blur_size        = 8,
   blur_passes      = 2,
   glass            = true,   -- if its plugin is installed: see Glass in the README
+  lens_bend        = 1,    -- how much its edges bend: more than 1 would mirror what is behind
+  lens_edge        = 24,   -- how far in they do, in pixels
+  lens_rainbow     = 0,    -- how far apart the colours go there, up to 1
   animations       = true,
   animation_speed  = 1,    -- 2 is twice as fast
 }, theme)
@@ -520,15 +523,24 @@ hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$"
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
 hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
 
--- Glass for the bar and its panels. tweaks.lua turns it on and off, there and for windows.
--- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
--- Edges are in pixels, as the usual share of the height is next to nothing on the bar.
+-- Glass for windows, the bar and its panels. It is a lens at the edges, without the shine that
+-- the plugin can add. What the UI tweaks panel sets for it is in tweaks.lua.
 if hl.plugin.hyprglass then
     local glass = hl.plugin.hyprglass
-    glass.preset("bar",    { inherits = "pomme", edge_thickness_px = 5 })
-    glass.preset("panels", { inherits = "pomme", edge_thickness_px = 16 })
-    glass.layer("quickshell-bar",   { preset = "bar",    mask_mode = "contour", mask_threshold = 0.1 })
-    glass.layer("quickshell-stage", { preset = "panels", mask_mode = "contour", mask_threshold = 0.1 })
+    glass.config({
+        refraction_flow   = 1,   -- straight in from each edge, and not towards the middle
+        lens_distortion   = 0,
+        specular_strength = 0,   -- light from above
+        fresnel_strength  = 0,   -- a glow all along the edge
+        bevel_strength    = 0,   -- a bright line round it
+        dark  = { tint_color = 0x1a1a1a4a, brightness = 1.1, contrast = 0.9, saturation = 1, vibrancy = 0, adaptive_dim = 0 },
+        light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1, saturation = 1, vibrancy = 0, adaptive_boost = 0 },
+    })
+    -- The bar is too thin for the edge that is set for the rest, and has a small one of its own.
+    glass.preset("bar", { edge_thickness_px = 5, refraction_strength = 0.1 })
+    -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
+    glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, preset = "bar" })
+    glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
 end
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })

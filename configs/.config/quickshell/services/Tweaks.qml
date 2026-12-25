@@ -93,6 +93,9 @@ Singleton {
             property int blur_size: 8
             property int blur_passes: 2
             property bool glass: true                    // what is behind bends at the edges
+            property real lens_bend: 1                   // how much, up to 1
+            property int lens_edge: 24                   // how far in
+            property real lens_rainbow: 0                // how far apart the colours go, up to 1
             property bool glass_ready: false             // its plugin is loaded
             property bool saver: false                   // power saver mode: no blur, glass and animations
             property bool animations: true

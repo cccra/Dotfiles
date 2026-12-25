@@ -142,7 +142,9 @@ which sets for windows, the bar and its panels alike:
   of their borders, in pixels.
 - **Transparency**: of the focused window, the others, the panels and the bar.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
-- **Glass**: on or off, once [its plugin](#glass) is installed. It has a blur of its own.
+- **Glass**: on or off, once [its plugin](#glass) is installed. While it is on: how much its
+  edges bend what is behind, how wide they are, and how far apart the colours go there. The
+  blur settings count with and without it.
 - **Animations**: on or off, and their speed.
 
 Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it
@@ -165,8 +167,8 @@ These keys go with it. What the last two change is kept as well:
 ### Glass
 
 [hyprglass](https://github.com/hyprnux/hyprglass), a plugin for Hyprland, bends what is behind
-windows, the bar and its panels at their edges, like Apple's Liquid Glass. Without it they
-are blurred as usual. Install it once on each machine:
+windows, the bar and its panels at their edges, like the lens in Apple's Liquid Glass. Its
+shine is off. Without it they are blurred as usual. Install it once on each machine:
 
 ```sh
 hyprpm update
@@ -181,10 +183,13 @@ hyprpm reload
   switch in the panel is faded.
 - `hyprctl hyprglass status` tells whether it works, and `hyprctl configerrors` what is wrong
   with its settings.
+- Its edges show best with little blur: try a **Size** of 3.
+- It cannot blur as far as Hyprland can. From a size of about 10 with 2 passes, or 5 with 3,
+  more makes no difference while it is on.
 - It takes more power while something moves behind it.
 
-The bar and its panels have their glass in `.config/hypr/hyprland.lua`, and windows in
-`.config/hypr/tweaks.lua`.
+`.config/hypr/tweaks.lua` applies what is set in the panel. The rest of how it looks, such as
+its tint, is under `glass` in `.config/hypr/hyprland.lua`.
 
 ### Wallpapers
 

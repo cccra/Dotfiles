@@ -59,6 +59,10 @@ Panel {
         onMoved: value => Tweaks.set(name, value)
         onHeldChanged: Tweaks.held = held
     }
+    // One for the edges of the glass, there only while that is on.
+    component Lens: Tweak {
+        visible: Tweaks.now.glass && Tweaks.now.glass_ready
+    }
     // An opacity, shown the other way around: further right lets more through.
     component Transparency: Amount {
         required property string name
@@ -79,38 +83,58 @@ Panel {
     }
     readonly property string saverNote: Tweaks.now.saver ? "off in power saver mode" : ""
 
-    Card {
-        Heading { title: "Windows" }
-        Tweak { title: "Inner gaps"; name: "gaps_in"; to: 20 }
-        Tweak { title: "Outer gaps"; name: "gaps_out"; to: 40 }
-        Tweak { title: "Corners"; name: "rounding"; to: 24 }
-        Tweak { title: "Borders"; name: "border_size"; to: 6 }
-    }
-    Card {
-        Heading { title: "Transparency" }
-        Transparency { title: "Focused"; name: "active_opacity" }
-        Transparency { title: "Unfocused"; name: "inactive_opacity" }
-        Transparency { title: "Panels"; name: "panel_opacity" }
-        Transparency { title: "Bar"; name: "bar_opacity" }
-    }
-    Card {
-        Heading { title: "Blur and glass"; note: root.saverNote }
-        Switch { title: "Blur"; name: "blur"; usable: !Tweaks.now.saver }
-        Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
-        Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
-        Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
-    }
-    Card {
-        Heading { title: "Animations"; note: root.saverNote }
-        Switch { title: "Motion"; name: "animations"; usable: !Tweaks.now.saver }
-        Tweak {
-            title: "Speed"
-            name: "animation_speed"
-            from: 0.5
-            to: 3
-            step: 0.1
-            reading: value.toFixed(1) + "×"
-            usable: Tweaks.now.animations
+    // The cards scroll on a screen that is too low for all of them.
+    Flickable {
+        id: cards
+        width: parent.width
+        height: Math.min(contentHeight, Math.max(240, root.screenHeight - y - 110))
+        contentHeight: column.implicitHeight
+        onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
+        clip: contentHeight > height
+        interactive: false           // by the wheel or touchpad only: dragging is for the sliders
+        SmoothScroll { view: cards }
+
+        Column {
+            id: column
+            width: parent.width
+            spacing: root.spacing
+            Card {
+                Heading { title: "Windows" }
+                Tweak { title: "Inner gaps"; name: "gaps_in"; to: 20 }
+                Tweak { title: "Outer gaps"; name: "gaps_out"; to: 40 }
+                Tweak { title: "Corners"; name: "rounding"; to: 24 }
+                Tweak { title: "Borders"; name: "border_size"; to: 6 }
+            }
+            Card {
+                Heading { title: "Transparency" }
+                Transparency { title: "Focused"; name: "active_opacity" }
+                Transparency { title: "Unfocused"; name: "inactive_opacity" }
+                Transparency { title: "Panels"; name: "panel_opacity" }
+                Transparency { title: "Bar"; name: "bar_opacity" }
+            }
+            Card {
+                Heading { title: "Blur and glass"; note: root.saverNote }
+                Switch { title: "Blur"; name: "blur"; usable: !Tweaks.now.saver }
+                Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
+                Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
+                Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
+                Lens { title: "Bending"; name: "lens_bend"; to: 1; step: 0.05; reading: Math.round(value * 100) + "%" }
+                Lens { title: "Edge width"; name: "lens_edge"; from: 4; to: 60; step: 2 }
+                Lens { title: "Rainbow"; name: "lens_rainbow"; to: 1; step: 0.05; reading: Math.round(value * 100) + "%" }
+            }
+            Card {
+                Heading { title: "Animations"; note: root.saverNote }
+                Switch { title: "Motion"; name: "animations"; usable: !Tweaks.now.saver }
+                Tweak {
+                    title: "Speed"
+                    name: "animation_speed"
+                    from: 0.5
+                    to: 3
+                    step: 0.1
+                    reading: value.toFixed(1) + "×"
+                    usable: Tweaks.now.animations
+                }
+            }
         }
     }
 }
