@@ -2,8 +2,8 @@ import QtQuick
 import qs.services
 import qs.widgets
 
-// How the desktop looks: gaps, corners, borders, transparency, blur and animations. Changes
-// show at once and are kept, on top of the defaults in hyprland.lua and the palette.
+// How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations.
+// Changes show at once and are kept, on top of the defaults in hyprland.lua and the palette.
 Panel {
     id: root
 
@@ -89,9 +89,16 @@ Panel {
         Transparency { title: "Bar"; name: "bar_opacity" }
     }
     Card {
-        Switch { title: "Blur"; name: "blur" }
+        Txt {
+            visible: Tweaks.now.saver
+            text: "Off in power saver mode"
+            font.pixelSize: Theme.fontSmall
+            color: Theme.dim
+        }
+        Switch { title: "Blur"; name: "blur"; usable: !Tweaks.now.saver }
         Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
         Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
+        Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
     }
     Card {
         Switch { title: "Animations"; name: "animations" }

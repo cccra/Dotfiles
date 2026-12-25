@@ -40,6 +40,8 @@ SVG pictures
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
+Glass: `base-devel git cmake meson cpio`, to build [its plugin](#glass)
+
 Quickshell receives the notifications. Leave out other notification daemons, such as
 `dunst`: D-Bus can start one before Quickshell, which then receives nothing.
 
@@ -141,7 +143,10 @@ which sets for windows, the bar and its panels alike:
 - **Transparency**: of the focused window, the others, the panels and the bar. Light and dark
   each have their own.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
+- **Glass**: on or off, once [its plugin](#glass) is installed. It has a blur of its own.
 - **Animations**: on or off, and their speed.
+
+Blur and glass are off in [power saver mode](#power-mode), and come back after it as they were.
 
 Changes show at once and are kept, in `~/.local/state/tweaks.lua`. **Reset** goes back to the
 defaults, which are in `.config/hypr/hyprland.lua`, and for transparency in
@@ -156,6 +161,30 @@ These keys go with it. What the last two change is kept as well:
 | Super + Shift + A          | Transparency of windows on or off, for now |
 | Super + Alt + − / =        | Inner gaps narrower / wider                |
 | Super + Shift + − / =      | Outer gaps narrower / wider                |
+
+### Glass
+
+[hyprglass](https://github.com/hyprnux/hyprglass), a plugin for Hyprland, bends what is behind
+windows, the bar and its panels at their edges, like Apple's Liquid Glass. Without it they
+are blurred as usual. Install it once on each machine:
+
+```sh
+hyprpm update
+hyprpm add https://github.com/hyprnux/hyprglass
+hyprpm enable hyprglass
+hyprpm reload
+```
+
+- It shows only as far as things are see-through: turn up **Transparency** in the UI tweaks
+  panel for more of it.
+- After an update of Hyprland, run `hyprpm update`. Until then there is no glass, and its
+  switch in the panel is faded.
+- `hyprctl hyprglass status` tells whether it works, and `hyprctl configerrors` what is wrong
+  with its settings.
+- It takes more power while something moves behind it.
+
+The bar and its panels have their glass in `.config/hypr/hyprland.lua`, and windows in
+`.config/hypr/tweaks.lua`.
 
 ### Wallpapers
 
@@ -227,6 +256,9 @@ fuzzel draws the menus of the scripts that use
 Saver, Balanced and Fast, by the battery in quick settings, set the `power-profiles-daemon`
 profile, which is kept across restarts. The switch shows when the daemon is
 running: `sudo systemctl enable --now power-profiles-daemon`.
+
+Saver also turns off blur and glass, which cost the most of what is in the UI tweaks panel:
+they are drawn again whenever something moves behind them.
 
 ### Light and dark
 

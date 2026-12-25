@@ -1,5 +1,5 @@
--- How the desktop looks: gaps, corners, borders, transparency, blur and animations, for
--- hyprland.lua and the UI tweaks panel of the bar.
+-- How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations,
+-- for hyprland.lua and the UI tweaks panel of the bar.
 --
 -- The defaults are in hyprland.lua, and for transparency in the theme. What is changed in
 -- the panel, or with the keys for the gaps, is saved and comes on top of them.
@@ -7,6 +7,7 @@
 -- The panel calls these with `hyprctl eval`:
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
 --   tweaks.reset()                back to the defaults
+--   tweaks.saver(true)            in power saver mode, or false: out of it
 
 tweaks = {}
 
@@ -21,6 +22,11 @@ local switch_of = {
   border_size = "borders",
   active_opacity = "opacity", inactive_opacity = "opacity",
 }
+
+-- These are off in power saver mode, whatever is set: they are drawn again whenever
+-- something moves behind them.
+local costly = { blur = true, glass = true }
+local saver = false
 
 -- ── What counts ──
 local function default(name)
@@ -40,6 +46,12 @@ function tweaks.get(name)
 end
 local get = tweaks.get
 
+-- What is in use right now.
+local function used(name)
+  if saver and costly[name] then return false end
+  return get(name)
+end
+
 local function save()
   local names = {}
   for name in pairs(saved) do names[#names + 1] = name end
@@ -57,11 +69,13 @@ end
 local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
-  "blur", "blur_size", "blur_passes", "animations", "animation_speed",
+  "blur", "blur_size", "blur_passes", "glass", "animations", "animation_speed",
 }
 local function show()
   local lines = {}
-  for _, name in ipairs(shown) do lines[#lines + 1] = string.format('  "%s": %s', name, tostring(get(name))) end
+  for _, name in ipairs(shown) do lines[#lines + 1] = string.format('  "%s": %s', name, tostring(used(name))) end
+  lines[#lines + 1] = '  "saver": ' .. tostring(saver)
+  lines[#lines + 1] = '  "glass_ready": ' .. tostring(hl.plugin.hyprglass ~= nil)
   lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil)
   local file = io.open(state .. "/tweaks.json", "w")
   if not file then return end
@@ -105,6 +119,19 @@ function tweaks.time(ms)
   return math.max(1, math.floor(ms / get("animation_speed") + 0.5))
 end
 
+-- ── Glass ──
+-- It bends what is behind windows, the bar and its panels. The plugin for it is missing here
+-- until it is installed, and while it does not fit this version of Hyprland.
+local function apply_glass()
+  if not hl.plugin.hyprglass then return end
+  hl.plugin.hyprglass.config({
+    enabled        = used("glass"),                 -- windows
+    layers         = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
+    default_theme  = theme.name,
+    default_preset = "pomme",                       -- the one that looks like Apple's
+  })
+end
+
 -- ── Using them ──
 local function apply()
   hl.config({
@@ -119,7 +146,7 @@ local function apply()
       active_opacity   = on.opacity and get("active_opacity") or 1.0,
       inactive_opacity = on.opacity and get("inactive_opacity") or 1.0,
       blur = {
-        enabled = get("blur"),
+        enabled = used("blur"),
         size    = get("blur_size"),
         passes  = get("blur_passes"),
       },
@@ -127,6 +154,7 @@ local function apply()
     animations = { enabled = get("animations") },
   })
   for _, spec in ipairs(animations) do animate(spec) end
+  apply_glass()
   show()
 end
 
@@ -161,6 +189,13 @@ function tweaks.toggle(switch)
   on[switch] = not on[switch]
   apply()
   if switch == "gaps" then tell_bar() end
+end
+
+-- Quickshell calls this when the power mode changes, and again after the config has loaded,
+-- which ends it here.
+function tweaks.saver(now)
+  saver = now
+  apply()
 end
 
 -- hyprland.lua calls this after a switch between light and dark.

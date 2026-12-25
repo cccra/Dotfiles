@@ -60,6 +60,7 @@ local browser = "zen-browser"
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
+    hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass in the README); this file is then read again
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd(sharedTerminal .. " --start-as=hidden")   -- holds kitty ready with no window of its own
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
@@ -135,6 +136,7 @@ require("tweaks").setup({
   blur             = true,
   blur_size        = 8,
   blur_passes      = 2,
+  glass            = true,   -- if its plugin is installed: see Glass in the README
   animations       = true,
   animation_speed  = 1,    -- 2 is twice as fast
 }, theme)
@@ -170,11 +172,11 @@ hl.config({
     decoration = {
         rounding_power = 2,
 
+        -- The glass plugin turns shadows on, as it cannot do without. These cannot be seen.
         shadow = {
             enabled = false,
-            range = 4,
-            render_power = 3,
-            color = "rgba(1a1a1aee)",
+            range = 0,
+            color = "rgba(00000000)",
         },
 
         blur = {
@@ -514,6 +516,17 @@ hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
 hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
+
+-- Glass for the bar and its panels. tweaks.lua turns it on and off, there and for windows.
+-- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
+-- Edges are in pixels, as the usual share of the height is next to nothing on the bar.
+if hl.plugin.hyprglass then
+    local glass = hl.plugin.hyprglass
+    glass.preset("bar",    { inherits = "pomme", edge_thickness_px = 5 })
+    glass.preset("panels", { inherits = "pomme", edge_thickness_px = 16 })
+    glass.layer("quickshell-bar",   { preset = "bar",    mask_mode = "contour", mask_threshold = 0.1 })
+    glass.layer("quickshell-stage", { preset = "panels", mask_mode = "contour", mask_threshold = 0.1 })
+end
 
 hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })

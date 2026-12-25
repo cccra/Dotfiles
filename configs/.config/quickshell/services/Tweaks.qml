@@ -2,8 +2,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 
-// How the desktop looks: gaps, corners, borders, transparency, blur and animations.
+// How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations.
 // ~/.config/hypr/tweaks.lua applies and saves them for Hyprland, and writes what counts to a
 // file that is read here. Theme takes the ones for the bar and its panels from `now`.
 Singleton {
@@ -37,6 +38,24 @@ Singleton {
             root._call(`set({ ${changes.join(", ")} })`);
         }
     }
+
+    // ── Power saver ──
+    // Blur and glass are off in it. Hyprland forgets the mode when its config loads again,
+    // which shows in the file, and is then told once more.
+    readonly property bool _saving: PowerProfiles.profile === PowerProfile.PowerSaver
+    readonly property bool _told: file.saver
+    on_SavingChanged: telling.restart()
+    on_ToldChanged: telling.restart()
+    Timer {
+        id: telling
+        running: true
+        interval: 200                    // the mode is not known at once after a start
+        onTriggered: {
+            if (caller.running || sending.running) return restart();
+            if (root._saving !== root._told) root._call(`saver(${root._saving})`);
+        }
+    }
+
     function _call(what: string) {
         caller.exec(["hyprctl", "eval", "tweaks." + what]);
     }
@@ -73,6 +92,9 @@ Singleton {
             property bool blur: true
             property int blur_size: 8
             property int blur_passes: 2
+            property bool glass: true                    // what is behind bends at the edges
+            property bool glass_ready: false             // its plugin is loaded
+            property bool saver: false                   // power saver mode: no blur and glass
             property bool animations: true
             property real animation_speed: 1             // 2 is twice as fast
             property bool changed: false                 // something differs from the defaults
