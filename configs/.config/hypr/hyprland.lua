@@ -371,14 +371,15 @@ hl.bind(
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
--- A `size` window rule applies only as a window opens, so a terminal gets its size here.
-local TERMINAL_FLOAT = { x = 500, y = 300 }
+-- The size a tiled window takes when it is set floating. A `size` window rule applies only
+-- as a window opens. kitty.conf has the same size, for a terminal that opens floating.
+local FLOAT_SIZE = { x = 700, y = 500 }
 function toggle_float()
     local window = hl.get_active_window()
     if not window then return end
-    local resize = window.class == "kitty" and not window.floating
+    local tiled = not window.floating
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-    if resize then hl.dispatch(hl.dsp.window.resize(TERMINAL_FLOAT)) end
+    if tiled then hl.dispatch(hl.dsp.window.resize(FLOAT_SIZE)) end
 end
 hl.bind(mainMod .. " + SHIFT + Space", function() toggle_float() end, { description = "Windows: Float or tile" })
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin(), { description = "Windows: Pin a floating window" })
@@ -547,7 +548,7 @@ hl.window_rule({ name = "tile-nsxiv", match = { class = "Nsxiv" }, tile = true }
 hl.window_rule({ name = "center-all", match = { class = ".*" }, center = true })
 hl.window_rule({ name = "opaque-media", match = { class = "mpv|Nsxiv" }, opaque = true })
 hl.window_rule({ name = "opaque-pip", match = { title = "Picture-in-Picture|Fladder" }, opaque = true })
-hl.window_rule({ name = "float-size", match = { float = true }, size = "700 500" })
+hl.window_rule({ name = "float-size", match = { float = true }, size = FLOAT_SIZE.x .. " " .. FLOAT_SIZE.y })
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
