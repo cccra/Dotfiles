@@ -28,6 +28,8 @@ Overlay {
         "equal": "=",
         "comma": ",",
         "period": ".",
+        "bracketleft": "[",
+        "bracketright": "]",
         "mouse:272": "Left drag",
         "mouse:273": "Right drag",
         "mouse_down": "Scroll",
@@ -112,7 +114,7 @@ Overlay {
         readonly property var shownKeys: isRange ? [keys[0], "…", keys[keys.length - 1]] : keys
 
         Item {
-            width: 150
+            width: 172
             height: 18
             Row {
                 spacing: 3
@@ -137,7 +139,7 @@ Overlay {
             }
         }
         Txt {
-            width: 220
+            width: 212
             height: 18
             text: shortcut.modelData.label
             font.pixelSize: 11
@@ -155,7 +157,7 @@ Overlay {
         Row {
             id: sheet
             anchors.centerIn: parent
-            spacing: 32
+            spacing: 24
 
             Repeater {
                 model: root.columns

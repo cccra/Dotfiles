@@ -156,13 +156,14 @@ Changes show at once, are the same in light and in dark, and are kept in
 
 These keys go with it. What the last two change is kept as well:
 
-| Keys                       | Action                                     |
-| -------------------------- | ------------------------------------------ |
-| Super + A                  | Gaps and round corners on or off, for now  |
-| Super + Alt + A            | Borders on or off, for now                 |
-| Super + Shift + A          | Transparency of windows on or off, for now |
-| Super + Alt + − / =        | Inner gaps narrower / wider                |
-| Super + Shift + − / =      | Outer gaps narrower / wider                |
+| Keys                        | Action                                     |
+| --------------------------- | ------------------------------------------ |
+| Super + Alt + A             | Open or close the panel                    |
+| Super + Alt + G             | Gaps and round corners on or off, for now  |
+| Super + Alt + E             | Borders on or off, for now                 |
+| Super + Alt + O             | Transparency of windows on or off, for now |
+| Super + Alt + − / =         | Inner gaps narrower / wider                |
+| Super + Alt + Shift + − / = | Outer gaps narrower / wider                |
 
 ### Glass
 
@@ -194,7 +195,7 @@ width of the bar. The rest of how it looks is under `glass` in `.config/hypr/hyp
 
 ### Wallpapers
 
-Super + Shift + B, or the Wallpaper tile in quick settings, opens the wallpapers in
+Super + Alt + W, or the Wallpaper tile in quick settings, opens the wallpapers in
 `~/pix/walls` (`panels/WallpaperPanel.qml`), drawn in the colours of the theme. Click one to
 see it large, and then **Set wallpaper** or **Cancel**. The switch previews them in light or
 dark, and leaves the desktop as it is. To add a wallpaper, put a picture or GIF in the
@@ -273,7 +274,7 @@ tweaks panel.
 ### Light and dark
 
 `theme light`, `theme dark` or `theme toggle` switches the whole desktop, as does
-Super + T and the switch in quick settings. Both sets of colours are in
+Super + Alt + T and the switch in quick settings. Both sets of colours are in
 `.config/theme/palette.sh`; run `theme apply` after editing it.
 
 `theme` writes each app's colours to `~/.local/state/theme`, which the configs
@@ -382,12 +383,12 @@ To add a list, add it to `collections` in `.config/vdirsyncer/config` and to `li
 `services/Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
 refuses to empty it here: run `vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
 
-Super + Alt + T, or the arrow at the top of the panel, goes to Planify (`planify`), which
+Super + T, or the arrow at the top of the panel, goes to Planify (`planify`), which
 has the rest. Connect it to Nextcloud in its own settings, under Accounts.
 
 ### Calendar window
 
-Super + Alt + C, or the arrow at the top of the calendar panel, opens Thunderbird's
+Super + C, or the arrow at the top of the calendar panel, opens Thunderbird's
 calendar in a window of its own, or goes to it. Thunderbird cannot do this itself, so it
 needs the small add-on in `.config/thunderbird-windows`:
 
@@ -401,34 +402,53 @@ opens Thunderbird's tasks in the same way, with the class `thunderbird-tasks`.
 
 ## Key bindings
 
-<kbd>Super</kbd> is the modifier. Full list in `.config/hypr/hyprland.lua`.
+<kbd>Super</kbd> is the modifier, and the keys follow a pattern:
 
-| Keys                         | Action                             |
-| ---------------------------- | ---------------------------------- |
-| Super + Return               | Terminal (kitty)                   |
-| Super + D                    | App launcher                       |
-| Super + W / E / M / N        | Browser / Thunderbird / Spotify / Logseq |
-| Super + R                    | File manager (lf)                  |
-| Super + Q                    | Close window                       |
-| Super + F                    | Fullscreen                         |
-| Super + Shift + Space        | Toggle floating                    |
-| Super + H J K L              | Move focus                         |
-| Super + Tab                  | Previous workspace                 |
-| Super + Shift + Return       | Scratchpad workspace               |
-| Super + B                    | Show/hide the bar                  |
-| Super + Alt + B              | Move the bar to the top or left    |
-| Super + BackSpace            | Power menu                         |
-| Super + Shift + C / T        | Calendar / tasks panel             |
-| Super + Alt + C / T          | Calendar in Thunderbird / Planify  |
-| Super + Shift + N            | Notification history               |
-| Super + O                    | Night light                        |
-| Super + T                    | Light or dark theme                |
-| Super + P / , / .            | Play-pause / previous / next track |
-| Super + − / =                | Volume down / up                   |
-| Super + Alt + M              | Mute                               |
-| Super + F4                   | Audio mixer (wiremix)              |
-| Super + Shift + W            | Wi-Fi (impala)                     |
-| Super + Shift + R            | Reload Hyprland                    |
+- **Super** opens something, goes to it, or does an everyday action.
+- **Super + Shift** takes the window to a place, or opens the small panel for an app's letter.
+- **Super + Alt** changes how the desktop looks.
+
+Super + F1 shows them all. They are set in `.config/hypr/hyprland.lua`.
+
+| Keys                          | Action                                         |
+| ----------------------------- | ---------------------------------------------- |
+| Super + Return                | Terminal (kitty)                               |
+| Super + D                     | App launcher                                   |
+| Super + W / E / M / N         | Browser / Thunderbird / Spotify / Logseq       |
+| Super + C / T                 | Calendar in Thunderbird / Planify              |
+| Super + O                     | File manager (lf)                              |
+| Super + A                     | Claude                                         |
+| Super + G                     | Lichess                                        |
+| Super + Shift + C / T / M / N | Calendar / tasks / media / notifications panel |
+| Super + Q                     | Close window                                   |
+| Super + F                     | Fullscreen                                     |
+| Super + V                     | Side by side or stacked                        |
+| Super + Shift + Space         | Toggle floating                                |
+| Super + Shift + P             | Pin a floating window                          |
+| Super + H J K L               | Move focus                                     |
+| Super + Shift + H J K L       | Move window                                    |
+| Super + R                     | Resize with H J K L, until Esc                 |
+| Super + 1 … 0                 | Go to workspace                                |
+| Super + Shift + 1 … 0         | Move window to workspace                       |
+| Super + [ / ]                 | Previous / next open workspace                 |
+| Super + Tab                   | Last used workspace                            |
+| Super + S                     | Scratchpad workspace                           |
+| Super + Shift + S             | Move window to the scratchpad                  |
+| Super + B                     | Show/hide the bar                              |
+| Super + Alt + B               | Move the bar to the top or left                |
+| Super + Alt + T               | Light or dark theme                            |
+| Super + Alt + N               | Night light                                    |
+| Super + Alt + W               | Wallpapers                                     |
+| Super + Alt + A               | UI tweaks                                      |
+| Super + P / , / .             | Play-pause / previous / next track             |
+| Super + − / =                 | Volume down / up                               |
+| Super + Shift + −             | Mute                                           |
+| Super + X / Shift + X         | Screenshot of a region / the screen            |
+| Super + F4                    | Audio mixer (wiremix)                          |
+| Super + Shift + W             | Wi-Fi (impala)                                 |
+| Super + BackSpace             | Power menu                                     |
+| Super + Shift + R             | Reload Hyprland                                |
+| Super + F1                    | All key bindings                               |
 
 Hyprland is configured in Lua, so `hyprctl dispatch` takes a Lua expression,
 for example `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`.

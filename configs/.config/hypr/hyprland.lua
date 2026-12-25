@@ -301,67 +301,60 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/ for more
+-- Super alone opens something, goes to it, or does an everyday action.
+-- With Shift, a place takes the window there, and an app's letter opens its small panel.
+-- With Alt, it changes how the desktop looks.
+--
 -- Super + F1 shows every bind that has a description, written "Group: what it does".
 -- Binds with the same modifiers and description share a line there, keys in this order.
+
+-- ── System ──
+local screenshot = "~/.config/quickshell/scripts/screenshot.sh"
 hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("qs ipc call panels toggle keys"), { description = "System: Keybindings" })
-hl.bind(mainMod .. " + A", function() tweaks.toggle("gaps") end, { description = "Look: Gaps on or off" })
-hl.bind(mainMod .. " + ALT + A", function() tweaks.toggle("borders") end, { description = "Look: Borders on or off" })
-hl.bind(mainMod .. " + SHIFT + A", function() tweaks.toggle("opacity") end, { description = "Look: Transparency on or off" })
-local GAP_STEP = 2
-hl.bind(mainMod .. " + ALT + equal",         function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
-hl.bind(mainMod .. " + ALT + minus",         function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
-hl.bind(mainMod .. " + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
-hl.bind(mainMod .. " + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle calendar"), { description = "System: Calendar" })
-hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd("thunderbird-window calendar"), { description = "Apps: Calendar" })
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
-hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Look: Wallpapers" })
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu), { description = "Apps: Launcher" })
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"), { description = "Apps: Email" })
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }), { description = "Windows: Focus left, down, up, right" })
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }), { description = "Windows: Focus left, down, up, right" })
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }), { description = "Windows: Focus left, down, up, right" })
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "Windows: Focus left, down, up, right" })
-hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Look: Night light" })
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo(), { description = "Windows: Pseudo-tile" }) -- dwindle
-hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("grim"), { description = "System: Screenshot" })
-hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit(), { description = "System: Exit Hyprland" })
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(fileManager), { description = "Apps: Files" })
-hl.bind(mainMod .. " + S", hl.dsp.window.pin(), { description = "Windows: Pin a floating window" })
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: Move window to scratchpad" })
-hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser), { description = "Apps: Browser" })
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(sharedTerminal), { description = "Apps: Terminal" })
-hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: Show scratchpad" })
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"), { description = "System: Power menu" })
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("theme toggle"), { description = "Look: Light or dark" })
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(screenshot), { description = "System: Screenshot of a region" })
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd(screenshot .. " full"), { description = "System: Screenshot of the screen" })
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle calendar"), { description = "System: Calendar" })
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call panels toggle tasks"), { description = "System: Tasks" })
-hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("tasks app"), { description = "Apps: Tasks" })
-hl.bind(mainMod .. " + Tab", function() previous_workspace() end, { description = "Workspaces: Previous" })
-hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Float or tile" })
-hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"), { description = "Media: Next / previous track" })
-hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"), { description = "Media: Next / previous track" })
-hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true, description = "Media: Volume down / up" })
-hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true, description = "Media: Volume down / up" })
-hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Media: Mute" })
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
 hl.bind("XF86Display", function()
     hl.timer(function()
         hl.dispatch(hl.dsp.dpms({ action = "disable" }))
     end, { timeout = 500, type = "oneshot" })
 end, { description = "System: Turn the screens off" })
+
+-- ── Look ──
+local GAP_STEP = 2
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
+hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("qs ipc call panels toggle tweaks"), { description = "Look: UI tweaks" })
+hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("theme toggle"), { description = "Look: Light or dark" })
+hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Look: Night light" })
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Look: Wallpapers" })
+hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { description = "Look: Gaps on or off" })
+hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Look: Borders on or off" })
+hl.bind(mainMod .. " + ALT + O", function() tweaks.toggle("opacity") end, { description = "Look: Transparency on or off" })
+hl.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + equal", function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps narrower / wider" })
+
+-- ── Apps ──
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(sharedTerminal), { description = "Apps: Terminal" })
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu), { description = "Apps: Launcher" })
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser), { description = "Apps: Browser" })
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(fileManager), { description = "Apps: Files" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunderbird"), { description = "Apps: Email" })
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("thunderbird-window calendar"), { description = "Apps: Calendar" })
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("tasks app"), { description = "Apps: Tasks" })
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
+hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
 hl.bind(
     mainMod .. " + F11",
     hl.dsp.exec_cmd(
@@ -370,6 +363,32 @@ hl.bind(
     ),
     { description = "Apps: Webcam" }
 )
+
+-- ── Windows ──
+hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
+hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
+hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Float or tile" })
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin(), { description = "Windows: Pin a floating window" })
+for _, to in ipairs({ { "H", "left" }, { "J", "down" }, { "K", "up" }, { "L", "right" } }) do
+    local key, direction = to[1], to[2]
+    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction }), { description = "Windows: Focus left, down, up, right" })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Windows: Move left, down, up, right" })
+end
+
+-- ── Workspaces ──
+-- The numbers are further down, after swipe_to.
+hl.bind(mainMod .. " + Tab", function() previous_workspace() end, { description = "Workspaces: Previous" })
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { description = "Workspaces: Show scratchpad" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: Move window to scratchpad" })
+
+-- ── Media ──
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
+hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"), { description = "Media: Previous / next track" })
+hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"), { description = "Media: Previous / next track" })
+hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + SHIFT + Minus", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Media: Mute" })
 
 -- ── Swiping between workspaces ──
 -- swipe_to(n) goes to workspace n by way of the ones between it and the one on
@@ -463,9 +482,9 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Workspaces: Move window to workspace" })
 end
 
--- Step through open workspaces with mainMod + SHIFT + H/L
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous / next open" })
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Previous / next open" })
+-- Step through open workspaces with mainMod + [ and ]
+hl.bind(mainMod .. " + bracketleft", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous / next open" })
+hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Previous / next open" })
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: Next / previous" })
@@ -490,7 +509,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Switch to a submap called `resize`.
-hl.bind("ALT + R", hl.dsp.submap("resize"), { description = "Resize mode: Start" })
+hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Resize mode: Start" })
 
 -- Binds inside the callback are scoped to the submap; no reset keyword needed.
 hl.define_submap("resize", function()
