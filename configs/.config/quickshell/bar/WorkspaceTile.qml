@@ -34,7 +34,7 @@ Rectangle {
         : focused ? Theme.ink
         : lit || windows.length ? Theme.fg : Theme.dim
     property real _strength: lit || urgent || bright ? 1 : Theme.dimOpacity
-    Behavior on _strength { NumberAnimation { duration: 200 } }
+    Behavior on _strength { NumberAnimation { duration: Theme.time(200) } }
 
     implicitWidth: BarMode.vertical ? Theme.barSize - 4 : _length
     implicitHeight: BarMode.vertical ? _length : Theme.barSize - 4
@@ -45,7 +45,7 @@ Rectangle {
         // It fades from its own colour at no opacity: "transparent" is black, which shows as grey.
         return lit ? Theme.accentTrack : Qt.alpha(Theme.accentTrack, 0);
     }
-    Behavior on color { ColorAnimation { duration: 200 } }
+    Behavior on color { ColorAnimation { duration: Theme.time(200) } }
 
     BarText {
         id: number

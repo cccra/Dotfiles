@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import Quickshell
 import qs.widgets
 
@@ -14,7 +15,7 @@ Txt {
     textFormat: Text.PlainText
     Behavior on color {
         enabled: root.fades
-        ColorAnimation { duration: 200 }
+        ColorAnimation { duration: Theme.time(200) }
     }
     // The font's line box leaves room for descenders, which puts digits, capitals
     // and icons one device pixel above its middle.

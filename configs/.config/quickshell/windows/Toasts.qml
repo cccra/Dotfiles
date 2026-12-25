@@ -64,7 +64,7 @@ Drawer {
                     entry.seen = true;
                     Notifs.hide(entry);
                 }
-                NumberAnimation on opacity { from: 0; to: 1; duration: 250 }
+                NumberAnimation on opacity { from: 0; to: 1; duration: Theme.time(250) }
             }
         }
         Txt {

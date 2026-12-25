@@ -52,6 +52,7 @@ Item {
         system: [stats],
         quick: [levels, toggles],
         displays: [levels, toggles],
+        tweaks: [levels, toggles],
         wallpapers: [levels, toggles],
         notifications: [bell]
     })
@@ -113,7 +114,7 @@ Item {
         FrameAnimation {
             running: Math.abs(middleStrip.shift - middleStrip.easedShift) > 0.1
             onTriggered: middleStrip.easedShift += (middleStrip.shift - middleStrip.easedShift)
-                                                   * (1 - Math.exp(-frameTime / 0.08))
+                                                   * (1 - Math.exp(-frameTime * 1000 / Math.max(1, Theme.time(80))))
         }
         readonly property real along: Math.round(Utils.clamp(centre - easedShift, first, last))
 

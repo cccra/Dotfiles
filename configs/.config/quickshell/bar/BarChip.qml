@@ -38,6 +38,6 @@ Rectangle {
         id: strip
         anchors.centerIn: parent
         opacity: root.lit ? 1 : Theme.dimOpacity
-        Behavior on opacity { NumberAnimation { duration: root.lit ? 120 : 400 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.time(root.lit ? 120 : 400) } }
     }
 }

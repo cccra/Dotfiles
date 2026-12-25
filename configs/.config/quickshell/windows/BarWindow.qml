@@ -29,7 +29,7 @@ Scope {
     // ── The open panel ──
     readonly property string openPanel: Panels.screen === screen && !Panels.overlay ? Panels.active : ""
     // Its card. Panels have their own, so that one can close while another opens, except
-    // for one that leads to another: those two share a card.
+    // for one that leads to others: those share a card.
     readonly property var cards: [...panels.children]
     readonly property PanelCard front: cards.find(card => card.has(openPanel)) || null
     onOpenPanelChanged: {
@@ -162,8 +162,9 @@ Scope {
                 window: root
                 name: "quick"
                 page: QuickPanel {}
-                nextName: "displays"
-                nextPage: DisplaysPanel {}
+                next: ({ displays: displaysPage, tweaks: tweaksPage })
+                Component { id: displaysPage; DisplaysPanel {} }
+                Component { id: tweaksPage; TweaksPanel {} }
             }
             PanelCard { window: root; name: "wallpapers"; page: WallpaperPanel {} }
             PanelCard { window: root; name: "notifications"; page: NotificationPanel {} }

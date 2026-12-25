@@ -19,7 +19,7 @@ Item {
     // The filled part follows the value. A change to a shape does not make the window
     // draw again by itself.
     property real _shown: Utils.clamp(value, 0, 1)
-    Behavior on _shown { Spring { duration: 700 } }
+    Behavior on _shown { Spring { duration: Theme.time(700) } }
     on_ShownChanged: if (Window.window) Window.window.requestUpdate()
 
     component Arc: ShapePath {

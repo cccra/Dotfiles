@@ -113,69 +113,37 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 
--- Enables toggling gaps, borders and opacity, and incrementing inner and outer gaps
 local function read_theme()   -- written by ~/.local/bin/theme from ~/.config/theme/palette.sh
-  local ok, t = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/hyprland.lua")
-  return ok and t or {
+  local ok, written = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/hyprland.lua")
+  local theme = {
+    name = "dark",
     active_border = "rgba(ccba9aff)", inactive_border = "rgba(484848ff)",
-    active_opacity = 0.93, inactive_opacity = 0.8,
+    active_opacity = 0.93, inactive_opacity = 0.8, panel_opacity = 0.9, bar_opacity = 0.7,
   }
+  for key, value in pairs(ok and written or {}) do theme[key] = value end
+  return theme
 end
 local theme = read_theme()
 
-local look = {
+-- What is changed in the UI tweaks panel of the bar comes on top of these (tweaks.lua).
+require("tweaks").setup({
   gaps_in          = 2,
   gaps_out         = 3,
   gaps_workspaces  = 50,   -- between workspaces, seen only as they slide past
   border_size      = 2,
   rounding         = 8,
-  active_opacity   = theme.active_opacity,
-  inactive_opacity = theme.inactive_opacity,
-}
-
-local gaps_on, borders_on, opacity_on = true, true, true
-
-local function apply_gaps()
-  hl.config({
-    general = {
-      gaps_in     = gaps_on and look.gaps_in or 0,
-      gaps_out    = gaps_on and look.gaps_out or 0,
-      gaps_workspaces = gaps_on and look.gaps_workspaces or 0,
-    },
-    decoration = { rounding = gaps_on and look.rounding or 0 },
-  })
-  hl.exec_cmd("qs ipc call bar gaps")   -- the bar lines up with the outer gaps
-end
-
-local function apply_borders()
-  hl.config({
-    general = { border_size = borders_on and look.border_size or 0 },
-  })
-end
-
-local function apply_opacity()
-  hl.config({
-    decoration = {
-      active_opacity   = opacity_on and look.active_opacity or 1.0,
-      inactive_opacity = opacity_on and look.inactive_opacity or 1.0,
-    },
-  })
-end
+  blur             = true,
+  blur_size        = 8,
+  blur_passes      = 2,
+  animations       = true,
+  animation_speed  = 1,    -- 2 is twice as fast
+}, theme)
 
 -- `theme` calls this after switching between light and dark.
 function theme_changed()
   theme = read_theme()
-  look.active_opacity, look.inactive_opacity = theme.active_opacity, theme.inactive_opacity
   hl.config({ general = { col = { active_border = theme.active_border, inactive_border = theme.inactive_border } } })
-  apply_opacity()
-end
-
-local GAP_STEP = 2
-
-local function bump_gaps(field, delta)
-  look[field] = math.max(0, look[field] + delta)
-  gaps_on = true          -- adjusting implies you want them visible
-  apply_gaps()
+  tweaks.use_theme(theme)
 end
 
 hl.config({
@@ -210,16 +178,9 @@ hl.config({
         },
 
         blur = {
-            enabled = true,
-            size = 8,
-            passes = 2,
             vibrancy = 0.1696,
             popups = true,
         },
-    },
-
-    animations = {
-        enabled = true,
     },
 
     -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
@@ -246,10 +207,6 @@ hl.config({
     },
 })
 
-apply_gaps()
-apply_borders()
-apply_opacity()
-
 -- Default curves, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
@@ -257,20 +214,20 @@ hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
-hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 4.79, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
-hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
+tweaks.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
+tweaks.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+tweaks.animation({ leaf = "windows", enabled = true, speed = 4.79, bezier = "easeOutQuint" })
+tweaks.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 87%" })
+tweaks.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
+tweaks.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
+tweaks.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
+tweaks.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
+tweaks.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+tweaks.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
+tweaks.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+tweaks.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
+tweaks.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+tweaks.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -339,22 +296,14 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Super + F1 shows every bind that has a description, written "Group: what it does".
 -- Binds with the same modifiers and description share a line there, keys in this order.
 hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("qs ipc call panels toggle keys"), { description = "System: Keybindings" })
-hl.bind(mainMod .. " + A", function()
-  gaps_on = not gaps_on
-  apply_gaps()
-end, { description = "Look: Gaps on or off" })
-hl.bind(mainMod .. " + ALT + A", function()
-  borders_on = not borders_on
-  apply_borders()
-end, { description = "Look: Borders on or off" })
-hl.bind(mainMod .. " + SHIFT + A", function()
-  opacity_on = not opacity_on
-  apply_opacity()
-end, { description = "Look: Transparency on or off" })
-hl.bind(mainMod .. " + ALT + equal",         function() bump_gaps("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
-hl.bind(mainMod .. " + ALT + minus",         function() bump_gaps("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
-hl.bind(mainMod .. " + SHIFT + equal", function() bump_gaps("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
-hl.bind(mainMod .. " + SHIFT + minus", function() bump_gaps("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
+hl.bind(mainMod .. " + A", function() tweaks.toggle("gaps") end, { description = "Look: Gaps on or off" })
+hl.bind(mainMod .. " + ALT + A", function() tweaks.toggle("borders") end, { description = "Look: Borders on or off" })
+hl.bind(mainMod .. " + SHIFT + A", function() tweaks.toggle("opacity") end, { description = "Look: Transparency on or off" })
+local GAP_STEP = 2
+hl.bind(mainMod .. " + ALT + equal",         function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
+hl.bind(mainMod .. " + ALT + minus",         function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps wider / narrower" })
+hl.bind(mainMod .. " + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
+hl.bind(mainMod .. " + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps wider / narrower" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle calendar"), { description = "System: Calendar" })
@@ -427,7 +376,7 @@ local here, before                        -- for Super + Tab, which skips those 
 local lie                                 -- "horizontal" or "vertical"
 local function slide(ms, curve)
   local style = lie == "vertical" and "slidevert" or "slide"
-  hl.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = style })
+  tweaks.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = style })
 end
 
 -- `shellbar` calls this after moving the bar.
@@ -470,7 +419,7 @@ local function swipe_step(run, ms)
   else
     slide(ms, "linear")
     hl.dispatch(hl.dsp.focus({ workspace = id }))
-    hl.timer(function() swipe_step(run, ms) end, { timeout = ms, type = "oneshot" })
+    hl.timer(function() swipe_step(run, ms) end, { timeout = tweaks.time(ms), type = "oneshot" })
   end
 end
 
@@ -493,6 +442,7 @@ function swipe_to(id)
   end
   table.sort(passed, function(a, b) if from < id then return a < b else return a > b end end)
   table.insert(passed, id)
+  if not tweaks.get("animations") then passed = { id } end   -- nothing would be seen sliding past
   swipe, swipe_run = passed, swipe_run + 1
   swipe_step(swipe_run, math.floor(math.min(SWIPE_STEP, SWIPE_MOST / #passed)))
 end

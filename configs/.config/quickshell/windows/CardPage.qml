@@ -1,13 +1,13 @@
 import QtQuick
 import qs.services
 
-// The place of a panel in a PanelCard. When the card has two, the one that is not in it
-// has slid out to its side.
+// The place of a panel in a PanelCard. When the card has more, those that are not in it
+// have slid out to their side.
 Loader {
     id: root
 
     required property PanelCard card
-    property int side: 0                 // where it goes when the other one is in: -1 left, 1 right
+    property int side: 0                 // where it goes when another one is in: -1 left, 1 right
     property bool current: true          // it is the one in the card
 
     property real gone: current ? 0 : 1
@@ -24,7 +24,7 @@ Loader {
         item.shown = Qt.binding(() => root.card.open && root.current);
     }
     // As wide as the card, when that is wider than the panel. It keeps its width while it
-    // makes way for the other one.
+    // makes way for another one.
     Binding {
         when: root.current && root.item !== null
         restoreMode: Binding.RestoreNone

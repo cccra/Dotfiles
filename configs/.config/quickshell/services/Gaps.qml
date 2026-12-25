@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 
 // Hyprland's outer gaps, so the bar and its panels line up with tiled windows.
-// The gap keybindings in hyprland.lua have them read again.
+// hypr/tweaks.lua has them read again when they change.
 Singleton {
     id: root
 
@@ -18,10 +18,16 @@ Singleton {
     readonly property int end: BarMode.vertical ? bottom : right
     readonly property int near: BarMode.vertical ? left : top
 
+    // Not while they are dragged in the UI tweaks panel, which would move away from under
+    // the pointer.
     function refresh() {
-        gapsProcess.running = true;
+        if (!Tweaks.held) gapsProcess.running = true;
     }
     Component.onCompleted: refresh()
+    Connections {
+        target: Tweaks
+        function onHeldChanged() { root.refresh(); }
+    }
     Connections {
         target: Hyprland
         function onRawEvent(event) {

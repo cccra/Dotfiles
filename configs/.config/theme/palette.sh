@@ -58,7 +58,6 @@ dark() {
 	border="#ccba9a"        # focused window
 	border_idle="#484848"   # other windows
 	window_border="#484848" # panels
-	bg_alpha="0.7"          # bar chips and translucent surfaces: $bg at this opacity
 	# ── Websites (Dark Reader) ──
 	# Grey text on a page takes the hue and saturation of web_fg, so it is a muted
 	# cream: a saturated one turns greys yellow.
@@ -67,9 +66,11 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	# ── Window opacity ──
-	active_opacity=0.93
-	inactive_opacity=0.8
+	# ── Opacity, unless it is changed in the UI tweaks panel ──
+	active_opacity=0.93     # focused window
+	inactive_opacity=0.8    # other windows
+	panel_opacity=0.9       # panels of the bar
+	bar_opacity=0.7         # chips on it
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -117,16 +118,17 @@ light() {
 	border="#826849"
 	border_idle="$surface_top"
 	window_border="#c5b18b"
-	bg_alpha="0.8"
 	# ── Websites (Dark Reader) ──
 	web_bg="$bg"
 	web_fg="#30261f"   # darker than $fg: Dark Reader lightens the text of most pages
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	# ── Window opacity ──
+	# ── Opacity, unless it is changed in the UI tweaks panel ──
 	active_opacity=0.97
 	inactive_opacity=0.92
+	panel_opacity=0.9
+	bar_opacity=0.8
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
@@ -303,10 +305,13 @@ hyprland)
 	hx() { echo "$1" | cut -c2-; }
 	cat <<-END
 		return {
+		  name             = "$theme",
 		  active_border    = "rgba($(hx "$border")ff)",
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  active_opacity   = $active_opacity,
 		  inactive_opacity = $inactive_opacity,
+		  panel_opacity    = $panel_opacity,
+		  bar_opacity      = $bar_opacity,
 		}
 	END
 	;;
@@ -331,7 +336,6 @@ quickshell)
 		{
 		  "name": "$theme",
 		  "bg": "$bg",
-		  "bgAlpha": $bg_alpha,
 		  "surface": "$surface",
 		  "surfaceHi": "$surface_hi",
 		  "fg": "$chrome",

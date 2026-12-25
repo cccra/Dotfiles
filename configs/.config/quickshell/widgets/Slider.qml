@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 
 // A slider from 0 to 1: a thick track split by an upright handle, with an icon in its far
-// end, and the percentage. It does not move by itself: `moved` asks for a new value while the
+// end, and a reading. It does not move by itself: `moved` asks for a new value while the
 // handle is dragged, and `value` says where the handle is.
 Item {
     id: root
@@ -11,26 +11,33 @@ Item {
     property string icon: ""             // none without one
     property bool iconActs: false        // a tap on the icon is `iconClicked`, and does not move the handle
     property bool muted: false           // grey instead of amber
+    property string reading: Math.round(value * 100) + "%"       // at its end
+    property int thickness: Theme.slider
+    property real notch: 0.05            // what a notch of the wheel adds
+    property bool stepped: false         // it takes only some values, and glides between them in a drag too
     signal moved(value: real)
     signal iconClicked()
+    readonly property alias held: mouse.pressed          // the pointer has hold of it
 
     readonly property color _fill: muted ? Theme.dim : Theme.fill
+    readonly property int _handle: thickness + 8         // its height
+    readonly property real _radius: Math.min(Theme.sliderRadius, thickness / 2)
 
-    implicitHeight: Theme.sliderHandle
+    implicitHeight: _handle
 
     Item {
         id: track
         anchors.left: parent.left
-        anchors.right: percentage.left
+        anchors.right: number.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        height: Theme.slider
+        height: root.thickness
 
         // The handle glides to a new value, but keeps up with a drag.
         property real shown: Utils.clamp(root.value, 0, 1)
         Behavior on shown {
-            enabled: !mouse.pressed
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            enabled: !mouse.pressed || root.stepped
+            NumberAnimation { duration: Theme.time(180); easing.type: Easing.OutCubic }
         }
         readonly property real handleAt: 2 + (width - 4) * shown
         readonly property int gap: 6     // from the middle of the handle to either part
@@ -39,8 +46,8 @@ Item {
             visible: width > 1
             width: Math.max(0, track.handleAt - track.gap)
             height: parent.height
-            topLeftRadius: Theme.sliderRadius
-            bottomLeftRadius: Theme.sliderRadius
+            topLeftRadius: root._radius
+            bottomLeftRadius: root._radius
             topRightRadius: 2
             bottomRightRadius: 2
             color: root._fill
@@ -52,18 +59,18 @@ Item {
             height: parent.height
             topLeftRadius: 2
             bottomLeftRadius: 2
-            topRightRadius: Theme.sliderRadius
-            bottomRightRadius: Theme.sliderRadius
+            topRightRadius: root._radius
+            bottomRightRadius: root._radius
             color: Theme.accentTrack
         }
         Rectangle {                      // the handle
             x: track.handleAt - width / 2
             anchors.verticalCenter: parent.verticalCenter
             width: mouse.pressed ? 2 : 4
-            height: Theme.sliderHandle
+            height: root._handle
             radius: width / 2
             color: root._fill
-            Behavior on width { NumberAnimation { duration: 120 } }
+            Behavior on width { NumberAnimation { duration: Theme.time(120) } }
         }
 
         // The icon rests at the far end. When the handle gets there it hops onto the
@@ -79,9 +86,9 @@ Item {
             onPassedChanged: hop.restart()
             SequentialAnimation {
                 id: hop
-                NumberAnimation { target: glyph; property: "opacity"; to: 0; duration: 60 }
+                NumberAnimation { target: glyph; property: "opacity"; to: 0; duration: Theme.time(60) }
                 ScriptAction { script: glyph.hopped = glyph.passed }
-                NumberAnimation { target: glyph; property: "opacity"; to: 1; duration: 90 }
+                NumberAnimation { target: glyph; property: "opacity"; to: 1; duration: Theme.time(90) }
             }
             visible: root.icon !== ""
             x: middle - width / 2
@@ -100,7 +107,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: -beside
             anchors.rightMargin: -beside
-            anchors.topMargin: (Theme.slider - Theme.sliderHandle) / 2
+            anchors.topMargin: (root.thickness - root._handle) / 2
             anchors.bottomMargin: anchors.topMargin
             cursorShape: Qt.PointingHandCursor
 
@@ -122,18 +129,18 @@ Item {
             WheelNotches { id: notches }
             onWheel: event => {
                 const steps = notches.take(event);
-                if (steps) root.moved(Utils.clamp(root.value + steps * 0.05, 0, 1));
+                if (steps) root.moved(Utils.clamp(root.value + steps * root.notch, 0, 1));
             }
         }
     }
 
     Txt {
-        id: percentage
+        id: number
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: 34
         horizontalAlignment: Text.AlignRight
-        text: Math.round(root.value * 100) + "%"
+        text: root.reading
         color: Theme.dim
     }
 }

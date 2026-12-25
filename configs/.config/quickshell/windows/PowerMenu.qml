@@ -52,7 +52,7 @@ Overlay {
                 color: armed ? Theme.red : mouse.containsMouse ? Theme.surfaceHi : Theme.bg
                 border.color: Theme.windowBorder
                 border.width: Theme.borderWidth
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
                 Column {
                     anchors.centerIn: parent

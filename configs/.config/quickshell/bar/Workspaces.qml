@@ -65,7 +65,7 @@ BarChip {
     readonly property real fullLength: _lengths.bare + _lengths.icons
     readonly property bool _fits: fullLength <= room - roomPending
     property real _unfolded: _fits ? 1 : 0
-    Behavior on _unfolded { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on _unfolded { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
     // How much of the icons shows, 0 to 1. On the way it is never more than fits.
     readonly property real iconsShown: _lengths.icons === 0 ? 1
         : Math.max(0, Math.min(_unfolded, (room - _lengths.bare) / _lengths.icons))

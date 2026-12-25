@@ -6,32 +6,35 @@ import qs.services
 //     PanelCard { window: root; name: "media"; page: MediaPanel {} }
 // The panel is created when it is first opened, and then kept.
 //
-// It can have a second panel, which the first leads to. The card then stays, and glides to
+// It can have more panels, which the first leads to. The card then stays, and glides to
 // the size of the other one while that slides in:
-//     PanelCard { …; name: "quick"; page: QuickPanel {}; nextName: "displays"; nextPage: DisplaysPanel {} }
+//     PanelCard { …; name: "quick"; page: QuickPanel {}; next: ({ displays: displaysPage }) }
+//     Component { id: displaysPage; DisplaysPanel {} }
 Drawer {
     id: root
 
     required property Scope window       // the BarWindow it is in
     required property string name        // as in Panels
     required property Component page     // a panel from panels/
-    property string nextName: ""
-    property Component nextPage: null
+    property var next: ({})              // the panels that this one leads to, by name
 
     function has(panel: string): bool {
-        return panel !== "" && (panel === name || panel === nextName);
+        return panel !== "" && (panel === name || panel in next);
     }
 
-    // ── Which of the two is in it ──
+    // ── Which of them is in it ──
     // While it closes, that is still the one that was open.
     property string _current: name
     readonly property string _asked: has(window.openPanel) ? window.openPanel : ""
     on_AskedChanged: {
         if (!_asked) return;
-        (_asked === name ? first : next).active = true;
+        _pageOf(_asked).active = true;
         _current = _asked;
     }
-    readonly property Loader _loader: _current === name ? first : next
+    readonly property Loader _loader: _pageOf(_current)
+    function _pageOf(panel: string): Loader {
+        return panel === name ? first : others.itemAt(Object.keys(next).indexOf(panel));
+    }
     readonly property Item panel: _loader.item
     readonly property bool typed: panel !== null && panel.typed      // there is text in it
 
@@ -88,11 +91,15 @@ Drawer {
         current: root._current === root.name
         sourceComponent: root.page
     }
-    CardPage {
-        id: next
-        card: root
-        side: 1
-        current: !first.current
-        sourceComponent: root.nextPage
+    Repeater {
+        id: others
+        model: Object.keys(root.next)
+        CardPage {
+            required property string modelData
+            card: root
+            side: 1
+            current: root._current === modelData
+            sourceComponent: root.next[modelData]
+        }
     }
 }

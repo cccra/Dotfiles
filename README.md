@@ -131,6 +131,32 @@ together, in `~/.local/state/displays.lua`, and used whenever exactly those are 
 Other sets get the defaults at the top of `.config/hypr/hyprland.lua`; delete the file to
 have those everywhere. `.config/hypr/displays.lua` applies and saves the layouts.
 
+### UI tweaks panel
+
+The UI tweaks tile in quick settings leads to the UI tweaks panel (`panels/TweaksPanel.qml`),
+which sets for windows, the bar and its panels alike:
+
+- **Windows**: the gaps between and around them, how round their corners are, and the width
+  of their borders, in pixels.
+- **Transparency**: of the focused window, the others, the panels and the bar. Light and dark
+  each have their own.
+- **Blur**: on or off, and its size and passes. More passes cost more power.
+- **Animations**: on or off, and their speed.
+
+Changes show at once and are kept, in `~/.local/state/tweaks.lua`. **Reset** goes back to the
+defaults, which are in `.config/hypr/hyprland.lua`, and for transparency in
+`.config/theme/palette.sh`. `.config/hypr/tweaks.lua` applies and saves them.
+
+These keys go with it. What the last two change is kept as well:
+
+| Keys                       | Action                                     |
+| -------------------------- | ------------------------------------------ |
+| Super + A                  | Gaps and round corners on or off, for now  |
+| Super + Alt + A            | Borders on or off, for now                 |
+| Super + Shift + A          | Transparency of windows on or off, for now |
+| Super + Alt + − / =        | Inner gaps narrower / wider                |
+| Super + Shift + − / =      | Outer gaps narrower / wider                |
+
 ### Wallpapers
 
 Super + Shift + B, or the Wallpaper tile in quick settings, opens the wallpapers in

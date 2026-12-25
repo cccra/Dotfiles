@@ -125,8 +125,19 @@ Panel {
             detail: "Light and dark"
             onClicked: Panels.toggleOn("wallpapers", root.screen)
         }
+        Tile {
+            id: tweaks
+            width: parent.tileWidth
+            icon: "󰘮"
+            label: "UI tweaks"
+            detail: "Gaps, blur, more"
+            onClicked: Panels.toggleOn("tweaks", root.screen)
+        }
+        ThemeSwitch {
+            width: parent.tileWidth
+            height: tweaks.height
+        }
     }
 
-    ThemeSwitch { width: parent.width }
     BatteryCard { width: parent.width }
 }

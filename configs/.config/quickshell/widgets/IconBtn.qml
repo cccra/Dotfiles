@@ -14,10 +14,10 @@ Rectangle {
     implicitWidth: size
     implicitHeight: size
     radius: mouse.pressed ? size * 0.22 : square ? size * 0.32 : size / 2
-    Behavior on radius { Spring { duration: 350 } }
+    Behavior on radius { Spring { duration: Theme.time(350) } }
     opacity: enabled ? 1 : 0.35
     color: highlight ? Theme.fill : Qt.alpha(Theme.surfaceHi, enabled && mouse.containsMouse ? 1 : 0)
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
     Txt {
         anchors.centerIn: parent

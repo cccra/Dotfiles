@@ -72,7 +72,7 @@ BarStrip {
         property real shown: open ? 1 : 0
         Behavior on shown {
             NumberAnimation {
-                duration: slider.open ? 420 : 280
+                duration: Theme.time(slider.open ? 420 : 280)
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: [0.4, 0, 0.1, 1, 1, 1]
             }
@@ -139,9 +139,9 @@ BarStrip {
             onPassedChanged: hop.restart()
             SequentialAnimation {
                 id: hop
-                NumberAnimation { target: item.glyph; property: "opacity"; to: 0; duration: 60 }
+                NumberAnimation { target: item.glyph; property: "opacity"; to: 0; duration: Theme.time(60) }
                 ScriptAction { script: track.hopped = track.passed }
-                NumberAnimation { target: item.glyph; property: "opacity"; to: 1; duration: 90 }
+                NumberAnimation { target: item.glyph; property: "opacity"; to: 1; duration: Theme.time(90) }
             }
 
             // Two parts with a gap between them for the handle. The filled part is the

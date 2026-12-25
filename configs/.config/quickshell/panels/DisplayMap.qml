@@ -55,10 +55,10 @@ Rectangle {
             z: mouse.pressed ? 1 : 0
             width: box.width * root.factor
             height: box.height * root.factor
-            Behavior on x { enabled: !mouse.pressed; Spring { duration: 350 } }
-            Behavior on y { enabled: !mouse.pressed; Spring { duration: 350 } }
-            Behavior on width { NumberAnimation { duration: 200 } }
-            Behavior on height { NumberAnimation { duration: 200 } }
+            Behavior on x { enabled: !mouse.pressed; Spring { duration: Theme.time(350) } }
+            Behavior on y { enabled: !mouse.pressed; Spring { duration: Theme.time(350) } }
+            Behavior on width { NumberAnimation { duration: Theme.time(200) } }
+            Behavior on height { NumberAnimation { duration: Theme.time(200) } }
 
             radius: 8
             color: inUse ? Theme.fill : mouse.containsMouse ? Theme.accentTrack : Theme.surfaceHi

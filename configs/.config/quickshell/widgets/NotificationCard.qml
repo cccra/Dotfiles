@@ -25,7 +25,7 @@ Rectangle {
     implicitHeight: Math.max(column.implicitHeight, picture.visible ? picture.height : 0) + 2 * Theme.cardPad
     radius: Theme.radiusInner
     color: hovered ? Theme.surfaceHi : Theme.surface
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
     HoverHandler { id: hover }
     MouseArea {
@@ -128,7 +128,7 @@ Rectangle {
                     height: 22
                     radius: 11
                     color: mouse.containsMouse ? Theme.fill : Theme.accentSoft
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
                     Txt {
                         id: label

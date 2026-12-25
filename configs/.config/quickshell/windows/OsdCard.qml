@@ -20,8 +20,8 @@ Rectangle {
     visible: opacity > 0
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.8
-    Behavior on opacity { NumberAnimation { duration: 180 } }
-    Behavior on scale { Spring { duration: 350; easing.bezierCurve: Theme.springFast } }
+    Behavior on opacity { NumberAnimation { duration: Theme.time(180) } }
+    Behavior on scale { Spring { duration: Theme.time(350); easing.bezierCurve: Theme.springFast } }
 
     Cookie {
         id: badge

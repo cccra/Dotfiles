@@ -1,0 +1,81 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// How the desktop looks: gaps, corners, borders, transparency, blur and animations.
+// ~/.config/hypr/tweaks.lua applies and saves them for Hyprland, and writes what counts to a
+// file that is read here. Theme takes the ones for the bar and its panels from `now`.
+Singleton {
+    id: root
+
+    readonly property alias now: file
+    property bool held: false            // the pointer has hold of the slider for one
+
+    // Change one, by its name below. It shows here straight away, and Hyprland follows.
+    function set(name: string, value: var) {
+        if (file[name] === value) return;
+        file[name] = value;
+        _waiting = Object.assign({}, _waiting, { [name]: value });
+        if (!sending.running) sending.start();
+    }
+    function reset() {
+        sending.stop();
+        _waiting = {};
+        _call("reset()");
+    }
+
+    // Dragging a slider asks for many changes, so they go together, once in 50 ms.
+    property var _waiting: ({})
+    Timer {
+        id: sending
+        interval: 50
+        onTriggered: {
+            if (caller.running) return restart();
+            const changes = Object.keys(root._waiting).map(name => `${name} = ${root._waiting[name]}`);
+            root._waiting = {};
+            root._call(`set({ ${changes.join(", ")} })`);
+        }
+    }
+    function _call(what: string) {
+        caller.exec(["hyprctl", "eval", "tweaks." + what]);
+    }
+    Process {
+        id: caller
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() !== "ok") console.warn("tweaks:", text.trim());
+                if (!sending.running) view.reload();
+            }
+        }
+    }
+
+    FileView {
+        id: view
+        path: Utils.stateDir + "/tweaks.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        // Until Hyprland has the last change, the file is behind what is shown here.
+        onFileChanged: if (!sending.running && !caller.running) reload()
+
+        // What the file holds, and what counts until there is one.
+        JsonAdapter {
+            id: file
+            property int gaps_in: 2                      // between windows, in pixels
+            property int gaps_out: 3                     // around them
+            property int rounding: 8                     // of the corners
+            property int border_size: 2
+            property real active_opacity: 0.93           // the focused window
+            property real inactive_opacity: 0.8          // the others
+            property real panel_opacity: 0.9
+            property real bar_opacity: 0.7               // the chips on the bar
+            property bool blur: true
+            property int blur_size: 8
+            property int blur_passes: 2
+            property bool animations: true
+            property real animation_speed: 1             // 2 is twice as fast
+            property bool changed: false                 // something differs from the defaults
+        }
+    }
+}

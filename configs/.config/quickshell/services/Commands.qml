@@ -25,6 +25,7 @@ Singleton {
     function tasksApp() { run(Tasks.script + " app"); }
 
     // The wait gives an open panel or tooltip the time to go.
-    function screenshotRegion() { run("sleep 0.3; " + Utils.scripts + "/screenshot.sh"); }
-    function screenshotMonitor() { run("sleep 0.3; " + Utils.scripts + "/screenshot.sh full"); }
+    readonly property string _wait: "sleep " + (Theme.time(200) + 100) / 1000 + "; "
+    function screenshotRegion() { run(_wait + Utils.scripts + "/screenshot.sh"); }
+    function screenshotMonitor() { run(_wait + Utils.scripts + "/screenshot.sh full"); }
 }

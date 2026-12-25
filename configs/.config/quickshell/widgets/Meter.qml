@@ -35,7 +35,7 @@ Column {
             height: parent.height
             radius: parent.radius
             color: root.value > 0.9 ? Theme.red : Theme.fill
-            Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.time(300); easing.type: Easing.OutCubic } }
         }
     }
 }

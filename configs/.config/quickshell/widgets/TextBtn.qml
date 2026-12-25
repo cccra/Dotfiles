@@ -14,9 +14,9 @@ Rectangle {
     implicitWidth: word.implicitWidth + 32
     implicitHeight: 36
     radius: mouse.pressed ? 10 : height / 2
-    Behavior on radius { Spring { duration: 350 } }
+    Behavior on radius { Spring { duration: Theme.time(350) } }
     color: highlight ? Theme.fill : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
     Txt {
         id: word

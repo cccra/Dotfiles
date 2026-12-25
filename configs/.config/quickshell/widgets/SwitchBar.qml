@@ -45,8 +45,8 @@ Rectangle {
         height: root.height - 2 * root.margin
         radius: height / 2
         color: Theme.fill
-        Behavior on x { Spring { duration: 500 } }
-        Behavior on width { NumberAnimation { duration: 200 } }
+        Behavior on x { Spring { duration: Theme.time(500) } }
+        Behavior on width { NumberAnimation { duration: Theme.time(200) } }
     }
     Repeater {
         model: root.options

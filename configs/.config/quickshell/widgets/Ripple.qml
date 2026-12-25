@@ -42,13 +42,13 @@ ClippingRectangle {
             property: "grown"
             from: 0.1
             to: 1
-            duration: 450
+            duration: Theme.time(450)
             easing.type: Easing.OutCubic
         }
         SequentialAnimation {
             PropertyAction { target: drop; property: "opacity"; value: 0.16 }
-            PauseAnimation { duration: 200 }
-            NumberAnimation { target: drop; property: "opacity"; to: 0; duration: 300 }
+            PauseAnimation { duration: Theme.time(200) }
+            NumberAnimation { target: drop; property: "opacity"; to: 0; duration: Theme.time(300) }
         }
     }
 }

@@ -7,6 +7,7 @@ import Quickshell.Io
 //
 // The colours come from ~/.config/theme/palette.sh, light or dark. The `theme` command
 // writes them to a file that is read here, and everything fades across when it changes.
+// Corners, borders, transparency and the pace come from Tweaks, as for windows.
 Singleton {
     id: root
 
@@ -16,9 +17,9 @@ Singleton {
     }
 
     // ── Colours ──
-    component Fade: ColorAnimation { duration: 350; easing.type: Easing.InOutQuad }
+    component Fade: ColorAnimation { duration: root.time(350); easing.type: Easing.InOutQuad }
 
-    property color bg: Qt.alpha(file.bg, 0.9);           Behavior on bg { Fade {} }              // behind a panel
+    property color bg: Qt.alpha(file.bg, Tweaks.now.panel_opacity); Behavior on bg { Fade {} }   // behind a panel
     property color surface: file.surface;                Behavior on surface { Fade {} }         // a card on it
     property color surfaceHi: file.surfaceHi;            Behavior on surfaceHi { Fade {} }       // a card under the pointer
     property color fg: file.fg;                          Behavior on fg { Fade {} }              // text
@@ -32,7 +33,7 @@ Singleton {
     property color green: file.green;                    Behavior on green { Fade {} }
     property color border: Qt.alpha(file.fg, 0.15);      Behavior on border { Fade {} }          // a thin line
     property color scrim: Qt.alpha(file.bg, 0.7);        Behavior on scrim { Fade {} }           // over the whole screen
-    property color chip: Qt.alpha(file.bg, file.bgAlpha); Behavior on chip { Fade {} }           // behind a group on the bar
+    property color chip: Qt.alpha(file.bg, Tweaks.now.bar_opacity); Behavior on chip { Fade {} } // behind a group on the bar
     property color windowBorder: file.windowBorder;      Behavior on windowBorder { Fade {} }    // as Hyprland's, around panels
     readonly property color fill: file.fill              // an amber area, and how far a level reaches
     readonly property color ink: file.ink                // text on it
@@ -50,7 +51,6 @@ Singleton {
             id: file
             property string name: "dark"
             property color bg: "#131111"
-            property real bgAlpha: 0.7
             property color surface: "#1d1a19"
             property color surfaceHi: "#2b2624"
             property color fg: "#ccba9a"
@@ -75,9 +75,9 @@ Singleton {
     readonly property int fontSmall: 10                  // secondary text
 
     // ── Sizes, in pixels ──
-    readonly property int radius: 10                     // a panel's corners: rounding + border_size in hyprland.lua
-    readonly property int radiusInner: 14                // the corners of what sits in it
-    readonly property int borderWidth: 2                 // border_size in hyprland.lua
+    readonly property int borderWidth: Tweaks.now.border_size
+    readonly property int radius: Tweaks.now.rounding + borderWidth      // a panel's corners, as those of windows
+    readonly property int radiusInner: _upTo(14)         // the corners of what sits in it
     readonly property int pad: 14                        // between a panel's edge and what is in it
     readonly property int spacing: 10                    // between the parts of a panel
     readonly property int gap: 8                         // between cards or tiles of one group
@@ -86,18 +86,27 @@ Singleton {
     readonly property int track: 6                       // thickness of meters and the media bar
     readonly property int handle: 20                     // height of the media bar's handle
     readonly property int slider: 28                     // thickness of the sliders in panels
-    readonly property int sliderRadius: 9
-    readonly property int sliderHandle: 36               // height of their handle
+    readonly property int sliderRadius: _upTo(9)
     readonly property int launcherWidth: 420             // and of the screen edge that opens it
 
     // ── The bar ──
     readonly property int barSize: BarMode.vertical ? 30 : 18
-    readonly property int barGap: borderWidth            // to the screen edge: room for the border of an open panel
-    readonly property int barZone: barSize + 3           // kept clear of windows
-    readonly property int chipRadius: 9
+    readonly property int barGap: Math.max(2, borderWidth)       // to the screen edge: room for the border of an open panel
+    readonly property int barZone: barSize + barGap + 1  // kept clear of windows
+    readonly property int chipRadius: _upTo(9)
     readonly property real dimOpacity: 0.5               // of what is on the bar while it is not in use
 
-    // ── Motion: Material's expressive curves, for widgets/Spring.qml ──
+    // Corners of this many pixels, and sharper ones along with windows sharper than 8.
+    function _upTo(most: int): int {
+        return Math.round(most * Math.min(1, Tweaks.now.rounding / 8));
+    }
+
+    // ── Motion ──
+    // How long something of this many ms takes at the speed in use: 0 while animations are off.
+    function time(ms: real): int {
+        return Tweaks.now.animations ? Math.round(ms / Tweaks.now.animation_speed) : 0;
+    }
+    // Material's expressive curves, for widgets/Spring.qml.
     readonly property var spring: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property var springFast: [0.42, 1.67, 0.21, 0.9, 1, 1]      // for small movements
 }

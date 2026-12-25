@@ -19,7 +19,7 @@ Rectangle {
     radius: mouse.pressed ? 10 : on ? 16 : height / 2
     Behavior on radius { Spring {} }
     color: on ? Theme.fill : mouse.containsMouse ? Theme.surfaceHi : Theme.surface
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorAnimation { duration: Theme.time(150) } }
 
     Txt {
         id: glyph

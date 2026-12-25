@@ -33,7 +33,7 @@ Item {
     onOpenChanged: {
         grow.stop();
         grow.to = open ? 1 : 0;
-        grow.duration = open ? growTime : 200;
+        grow.duration = Theme.time(open ? growTime : 200);
         grow.easing.bezierCurve = open ? Theme.spring : [0.3, 0, 0.8, 0.15, 1, 1];
         grow.start();
     }
@@ -52,12 +52,16 @@ Item {
     onProgressChanged: if (progress <= 0.15) _frames = 0
     Connections {
         target: root.Window.window
-        function onFrameSwapped() { if (root.progress > 0.15 && root._frames < 2) root._frames++; }
+        function onFrameSwapped() {
+            if (root.progress <= 0.15 || root._frames >= 2) return;
+            root._frames++;
+            root.Window.window.requestUpdate();      // without animations nothing else asks for the second
+        }
     }
 
     // Size changes glide while the card is open, and apply at once while it is closed.
     component Glide: NumberAnimation {
-        duration: 350
+        duration: Theme.time(350)
         easing.type: Easing.BezierSpline
         easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
     }
@@ -195,7 +199,7 @@ Item {
                 return Qt.rgba(mix("r"), mix("g"), mix("b"), mix("a"));
             }
             strokeColor: Qt.alpha(Theme.windowBorder, shade)
-            strokeWidth: Theme.borderWidth
+            strokeWidth: Theme.borderWidth || -1      // none at 0
             PathSvg { path: root.outline }
         }
     }

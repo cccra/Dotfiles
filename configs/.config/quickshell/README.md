@@ -44,6 +44,7 @@ To change…
 | …                                                  | look in                                        |
 | -------------------------------------------------- | ---------------------------------------------- |
 | sizes, spacing, fonts, movement                    | `services/Theme.qml`                           |
+| gaps, corners, borders, transparency, blur, speed  | the UI tweaks panel; its defaults are in `hypr/hyprland.lua` |
 | colours                                            | `~/.config/theme/palette.sh`, then `theme apply` |
 | what is on the bar, and in which order             | `bar/Bar.qml`                                  |
 | one thing on the bar: icon, label, tooltip, clicks | its chip in `bar/`                             |
@@ -51,6 +52,7 @@ To change…
 | the tiles in quick settings                        | `panels/QuickPanel.qml`                        |
 | what can be set for a monitor                      | `panels/DisplaysPanel.qml`                     |
 | how monitor changes are applied and saved          | `services/Displays.qml`, `hypr/displays.lua`   |
+| what is in the UI tweaks panel                     | `panels/TweaksPanel.qml`, and `services/Tweaks.qml` and `hypr/tweaks.lua` for a new setting |
 | the folder of wallpapers                           | `folder` in `services/Wallpapers.qml`          |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
 | what the power menu offers                         | `actions` in `windows/PowerMenu.qml`           |
@@ -136,6 +138,8 @@ They all go in the same order, so you know where to look:
 - The bar can be at the top or on the left. `BarMode.vertical` is true on the left.
 - Down the left there can be too little room for everything. `bar.tight` is true then, for
   each monitor by itself, and chips leave out what matters least.
+- How long a movement takes is written as `Theme.time(200)`, in ms, so that it follows the
+  speed in the UI tweaks panel.
 - Chips and panels only show things and ask for changes. How to read the battery or add a task
   is in a service.
 
@@ -212,8 +216,8 @@ Say which chip it grows from, in `panelChips` in `bar/Bar.qml`:
 ```
 
 A panel that another one leads to can share the card of that one, which then glides from one
-to the other: the `PanelCard` of `quick` has `nextName` and `nextPage` for `displays`. In the
-second panel, `PanelHeader { title: "Displays"; backTo: "quick" }` has the way back.
+to the other: the `PanelCard` of `quick` lists `displays` and `tweaks` in `next`. In such a
+panel, `PanelHeader { title: "Displays"; backTo: "quick" }` has the way back.
 
 Then open it from that chip, with `onClicked: root.togglePanel("hello")`, or from a terminal
 or a keybinding, with `qs ipc call panels toggle hello`.

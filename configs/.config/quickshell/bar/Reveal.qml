@@ -9,7 +9,7 @@ Item {
     default property alias content: strip.data
 
     property real shown: open ? 1 : 0    // how far they are out, 0 to 1
-    Behavior on shown { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    Behavior on shown { NumberAnimation { duration: Theme.time(300); easing.type: Easing.OutCubic } }
     readonly property real most: BarMode.vertical ? strip.implicitHeight : strip.implicitWidth
     readonly property real out: most * shown
     // How much longer it is about to get.

@@ -12,7 +12,7 @@ Item {
 
     readonly property real _handleAt: 4 + (width - 8) * Utils.clamp(value, 0, 1)
     property real _swell: moving ? 3.5 : 0       // height of the waves
-    Behavior on _swell { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+    Behavior on _swell { NumberAnimation { duration: Theme.time(400); easing.type: Easing.OutCubic } }
     property real _phase: 0
     NumberAnimation on _phase {
         running: root.visible && root._swell > 0
@@ -67,7 +67,7 @@ Item {
         radius: 2
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.fill
-        Behavior on height { NumberAnimation { duration: 150 } }
+        Behavior on height { NumberAnimation { duration: Theme.time(150) } }
     }
     MouseArea {
         id: mouse

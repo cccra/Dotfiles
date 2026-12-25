@@ -42,7 +42,7 @@ Scope {
             }
             Timer {
                 id: hiding
-                interval: 200
+                interval: Theme.time(200)
                 onTriggered: window.visible = false
             }
 
@@ -51,7 +51,7 @@ Scope {
                 anchors.fill: parent
                 color: Theme.scrim
                 opacity: window.shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.time(180); easing.type: Easing.OutCubic } }
 
                 focus: true
                 Keys.onPressed: event => {
@@ -70,7 +70,7 @@ Scope {
                     // Shrinks to fit a small screen.
                     readonly property real fit: Math.min(1, (parent.width - 32) / width, (parent.height - 32) / height)
                     scale: fit * (window.shown ? 1 : 0.94)
-                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
                 }
             }
         }
