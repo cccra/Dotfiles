@@ -371,7 +371,16 @@ hl.bind(
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
-hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: Float or tile" })
+-- A `size` window rule applies only as a window opens, so a terminal gets its size here.
+local TERMINAL_FLOAT = { x = 500, y = 300 }
+function toggle_float()
+    local window = hl.get_active_window()
+    if not window then return end
+    local resize = window.class == "kitty" and not window.floating
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    if resize then hl.dispatch(hl.dsp.window.resize(TERMINAL_FLOAT)) end
+end
+hl.bind(mainMod .. " + SHIFT + Space", function() toggle_float() end, { description = "Windows: Float or tile" })
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin(), { description = "Windows: Pin a floating window" })
 for _, to in ipairs({ { "H", "left" }, { "J", "down" }, { "K", "up" }, { "L", "right" } }) do
     local key, direction = to[1], to[2]
