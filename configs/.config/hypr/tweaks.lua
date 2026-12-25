@@ -58,7 +58,8 @@ end
 local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
-  "blur", "blur_size", "blur_passes", "glass", "animations", "animation_speed",
+  "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_edge", "lens_rainbow",
+  "animations", "animation_speed",
 }
 local function show()
   local lines = {}
@@ -110,15 +111,85 @@ end
 
 -- ── Glass ──
 -- It bends what is behind windows, the bar and its panels. The plugin for it is missing here
--- until it is installed, and while it does not fit this version of Hyprland.
+-- until it is installed, and while it does not fit this version of Hyprland. What is not set
+-- in the panel is in hyprland.lua.
+
+-- How far its blur spreads, in pixels, when it is strong. It blurs five times over, and never
+-- looks further than 16 pixels.
+local function glass_spread(strength)
+  local weights, squares = 1, 0
+  for step = 1, 8 do
+    local weight = 2 * math.exp(-step ^ 2 / (8 * strength ^ 2))
+    weights, squares = weights + weight, squares + weight * step ^ 2
+  end
+  return 2 * math.sqrt(5 * squares / weights)
+end
+
+-- Things with glass have its blur instead of Hyprland's. This is how strong that has to be to
+-- look the same at the size and passes that are set. It gets no blurrier than 20 pixels.
+local function glass_blur()
+  if not used("blur") then return 0 end
+  local spread = math.sqrt(5 / 18 * (4 ^ get("blur_passes") - 1) * (get("blur_size") ^ 2 + 1))
+  local strength = spread / (4 * math.sqrt(5))
+  if strength > 4 / 3 then
+    strength = 4 / 3
+    while strength < 4 and glass_spread(strength) < spread do strength = strength + 0.02 end
+  end
+  return strength
+end
+
+-- The glass keeps what it has blurred until something moves behind it. After a change of the
+-- blur, it does so afresh for a moment.
+local blurred, changes = nil, 0
+local function blur_afresh(strength)
+  if strength == blurred then return end
+  local first = blurred == nil
+  blurred = strength
+  if first then return end
+  local function afresh(now)
+    if not hl.plugin.hyprglass then return end
+    hl.plugin.hyprglass.config({ windows = { background_cache = not now }, layers = { force_live_resample = now } })
+  end
+  changes = changes + 1
+  local this = changes
+  afresh(true)
+  hl.timer(function()
+    if this == changes then afresh(false) end
+  end, { timeout = 300, type = "oneshot" })
+end
+
+-- How wide the edges of the bar are, in pixels: it is too thin for what is set for the rest.
+local bar_edge = 3
+
+-- The colours of glass in each theme.
+local glass_colours = {
+  dark  = { tint_color = 0x1a1a1a4a, brightness = 1.1, contrast = 0.9 },
+  light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1 },
+}
+
+-- What it looks like with an edge of this many pixels. The bending is a share of that.
+local function lens(edge)
+  local values = { edge_thickness_px = edge, refraction_strength = get("lens_bend") * edge / 50 }   -- 1 is 50 pixels
+  for name, value in pairs(glass_colours[theme.name]) do values[name] = value end
+  return values
+end
+
 local function apply_glass()
   if not hl.plugin.hyprglass then return end
+  local blur = glass_blur()
   hl.plugin.hyprglass.config({
-    enabled        = used("glass"),                 -- windows
-    layers         = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
-    default_theme  = theme.name,
-    default_preset = "pomme",                       -- the one that looks like Apple's
+    enabled              = used("glass"),                 -- windows
+    layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
+    blur_strength        = blur,
+    blur_iterations      = 5,
+    chromatic_aberration = get("lens_rainbow"),
+    -- The plugin can change two sets of values while it runs, meant for dark and for light.
+    -- Here "light" is for the bar and "dark" for the rest, both in the colours of the theme.
+    default_theme        = "dark",
+    dark                 = lens(get("lens_edge")),
+    light                = lens(bar_edge),
   })
+  blur_afresh(blur)
 end
 
 -- ── Using them ──
