@@ -157,11 +157,10 @@ and the dark half of one wallpaper, which the list shows once. Their lightness s
 is, and their colours move only some of the way to the palette (`PAIR_TINT` in `recolour`).
 Good places to find some:
 
-- [Waaallpaper](https://waaallpaper.com/category/duo/): drawings in cream and near-black,
-  close to the palette
-- [Fedora](https://fedoraproject.org/wiki/Wallpapers): a day and a night one for each release
-- [Dynamic Wallpaper](https://cinnamon-spices.linuxmint.com/extensions/view/97), an extension
-  for Cinnamon: landscapes at ten times of the day, in `included_image_sets` in its zip
+- [Linux Dynamic Wallpapers](https://github.com/saint-13/Linux_Dynamic_Wallpapers): over a
+  hundred, with photos from macOS, Windows, Zorin and elementary OS
+- [512 Pixels](https://512pixels.net/projects/default-mac-wallpapers-in-5k/): those of every
+  macOS, in 6K, with a day and a night one since Mojave
 
 ### Media panel
 
