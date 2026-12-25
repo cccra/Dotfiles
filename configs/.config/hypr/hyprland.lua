@@ -60,7 +60,7 @@ local browser = "zen-browser"
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
-    hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass in the README); this file is then read again
+    hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass and Solid text in the README); this file is then read again
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd(sharedTerminal .. " --start-as=hidden")   -- holds kitty ready with no window of its own
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
@@ -136,6 +136,9 @@ require("tweaks").setup({
   inactive_opacity = 0.8,  -- the others
   panel_opacity    = 0.9,
   bar_opacity      = 0.7,  -- the chips on the bar
+  light_match      = 1.6,  -- the power that opacities get in light, to look like those in dark
+  solid_text       = true, -- only backgrounds are see-through, if its plugin is installed: see Solid text in the README
+  text_contrast    = 4.5,  -- what the glass keeps text at, whatever is behind. 0 is off
   blur             = true,
   blur_size        = 8,
   blur_passes      = 2,
@@ -151,6 +154,7 @@ require("tweaks").setup({
 function theme_changed()
   theme = read_theme()
   hl.config({ general = { col = { active_border = theme.active_border, inactive_border = theme.inactive_border } } })
+  tweaks.use_theme(theme)
 end
 
 hl.config({

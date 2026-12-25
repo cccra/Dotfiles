@@ -89,6 +89,10 @@ Singleton {
             property real inactive_opacity: 0.8          // the others
             property real panel_opacity: 0.9
             property real bar_opacity: 0.7               // the chips on the bar
+            property real light_match: 1.6               // the power that opacities get in light
+            property bool solid_text: true               // only backgrounds are see-through
+            property bool solid_ready: false             // its plugin is loaded
+            property real text_contrast: 4.5             // what the glass keeps text at. 0 is off
             property bool blur: true
             property int blur_size: 8
             property int blur_passes: 2

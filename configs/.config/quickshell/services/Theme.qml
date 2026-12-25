@@ -19,7 +19,7 @@ Singleton {
     // ── Colours ──
     component Fade: ColorAnimation { duration: root.time(350); easing.type: Easing.InOutQuad }
 
-    property color bg: Qt.alpha(file.bg, Tweaks.now.panel_opacity); Behavior on bg { Fade {} }   // behind a panel
+    property color bg: Qt.alpha(file.bg, _drawn(Tweaks.now.panel_opacity)); Behavior on bg { Fade {} }   // behind a panel
     property color surface: file.surface;                Behavior on surface { Fade {} }         // a card on it
     property color surfaceHi: file.surfaceHi;            Behavior on surfaceHi { Fade {} }       // a card under the pointer
     property color fg: file.fg;                          Behavior on fg { Fade {} }              // text
@@ -33,11 +33,18 @@ Singleton {
     property color green: file.green;                    Behavior on green { Fade {} }
     property color border: Qt.alpha(file.fg, 0.15);      Behavior on border { Fade {} }          // a thin line
     property color scrim: Qt.alpha(file.bg, 0.7);        Behavior on scrim { Fade {} }           // over the whole screen
-    property color chip: Qt.alpha(file.bg, Tweaks.now.bar_opacity); Behavior on chip { Fade {} } // behind a group on the bar
+    property color chip: Qt.alpha(file.bg, _chipOpacity); Behavior on chip { Fade {} }           // behind a group on the bar
     property color windowBorder: file.windowBorder;      Behavior on windowBorder { Fade {} }    // as Hyprland's, around panels
     readonly property color fill: file.fill              // an amber area, and how far a level reaches
     readonly property color ink: file.ink                // text on it
     readonly property var hues: file.hues                // to tell groups apart, neighbours well distinct
+
+    // Light looks less see-through than dark at the same opacity, so it gets a lower one. This
+    // is `drawn` in hypr/tweaks.lua, which does it for windows.
+    function _drawn(opacity: real): real {
+        return name === "light" ? Math.pow(opacity, Tweaks.now.light_match) : opacity;
+    }
+    readonly property real _chipOpacity: _drawn(Tweaks.now.bar_opacity)
 
     FileView {
         path: Utils.home + "/.local/state/theme/quickshell.json"
@@ -94,7 +101,9 @@ Singleton {
     readonly property int barGap: Math.max(2, borderWidth)       // to the screen edge: room for the border of an open panel
     readonly property int barZone: barSize + barGap + 1  // kept clear of windows
     readonly property int chipRadius: _upTo(9)
-    readonly property real dimOpacity: 0.5               // of what is on the bar while it is not in use
+    // Of what is on the bar while it is not in use. Dark text fades sooner than light text, and
+    // it gets more solid as the chip behind it gets more see-through.
+    readonly property real dimOpacity: 1 - (name === "light" ? 0.25 : 0.5) * Math.min(1, _chipOpacity / 0.7)
 
     // Corners of this many pixels, and sharper ones along with windows sharper than 8.
     function _upTo(most: int): int {

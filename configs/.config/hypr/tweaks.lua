@@ -2,7 +2,8 @@
 -- for hyprland.lua and the UI tweaks panel of the bar.
 --
 -- The defaults are in hyprland.lua. What is changed in the panel, or with the keys for the
--- gaps, is saved and comes on top of them. All of it is the same in light and in dark.
+-- gaps, is saved and comes on top of them. There is one set for light and dark, and `drawn`
+-- works out the opacities that make the two look alike.
 --
 -- The panel calls these with `hyprctl eval`:
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
@@ -41,6 +42,13 @@ function tweaks.used(name)
 end
 local used = tweaks.used
 
+-- An opacity as it is drawn. The eye goes by how much of the contrast behind a window is left,
+-- and a light background washes out far more of that than a dark one of the same opacity. So
+-- light gets a lower one. Theme.qml of Quickshell does the same for the bar and its panels.
+local function drawn(name)
+  return theme.name == "light" and get(name) ^ get("light_match") or get(name)
+end
+
 local function save()
   local names = {}
   for name in pairs(saved) do names[#names + 1] = name end
@@ -58,6 +66,7 @@ end
 local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
+  "light_match", "solid_text", "text_contrast",
   "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_edge", "lens_rainbow",
   "animations", "animation_speed",
 }
@@ -66,6 +75,7 @@ local function show()
   for _, name in ipairs(shown) do lines[#lines + 1] = string.format('  "%s": %s', name, tostring(used(name))) end
   lines[#lines + 1] = '  "saver": ' .. tostring(saver)
   lines[#lines + 1] = '  "glass_ready": ' .. tostring(hl.plugin.hyprglass ~= nil)
+  lines[#lines + 1] = '  "solid_ready": ' .. tostring(hl.plugin.darkwindow ~= nil)
   lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil)
   local file = io.open(state .. "/tweaks.json", "w")
   if not file then return end
@@ -107,6 +117,91 @@ end
 -- How long something of this many ms takes at that speed.
 function tweaks.time(ms)
   return math.max(1, math.floor(ms / get("animation_speed") + 0.5))
+end
+
+-- ── Solid text ──
+-- Opacity counts for whole windows, text and all. With the Hypr-DarkWindow plugin, the shader
+-- in solid-text.glsl limits it to what has the background colour of the theme.
+local rules, rule_in_use = {}, nil
+
+local function solid_text()
+  return hl.plugin.darkwindow ~= nil and used("solid_text") and theme.background ~= nil
+end
+
+local function channels(colour)
+  return { (colour >> 16 & 255) / 255, (colour >> 8 & 255) / 255, (colour & 255) / 255 }
+end
+
+-- A rule cannot be changed, only switched on and off, so there is one for each background and
+-- each tenth of opacity that has been in use.
+local function apply_solid_text()
+  local rule
+  if solid_text() then
+    local least = on.opacity and math.min(drawn("active_opacity"), drawn("inactive_opacity")) or 1
+    least = math.max(1, math.floor(least * 10 + 0.001))
+    local name = string.format("solid-text-%06x-%d", theme.background, least)
+    rule = rules[name]
+    if not rule then
+      rule = hl.window_rule({
+        name = name,
+        match = { class = ".*", fullscreen = false },
+        ["darkwindow:shade"] = hl.plugin.darkwindow.build_rule_effect({
+          shader = "solid-text",
+          args = { background = channels(theme.background), least = least / 10 },
+        }),
+      })
+      rules[name] = rule
+    elseif rule ~= rule_in_use then
+      rule:set_enabled(true)
+    end
+  end
+  if rule_in_use and rule_in_use ~= rule then rule_in_use:set_enabled(false) end
+  rule_in_use = rule
+end
+
+-- ── Contrast of text ──
+-- Relative luminance, and the contrast between two of them, as WCAG has them.
+local function luminance(colour)
+  local parts = {}
+  for i, part in ipairs(colour) do
+    parts[i] = part <= 0.04045 and part / 12.92 or ((part + 0.055) / 1.055) ^ 2.4
+  end
+  return 0.2126 * parts[1] + 0.7152 * parts[2] + 0.0722 * parts[3]
+end
+
+local function contrast(a, b)
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+end
+
+local function mix(a, b, part)
+  return { a[1] + (b[1] - a[1]) * part, a[2] + (b[2] - a[2]) * part, a[3] + (b[3] - a[3]) * part }
+end
+
+-- The glass lays some of the background colour over what is behind, only where it is too light
+-- or too dark for text. It knows nothing of the window that is drawn over it, which does most
+-- of that already. So this works out the last grey behind a window of this opacity on which
+-- text is readable, as a contrast with white in dark and with black in light. 0 is any grey.
+local function glass_contrast(opacity, solid)
+  local wanted = get("text_contrast")
+  if wanted == 0 or not theme.background then return 0 end
+  local text, background = channels(theme.text), channels(theme.background)
+  local light = theme.name == "light"
+  local function grey(far)                  -- 0 is the end like the background, and 1 the other
+    local value = light and 1 - far or far
+    return { value, value, value }
+  end
+  local function readable(far)
+    local behind = grey(far)
+    local shown = solid and text or mix(behind, text, opacity)
+    return contrast(luminance(shown), luminance(mix(behind, background, opacity))) >= wanted
+  end
+  if readable(1) then return 0 end
+  local near, far = 0, 1
+  for _ = 1, 12 do
+    local middle = (near + far) / 2
+    if readable(middle) then near = middle else far = middle end
+  end
+  return contrast(light and 0 or 1, luminance(grey(near)))
 end
 
 -- ── Glass ──
@@ -161,21 +256,34 @@ end
 -- How wide the edges of the bar are, in pixels: it is too thin for what is set for the rest.
 local bar_edge = 3
 
--- What it looks like with an edge of this many pixels. The bending is a share of that. The
--- colours behind it stay as they are, so that only the opacities set how much shows.
-local function lens(edge)
+-- How bright what is behind gets in light, where text is dark. Unlike a tint, this keeps its
+-- contrast, so it looks no less see-through.
+local light_brightness = 1.3
+local function brightness() return theme.name == "light" and light_brightness or 1 end
+
+-- What it looks like with an edge of this many pixels, behind something of this opacity. The
+-- bending is a share of the edge. Other than its brightness, and where text would be hard to
+-- read, what is behind keeps its colours: the opacities set how much shows.
+local function lens(edge, opacity, solid)
   return {
     edge_thickness_px   = edge,
     refraction_strength = get("lens_bend") * edge / 50,   -- 1 is 50 pixels
     tint_color          = 0x00000000,
-    brightness          = 1,
+    brightness          = brightness(),
     contrast            = 1,
+    adaptive_mode       = "local",
+    adaptive_contrast   = glass_contrast(opacity, solid),
+    adaptive_color      = (theme.background or 0) << 8 | 0xff,
+    text_color          = theme.name == "light" and 0x000000ff or 0xffffffff,
   }
 end
 
 local function apply_glass()
   if not hl.plugin.hyprglass then return end
   local blur = glass_blur()
+  -- Windows and panels share one set, which goes by the most see-through of them.
+  local least = drawn("panel_opacity")
+  if on.opacity then least = math.min(least, drawn("active_opacity"), drawn("inactive_opacity")) end
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
@@ -185,8 +293,8 @@ local function apply_glass()
     -- The plugin can change two sets of values while it runs, meant for dark and for light.
     -- Here "light" is for the bar and "dark" for the rest, whatever the theme.
     default_theme        = "dark",
-    dark                 = lens(get("lens_edge")),
-    light                = lens(bar_edge),
+    dark                 = lens(get("lens_edge"), least, solid_text()),
+    light                = lens(bar_edge, drawn("bar_opacity"), true),
   })
   blur_afresh(blur)
 end
@@ -202,17 +310,19 @@ local function apply()
     },
     decoration = {
       rounding         = on.gaps and get("rounding") or 0,
-      active_opacity   = on.opacity and get("active_opacity") or 1.0,
-      inactive_opacity = on.opacity and get("inactive_opacity") or 1.0,
+      active_opacity   = on.opacity and drawn("active_opacity") or 1.0,
+      inactive_opacity = on.opacity and drawn("inactive_opacity") or 1.0,
       blur = {
-        enabled = used("blur"),
-        size    = get("blur_size"),
-        passes  = get("blur_passes"),
+        enabled    = used("blur"),
+        size       = get("blur_size"),
+        passes     = get("blur_passes"),
+        brightness = brightness(),
       },
     },
     animations = { enabled = used("animations") },
   })
   for _, spec in ipairs(animations) do animate(spec) end
+  apply_solid_text()
   apply_glass()
   show()
 end
@@ -257,6 +367,12 @@ function tweaks.saver(now)
   apply()
 end
 
+-- hyprland.lua calls this after a switch between light and dark.
+function tweaks.use_theme(now)
+  theme = now
+  apply()
+end
+
 -- Light and dark used to have opacities of their own, saved as "dark.active_opacity". Those
 -- of the theme in use become the ones for both.
 local function share_opacities()
@@ -274,7 +390,11 @@ end
 -- hyprland.lua calls this with its own values, and the theme in use.
 function tweaks.setup(values, now)
   defaults, theme, animations = values, now, {}
+  rules, rule_in_use = {}, nil
   on = { gaps = true, borders = true, opacity = true }
+  if hl.plugin.darkwindow then
+    hl.plugin.darkwindow.load_shader("solid-text", { path = "solid-text.glsl", introduces_transparency = true })
+  end
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
   share_opacities()

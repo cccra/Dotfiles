@@ -40,7 +40,8 @@ SVG pictures
 
 Recommended: `noto-fonts-emoji` (emoji in calendar titles and notifications).
 
-Glass: `base-devel git cmake meson cpio`, to build [its plugin](#glass)
+Glass and solid text: `base-devel git cmake meson cpio`, to build [their](#glass)
+[plugins](#solid-text)
 
 Quickshell receives the notifications. Leave out other notification daemons, such as
 `dunst`: D-Bus can start one before Quickshell, which then receives nothing.
@@ -140,7 +141,10 @@ which sets for windows, the bar and its panels alike:
 
 - **Windows**: the gaps between and around them, how round their corners are, and the width
   of their borders, in pixels.
-- **Transparency**: of the focused window, the others, the panels and the bar.
+- **Transparency**: of the focused window, the others, the panels and the bar. Light and dark
+  share these numbers and [look alike](#transparency-in-light-and-dark): **Light boost** is how
+  much further light goes for that. **Solid text** keeps text and pictures out of it, once
+  [its plugin](#solid-text) is installed. **Contrast** is what the glass keeps text at.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
 - **Glass**: on or off, once [its plugin](#glass) is installed. While it is on: how much its
   edges bend what is behind, how wide they are, and how far apart the colours go there. The
@@ -150,7 +154,7 @@ which sets for windows, the bar and its panels alike:
 Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it
 as they were.
 
-Changes show at once, are the same in light and in dark, and are kept in
+Changes show at once, count for light and dark alike, and are kept in
 `~/.local/state/tweaks.lua`. **Reset** goes back to the defaults, which are in
 `.config/hypr/hyprland.lua`. `.config/hypr/tweaks.lua` applies and saves them.
 
@@ -164,6 +168,49 @@ These keys go with it. What the last two change is kept as well:
 | Super + Alt + O             | Transparency of windows on or off, for now |
 | Super + Alt + − / =         | Inner gaps narrower / wider                |
 | Super + Alt + Shift + − / = | Outer gaps narrower / wider                |
+
+### Transparency in light and dark
+
+At the same opacity, a light window looks far less see-through than a dark one: the eye goes by
+how much of the contrast behind it is left, and a light background washes out more of that. So
+the numbers in the panel are those of dark, and light gets them to the power of **Light boost**:
+20% becomes 30%, and 40% becomes 56%. If light still looks more solid than dark, turn it up.
+
+Text needs the opposite, and most of all in light, where it is dark on wallpapers that are
+seldom bright. Three things keep it readable:
+
+- [Solid text](#solid-text): only backgrounds are see-through.
+- In light, the glass and the blur brighten what is behind by 30% (`light_brightness` in
+  `.config/hypr/tweaks.lua`). That keeps its contrast, so it looks no less see-through.
+- Where that is not enough, the glass lays some of the background colour behind the window,
+  until text reaches **Contrast**: 4.5 is the usual least for reading, and 0 is off.
+
+The last one has a price: above about 30%, light cannot be as see-through as dark and readable
+too, and it stays readable. Turn **Contrast** down for more of what is behind.
+
+### Solid text
+
+[Hypr-DarkWindow](https://github.com/micha4w/Hypr-DarkWindow), a plugin for Hyprland, lets a
+shader draw the windows. `.config/hypr/solid-text.glsl` makes what has the background colour of
+the theme see-through, and leaves text, icons and pictures solid. It works for every app, by
+the numbers in the UI tweaks panel. Without the plugin, whole windows are see-through as usual.
+Install it once on each machine, and write the colours for it:
+
+```sh
+hyprpm add https://github.com/micha4w/Hypr-DarkWindow
+hyprpm enable Hypr-DarkWindow
+hyprpm reload
+theme apply
+```
+
+- It goes by colour alone. In dark, the darkest parts of a photo or video in a window are
+  see-through too, and in light the lightest. mpv, nsxiv and picture-in-picture are left out,
+  as is anything in fullscreen.
+- An app that does not take the colours of the theme stays solid where its background is another
+  colour.
+- `NEAR` and `FAR` in the shader are how far from the background a colour has to be to count
+  as content.
+- After an update of Hyprland, run `hyprpm update`, as for [glass](#glass).
 
 ### Glass
 

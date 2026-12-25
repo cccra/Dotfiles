@@ -208,7 +208,7 @@ kitty)
 fuzzel)
 	# fuzzel takes RRGGBBAA without '#'.
 	hx() { printf '%s%s' "$(echo "$1" | cut -c2-)" "$2"; }
-	[ "$theme" = light ] && back=e0 || back=bf
+	[ "$theme" = light ] && back=a1 || back=bf   # these look equally see-through
 	echo "[colors]"
 	echo "background=$(hx "$bg" $back)"
 	echo "text=$(hx "$fg" ff)"
@@ -298,6 +298,8 @@ hyprland)
 		  name             = "$theme",
 		  active_border    = "rgba($(hx "$border")ff)",
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
+		  background       = 0x$(hx "$bg"),
+		  text             = 0x$(hx "$code_fg"),
 		}
 	END
 	;;

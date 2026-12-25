@@ -111,6 +111,17 @@ Panel {
                 Transparency { title: "Unfocused"; name: "inactive_opacity" }
                 Transparency { title: "Panels"; name: "panel_opacity" }
                 Transparency { title: "Bar"; name: "bar_opacity" }
+                // How much further light goes than the numbers above, to look the same as dark.
+                Tweak { title: "Light boost"; name: "light_match"; from: 1; to: 2.5; step: 0.1; reading: value.toFixed(1) + "×" }
+                Switch { title: "Solid text"; name: "solid_text"; usable: Tweaks.now.solid_ready }
+                Tweak {
+                    title: "Contrast"
+                    name: "text_contrast"
+                    to: 7
+                    step: 0.5
+                    reading: value > 0 ? value.toFixed(1) : "off"
+                    usable: Tweaks.now.glass && Tweaks.now.glass_ready
+                }
             }
             Card {
                 Heading { title: "Blur and glass"; note: root.saverNote }
