@@ -118,7 +118,7 @@ Panel {
                 Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
                 Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
                 Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
-                Lens { title: "Bending"; name: "lens_bend"; to: 1; step: 0.05; reading: Math.round(value * 100) + "%" }
+                Lens { title: "Bending"; name: "lens_bend"; to: 6; step: 0.25; reading: Math.round(value * 100) + "%" }
                 Lens { title: "Edge width"; name: "lens_edge"; from: 4; to: 60; step: 2 }
                 Lens { title: "Rainbow"; name: "lens_rainbow"; to: 1; step: 0.05; reading: Math.round(value * 100) + "%" }
             }

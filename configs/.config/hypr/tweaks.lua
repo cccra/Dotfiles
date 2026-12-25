@@ -158,16 +158,6 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
--- It bends by pixels of the screen, equally on all monitors, while the edge grows with the
--- scale of each. The smallest scale counts, so that none of them mirrors.
-local function smallest_scale()
-  local smallest
-  for _, monitor in ipairs(hl.get_monitors()) do
-    smallest = math.min(smallest or monitor.scale or 1, monitor.scale or 1)
-  end
-  return smallest or 1
-end
-
 local function apply_glass()
   if not hl.plugin.hyprglass then return end
   local blur = glass_blur()
@@ -178,7 +168,7 @@ local function apply_glass()
     blur_strength        = blur,
     blur_iterations      = 5,
     edge_thickness_px    = get("lens_edge"),
-    refraction_strength  = get("lens_bend") * get("lens_edge") * smallest_scale() / 50,   -- 1 is 50 pixels
+    refraction_strength  = get("lens_bend") * get("lens_edge") / 50,   -- 1 is 50 pixels
     chromatic_aberration = get("lens_rainbow"),
   })
   blur_afresh(blur)
@@ -278,9 +268,6 @@ function tweaks.setup(values, now)
   saved = ok and type(read) == "table" and read or {}
   share_opacities()
   apply()
-  for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
-    hl.on(event, function() hl.timer(apply_glass, { timeout = 500, type = "oneshot" }) end)
-  end
 end
 
 return tweaks

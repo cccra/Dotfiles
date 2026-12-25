@@ -168,7 +168,7 @@ These keys go with it. What the last two change is kept as well:
 
 [hyprglass](https://github.com/hyprnux/hyprglass), a plugin for Hyprland, bends what is behind
 windows, the bar and its panels at their edges, like the lens in Apple's Liquid Glass. Its
-shine is off. Without it they are blurred as usual. Install it once on each machine:
+shine is off. Without the plugin they are blurred as usual. Install it once on each machine:
 
 ```sh
 hyprpm update
@@ -183,7 +183,8 @@ hyprpm reload
   switch in the panel is faded.
 - `hyprctl hyprglass status` tells whether it works, and `hyprctl configerrors` what is wrong
   with its settings.
-- Its edges show best with little blur: try a **Size** of 3.
+- Its edges show best with little blur: try a **Size** of 3. Above 100% **Bending**, they
+  mirror what is behind.
 - It cannot blur as far as Hyprland can. From a size of about 10 with 2 passes, or 5 with 3,
   more makes no difference while it is on.
 - It takes more power while something moves behind it.

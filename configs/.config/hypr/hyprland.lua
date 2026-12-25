@@ -140,7 +140,7 @@ require("tweaks").setup({
   blur_size        = 8,
   blur_passes      = 2,
   glass            = true,   -- if its plugin is installed: see Glass in the README
-  lens_bend        = 1,    -- how much its edges bend: more than 1 would mirror what is behind
+  lens_bend        = 4,    -- how much its edges bend: above 1, they mirror what is behind
   lens_edge        = 24,   -- how far in they do, in pixels
   lens_rainbow     = 0,    -- how far apart the colours go there, up to 1
   animations       = true,
@@ -537,7 +537,7 @@ if hl.plugin.hyprglass then
         light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1, saturation = 1, vibrancy = 0, adaptive_boost = 0 },
     })
     -- The bar is too thin for the edge that is set for the rest, and has a small one of its own.
-    glass.preset("bar", { edge_thickness_px = 5, refraction_strength = 0.1 })
+    glass.preset("bar", { edge_thickness_px = 5 })
     -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
     glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, preset = "bar" })
     glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })

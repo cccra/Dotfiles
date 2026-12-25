@@ -45,7 +45,7 @@ To change…
 | -------------------------------------------------- | ---------------------------------------------- |
 | sizes, spacing, fonts, movement                    | `services/Theme.qml`                           |
 | gaps, corners, borders, transparency, blur, speed  | the UI tweaks panel; its defaults are in `hypr/hyprland.lua` |
-| how glass bends                                    | the UI tweaks panel, or `glass` in `hypr/hyprland.lua` for the bar |
+| how glass bends                                    | the UI tweaks panel, and `glass` in `hypr/hyprland.lua` for the edge width of the bar |
 | the tint of glass, and its shine                   | `glass` in `hypr/hyprland.lua`                 |
 | colours                                            | `~/.config/theme/palette.sh`, then `theme apply` |
 | what is on the bar, and in which order             | `bar/Bar.qml`                                  |
