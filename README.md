@@ -161,6 +161,8 @@ Good places to find some:
   hundred, with photos from macOS, Windows, Zorin and elementary OS
 - [512 Pixels](https://512pixels.net/projects/default-mac-wallpapers-in-5k/): those of every
   macOS, in 6K, with a day and a night one since Mojave
+- [ArseniXC on Wallhaven](https://wallhaven.cc/search?q=arsenixc): painted streets, rooms and
+  woods, many by day and by night, mostly 1920 wide
 
 ### Media panel
 
