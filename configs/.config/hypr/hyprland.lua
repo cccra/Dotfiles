@@ -542,4 +542,5 @@ hl.window_rule({
     no_focus = true,
 })
 
-hl.workspace_rule({ workspace = "name:special:magic", gaps_out = 60 })
+-- The scratchpad floats over the workspace below, which shows all round it.
+hl.workspace_rule({ workspace = "special:magic", gaps_out = 60 })
