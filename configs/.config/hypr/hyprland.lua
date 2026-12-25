@@ -138,7 +138,7 @@ require("tweaks").setup({
   bar_opacity      = 0.7,  -- the chips on the bar
   light_match      = 1.6,  -- the power that opacities get in light, to look like those in dark
   solid_text       = true, -- only backgrounds are see-through, if its plugin is installed: see Solid text in the README
-  text_contrast    = 4.5,  -- what the glass keeps text at, whatever is behind. 0 is off
+  text_contrast    = 3,    -- what the glass keeps text at, whatever is behind. 0 is off
   blur             = true,
   blur_size        = 8,
   blur_passes      = 2,

@@ -180,10 +180,11 @@ Text needs the opposite, and most of all in light, where it is dark on wallpaper
 seldom bright. Three things keep it readable:
 
 - [Solid text](#solid-text): only backgrounds are see-through.
-- In light, the glass and the blur brighten what is behind by 30% (`light_brightness` in
+- In light, the glass and the blur brighten what is behind by 10% (`light_brightness` in
   `.config/hypr/tweaks.lua`). That keeps its contrast, so it looks no less see-through.
 - Where that is not enough, the glass lays some of the background colour behind the window,
-  until text reaches **Contrast**: 4.5 is the usual least for reading, and 0 is off.
+  until text reaches **Contrast**: 3 is the usual least for large text and 4.5 for
+  small, and 0 is off.
 
 The last one has a price: above about 30%, light cannot be as see-through as dark and readable
 too, and it stays readable. Turn **Contrast** down for more of what is behind.

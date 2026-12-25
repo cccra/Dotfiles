@@ -258,7 +258,7 @@ local bar_edge = 3
 
 -- How bright what is behind gets in light, where text is dark. Unlike a tint, this keeps its
 -- contrast, so it looks no less see-through.
-local light_brightness = 1.3
+local light_brightness = 1.1
 local function brightness() return theme.name == "light" and light_brightness or 1 end
 
 -- What it looks like with an edge of this many pixels, behind something of this opacity. The

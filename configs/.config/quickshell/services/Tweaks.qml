@@ -92,7 +92,7 @@ Singleton {
             property real light_match: 1.6               // the power that opacities get in light
             property bool solid_text: true               // only backgrounds are see-through
             property bool solid_ready: false             // its plugin is loaded
-            property real text_contrast: 4.5             // what the glass keeps text at. 0 is off
+            property real text_contrast: 3               // what the glass keeps text at. 0 is off
             property bool blur: true
             property int blur_size: 8
             property int blur_passes: 2
