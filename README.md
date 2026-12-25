@@ -146,7 +146,8 @@ which sets for windows, the bar and its panels alike:
 - **Glass**: on or off, once [its plugin](#glass) is installed. It has a blur of its own.
 - **Animations**: on or off, and their speed.
 
-Blur and glass are off in [power saver mode](#power-mode), and come back after it as they were.
+Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it
+as they were.
 
 Changes show at once and are kept, in `~/.local/state/tweaks.lua`. **Reset** goes back to the
 defaults, which are in `.config/hypr/hyprland.lua`, and for transparency in
@@ -257,8 +258,8 @@ Saver, Balanced and Fast, by the battery in quick settings, set the `power-profi
 profile, which is kept across restarts. The switch shows when the daemon is
 running: `sudo systemctl enable --now power-profiles-daemon`.
 
-Saver also turns off blur and glass, which cost the most of what is in the UI tweaks panel:
-they are drawn again whenever something moves behind them.
+Saver also turns off blur, glass and animations, which cost the most of what is in the UI
+tweaks panel.
 
 ### Light and dark
 

@@ -40,8 +40,8 @@ Singleton {
     }
 
     // ── Power saver ──
-    // Blur and glass are off in it. Hyprland forgets the mode when its config loads again,
-    // which shows in the file, and is then told once more.
+    // Blur, glass and animations are off in it. Hyprland forgets the mode when its config
+    // loads again, which shows in the file, and is then told once more.
     readonly property bool _saving: PowerProfiles.profile === PowerProfile.PowerSaver
     readonly property bool _told: file.saver
     on_SavingChanged: telling.restart()
@@ -94,7 +94,7 @@ Singleton {
             property int blur_passes: 2
             property bool glass: true                    // what is behind bends at the edges
             property bool glass_ready: false             // its plugin is loaded
-            property bool saver: false                   // power saver mode: no blur and glass
+            property bool saver: false                   // power saver mode: no blur, glass and animations
             property bool animations: true
             property real animation_speed: 1             // 2 is twice as fast
             property bool changed: false                 // something differs from the defaults

@@ -444,7 +444,7 @@ function swipe_to(id)
   end
   table.sort(passed, function(a, b) if from < id then return a < b else return a > b end end)
   table.insert(passed, id)
-  if not tweaks.get("animations") then passed = { id } end   -- nothing would be seen sliding past
+  if not tweaks.used("animations") then passed = { id } end   -- nothing would be seen sliding past
   swipe, swipe_run = passed, swipe_run + 1
   swipe_step(swipe_run, math.floor(math.min(SWIPE_STEP, SWIPE_MOST / #passed)))
 end

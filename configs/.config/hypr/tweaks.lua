@@ -23,9 +23,9 @@ local switch_of = {
   active_opacity = "opacity", inactive_opacity = "opacity",
 }
 
--- These are off in power saver mode, whatever is set: they are drawn again whenever
--- something moves behind them.
-local costly = { blur = true, glass = true }
+-- These are off in power saver mode, whatever is set. Blur and glass are drawn again whenever
+-- something moves behind them, and animations draw the screen many times over.
+local costly = { blur = true, glass = true, animations = true }
 local saver = false
 
 -- ── What counts ──
@@ -39,18 +39,18 @@ local function key(name)
   return name:match("_opacity$") and theme.name .. "." .. name or name
 end
 
-function tweaks.get(name)
+local function get(name)
   local own = saved[key(name)]
   if own ~= nil then return own end
   return default(name)
 end
-local get = tweaks.get
 
 -- What is in use right now.
-local function used(name)
+function tweaks.used(name)
   if saver and costly[name] then return false end
   return get(name)
 end
+local used = tweaks.used
 
 local function save()
   local names = {}
@@ -151,7 +151,7 @@ local function apply()
         passes  = get("blur_passes"),
       },
     },
-    animations = { enabled = get("animations") },
+    animations = { enabled = used("animations") },
   })
   for _, spec in ipairs(animations) do animate(spec) end
   apply_glass()

@@ -62,6 +62,13 @@ Panel {
         current: Tweaks.now[name] ? "on" : "off"
         onChosen: choice => Tweaks.set(name, choice === "on")
     }
+    // On top of a card, for as long as what is in it is off.
+    component SaverNote: Txt {
+        visible: Tweaks.now.saver
+        text: "Off in power saver mode"
+        font.pixelSize: Theme.fontSmall
+        color: Theme.dim
+    }
 
     Card {
         Txt { text: "Windows"; font.bold: true }
@@ -89,19 +96,15 @@ Panel {
         Transparency { title: "Bar"; name: "bar_opacity" }
     }
     Card {
-        Txt {
-            visible: Tweaks.now.saver
-            text: "Off in power saver mode"
-            font.pixelSize: Theme.fontSmall
-            color: Theme.dim
-        }
+        SaverNote {}
         Switch { title: "Blur"; name: "blur"; usable: !Tweaks.now.saver }
         Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
         Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
         Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
     }
     Card {
-        Switch { title: "Animations"; name: "animations" }
+        SaverNote {}
+        Switch { title: "Animations"; name: "animations"; usable: !Tweaks.now.saver }
         Tweak {
             title: "Speed"
             name: "animation_speed"
