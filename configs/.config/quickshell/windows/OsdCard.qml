@@ -13,7 +13,7 @@ Rectangle {
     width: 300
     height: 56
     radius: height / 2
-    color: Theme.bg
+    color: Theme.chip                    // as see-through as the bar, whose glass it has
     border.color: Theme.windowBorder
     border.width: Theme.borderWidth
 

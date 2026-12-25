@@ -26,7 +26,7 @@ Rectangle {
     width: label.width + 16
     height: label.height + 10
     radius: 8
-    color: Theme.bg
+    color: Theme.chip                    // as see-through as the bar, whose glass it has
     border.color: Theme.border
 
     Txt {

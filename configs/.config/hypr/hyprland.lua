@@ -543,7 +543,7 @@ hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }
 
 hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
-hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage)$" }, ignore_alpha = 0 })
+hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage|quickshell-small)$" }, ignore_alpha = 0 })
 
 -- Glass for windows, the bar and its panels. It is a lens at the edges, without the shine that
 -- the plugin can add. What the UI tweaks panel sets for it is in tweaks.lua.
@@ -561,8 +561,9 @@ if hl.plugin.hyprglass then
         adaptive_boost    = 0,
     })
     -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
-    -- "light" has the values of the bar: see tweaks.lua.
+    -- "light" has the values of the bar, which tooltips and the volume readout share: see tweaks.lua.
     glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
+    glass.layer("quickshell-small", { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
     glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
 end
 

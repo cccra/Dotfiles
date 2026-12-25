@@ -253,7 +253,8 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
--- How wide the edges of the bar are, in pixels: it is too thin for what is set for the rest.
+-- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
+-- pixels: they are too thin for what is set for the rest.
 local bar_edge = 3
 
 -- How bright what is behind gets in light, where text is dark. Unlike a tint, this keeps its
@@ -291,7 +292,7 @@ local function apply_glass()
     blur_iterations      = 5,
     chromatic_aberration = get("lens_rainbow"),
     -- The plugin can change two sets of values while it runs, meant for dark and for light.
-    -- Here "light" is for the bar and "dark" for the rest, whatever the theme.
+    -- Here "light" is for the bar and the small things by it, and "dark" for the rest, whatever the theme.
     default_theme        = "dark",
     dark                 = lens(get("lens_edge"), least, solid_text()),
     light                = lens(bar_edge, drawn("bar_opacity"), true),

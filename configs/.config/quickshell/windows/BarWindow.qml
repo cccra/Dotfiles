@@ -10,9 +10,11 @@ import qs.panels
 // notifications and tooltips. The launcher grows from the bottom of the screen, and the
 // volume and brightness readout floats on its own.
 //
-// There are two windows, and neither ever changes size, which would flicker. The
+// There are three windows, and none ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
-// mapped second so that it sits on top.
+// mapped after it so that it sits on top. Tooltips and the readout have a window that
+// covers the monitor too: glass has one edge width for each window, and they are too
+// thin for that of the panels.
 Scope {
     id: root
 
@@ -116,8 +118,7 @@ Scope {
 
         // Hyprland blurs a window's whole area again whenever anything beneath it moves, so
         // ask for that only while something is on the stage.
-        readonly property bool busy: tooltip.visible || osd.visible
-            || root.openPanel !== "" || root.cards.some(card => card.progress > 0)
+        readonly property bool busy: root.openPanel !== "" || root.cards.some(card => card.progress > 0)
             || toasts.open || toasts.progress > 0
         readonly property Region everything: Region { width: stage.width; height: stage.height }
         BackgroundEffect.blurRegion: busy ? everything : null
@@ -175,21 +176,6 @@ Scope {
         Toasts {
             id: toasts
             window: root
-        }
-        OsdCard {
-            id: osd
-            shown: Osd.shown && Osd.screen === root.screen
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: (BarMode.vertical || !root.barShown ? 0 : Theme.barZone) + 14
-        }
-        Tooltip {
-            id: tooltip
-            length: placement.length
-            item: {
-                const item = Tooltips.item;
-                const here = item && item.tip && item.QsWindow.window === strip;
-                return here && !root.openPanel ? item : null;
-            }
         }
 
         // ── Edges that the pointer can reach for ──
@@ -286,6 +272,39 @@ Scope {
                     if (toasts.joined && toasts.from && !toasts.belowPanel) chips.push(bar.bell);
                     return chips;
                 }
+            }
+        }
+    }
+
+    // ── Tooltips, and the volume and brightness readout ──
+    PanelWindow {
+        id: small
+        screen: root.screen
+        visible: stage.backingWindowVisible
+        color: "transparent"
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell-small"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}                  // clicks pass through
+
+        readonly property Region everything: Region { width: small.width; height: small.height }
+        BackgroundEffect.blurRegion: tooltip.visible || osd.visible ? everything : null
+
+        OsdCard {
+            id: osd
+            shown: Osd.shown && Osd.screen === root.screen
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (BarMode.vertical || !root.barShown ? 0 : Theme.barZone) + 14
+        }
+        Tooltip {
+            id: tooltip
+            length: placement.length
+            item: {
+                const item = Tooltips.item;
+                const here = item && item.tip && item.QsWindow.window === strip;
+                return here && !root.openPanel ? item : null;
             }
         }
     }
