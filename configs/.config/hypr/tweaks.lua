@@ -161,17 +161,16 @@ end
 -- How wide the edges of the bar are, in pixels: it is too thin for what is set for the rest.
 local bar_edge = 3
 
--- The colours of glass in each theme.
-local glass_colours = {
-  dark  = { tint_color = 0x1a1a1a4a, brightness = 1.1, contrast = 0.9 },
-  light = { tint_color = 0xffffff6a, brightness = 0.8, contrast = 1 },
-}
-
--- What it looks like with an edge of this many pixels. The bending is a share of that.
+-- What it looks like with an edge of this many pixels. The bending is a share of that. The
+-- colours behind it stay as they are, so that only the opacities set how much shows.
 local function lens(edge)
-  local values = { edge_thickness_px = edge, refraction_strength = get("lens_bend") * edge / 50 }   -- 1 is 50 pixels
-  for name, value in pairs(glass_colours[theme.name]) do values[name] = value end
-  return values
+  return {
+    edge_thickness_px   = edge,
+    refraction_strength = get("lens_bend") * edge / 50,   -- 1 is 50 pixels
+    tint_color          = 0x00000000,
+    brightness          = 1,
+    contrast            = 1,
+  }
 end
 
 local function apply_glass()
@@ -184,7 +183,7 @@ local function apply_glass()
     blur_iterations      = 5,
     chromatic_aberration = get("lens_rainbow"),
     -- The plugin can change two sets of values while it runs, meant for dark and for light.
-    -- Here "light" is for the bar and "dark" for the rest, both in the colours of the theme.
+    -- Here "light" is for the bar and "dark" for the rest, whatever the theme.
     default_theme        = "dark",
     dark                 = lens(get("lens_edge")),
     light                = lens(bar_edge),
@@ -255,12 +254,6 @@ end
 -- which ends it here.
 function tweaks.saver(now)
   saver = now
-  apply()
-end
-
--- hyprland.lua calls this after a switch between light and dark.
-function tweaks.use_theme(now)
-  theme = now
   apply()
 end
 

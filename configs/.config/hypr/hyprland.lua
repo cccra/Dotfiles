@@ -151,7 +151,6 @@ require("tweaks").setup({
 function theme_changed()
   theme = read_theme()
   hl.config({ general = { col = { active_border = theme.active_border, inactive_border = theme.inactive_border } } })
-  tweaks.use_theme(theme)
 end
 
 hl.config({
@@ -558,7 +557,7 @@ if hl.plugin.hyprglass then
         adaptive_boost    = 0,
     })
     -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
-    -- "light" has the values of the bar, in both themes: see tweaks.lua.
+    -- "light" has the values of the bar: see tweaks.lua.
     glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
     glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
 end
