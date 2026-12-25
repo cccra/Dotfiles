@@ -36,6 +36,21 @@ Panel {
             spacing: Theme.gap
         }
     }
+    // The title of a card, with a note at the end of the line.
+    component Heading: Item {
+        property alias title: heading.text
+        property alias note: aside.text
+        width: parent.width
+        height: heading.height
+        Txt { id: heading; font.bold: true }
+        Txt {
+            id: aside
+            anchors.right: parent.right
+            anchors.baseline: heading.baseline
+            font.pixelSize: Theme.fontSmall
+            color: Theme.dim
+        }
+    }
     // One of the numbers in Tweaks, by its name there.
     component Tweak: Amount {
         required property string name
@@ -62,49 +77,32 @@ Panel {
         current: Tweaks.now[name] ? "on" : "off"
         onChosen: choice => Tweaks.set(name, choice === "on")
     }
-    // On top of a card, for as long as what is in it is off.
-    component SaverNote: Txt {
-        visible: Tweaks.now.saver
-        text: "Off in power saver mode"
-        font.pixelSize: Theme.fontSmall
-        color: Theme.dim
-    }
+    readonly property string saverNote: Tweaks.now.saver ? "off in power saver mode" : ""
 
     Card {
-        Txt { text: "Windows"; font.bold: true }
+        Heading { title: "Windows" }
         Tweak { title: "Inner gaps"; name: "gaps_in"; to: 20 }
         Tweak { title: "Outer gaps"; name: "gaps_out"; to: 40 }
         Tweak { title: "Corners"; name: "rounding"; to: 24 }
         Tweak { title: "Borders"; name: "border_size"; to: 6 }
     }
     Card {
-        Item {
-            width: parent.width
-            height: heading.height
-            Txt { id: heading; text: "Transparency"; font.bold: true }
-            Txt {                        // the other theme has its own
-                anchors.right: parent.right
-                anchors.baseline: heading.baseline
-                text: "in " + Theme.name
-                font.pixelSize: Theme.fontSmall
-                color: Theme.dim
-            }
-        }
+        Heading { title: "Transparency"; note: "in " + Theme.name }      // the other theme has its own
         Transparency { title: "Focused"; name: "active_opacity" }
         Transparency { title: "Unfocused"; name: "inactive_opacity" }
         Transparency { title: "Panels"; name: "panel_opacity" }
         Transparency { title: "Bar"; name: "bar_opacity" }
     }
     Card {
-        SaverNote {}
+        Heading { title: "Blur and glass"; note: root.saverNote }
         Switch { title: "Blur"; name: "blur"; usable: !Tweaks.now.saver }
         Tweak { title: "Size"; name: "blur_size"; from: 1; to: 20; usable: Tweaks.now.blur }
         Tweak { title: "Passes"; name: "blur_passes"; from: 1; to: 4; usable: Tweaks.now.blur }
         Switch { title: "Glass"; name: "glass"; usable: Tweaks.now.glass_ready && !Tweaks.now.saver }
     }
     Card {
-        SaverNote {}
-        Switch { title: "Animations"; name: "animations"; usable: !Tweaks.now.saver }
+        Heading { title: "Animations"; note: root.saverNote }
+        Switch { title: "Motion"; name: "animations"; usable: !Tweaks.now.saver }
         Tweak {
             title: "Speed"
             name: "animation_speed"
