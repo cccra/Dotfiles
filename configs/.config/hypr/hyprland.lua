@@ -526,10 +526,10 @@ hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Resize mode
 -- Binds inside the callback are scoped to the submap; no reset keyword needed.
 hl.define_submap("resize", function()
     -- Set repeatable binds for resizing the active window.
-    hl.bind("H", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("L", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("H", hl.dsp.window.resize({ x = -30, y = 0, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 30, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    hl.bind("L", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
 
     -- Use `reset` to go back to the global submap
     hl.bind("escape", hl.dsp.submap("reset"), { description = "Resize mode: Leave" })
