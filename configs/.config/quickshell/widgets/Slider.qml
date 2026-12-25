@@ -13,6 +13,7 @@ Item {
     property bool muted: false           // grey instead of amber
     property string reading: Math.round(value * 100) + "%"       // at its end
     property int thickness: Theme.slider
+    property bool wheel: true            // the wheel moves it. Without this, what it is in scrolls
     property real notch: 0.05            // what a notch of the wheel adds
     property bool stepped: false         // it takes only some values, and glides between them in a drag too
     signal moved(value: real)
@@ -128,6 +129,8 @@ Item {
 
             WheelNotches { id: notches }
             onWheel: event => {
+                event.accepted = root.wheel;
+                if (!root.wheel) return;
                 const steps = notches.take(event);
                 if (steps) root.moved(Utils.clamp(root.value + steps * root.notch, 0, 1));
             }

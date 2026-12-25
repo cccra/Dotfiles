@@ -31,7 +31,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         thickness: 12
         stepped: true
-        notch: root.step / (root.to - root.from)
+        wheel: false                             // it is in a panel that scrolls
         value: (root.value - root.from) / (root.to - root.from)
         reading: root.reading
         onMoved: part => {
