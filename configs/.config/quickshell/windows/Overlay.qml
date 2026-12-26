@@ -5,6 +5,9 @@ import qs.services
 
 // Something in the middle of the screen, over a dimmed background. Esc or a click beside
 // it closes it. PowerMenu and KeysOverlay are overlays.
+//
+// Keys go to the item in the content that has `focus: true`, if any, and what it does not
+// use comes here.
 Scope {
     id: root
 
@@ -38,7 +41,7 @@ Scope {
                 if (!shown) return hiding.restart();
                 hiding.stop();
                 visible = true;
-                if (focused) background.forceActiveFocus();
+                if (focused) loader.forceActiveFocus();
             }
             Timer {
                 id: hiding
@@ -47,13 +50,11 @@ Scope {
             }
 
             Rectangle {
-                id: background
                 anchors.fill: parent
                 color: Theme.scrim
                 opacity: window.shown ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.time(180); easing.type: Easing.OutCubic } }
 
-                focus: true
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Escape) Panels.close();
                     else root.keyPressed(event);
@@ -64,6 +65,8 @@ Scope {
                 }
 
                 Loader {
+                    id: loader
+                    focus: true
                     anchors.centerIn: parent
                     active: window.visible
                     sourceComponent: root.content

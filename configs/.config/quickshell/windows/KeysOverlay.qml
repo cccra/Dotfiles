@@ -6,6 +6,9 @@ import qs.widgets
 // The keybindings, on the focused monitor. They are read from Hyprland each time it
 // opens: every bind in hyprland.lua with a description such as "Apps: Browser", under
 // the name before the colon. Each group has a colour of its own.
+//
+// Type to search what they do, their groups and their keys: "gaps", "media" or "shift x".
+// Every line stays in its place, and those that do not match fade.
 Overlay {
     id: root
 
@@ -86,6 +89,43 @@ Overlay {
         return columns.map(column => column.groups);
     }
 
+    // ── Searching ──
+    // The words of a search. "Super + D" is the same as "super d".
+    function _words(query: string): var {
+        return query.toLowerCase().split(/[\s+]+/).filter(word => word);
+    }
+    function _isModifier(word: string): bool {
+        return modifiers.some(modifier => modifier.name.toLowerCase() === word);
+    }
+    // A single letter has to be the whole key, or D would find Period.
+    function _isKey(key: string, word: string): bool {
+        return word.length === 1 ? key.toLowerCase() === word : key.toLowerCase().includes(word);
+    }
+    // Whether every word is in the line or in the name of its group. After a modifier, a
+    // single letter is only a key.
+    function _matches(shortcut: var, groupName: string, words: var): bool {
+        const forKeys = words.some(word => _isModifier(word));
+        return words.every(word => {
+            if (_isModifier(word)) return shortcut.modifiers.some(name => name.toLowerCase() === word);
+            if (shortcut.keys.some(key => _isKey(key, word))) return true;
+            if (forKeys && word.length === 1) return false;
+            return shortcut.label.toLowerCase().includes(word) || groupName.toLowerCase().includes(word);
+        });
+    }
+    // The text as markup, with the words in it in bold and in the colour.
+    function _marked(text: string, words: var, color: color): string {
+        const lower = text.toLowerCase();
+        const marks = Array(text.length).fill(false);
+        for (const word of words)
+            for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1))
+                marks.fill(true, at, at + word.length);
+        return Array.from(text, (letter, at) => {
+            const start = marks[at] && !marks[at - 1] ? `<b><font color="${color}">` : "";
+            const end = marks[at] && !marks[at + 1] ? "</font></b>" : "";
+            return start + letter.replace("&", "&amp;").replace("<", "&lt;") + end;
+        }).join("");
+    }
+
     // ── The sheet ──
     component Key: Rectangle {
         id: key
@@ -108,10 +148,15 @@ Overlay {
         id: shortcut
         required property var modelData
         property color color: Theme.accent
+        property var words: []           // of the search
+        property bool matches: true
         // Many keys are shown as the first and the last.
         readonly property var keys: modelData.keys
         readonly property bool isRange: keys.length > 4
         readonly property var shownKeys: isRange ? [keys[0], "…", keys[keys.length - 1]] : keys
+
+        opacity: matches ? 1 : 0.2
+        Behavior on opacity { NumberAnimation { duration: Theme.time(120) } }
 
         Item {
             width: 172
@@ -122,8 +167,10 @@ Overlay {
                     model: shortcut.modelData.modifiers
                     Key {
                         required property string modelData
+                        readonly property bool found: shortcut.matches && shortcut.words.includes(modelData.toLowerCase())
                         text: modelData
-                        color: Theme.surfaceHi
+                        textColor: found ? Theme.overRed : Theme.fg
+                        color: found ? shortcut.color : Theme.surfaceHi
                     }
                 }
                 Repeater {
@@ -131,9 +178,10 @@ Overlay {
                     Key {
                         required property string modelData
                         readonly property bool dots: shortcut.isRange && modelData === "…"
+                        readonly property bool found: !dots && shortcut.matches && shortcut.words.some(word => root._isKey(modelData, word))
                         text: modelData
-                        textColor: dots ? Theme.dim : shortcut.color
-                        color: dots ? "transparent" : Qt.alpha(shortcut.color, 0.2)
+                        textColor: dots ? Theme.dim : found ? Theme.overRed : shortcut.color
+                        color: dots ? "transparent" : found ? shortcut.color : Qt.alpha(shortcut.color, 0.2)
                     }
                 }
             }
@@ -141,47 +189,87 @@ Overlay {
         Txt {
             width: 212
             height: 18
-            text: shortcut.modelData.label
+            textFormat: Text.StyledText
+            text: root._marked(shortcut.modelData.label, shortcut.matches ? shortcut.words : [], shortcut.color)
             font.pixelSize: 11
         }
     }
 
     content: Rectangle {
-        width: sheet.width + 48
-        height: sheet.height + 48
+        id: card
+
+        readonly property var words: root._words(field.text)
+        readonly property int found: [].concat(...root.columns).reduce((sum, group) =>
+            sum + group.shortcuts.filter(shortcut => root._matches(shortcut, group.name, words)).length, 0)
+
+        width: page.width + 48
+        height: page.height + 48
         radius: Theme.radius
         color: Theme.bg
         border.color: Theme.windowBorder
         border.width: Theme.borderWidth
 
-        Row {
-            id: sheet
+        // Opened again before it had faded, it is still the same one.
+        Connections {
+            target: root
+            function onOpenChanged() { if (root.open) field.clear(); }
+        }
+
+        Column {
+            id: page
             anchors.centerIn: parent
-            spacing: 24
+            spacing: 20
 
-            Repeater {
-                model: root.columns
-                Column {
-                    id: column
-                    required property var modelData
-                    spacing: 20
+            TextField {
+                id: field
+                width: sheet.width
+                icon: "󰍉"
+                placeholder: "Search keybindings"
+                Component.onCompleted: takeKeyboard()
 
-                    Repeater {
-                        model: column.modelData
-                        Column {
-                            id: group
-                            required property var modelData
-                            spacing: 5
+                Txt {
+                    visible: card.words.length > 0
+                    rightPadding: 8
+                    text: card.found === 0 ? "No matches" : card.found === 1 ? "1 match" : card.found + " matches"
+                    color: Theme.dim
+                }
+            }
+            Row {
+                id: sheet
+                spacing: 24
 
-                            Txt {
-                                text: group.modelData.name
-                                font.bold: true
-                                color: group.modelData.color
-                                bottomPadding: 3
-                            }
-                            Repeater {
-                                model: group.modelData.shortcuts
-                                Shortcut { color: group.modelData.color }
+                Repeater {
+                    model: root.columns
+                    Column {
+                        id: column
+                        required property var modelData
+                        spacing: 20
+
+                        Repeater {
+                            model: column.modelData
+                            Column {
+                                id: group
+                                required property var modelData
+                                readonly property bool matches: modelData.shortcuts.some(shortcut =>
+                                    root._matches(shortcut, modelData.name, card.words))
+                                spacing: 5
+
+                                Txt {
+                                    text: group.modelData.name
+                                    font.bold: true
+                                    color: group.modelData.color
+                                    bottomPadding: 3
+                                    opacity: group.matches ? 1 : 0.2
+                                    Behavior on opacity { NumberAnimation { duration: Theme.time(120) } }
+                                }
+                                Repeater {
+                                    model: group.modelData.shortcuts
+                                    Shortcut {
+                                        color: group.modelData.color
+                                        words: card.words
+                                        matches: root._matches(modelData, group.modelData.name, card.words)
+                                    }
+                                }
                             }
                         }
                     }
