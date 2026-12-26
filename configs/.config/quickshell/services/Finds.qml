@@ -17,6 +17,7 @@ Singleton {
         { kind: "settings", letter: "s", name: "Settings", icon: "󰒓", hint: "Panels, switches and the session" },
         { kind: "files", letter: "f", name: "Files", icon: "󰈔", hint: "In your home folder, by name" },
         { kind: "tasks", letter: "t", name: "Tasks", icon: "󰄲", hint: "Find one, or add one to the inbox" },
+        { kind: "personal", letter: "p", name: "Personal", icon: "󰀄", hint: "Find a personal task, or add one" },
         { kind: "events", letter: "e", name: "Events", icon: "󰃭", hint: "In the coming three months" },
         { kind: "spec", letter: "d", name: Specs.name || "Documents", icon: "󰈙",
           hint: Specs.problem || "Pages, links and folders" },
@@ -49,12 +50,16 @@ Singleton {
         kind: "files", key: file.path, name: file.name, icon: file.isFolder ? "󰉋" : "󰈔",
         detail: file.folder.replace(Utils.home, "~"), words: "", depth: place
     }))
-    readonly property var tasks: Tasks.all.filter(task => !Tasks.ticked[task.id]).map((task, place) => ({
-        kind: "tasks", key: task.id, name: task.title, icon: "󰄱",
-        detail: [Utils.capitalized(task.list), task.due && "due " + _day(task.due.slice(0, 10)), ...task.tags]
-            .filter(part => part).join("  ·  "),
-        words: [task.list, ...task.tags].join(" "), depth: place, leads: true
-    }))
+    readonly property var tasks: _taskFinds("tasks", Tasks.work)
+    readonly property var personal: _taskFinds("personal", Tasks.personal)
+    function _taskFinds(kind: string, tasks: var): var {
+        return tasks.filter(task => !Tasks.ticked[task.id]).map((task, place) => ({
+            kind: kind, key: task.id, name: task.title, icon: "󰄱",
+            detail: [Utils.capitalized(task.list), task.due && "due " + _day(task.due.slice(0, 10)), ...task.tags]
+                .filter(part => part).join("  ·  "),
+            words: [task.list, ...task.tags].join(" "), depth: place, leads: true
+        }));
+    }
     readonly property var events: Calendar.coming.map((event, place) => ({
         kind: "events", key: event.day + " " + event.title, name: event.title, icon: "󰃭",
         detail: [_day(event.day), event.start, event.location].filter(part => part).join("  ·  "),
@@ -73,8 +78,9 @@ Singleton {
     function web(text: string): var {
         return { kind: "web", key: "", name: text, icon: "󰖟", detail: "Search the web", words: "" };
     }
-    function newTask(text: string): var {
-        return { kind: "new", key: "", name: text, icon: "󰐕", detail: "Add to the inbox", words: "" };
+    function newTask(text: string, list: string): var {
+        return { kind: "new", key: list, name: text, icon: "󰐕", words: "",
+                 detail: list === "inbox" ? "Add to the inbox" : "Add to " + Utils.capitalized(list) };
     }
 
     // The launcher asks for what is new as it opens.
@@ -90,8 +96,9 @@ Singleton {
         case "files": return Files.open(find.key);
         case "claude": return Claude.open(find.url);
         case "web": return Commands.link(webSearch + encodeURIComponent(find.name));
-        case "new": return Tasks.add("inbox", find.name, []);
+        case "new": return Tasks.add(find.key, find.name, []);
         case "tasks":
+        case "personal":
             Tasks.asked = find.key;
             return Panels.toggleOn("tasks", Panels.screen);
         case "events":
