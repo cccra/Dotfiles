@@ -416,6 +416,18 @@ Saver, Balanced and Fast, by the battery in quick settings, set the `power-profi
 profile, which is kept across restarts. The switch shows when the daemon is
 running: `sudo systemctl enable --now power-profiles-daemon`.
 
+The daemon starts at the end of the boot, and the bar waits for it, for up to 25 seconds. The
+boot in turn waits for the network, by default until every interface is online, or for two
+minutes when the ethernet port is empty. This lets it carry on with any one connection, or
+after ten seconds without one:
+
+```sh
+sudo mkdir -p /etc/systemd/system/systemd-networkd-wait-online.service.d
+printf '[Service]\nExecStart=\nExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any --timeout=10\n' |
+  sudo tee /etc/systemd/system/systemd-networkd-wait-online.service.d/any.conf
+sudo systemctl daemon-reload
+```
+
 Fast comes on when mains power is connected, and the mode from before it comes back on
 battery, each with a notification. A mode chosen in the meantime stays. What was last seen is
 in `~/.local/state/mains-power.json`.
