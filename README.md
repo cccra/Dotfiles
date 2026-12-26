@@ -456,7 +456,8 @@ opens Thunderbird's tasks in the same way, with the class `thunderbird-tasks`.
 - **Super + Shift** takes the window to a place, or opens the small panel for an app's letter.
 - **Super + Alt** changes how the desktop looks.
 
-Super + F1 shows them all. They are set in `.config/hypr/hyprland.lua`.
+Super + F1 shows them all. Type there to search what they do or their keys, such as `gaps` or
+`shift x`: the matches stay lit and the rest fades. They are set in `.config/hypr/hyprland.lua`.
 
 | Keys                          | Action                                         |
 | ----------------------------- | ---------------------------------------------- |
