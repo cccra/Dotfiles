@@ -335,6 +335,7 @@ lists the tags that leave one kind, and all of it:
 | `!s` | Settings: panels, switches, power modes and the session                           |
 | `!f` | Files and folders in the home folder, by name, last changed first                 |
 | `!t` | Open tasks. The last line adds what is typed to the inbox                         |
+| `!p` | Personal tasks, which no other search has. The last line adds one                 |
 | `!e` | Events of the coming three months, each once                                      |
 | `!d` | The specification, under its own name: its pages, links and folders               |
 | `!c` | [Claude](#claude): a chat or session to start with what is typed                  |
@@ -498,9 +499,13 @@ Super + Shift + T, or the tick on the bar, opens the tasks panel
 lists. Later holds what is committed to but not ready to start. The number on the bar
 counts the tasks due today or before.
 
+These lists are for work. The Personal list is apart from them, behind the last button at the
+top: its tasks are left out of the contexts, the projects, the number on the bar and the
+launcher, which finds them with `!p`. The panel opens on the work lists each time.
+
 - The buttons at the top, or <kbd>Ctrl</kbd> + <kbd>Tab</kbd>, show the tasks by list, by
-  context or by project. Tags that start with @ are contexts and the others are projects.
-  A context or project has its tasks from every list, grouped by list.
+  context or by project, or the personal ones. Tags that start with @ are contexts and the
+  others are projects. A context or project has its tasks from every list, grouped by list.
 - <kbd>Tab</kbd> goes to the next list, context or project. Click a tag below the field
   to filter by it.
 - Type and press <kbd>Return</kbd> to add a task to the list shown, or to Next from a
@@ -511,16 +516,17 @@ counts the tasks due today or before.
 
 vdirsyncer keeps the lists in `~/.local/share/tasks`, with the same password and timer as
 the calendars. The `tasks` script, which needs `python-icalendar`, reads and changes them:
-`tasks` prints the open ones, and `tasks add inbox "Buy milk" @Out` adds one. To set
-it up, after the calendars:
+`tasks` prints the open ones for work, `tasks personal` prints the others, and
+`tasks add personal "Buy milk" @Out` adds one. To set it up, after the calendars:
 
 ```sh
 vdirsyncer discover nextcloud_tasks && tasks sync
 ```
 
 To add a list, add it to `collections` in `.config/vdirsyncer/config` and to `lists` in
-`services/Tasks.qml`, and run `discover` again. If a list is emptied on the server, vdirsyncer
-refuses to empty it here: run `vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
+`services/Tasks.qml`, and run `discover` again: until then the timer syncs nothing, not even
+the calendars. If a list is emptied on the server, vdirsyncer refuses to empty it here: run
+`vdirsyncer sync --force-delete nextcloud_tasks/inbox`.
 
 Super + T, or the arrow at the top of the panel, goes to Planify (`planify`), which
 has the rest. Connect it to Nextcloud in its own settings, under Accounts.

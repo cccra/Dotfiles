@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tasks from Nextcloud, in the files that vdirsyncer keeps in ~/.local/share/tasks.
 
-tasks                          print the open tasks
-tasks list                     the same as JSON, for Quickshell
+tasks                          print the open tasks, except the personal ones
+tasks personal                 print the personal ones
+tasks list                     all of them as JSON, for Quickshell
 tasks add LIST TITLE [TAG...]  add a task
 tasks done ID                  complete one; ID is LIST/FILE, as in the JSON
 tasks undo ID                  open it again
@@ -134,9 +135,11 @@ def app():
         os.execvp(APP, [APP])
 
 
-def show():
+def show(personal=False):
     name = None
     for task in open_tasks():
+        if (task["list"] == "personal") != personal:
+            continue
         if task["list"] != name:
             name = task["list"]
             print(f"\n{name.capitalize()}")
@@ -147,6 +150,8 @@ def main(args):
     match args:
         case []:
             show()
+        case ["personal"]:
+            show(personal=True)
         case ["list"]:
             print(json.dumps(list(open_tasks())))
         case ["add", name, title, *labels]:

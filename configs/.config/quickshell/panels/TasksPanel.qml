@@ -5,38 +5,43 @@ import qs.widgets
 
 // Nextcloud's tasks, by list, by context (tags that start with @) or by project (the
 // other tags). A context or a project has its tasks from every list, under the name of
-// each. services/Tasks.qml reads and changes them, and Planify has the rest.
+// each. The personal list is apart from all of these, behind its own button, and the panel
+// never opens on it by itself. services/Tasks.qml reads and changes them, and Planify has
+// the rest.
 //
 // Type to add a task to what is shown. Words that start with @ become its tags, and so do
 // the tags in use as filters. Tab goes to the next list, context or project, and
-// Ctrl + Tab changes between the three. Click the circle to complete a task, or again to
+// Ctrl + Tab goes to the next button. Click the circle to complete a task, or again to
 // undo that while the panel is open. Click the task for its whole title and notes.
 Panel {
     id: root
 
     // ── What is shown ──
-    readonly property var kinds: ["list", "context", "project"]
-    readonly property var kindIcons: ({ list: "󰉹", context: "󰁥", project: "󰉋" })
+    readonly property var kinds: ["list", "context", "project", "personal"]
+    readonly property var kindIcons: ({ list: "󰉹", context: "󰁥", project: "󰉋", personal: "󰀄" })
     property string kind: "list"
-    property var picked: ({ list: "next", context: "", project: "" })    // the last one shown of each kind
+    property var picked: ({ list: "next", context: "", project: "", personal: Tasks.personalList })    // the last one shown of each kind
+    readonly property bool byTag: kind === "context" || kind === "project"      // and otherwise a list
     property var filters: []             // only tasks with all of these tags
     property string expanded: ""         // the id of the task shown whole
 
     // The lists, contexts or projects there are, and the one shown. A tag is gone after
     // its last task.
     readonly property var choices: kind === "list" ? Tasks.lists
-        : tagsOf(Tasks.all).filter(tag => tag.startsWith("@") === (kind === "context"))
+        : kind === "personal" ? [Tasks.personalList]
+        : tagsOf(Tasks.work).filter(tag => tag.startsWith("@") === (kind === "context"))
     readonly property string current: choices.includes(picked[kind]) ? picked[kind] : choices[0] || ""
 
-    readonly property var tasksHere: Tasks.all.filter(task => belongs(task, current))
+    readonly property var _pool: kind === "personal" ? Tasks.personal : Tasks.work
+    readonly property var tasksHere: _pool.filter(task => belongs(task, current))
     readonly property var tasks: tasksHere.filter(task => filters.every(tag => task.tags.includes(tag)))
     // The tags that every task shown has, and that a new one gets.
-    readonly property var sharedTags: kind === "list" || !current ? filters : [current, ...filters]
+    readonly property var sharedTags: !byTag || !current ? filters : [current, ...filters]
 
     // The lines of the list: the id of each task, so that a line stays as it is while its
     // task is read again, and the name of a list as a heading.
     readonly property var lines: {
-        if (kind === "list") return tasks.map(task => task.id);
+        if (!byTag) return tasks.map(task => task.id);
         const lines = [];
         for (const name of Tasks.lists) {
             const ids = tasks.filter(task => task.list === name).map(task => task.id);
@@ -47,10 +52,10 @@ Panel {
 
     // Whether a task is in this list, or has this tag.
     function belongs(task: var, name: string): bool {
-        return kind === "list" ? task.list === name : task.tags.includes(name);
+        return byTag ? task.tags.includes(name) : task.list === name;
     }
     function countOf(name: string): int {
-        return Tasks.all.filter(task => belongs(task, name) && !(task.id in Tasks.ticked)).length;
+        return _pool.filter(task => belongs(task, name) && !(task.id in Tasks.ticked)).length;
     }
     // The tags of these tasks, and `others`: contexts first, and the most used of each first.
     function tagsOf(tasks: var, others = []): var {
@@ -82,7 +87,7 @@ Panel {
     }
 
     // ── Adding ──
-    readonly property string target: kind === "list" ? current : "next"      // the list for new tasks
+    readonly property string target: byTag ? "next" : current      // the list for new tasks
     function addTask() {
         const words = field.text.trim().split(/\s+/);
         const isTag = word => /^@\w/.test(word);
@@ -102,6 +107,7 @@ Panel {
         if (!shown) return Tasks.settle();
         field.clear();
         expanded = "";
+        if (kind === "personal") show("list", picked.list);
         list.positionViewAtBeginning();
         showAsked();
         Tasks.refresh();
@@ -114,9 +120,7 @@ Panel {
         const task = Tasks.byId[Tasks.asked];
         Tasks.asked = "";
         if (!task) return;
-        kind = "list";
-        picked = Object.assign({}, picked, { list: task.list });
-        filters = [];
+        show(task.list === Tasks.personalList ? "personal" : "list", task.list);
         expanded = task.id;
         list.positionViewAtIndex(lines.indexOf(task.id), ListView.Contain);
     }
@@ -174,7 +178,7 @@ Panel {
         }
     }
 
-    // ── Lists, or contexts, or projects ──
+    // ── Lists, or contexts, or projects. The personal list has none. ──
     SwitchBar {
         visible: root.kind === "list"
         width: parent.width
@@ -184,10 +188,9 @@ Panel {
         onChosen: name => root.show("list", name)
     }
     Tags {
-        visible: root.kind !== "list" && options.length > 0
+        visible: root.byTag && options.length > 0
         width: parent.width
-        options: root.kind === "list" ? []
-            : root.choices.map(name => ({ name: name, label: name + "  " + root.countOf(name) }))
+        options: root.byTag ? root.choices.map(name => ({ name: name, label: name + "  " + root.countOf(name) })) : []
         used: [root.current]
         onChosen: name => root.show(root.kind, name)
     }

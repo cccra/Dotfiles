@@ -9,7 +9,10 @@ Singleton {
     id: root
 
     readonly property string script: Utils.home + "/.local/bin/tasks"
+    // The lists for work. The personal one is apart from them: its tasks show only where
+    // they are asked for, and never among the others or in the count on the bar.
     readonly property var lists: ["inbox", "next", "later", "waiting", "scheduled", "someday"]
+    readonly property string personalList: "personal"
 
     property var open: []                // [{ id, list, title, notes, tags, due, priority, created }]
     property var ticked: ({})            // id -> task completed while the panel is open, so it can be undone
@@ -24,6 +27,8 @@ Singleton {
                                     || a.priority - b.priority
                                     || b.created.localeCompare(a.created));
     }
+    readonly property var work: all.filter(task => task.list !== personalList)
+    readonly property var personal: all.filter(task => task.list === personalList)
     readonly property var byId: {
         const map = {};
         for (const task of all) map[task.id] = task;
@@ -39,7 +44,7 @@ Singleton {
     function isPressing(task: var): bool {
         return task.due !== "" && task.due.slice(0, 10) <= today;
     }
-    readonly property var pressing: open.filter(task => !ticked[task.id] && isPressing(task))
+    readonly property var pressing: work.filter(task => !ticked[task.id] && isPressing(task))
 
     property string asked: ""            // the id of one that the panel is to show as it opens
 

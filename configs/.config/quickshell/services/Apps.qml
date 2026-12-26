@@ -41,7 +41,8 @@ Singleton {
     }
 
     // What matches every word of the query, best first: apps and actions, then a few of each
-    // kind in Finds.qml. A tag, such as !f, leaves one kind, and all of it.
+    // kind in Finds.qml. A tag, such as !f, leaves one kind, and all of it. Personal tasks
+    // are found only with theirs.
     // Only a page whose code is typed, such as AB-01 or ab01, comes before the apps.
     function search(query: string, withHidden: bool): var {
         const { tag, choosing, rest } = Finds.read(query);
@@ -59,18 +60,20 @@ Singleton {
 
         const code = _bare(rest);
         const coded = has("spec") && /\d/.test(code) ? Specs.pages.filter(page => _bare(page.code).startsWith(code)) : [];
-        for (const [name, most] of [["tasks", 3], ["events", 3], ["spec", 12], ["files", 8]]) {
+        for (const [name, most] of [["tasks", 3], ["personal", 0], ["events", 3], ["spec", 12], ["files", 8]]) {
             if (!has(name) || name === "files" && !rest) continue;
             const finds = _matches(_finds[name], rest, true).filter(find => !coded.includes(find));
             found.push(...finds.slice(0, kind ? 200 : most));
         }
-        if (kind === "tasks" && rest) found.push(Finds.newTask(rest));
+        if (kind === "tasks" && rest) found.push(Finds.newTask(rest, "inbox"));
+        if (kind === "personal" && rest) found.push(Finds.newTask(rest, Tasks.personalList));
         if (has("web") && rest) found.push(Finds.web(rest));
         return [...coded, ...found];
     }
     // Each kind by itself, so that new files do not have the pages worked out again.
-    readonly property var _finds: ({ tasks: _tasks, events: _events, spec: _pages, files: _files })
+    readonly property var _finds: ({ tasks: _tasks, personal: _personal, events: _events, spec: _pages, files: _files })
     readonly property var _tasks: Finds.tasks.map(_findEntry)
+    readonly property var _personal: Finds.personal.map(_findEntry)
     readonly property var _events: Finds.events.map(_findEntry)
     readonly property var _pages: Specs.pages.map(_findEntry)
     readonly property var _files: Finds.files.map(_findEntry)
