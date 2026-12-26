@@ -19,6 +19,8 @@ Drawer {
         && _panel.bodyEnd > bodyStart
 
     // The height of the list, which it keeps while it closes and the list is already empty.
+    readonly property real _listed: list.contentHeight + (rest.visible ? list.spacing + rest.height : 0)
+    on_ListedChanged: if (Notifs.toasting) _listHeight = _listed
     property real _listHeight: 0
     readonly property real _cardHeight: _listHeight + 2 * padding
 
@@ -43,37 +45,39 @@ Drawer {
         return { key: "panel", start: bodyStart + inset, end: bodyEnd - inset, near: edge, far: edge };
     }
 
-    Column {
+    CardList {
         id: list
         x: root.padding
         y: root.padding
         width: root.cardWidth - 2 * root.padding
+        height: root.height              // whatever it needs: the card shows as much as there is
         spacing: 6
-        onImplicitHeightChanged: if (Notifs.toasting) root._listHeight = implicitHeight
-
-        Repeater {
-            model: ScriptModel { values: Notifs.toasts.slice(0, root.most) }
-            NotificationCard {
-                required property var modelData
-                width: list.width
-                entry: modelData
-                toast: true
-                onHoveredChanged: entry.hovered = hovered
-                onClicked: Notifs.open(entry)
-                onClosed: {
-                    entry.seen = true;
-                    Notifs.hide(entry);
-                }
-                NumberAnimation on opacity { from: 0; to: 1; duration: Theme.time(250) }
+        interactive: false
+        model: ScriptModel { values: Notifs.toasts.slice(0, root.most) }
+        delegate: NotificationCard {
+            required property var modelData
+            width: list.width
+            entry: modelData
+            toast: true
+            onHoveredChanged: entry.hovered = hovered
+            onClicked: Notifs.open(entry)
+            onClosed: {
+                entry.seen = true;
+                Notifs.hide(entry);
             }
         }
-        Txt {
-            visible: Notifs.toasts.length > root.most
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: "+" + (Notifs.toasts.length - root.most) + " more"
-            font.pixelSize: Theme.fontSmall
-            color: Theme.dim
-        }
+    }
+    Txt {
+        id: rest
+        readonly property int count: Notifs.toasts.length - root.most
+        visible: count > 0
+        x: list.x
+        y: list.y + list.contentHeight + list.spacing
+        Behavior on y { enabled: rest.visible; Drawer.Glide {} }
+        width: list.width
+        horizontalAlignment: Text.AlignHCenter
+        text: "+" + count + " more"
+        font.pixelSize: Theme.fontSmall
+        color: Theme.dim
     }
 }

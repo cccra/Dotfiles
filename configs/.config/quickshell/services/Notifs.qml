@@ -137,7 +137,7 @@ Singleton {
     }
     function _drop(entry: var) {
         if (items.includes(entry)) items = items.filter(other => other !== entry);
-        entry.destroy(1000);             // after its toast has faded
+        entry.destroy(1000 + Theme.time(1000));      // after its cards have faded
         _save();
     }
 

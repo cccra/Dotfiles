@@ -20,7 +20,7 @@ Item {
     property real bodyStart: 0           // the card
     property real bodyEnd: 0
     property real depth: 0               // how far the card reaches past the join
-    property int growTime: 450           // ms to open
+    property int growTime: 450           // ms to open, about
     property int join: 8                 // length of the neck between chip and card
     readonly property int curve: 8       // of the corners between them
     default property alias content: holder.data
@@ -29,19 +29,33 @@ Item {
     readonly property real bodyFar: (from ? _chip.far + join : 0) + _depth
 
     // ── Motion: springs open slightly past its size, closes briskly ──
+    // It can turn round on the way: it slows down, and goes back from where it is.
     property real progress: 0            // 0 is closed, 1 is open
+    property real _speed: 0              // of `progress`, in a second
     onOpenChanged: {
-        grow.stop();
-        grow.to = open ? 1 : 0;
-        grow.duration = Theme.time(open ? growTime : 200);
-        grow.easing.bezierCurve = open ? Theme.spring : [0.3, 0, 0.8, 0.15, 1, 1];
-        grow.start();
+        if (Theme.time(1000) > 0) grow.start();
+        else _arrive();
     }
-    NumberAnimation {
+    function _arrive() {
+        grow.stop();
+        _speed = 0;
+        progress = open ? 1 : 0;
+    }
+    FrameAnimation {
         id: grow
-        target: root
-        property: "progress"
-        easing.type: Easing.BezierSpline
+        onTriggered: {
+            const second = Theme.time(1000);         // how long one takes at the speed in use
+            if (second === 0) return root._arrive();
+            const time = Math.min(frameTime, 0.034) * 1000 / second;       // a late frame does not make it jump
+            // Closing aims a little too far, so that it does not linger at the end.
+            const [progress, speed] = root.open
+                ? Utils.spring(root.progress, root._speed, 1, 9000 / root.growTime, 0.8, time)
+                : Utils.spring(root.progress, root._speed, -0.1, 22, 1, time);
+            const there = root.open ? Math.abs(1 - progress) < 0.001 && Math.abs(speed) < 0.02 : progress <= 0;
+            if (there) return root._arrive();
+            root._speed = speed;
+            root.progress = Math.max(0, progress);
+        }
     }
 
     // Whether the outline is on the screen, so that the chip can give up its background.
