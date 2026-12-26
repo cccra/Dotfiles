@@ -126,7 +126,8 @@ and the arrow at its top leads back:
 - Drag a monitor in the map to where it stands. The outline shows where it will go.
 - Choose the primary monitor, which has workspace 1.
 - Pick a monitor, in the map or by its name, to turn it on or off and set its resolution,
-  refresh rate, scale and rotation.
+  refresh rate, scale and rotation. The scale slider stops only at scales that fit the
+  resolution, and the arrows turn the picture by a quarter.
 
 **Apply** tries the changes for 15 seconds, and then they go back unless you choose **Keep**
 (<kbd>Enter</kbd> does either). A layout is kept for each set of monitors that is connected
