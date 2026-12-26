@@ -495,6 +495,57 @@ zen-content)
 		echo "  }"
 		echo "}"
 	done
+	# claude.ai, which Dark Reader leaves alone so that designs keep their own
+	# colours. These are Claude's own variables: if it renames them, it only goes
+	# back to its own look. Designs are drawn in frames from claudeusercontent.com,
+	# which this must never name. The page says whether it is light, dark or follows
+	# the desktop, and so can a part of it.
+	echo '@-moz-document domain("claude.ai") {'
+	for set in light dark; do
+		$set
+		vars=$(while read -r name value; do
+			echo "    --$name: $value !important;"
+		done <<-END
+			cds-surface-0 $bg
+			cds-surface-1 $bg
+			cds-surface-2 $surface
+			cds-surface-3 $surface
+			cds-surface-sidebar $surface
+			cds-surface-popover $([ "$set" = dark ] && echo "$surface_hi" || echo "$surface")
+			cds-wash-ink $fg
+			cds-neutral-900 $fg
+			cds-border $surface_top
+			cds-fill-ghost-hover color-mix(in srgb, $fg 6%, transparent)
+			cds-fill-ghost-hover--mix $fg 6%
+			cds-fill-ghost-selected color-mix(in srgb, $fg 12%, transparent)
+			cds-fill-ghost-selected--mix $fg 12%
+			cds-fill-primary $fill
+			cds-fill-primary-hover color-mix(in srgb, $fill 88%, $ink)
+			cds-on-primary $ink
+			cds-text-primary $fg
+			cds-text-secondary $chrome
+			cds-text-muted $chrome
+			cds-text-placeholder $dim
+			cds-text-accent $accent
+			cds-role-accent-450 $accent
+			cds-role-accent-fill $fill
+			cds-role-accent-fill-hover color-mix(in srgb, $fill 88%, $ink)
+			cds-role-accent-on $ink
+			cds-chat-composer-link $accent
+			cds-chat-composer-link-hover $accent
+		END
+		)
+		part=".cds-root:not([data-mode], html [data-mode] *)"
+		echo "  html[data-mode=$set] $part, .cds-root[data-mode=$set], .cds-dark-scope[data-mode=$set] {"
+		echo "$vars"
+		echo "  }"
+		echo "  @media (prefers-color-scheme: $set) {"
+		echo "    html:is([data-mode=system], :not([data-mode])) $part, .cds-root[data-mode=system] {"
+		echo "$vars" | sed 's/^/  /'
+		echo "    }"
+		echo "  }"
+	done
+	echo "}"
 	;;
 thunderbird | thunderbird-content)
 	# userChrome.css, and userContent.css for messages and the pages in tabs. Both
