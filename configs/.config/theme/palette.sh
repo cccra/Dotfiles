@@ -535,12 +535,13 @@ zen-content)
 			cds-chat-composer-link-hover $accent
 		END
 		)
-		part=".cds-root:not([data-mode], html [data-mode] *)"
-		echo "  html[data-mode=$set] $part, .cds-root[data-mode=$set], .cds-dark-scope[data-mode=$set] {"
+		# As on the page itself, a part inside a dark one is dark.
+		part=".cds-root:not([data-mode]$([ "$set" = light ] && echo ', [data-mode=dark] *'))"
+		echo "  [data-mode=$set] $part, .cds-root[data-mode=$set], .cds-dark-scope[data-mode=$set] {"
 		echo "$vars"
 		echo "  }"
 		echo "  @media (prefers-color-scheme: $set) {"
-		echo "    html[data-mode=system] $part, .cds-root[data-mode=system], .cds-root:not([data-mode], [data-mode] *) {"
+		echo "    [data-mode=system] $part, .cds-root[data-mode=system], .cds-root:not([data-mode], [data-mode] *) {"
 		echo "$vars" | sed 's/^/  /'
 		echo "    }"
 		echo "  }"
