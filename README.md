@@ -524,6 +524,8 @@ launcher, which finds them with `!p`. The panel opens on the work lists each tim
   context or project. It gets that context or project as a tag, as well as the tags in
   use as filters and any words that start with @.
 - Click a circle to complete a task, and again to undo that until the panel closes.
+  Nothing moves while the panel is open: ticked tasks stay where they are, and new ones
+  come last. The next time it opens, the tasks are in order again.
   A task that repeats has to be completed in Thunderbird or Nextcloud.
 
 vdirsyncer keeps the lists in `~/.local/share/tasks`, with the same password and timer as

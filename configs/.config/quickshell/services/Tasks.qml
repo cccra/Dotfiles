@@ -16,16 +16,23 @@ Singleton {
 
     property var open: []                // [{ id, list, title, notes, tags, due, priority, created }]
     property var ticked: ({})            // id -> task completed while the panel is open, so it can be undone
+    property var arrived: []             // the ids of those that came while the panel is open
     property bool loaded: false
     property string error: ""            // of the last change or sync
     readonly property bool syncing: syncProcess.running
 
-    // Open and ticked tasks, in order: due first, then by priority, then the newest.
+    // Open and ticked tasks, in order: due first, then by priority, then the newest. Many
+    // were made in the same minute, and the id keeps those in one order. While the panel is
+    // open each stays where it is, so that a click never lands on another one.
     readonly property var all: {
         const tasks = [...open.filter(task => !ticked[task.id]), ...Object.values(ticked)];
-        return tasks.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")
+        const last = Object.keys(_places).length;
+        const place = task => _places[task.id] ?? last;
+        return tasks.sort((a, b) => place(a) - place(b)
+                                    || (a.due || "9").localeCompare(b.due || "9")
                                     || a.priority - b.priority
-                                    || b.created.localeCompare(a.created));
+                                    || b.created.localeCompare(a.created)
+                                    || a.id.localeCompare(b.id));
     }
     readonly property var work: all.filter(task => task.list !== personalList)
     readonly property var personal: all.filter(task => task.list === personalList)
@@ -65,10 +72,39 @@ Singleton {
         ticked = now;
         _change([undo ? "undo" : "done", task.id]);
     }
-    // Let go of the ticked tasks, once they can no longer be seen.
-    function settle() {
+
+    // ── Keeping them in place while the panel is open ──
+    readonly property bool _watched: Panels.active === "tasks"
+    property var _places: ({})           // id -> its place, and none while the panel is closed
+    on_WatchedChanged: {
+        if (_watched) return _keepPlaces();
+        // Let go of the ticked tasks, now that they can no longer be seen.
         open = open.filter(task => !ticked[task.id]);
         ticked = {};
+        arrived = [];
+        _places = {};
+    }
+    // The ones without a place yet come after the others.
+    function _keepPlaces() {
+        const places = {};
+        all.forEach((task, place) => places[task.id] = place);
+        _places = places;
+    }
+    // Take in what was read.
+    function _take(tasks: var) {
+        if (!_watched) {
+            open = tasks;
+            return;
+        }
+        const ids = tasks.map(task => task.id);
+        if (loaded) arrived = [...arrived, ...ids.filter(id => !(id in _places))];
+        // One that is gone was completed, here or elsewhere, and stays as a ticked one.
+        const gone = all.filter(task => !ids.includes(task.id));
+        open = [...tasks, ...gone];
+        const now = {};
+        for (const task of gone) now[task.id] = task;
+        ticked = now;
+        _keepPlaces();
     }
 
     // ── Changes run one at a time, and are read back after the last ──
@@ -95,10 +131,7 @@ Singleton {
         id: changeProcess
         stderr: StdioCollector { id: changeError }
         onExited: code => {
-            if (code) {
-                root.error = changeError.text.trim();
-                root.ticked = {};        // what is read back is what holds
-            }
+            if (code) root.error = changeError.text.trim();      // what is read back is what holds
             Qt.callLater(root._next);
         }
     }
@@ -115,11 +148,13 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (root._changing) return;
+                let tasks;
                 try {
-                    root.open = JSON.parse(text);
+                    tasks = JSON.parse(text);
                 } catch (error) {
                     return;
                 }
+                root._take(tasks);
                 root.loaded = true;
             }
         }
