@@ -18,9 +18,10 @@ Singleton {
         { kind: "files", letter: "f", name: "Files", icon: "󰈔", hint: "In your home folder, by name" },
         { kind: "tasks", letter: "t", name: "Tasks", icon: "󰄲", hint: "Find one, or add one to the inbox" },
         { kind: "events", letter: "e", name: "Events", icon: "󰃭", hint: "In the coming three months" },
-        { kind: "spec", letter: "d", name: Specs.name, icon: "󰈙", hint: "Pages, links and folders" },
+        { kind: "spec", letter: "d", name: Specs.name || "Documents", icon: "󰈙",
+          hint: Specs.problem || "Pages, links and folders" },
         { kind: "web", letter: "w", name: "Web", icon: "󰖟", hint: "In the browser" }
-    ].filter(tag => tag.name)
+    ]
     readonly property string webSearch: "https://duckduckgo.com/?q="
 
     // The words of a search without its tag, the tag, and whether one is still to be chosen.
@@ -77,6 +78,7 @@ Singleton {
 
     // The launcher asks for what is new as it opens.
     function check() {
+        Specs.check();
         Tasks.refresh();
         Calendar.readComing();
     }

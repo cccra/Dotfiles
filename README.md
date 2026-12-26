@@ -372,8 +372,8 @@ name = "Acme website"
 path = "~/src/website"
 ```
 
-Every part but `name` can be left out. After making the file, restart the shell with `qs kill` and
-`shellbar start`; later changes show at once. `gh` has to be signed in, with `gh auth login`,
+Every part but `name` can be left out. The launcher reads the file as it opens, and gets the PDFs
+the first time, which takes a minute. Until then `!d` says what is missing. `gh` has to be signed in, with `gh auth login`,
 to an account that can read the repository.
 
 **A review** is for going through a design with somebody at the same screen. "Review" and the

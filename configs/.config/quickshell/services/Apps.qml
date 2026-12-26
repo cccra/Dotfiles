@@ -52,6 +52,8 @@ Singleton {
         if (choosing) return Finds.tagFinds;
         const found = _matches(entries.filter(entry => has(isAction(entry.app) ? entry.app.group : "apps")), rest, withHidden);
         if (!kind && rest.length < 2) return found;
+        // What is wrong with the specification comes first where its pages would be.
+        if (kind === "spec") found.sort((a, b) => (b.key === "specs-problem") - (a.key === "specs-problem"));
 
         const code = _bare(rest);
         const coded = has("spec") && /\d/.test(code) ? Specs.pages.filter(page => _bare(page.code).startsWith(code)) : [];

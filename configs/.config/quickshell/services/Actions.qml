@@ -185,6 +185,17 @@ Singleton {
             available: Review.on
             onRun: Review.stop()
         },
+        // What keeps the specification from being searched, in place of its pages.
+        Action {
+            key: "specs-problem"
+            group: "spec"
+            name: "Search in " + (Specs.name || "documents")
+            icon: "󰀦"
+            detail: Specs.problem
+            words: "documentation docs pdf pages specification setup"
+            available: Specs.problem !== ""
+            onRun: Specs.published ? Specs.update(false) : Commands.link("https://github.com/cccra/Dotfiles#specification")
+        },
         Action {
             key: "specs-update"
             group: "spec"

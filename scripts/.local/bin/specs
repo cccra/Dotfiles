@@ -170,5 +170,9 @@ def main(command="show", *args):
 if __name__ == "__main__":
     try:
         main(*sys.argv[1:])
+    except FileNotFoundError as error:
+        sys.exit(f"{error.filename} is not installed or not there")
     except subprocess.CalledProcessError as error:
+        if error.cmd[0] == "gh":
+            sys.exit("GitHub did not answer: try gh auth login")
         sys.exit(f"{error.cmd[0]} failed")

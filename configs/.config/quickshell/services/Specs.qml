@@ -5,7 +5,7 @@ import Quickshell.Io
 
 // A specification that is published as PDFs, for the launcher: every heading in them, and the
 // links and folders that go with it. The `specs` script gets and opens them, and its settings
-// say which it is. Without those there is nothing here.
+// say which it is. Until all of that works, `problem` says what is missing.
 Singleton {
     id: root
 
@@ -20,6 +20,21 @@ Singleton {
     readonly property var folders: _read.folders || []     // [{ name, path }]
     readonly property bool updating: updateProcess.running
     property string error: ""            // of the last update
+    // Why there are no pages, or "".
+    readonly property string problem: {
+        if (_missing) return "Not set up: there is no " + config.replace(Utils.home, "~");
+        if (_broken) return _broken;
+        if (!published || edition) return "";
+        return updating ? "Getting the PDFs, which takes a minute" : error || "No PDFs here yet";
+    }
+    property bool _missing: false        // the settings
+    property string _broken: ""          // what is wrong with them, or with the script
+
+    // The launcher asks as it opens, as nothing says when a missing file has come.
+    function check() {
+        if (!name) settings.reload();
+        else if (published && !edition) update(true);
+    }
 
     // A page for each document and each heading in it. Its key has no page number, so that it
     // stays the same in the next edition.
@@ -54,16 +69,27 @@ Singleton {
     Process {
         id: listProcess
         command: [root.script, "list"]
-        stdout: StdioCollector {
-            onStreamFinished: root._read = Utils.parseJson(text)
+        stdout: StdioCollector { id: listed }
+        stderr: StdioCollector { id: listError }
+        onExited: code => {
+            root._broken = code ? listError.text.trim().split("\n").pop() || "The specs script failed" : "";
+            if (!code) root._read = Utils.parseJson(listed.text);
         }
     }
+    // A program that is not there never starts, and so never exits either.
+    function _list() {
+        _missing = false;
+        _broken = "There is no " + script.replace(Utils.home, "~") + ": run stow";
+        listProcess.running = true;
+    }
     FileView {
+        id: settings
         path: root.config
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: listProcess.running = true
+        onLoaded: root._list()
+        onLoadFailed: root._missing = true
     }
 
     // ── New editions ──
@@ -78,7 +104,7 @@ Singleton {
         stderr: StdioCollector { id: updateError }
         onExited: code => {
             root.error = code ? updateError.text.trim().split("\n").pop() : "";
-            if (!code) listProcess.running = true;
+            if (!code) root._list();
         }
     }
     Timer {
