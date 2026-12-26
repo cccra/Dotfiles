@@ -349,8 +349,8 @@ The tags and the web search are at the top of `services/Finds.qml`.
 
 #### Claude
 
-`!c fix the header` offers a new chat, a Claude Code session, or a Cowork task in the Claude app,
-which opens with the words filled in; <kbd>Return</kbd> there sends them. Code can start in any of
+`!c fix the header` offers a new chat or a Claude Code session in the Claude app, which
+opens with the words filled in; <kbd>Return</kbd> there sends them. Code can start in any of
 the folders in `~/.config/specs/config.toml`, described under [specification](#specification), and
 the app asks to confirm the folder. "Claude sessions waiting for you" opens the app's own list of them.
 `services/Claude.qml` has the places and their links.

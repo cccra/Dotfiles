@@ -15,8 +15,7 @@ Singleton {
             key: "code:" + folder.name, name: "Code in " + folder.name, icon: "󰅩",
             detail: "New session in " + folder.path.replace(Utils.home, "~"), link: "code/new", folder: folder.path
         })),
-        { key: "code", name: "Code", icon: "󰅩", detail: "New session, in a folder you choose there", link: "code/new" },
-        { key: "cowork", name: "Cowork", icon: "󰃖", detail: "New task", link: "cowork/new" }
+        { key: "code", name: "Code", icon: "󰅩", detail: "New session, in a folder you choose there", link: "code/new" }
     ]
 
     // The places as finds, which carry the words to start with.
