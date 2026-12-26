@@ -378,6 +378,11 @@ url = "https://example.com/designs"
 words = "mockups"             # more to find it by
 review = true                 # offers a review of it
 
+[[links]]
+name = "Plan of the day"
+url = "https://example.com/today"
+daily = true                  # asks to open it, once each weekday
+
 [[folders]]                   # opened in a terminal
 name = "Acme website"
 path = "~/src/website"
@@ -392,6 +397,13 @@ name of the link in the launcher opens it in a browser window of its own that co
 screen. Until it is over, no notification shows, the bar stays away, and the night light is
 off so that colours are true. Close the window, or choose "End the review", and everything goes
 back to how it was. `services/Review.qml` does this.
+
+**A page to start the day with** is the link with `daily`. The first time each weekday that you
+log in, open the laptop or come back to it, a notification offers it, and a click opens it in a
+browser window of its own. The notification stays until you click or close it. After that it is in
+the history of the bell, where a click still opens the page, and the launcher has it at any time.
+The day starts at five in the morning. `services/Daily.qml` does this, with `gdbus`, which is part
+of `glib2`, to hear the laptop wake up.
 
 The `specs` script (`scripts/.local/bin/specs`) keeps the latest edition in
 `~/.local/share/specs`. It looks for a new one every four hours, and says so when it gets one;

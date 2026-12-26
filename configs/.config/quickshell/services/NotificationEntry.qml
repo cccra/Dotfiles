@@ -19,6 +19,7 @@ Scope {
     property string body: ""
     property string icon: ""             // where the picture is, as a URL
     property bool critical: false
+    property string link: ""             // what a click opens, for one of the shell's own
 
     property bool toast: false           // on the screen now
     property bool seen: false
@@ -32,9 +33,11 @@ Scope {
     // ── Actions ──
     // A click runs the one called "default"; the others get buttons.
     readonly property var _default: source?.actions.find(action => action.identifier === "default") ?? null
-    readonly property bool clickable: _default !== null
+    readonly property bool clickable: _default !== null || link !== ""
     function click() {
-        _run(_default);
+        if (_default) return _run(_default);
+        Attention.expect([Commands.browser]);
+        Commands.browserWindow(link);
     }
     // The program may want to come forward for it.
     function _run(action: var) {

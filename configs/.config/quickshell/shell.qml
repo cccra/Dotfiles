@@ -22,6 +22,7 @@ ShellRoot {
 
     // ── In the background ──
     MainsPower {}
+    Component.onCompleted: Daily.check()     // a service starts when it is first used
 
     // ── What other programs can ask for ──
     // `qs ipc call panels toggle media` calls toggle("media") of the first one. The
