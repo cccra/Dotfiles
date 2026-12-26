@@ -12,7 +12,8 @@ import qs.widgets
 // Type to add a task to what is shown. Words that start with @ become its tags, and so do
 // the tags in use as filters. Tab goes to the next list, context or project, and
 // Ctrl + Tab goes to the next button. Click the circle to complete a task, or again to
-// undo that while the panel is open. Click the task for its whole title and notes.
+// undo that while the panel is open. Nothing moves until the panel is opened again, and new
+// tasks come last until then. Click the task for its whole title and notes.
 Panel {
     id: root
 
@@ -39,14 +40,17 @@ Panel {
     readonly property var sharedTags: !byTag || !current ? filters : [current, ...filters]
 
     // The lines of the list: the id of each task, so that a line stays as it is while its
-    // task is read again, and the name of a list as a heading.
+    // task is read again, and the name of a list as a heading. Tasks that came while the
+    // panel is open have a heading of their own at the end, so that the others stay in place.
     readonly property var lines: {
         if (!byTag) return tasks.map(task => task.id);
         const lines = [];
         for (const name of Tasks.lists) {
-            const ids = tasks.filter(task => task.list === name).map(task => task.id);
+            const ids = tasks.filter(task => task.list === name && !Tasks.arrived.includes(task.id)).map(task => task.id);
             if (ids.length) lines.push(name, ...ids);
         }
+        const arrived = tasks.filter(task => Tasks.arrived.includes(task.id)).map(task => task.id);
+        if (arrived.length) lines.push("new", ...arrived);
         return lines;
     }
 
@@ -56,6 +60,12 @@ Panel {
     }
     function countOf(name: string): int {
         return _pool.filter(task => belongs(task, name) && !(task.id in Tasks.ticked)).length;
+    }
+    // The name with that number, which takes as much room when tasks are ticked, so that the
+    // names do not move to other lines.
+    function counted(name: string): string {
+        const most = _pool.filter(task => belongs(task, name)).length;
+        return name + "  " + String(countOf(name)).padStart(String(most).length);
     }
     // The tags of these tasks, and `others`: contexts first, and the most used of each first.
     function tagsOf(tasks: var, others = []): var {
@@ -104,7 +114,7 @@ Panel {
     // ── Opening and keys ──
     typed: field.text !== ""
     onShownChanged: {
-        if (!shown) return Tasks.settle();
+        if (!shown) return;
         field.clear();
         expanded = "";
         if (kind === "personal") show("list", picked.list);
@@ -190,7 +200,7 @@ Panel {
     Tags {
         visible: root.byTag && options.length > 0
         width: parent.width
-        options: root.byTag ? root.choices.map(name => ({ name: name, label: name + "  " + root.countOf(name) })) : []
+        options: root.byTag ? root.choices.map(name => ({ name: name, label: root.counted(name) })) : []
         used: [root.current]
         onChosen: name => root.show(root.kind, name)
     }
@@ -214,16 +224,6 @@ Panel {
         onChosen: name => root.toggleFilter(name)
     }
 
-    Txt {
-        visible: text !== ""
-        width: parent.width
-        text: Tasks.error
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        maximumLineCount: 3
-        font.pixelSize: Theme.fontSmall
-        color: Theme.red
-    }
     EmptyNote {
         visible: root.tasks.length === 0
         text: Tasks.loaded ? "Nothing here" : "Loading…"
@@ -234,7 +234,8 @@ Panel {
         visible: count > 0
         width: parent.width
         // Whatever height the screen leaves below the rest.
-        height: Math.min(contentHeight, Math.max(160, root.screenHeight - y - 110))
+        height: Math.min(contentHeight, Math.max(160, root.screenHeight - y - 110 - below))
+        readonly property real below: error.visible ? error.height + root.spacing : 0
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel { values: root.lines }
@@ -245,5 +246,18 @@ Panel {
             onClicked: root.expanded = expanded ? "" : modelData
         }
         SmoothScroll { view: list }
+    }
+
+    // Below the list, which it would otherwise push down.
+    Txt {
+        id: error
+        visible: text !== ""
+        width: parent.width
+        text: Tasks.error
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+        maximumLineCount: 3
+        font.pixelSize: Theme.fontSmall
+        color: Theme.red
     }
 }
