@@ -17,7 +17,7 @@ Scope {
     property bool atLeft: false
     property bool pointerOnBar: false
 
-    readonly property bool reachable: BarMode.hidden && !fullscreen      // the edges bring it out
+    readonly property bool reachable: BarMode.hidden && !fullscreen && !Review.on    // the edges bring it out
     readonly property bool shown: panelOnBar || (!fullscreen && (!BarMode.hidden || _peeking))
 
     // How far it has come out from the screen edge, 0 to 1, and how far off that puts it.

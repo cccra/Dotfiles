@@ -82,7 +82,40 @@ Singleton {
         }
     }
 
+    // ── The coming months, for the launcher ──
+    // Each event once, on the first day that it has from today.
+    property var coming: []              // [{ day, start, title, location, calendar }]
+    property real _comingRead: 0         // when, in ms
+    function readComing() {
+        if (comingProcess.running || Date.now() - _comingRead < 300000) return;
+        _comingRead = Date.now();
+        comingProcess.running = true;
+    }
+    Process {
+        id: comingProcess
+        command: [root.script, "list", Qt.formatDate(clock.date, "yyyy-MM-dd"), "92"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const events = [];
+                const known = new Set();
+                let day = "";
+                for (const line of text.split("\n")) {
+                    if (line.startsWith("@")) {
+                        day = line.slice(1).trim();
+                        continue;
+                    }
+                    const [start, , title, location, calendar] = line.split("\t");
+                    if (!title || known.has(title)) continue;
+                    known.add(title);
+                    events.push({ day: day, start: start, title: title, location: location || "", calendar: calendar || "" });
+                }
+                root.coming = events;
+            }
+        }
+    }
+
     // ── The weeks in the calendar panel ──
+    property string asked: ""            // a day that the panel is to show as it opens
     property var events: ({})            // "2026-12-24" -> [{ start, end, title, location, calendar, color }]
     property bool loaded: false
     property var calendars: []           // [{ name, color, hidden }], those that have events
@@ -170,6 +203,7 @@ Singleton {
     }
 
     function _readAll() {
+        _comingRead = 0;
         readSoon();
         _readAgain();
     }

@@ -3,11 +3,11 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// An app or action in the launcher. The selected one has a button that hides it, or shows it again.
+// An app, action or find in the launcher. The selected one has a button that hides it, or shows it again.
 Rectangle {
     id: root
 
-    required property var modelData      // the app or action, or null once it is uninstalled
+    required property var modelData      // what it is, or null once it is uninstalled
     required property int index
     property bool selected: false
     property bool armed: false           // waits for a second press
@@ -16,7 +16,8 @@ Rectangle {
 
     readonly property bool hidden: modelData !== null && Apps.hidden.includes(Apps.idOf(modelData))
     readonly property string icon: modelData ? Apps.icon(modelData) : ""
-    readonly property Action action: Apps.isAction(modelData) ? modelData : null
+    // An action or a find, which have the same kind of icon and details.
+    readonly property var action: Apps.isAction(modelData) || Finds.isFind(modelData) ? modelData : null
     readonly property string detail: {
         if (armed) return "Again to confirm";
         if (action) return action.detail;
@@ -42,7 +43,7 @@ Rectangle {
         text: root.action ? root.action.icon : "󰣆"
         font.pixelSize: 20
         opacity: root.hidden ? 0.4 : 1
-        color: root.armed ? Theme.overRed : !root.action ? Theme.dim : root.action.on ? Theme.accent : Theme.fg
+        color: root.armed ? Theme.overRed : !root.action ? Theme.dim : root.action.on === true ? Theme.accent : Theme.fg
     }
     Column {
         anchors.left: picture.right
@@ -75,7 +76,7 @@ Rectangle {
     }
     IconBtn {
         id: eye
-        visible: root.selected && !root.armed
+        visible: root.selected && !root.armed && Apps.canHide(root.modelData)
         anchors.right: parent.right
         anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter

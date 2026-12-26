@@ -61,6 +61,9 @@ To change…
 | the power mode on mains power                      | `services/MainsPower.qml`                      |
 | what the power menu offers                         | `session` in `services/Commands.qml`           |
 | what the launcher has besides apps                 | `services/Actions.qml`                         |
+| what else the launcher finds, and its tags such as `!f` | `services/Finds.qml`, and `search` in `services/Apps.qml` |
+| what a design review hides                         | `services/Review.qml`                          |
+| the pages of a specification in the launcher       | `services/Specs.qml`, and the `specs` script   |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |
 
 Leave these for later. They work out shapes and movement, and are the hardest to follow:

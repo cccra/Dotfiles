@@ -10,7 +10,9 @@ import Quickshell.Services.UPower
 Singleton {
     id: root
 
-    readonly property var available: [..._panels, ..._switches, ..._modes, ..._programs, ..._session.instances]
+    readonly property var available: [..._panels, ..._switches, ..._modes, ..._programs,
+                                      ..._links.instances, ..._reviews.instances,
+                                      ..._folders.instances, ..._session.instances]
         .filter(action => action.available)
 
     // Another program can change the switches, so the launcher asks for a check as it opens.
@@ -172,8 +174,84 @@ Singleton {
             detail: "wiremix"
             words: "sound volume output input"
             onRun: Commands.mixer()
+        },
+        Action {
+            key: "review-end"
+            group: "spec"
+            name: "End the review"
+            icon: "󰈉"
+            detail: "Notifications and the bar come back"
+            words: "stop finish client"
+            available: Review.on
+            onRun: Review.stop()
+        },
+        // What keeps the specification from being searched, in place of its pages.
+        Action {
+            key: "specs-problem"
+            group: "spec"
+            name: "Search in " + (Specs.name || "documents")
+            icon: "󰀦"
+            detail: Specs.problem
+            words: "documentation docs pdf pages specification setup"
+            available: Specs.problem !== ""
+            onRun: Specs.published ? Specs.update(false) : Commands.link("https://github.com/cccra/Dotfiles#specification")
+        },
+        Action {
+            key: "specs-update"
+            group: "spec"
+            name: "Latest edition of " + Specs.name
+            icon: "󰚰"
+            detail: Specs.updating ? "Checking" : Specs.error || (Specs.edition ? Specs.edition + " is here" : "None here yet")
+            words: "update check download spec pdf"
+            available: Specs.published
+            onRun: Specs.update(false)
         }
     ]
+
+    // ── What goes with the specification ──
+    Variants {
+        id: _links
+        model: Specs.links
+        Action {
+            required property var modelData
+            key: "link:" + modelData.name
+            group: "spec"
+            name: modelData.name
+            icon: "󰌹"
+            detail: "Link"
+            words: Specs.name + " " + (modelData.words || "")
+            onRun: Commands.link(modelData.url)
+        }
+    }
+    // A review of one of the links, or the end of it.
+    Variants {
+        id: _reviews
+        model: Review.on ? [] : Specs.links.filter(link => link.review)
+        Action {
+            required property var modelData
+            key: "review:" + modelData.name
+            group: "spec"
+            name: "Review " + modelData.name
+            icon: "󰈈"
+            detail: "Full screen, without notifications or the bar"
+            words: Specs.name + " present show client start " + (modelData.words || "")
+            onRun: Review.start(modelData.url)
+        }
+    }
+    Variants {
+        id: _folders
+        model: Specs.folders
+        Action {
+            required property var modelData
+            key: "folder:" + modelData.name
+            group: "spec"
+            name: modelData.name
+            icon: "󰉋"
+            detail: "Terminal in " + modelData.path.replace(Utils.home, "~")
+            words: Specs.name + " folder terminal " + (modelData.words || "")
+            onRun: Commands.terminalIn(modelData.path)
+        }
+    }
 
     // ── The session, as in the power menu ──
     Variants {

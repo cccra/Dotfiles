@@ -32,8 +32,11 @@ Core: `hyprland hyprlock hyprsunset hyprpolkitagent quickshell kitty
 fuzzel stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber wiremix
-impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
+impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop fd file
 libsecret khal vdirsyncer python-icalendar`
+
+The [pages of a specification](#specification) in the launcher: `github-cli poppler zathura
+zathura-pdf-poppler`
 
 Wallpapers: `awww python-numpy python-pillow`, with `libjxl` for JPEG XL and `librsvg` for
 SVG pictures
@@ -293,7 +296,7 @@ Super + Shift + M, or a click on the media module, opens the media panel
 Super + D opens the launcher (`panels/LauncherPanel.qml`) at the bottom of the focused
 monitor, as does resting the pointer on the middle of the screen's bottom edge, except over a
 fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
-something has been typed. Type to search names and keywords; what is
+something has been typed. Type to search [everything](#searching-everything); what is
 launched most comes first, nearest the search field, counted in `~/.local/state/launcher.json`.
 <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
 <kbd>Return</kbd> launches it. Any other Super key binding, or a change of workspace,
@@ -311,13 +314,78 @@ Besides apps it has these, listed in `services/Actions.qml`:
 - **The session**: lock, sleep, exit, reboot and power off. The last three ask for a second
   <kbd>Return</kbd>.
 
+- **A specification**: every heading in its PDFs, and its links and folders, once it is
+  [set up](#specification).
+
 The eye on the selected app or action, or Ctrl + H, hides it. The eye in the search field, or
 Ctrl + Shift + H, includes the hidden ones in the list, struck through, where the same
 eye or key shows one again. Their
 ids are in `.config/quickshell/hidden-apps`, one per line.
 
+#### Searching everything
+
+Apps, panels and switches come first, then a few of the matching tasks, events, pages of the
+[specification](#specification) and files, and a search of the web last. An exclamation mark
+lists the tags that leave one kind, and all of it:
+
+| Tag  | Finds                                                                             |
+| ---- | --------------------------------------------------------------------------------- |
+| `!a` | Apps                                                                              |
+| `!s` | Settings: panels, switches, power modes and the session                           |
+| `!f` | Files and folders in the home folder, by name, last changed first                 |
+| `!t` | Open tasks. The last line adds what is typed to the inbox                         |
+| `!e` | Events of the coming three months, each once                                      |
+| `!d` | The specification, under its own name: its pages, links and folders               |
+| `!w` | The web, with DuckDuckGo                                                          |
+
+A tag can stand anywhere, as in `invoice !f`, and the start of the name does too, as in `!files`.
+Tasks and events open in their panels. A folder opens in lf, text in Neovim, and other files in
+their own app. Hidden files, `node_modules` and what git ignores are left out, and so is any
+search for files without a word of three letters. `fd` finds them.
+
+The tags and the web search are at the top of `services/Finds.qml`.
+
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
+
+### Specification
+
+The launcher can search a specification that is published as PDFs, in the releases of a
+repository on GitHub. Type part of a heading, or its code, such as `ab-01` or just `ab01` for
+"AB-01 · Signing in", and <kbd>Return</kbd> opens zathura at its page. Pages come after the
+apps and actions that match, except when a code is typed.
+
+Say which one in `~/.config/specs/config.toml`, which is not in this repo:
+
+```toml
+name = "Acme"
+repo = "acme/docs"
+
+[[links]]                     # opened in the browser
+name = "Acme designs"
+url = "https://example.com/designs"
+words = "mockups"             # more to find it by
+review = true                 # offers a review of it
+
+[[folders]]                   # opened in a terminal
+name = "Acme website"
+path = "~/src/website"
+```
+
+Every part but `name` can be left out. The launcher reads the file as it opens, and gets the PDFs
+the first time, which takes a minute. Until then `!d` says what is missing. `gh` has to be signed in, with `gh auth login`,
+to an account that can read the repository.
+
+**A review** is for going through a design with somebody at the same screen. "Review" and the
+name of the link in the launcher opens it in a browser window of its own that covers the
+screen. Until it is over, no notification shows, the bar stays away, and the night light is
+off so that colours are true. Close the window, or choose "End the review", and everything goes
+back to how it was. `services/Review.qml` does this.
+
+The `specs` script (`scripts/.local/bin/specs`) keeps the latest edition in
+`~/.local/share/specs`. It looks for a new one every four hours, and says so when it gets one;
+"Latest edition" in the launcher looks now. The headings are the bookmarks of the PDFs, so a
+document without any is there by its name only.
 
 ### Power mode
 

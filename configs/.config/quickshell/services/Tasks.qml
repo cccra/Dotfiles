@@ -41,6 +41,8 @@ Singleton {
     }
     readonly property var pressing: open.filter(task => !ticked[task.id] && isPressing(task))
 
+    property string asked: ""            // the id of one that the panel is to show as it opens
+
     // ── What the panel does ──
     function add(list: string, title: string, tags: var) {
         _change(["add", list, title, ...tags]);
