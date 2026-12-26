@@ -16,6 +16,17 @@ Singleton {
         if (_names.length) waiting.restart();
         else waiting.stop();
     }
+    // Something opens in this program for certain, so its window need not ask. One that is still
+    // to open gets the focus by itself.
+    function give(names: var) {
+        expect(names);
+        const window = Hyprland.toplevels.values.find(_isExpected);
+        if (window) _focus(window.address);
+    }
+    function _focus(address: string) {
+        waiting.stop();
+        Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`);
+    }
     Timer {
         id: waiting
         interval: 3000
@@ -38,8 +49,7 @@ Singleton {
             if (event.name !== "urgent") return;
             const address = event.data;
             if (!root._isExpected(Hyprland.toplevels.values.find(window => window.address === address))) return;
-            waiting.stop();
-            Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`);
+            root._focus(address);
         }
     }
 }

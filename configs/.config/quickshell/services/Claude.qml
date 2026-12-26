@@ -40,7 +40,7 @@ Singleton {
     // As Super + A starts it, for when it is not running yet: without the keyring it forgets the
     // sign-in.
     function open(url: string) {
-        Attention.expect(["claude"]);
+        Attention.give(["claude"]);
         Quickshell.execDetached(["claude-desktop", "--password-store=gnome-libsecret", url]);
     }
 }
