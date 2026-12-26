@@ -154,7 +154,7 @@ which sets for windows, the bar and its panels alike:
 - **Glass**: on or off, once [its plugin](#glass) is installed. While it is on: how much its
   edges bend what is behind, how wide they are, and how far apart the colours go there. The
   blur settings count with and without it.
-- **Animations**: on or off, and their speed.
+- **Animations**: on or off, and their speed. It counts for [everything that moves](#motion).
 
 Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it
 as they were.
@@ -173,6 +173,22 @@ These keys go with it. What the last two change is kept as well:
 | Super + Alt + O             | Transparency of windows on or off, for now |
 | Super + Alt + − / =         | Inner gaps narrower / wider                |
 | Super + Alt + Shift + − / = | Outer gaps narrower / wider                |
+
+### Motion
+
+Things move as they do in macOS: off quickly, then a long, soft landing.
+
+- **Windows** settle without a bounce, and keep their speed when something else is asked of
+  them on the way.
+- **Workspaces** follow three fingers on the touchpad. A short flick is enough, and the
+  fingers can turn back.
+- **The scratchpad** drops in from above, and goes back up.
+- **Panels** can turn round while they open or close.
+- **Notifications** slide together when one goes.
+- **Lists** give a little at their ends under a touchpad, and settle back.
+
+The curves and springs are in `.config/hypr/hyprland.lua`, and those of the bar in
+`.config/quickshell/services/Theme.qml` and `.config/quickshell/windows/Drawer.qml`.
 
 ### Transparency in light and dark
 
