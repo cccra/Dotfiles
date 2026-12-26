@@ -470,6 +470,11 @@ DuckDuckGo, to light in their settings: Dark Reader makes the dark version from 
 light page. A site that follows the desktop by itself changes at the same moment as
 Dark Reader, and keeps some of its dark colours until the page is reloaded.
 
+claude.ai takes the colours from `userContent.css` instead, so that designs made there
+keep their own. Set Claude's appearance to System, and add claude.ai to the sites that
+Dark Reader leaves alone. The colours are laid over Claude's own variables: if an update
+renames them, claude.ai goes back to its own look until `palette.sh` is changed to match.
+
 Dark Reader's own On/Off switch, and its Alt+Shift+D shortcut, stop it following the
 desktop. Tick Automation → Use system color scheme in its settings, or import the
 file again. To turn it off for one site only, use the site switch beside it.
