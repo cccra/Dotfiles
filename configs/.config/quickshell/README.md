@@ -64,6 +64,8 @@ To change…
 | what else the launcher finds, and its tags such as `!f` | `services/Finds.qml`, and `search` in `services/Apps.qml` |
 | what a design review hides                         | `services/Review.qml`                          |
 | the pages of a specification in the launcher       | `services/Specs.qml`, and the `specs` script   |
+| where `!c` can start Claude                        | `services/Claude.qml`                          |
+| which window a clicked notification brings forward | `services/Attention.qml`                       |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |
 
 Leave these for later. They work out shapes and movement, and are the hardest to follow:

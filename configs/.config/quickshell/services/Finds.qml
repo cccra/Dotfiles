@@ -20,6 +20,7 @@ Singleton {
         { kind: "events", letter: "e", name: "Events", icon: "󰃭", hint: "In the coming three months" },
         { kind: "spec", letter: "d", name: Specs.name || "Documents", icon: "󰈙",
           hint: Specs.problem || "Pages, links and folders" },
+        { kind: "claude", letter: "c", name: "Claude", icon: "󰚩", hint: "Start a chat or a session with what you type" },
         { kind: "web", letter: "w", name: "Web", icon: "󰖟", hint: "In the browser" }
     ]
     readonly property string webSearch: "https://duckduckgo.com/?q="
@@ -87,6 +88,7 @@ Singleton {
         switch (find.kind) {
         case "spec": return Specs.open(find);
         case "files": return Files.open(find.key);
+        case "claude": return Claude.open(find.url);
         case "web": return Commands.link(webSearch + encodeURIComponent(find.name));
         case "new": return Tasks.add("inbox", find.name, []);
         case "tasks":

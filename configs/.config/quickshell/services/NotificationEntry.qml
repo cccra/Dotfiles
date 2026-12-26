@@ -34,13 +34,18 @@ Scope {
     readonly property var _default: source?.actions.find(action => action.identifier === "default") ?? null
     readonly property bool clickable: _default !== null
     function click() {
-        _default.invoke();
+        _run(_default);
+    }
+    // The program may want to come forward for it.
+    function _run(action: var) {
+        Attention.expect([source.desktopEntry, app]);
+        action.invoke();
     }
     readonly property var actions: {     // [{ text, run() }]
         if (!source) return [];
         return source.actions
             .filter(action => action.identifier !== "default" && action.text)
-            .map(action => ({ text: action.text, run: () => action.invoke() }));
+            .map(action => ({ text: action.text, run: () => _run(action) }));
     }
 
     // ── How long the toast stays ──
