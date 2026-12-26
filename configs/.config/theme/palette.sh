@@ -540,12 +540,21 @@ zen-content)
 		echo "$vars"
 		echo "  }"
 		echo "  @media (prefers-color-scheme: $set) {"
-		echo "    html:is([data-mode=system], :not([data-mode])) $part, .cds-root[data-mode=system] {"
+		echo "    html[data-mode=system] $part, .cds-root[data-mode=system], .cds-root:not([data-mode], [data-mode] *) {"
 		echo "$vars" | sed 's/^/  /'
 		echo "    }"
 		echo "  }"
 	done
-	echo "}"
+	# The sidebar and cards, which have fixed colours of their own.
+	cat <<-END
+		  .dframe-root:is(.cds-root, .cds-root *) {
+		    --df-z2: from var(--cds-surface-popover) h s l !important;
+		    &, .dframe-sidebar, .dframe-card {
+		      --df-sidebar-bg: var(--cds-surface-sidebar) !important;
+		    }
+		  }
+		}
+	END
 	;;
 thunderbird | thunderbird-content)
 	# userChrome.css, and userContent.css for messages and the pages in tabs. Both
