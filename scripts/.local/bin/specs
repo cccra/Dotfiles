@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""The PDFs of a specification that is published as releases on GitHub.
+
+specs                    print the edition that is here, and its documents
+specs list               what the launcher shows, as JSON, for Quickshell
+specs update [--quiet]   get the latest edition, unless it is here already
+specs open FILE [PAGE]   open a document, such as rulebook.pdf, at a page
+
+Which specification, and the links and folders that go with it, are in
+~/.config/specs/config.toml. The README has an example. Needs gh and poppler.
+"""
+
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "specs/config.toml"
+ROOT = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "specs"
+CURRENT = ROOT / "current"      # a link to the folder of the edition, which has the PDFs and an index
+
+
+def config():
+    try:
+        return tomllib.loads(CONFIG.read_text())
+    except FileNotFoundError:
+        return {}
+    except tomllib.TOMLDecodeError as error:
+        sys.exit(f"{CONFIG}: {error}")
+
+
+def edition():
+    return CURRENT.resolve().name if CURRENT.exists() else ""
+
+
+def notify(title, text):
+    subprocess.run(["notify-send", title, text], check=False)
+
+
+# ── The index: every heading in the bookmarks of the PDFs ──
+
+def headings(outline, above=()):
+    """Each heading with its page and those it is under."""
+    title = None
+    for node in outline:
+        if node.tag == "item":
+            # "3.2 Orders" is Orders, in section 3.2.
+            section, title = re.fullmatch(r"(?:(\d+(?:\.\d+)*)\.? )?(.*)", "".join(node.itertext()).strip(), re.S).groups()
+            if title and title != "Contents":
+                yield {"title": title, "section": section or "", "page": int(node.get("page")), "above": list(above)}
+        elif node.tag == "outline":
+            yield from headings(node, (*above, title) if title else above)
+
+
+def telling(found):
+    """Leave out of what a heading is under those that return all through a document, such as Behaviour."""
+    times = Counter(heading["title"] for heading in found)
+    for heading in found:
+        heading["depth"] = len(heading["above"])
+        heading["above"] = [title for title in heading["above"] if times[title] <= 3]
+    return found
+
+
+def index(folder):
+    documents = []
+    for pdf in sorted(folder.glob("*.pdf")):
+        # The bookmarks come after the pages, of which one is enough.
+        xml = subprocess.run(["pdftohtml", "-xml", "-i", "-stdout", "-f", "1", "-l", "1", pdf],
+                             check=True, capture_output=True, text=True).stdout
+        outline = re.search(r"<outline>.*</outline>", xml, re.S)
+        documents.append({
+            "file": pdf.name,
+            "title": pdf.stem.replace("-", " ").capitalize(),
+            "headings": telling(list(headings(ET.fromstring(outline[0])))) if outline else [],
+        })
+    (folder / "index.json").write_text(json.dumps(documents))
+
+
+# ── Commands ──
+
+def update(quiet):
+    settings = config()
+    repo, name = settings.get("repo"), settings.get("name", "Spec")
+    if not repo:
+        sys.exit(f"No repo in {CONFIG}")
+    ROOT.mkdir(parents=True, exist_ok=True)
+    with open(ROOT / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        release = json.loads(subprocess.run(["gh", "api", f"repos/{repo}/releases/latest"],
+                                            check=True, stdout=subprocess.PIPE).stdout)
+        latest = release["tag_name"]
+        if not re.fullmatch(r"\w[\w.+-]*", latest):
+            sys.exit(f"Not a name for a folder: {latest}")
+        if latest == edition():
+            if not quiet:
+                notify(name, f"{latest} is the latest edition")
+            return
+        # It takes the place of the old one only once it is complete.
+        folder, part = ROOT / latest, ROOT / "part"
+        shutil.rmtree(part, ignore_errors=True)
+        part.mkdir()
+        for asset in release["assets"]:
+            if not asset["name"].endswith(".pdf"):
+                continue
+            with open(part / Path(asset["name"]).name, "wb") as pdf:
+                subprocess.run(["gh", "api", "-H", "Accept: application/octet-stream", asset["url"]], check=True, stdout=pdf)
+        index(part)
+        shutil.rmtree(folder, ignore_errors=True)
+        part.rename(folder)
+        link = ROOT / "link"
+        link.unlink(missing_ok=True)
+        link.symlink_to(latest)
+        link.replace(CURRENT)
+        for other in ROOT.iterdir():
+            if other.is_dir() and not other.is_symlink() and other != folder:
+                shutil.rmtree(other)
+    notify(name, f"{latest} is here, and in the launcher")
+
+
+def documents():
+    try:
+        return json.loads((CURRENT / "index.json").read_text())
+    except FileNotFoundError:
+        return []
+
+
+def listing():
+    settings = config()
+    if not settings:
+        return {}
+    return {
+        "name": settings.get("name", "Spec"),
+        "repo": settings.get("repo", ""),
+        "edition": edition(),
+        "links": settings.get("links", []),
+        "folders": [{**folder, "path": os.path.expanduser(folder["path"])} for folder in settings.get("folders", [])],
+        "documents": documents(),
+    }
+
+
+def open_document(file, page="1"):
+    pdf = CURRENT.resolve() / Path(file).name
+    if not pdf.exists():
+        sys.exit(f"No {file} in {CURRENT}")
+    os.execvp("zathura", ["zathura", "-P", str(int(page)), str(pdf)])
+
+
+def main(command="show", *args):
+    if command == "show" and not args:
+        print(edition() or "No edition here yet: run specs update")
+        for document in documents():
+            print(f"  {document['file']}")
+    elif command == "list" and not args:
+        print(json.dumps(listing()))
+    elif command == "update" and args in ((), ("--quiet",)):
+        update(bool(args))
+    elif command == "open" and 1 <= len(args) <= 2:
+        open_document(*args)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    try:
+        main(*sys.argv[1:])
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"{error.cmd[0]} failed")

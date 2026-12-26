@@ -24,6 +24,9 @@ Singleton {
     function calendarApp() { run("$HOME/.local/bin/thunderbird-window calendar"); }
     function tasksApp() { run(Tasks.script + " app"); }
 
+    function link(url: string) { Quickshell.execDetached(["xdg-open", url]); }
+    function terminalIn(folder: string) { Quickshell.execDetached(["kitty", "-1", "--directory", folder]); }
+
     function flipBar() { run("$HOME/.local/bin/shellbar flip"); }
 
     // Ending the session or leaving it, for the power menu and the launcher. The key is for

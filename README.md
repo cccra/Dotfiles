@@ -35,6 +35,9 @@ Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber w
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
 libsecret khal vdirsyncer python-icalendar`
 
+The [pages of a specification](#specification) in the launcher: `github-cli poppler zathura
+zathura-pdf-poppler`
+
 Wallpapers: `awww python-numpy python-pillow`, with `libjxl` for JPEG XL and `librsvg` for
 SVG pictures
 
@@ -310,6 +313,9 @@ Besides apps it has these, listed in `services/Actions.qml`:
 - **The session**: lock, sleep, exit, reboot and power off. The last three ask for a second
   <kbd>Return</kbd>.
 
+- **A specification**: every heading in its PDFs, and its links and folders, once it is
+  [set up](#specification).
+
 The eye on the selected app or action, or Ctrl + H, hides it. The eye in the search field, or
 Ctrl + Shift + H, includes the hidden ones in the list, struck through, where the same
 eye or key shows one again. Their
@@ -317,6 +323,38 @@ ids are in `.config/quickshell/hidden-apps`, one per line.
 
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
+
+### Specification
+
+The launcher can search a specification that is published as PDFs, in the releases of a
+repository on GitHub. Type part of a heading, or its code, such as `ab-01` or just `ab01` for
+"AB-01 · Signing in", and <kbd>Return</kbd> opens zathura at its page. Pages come after the
+apps and actions that match, except when a code is typed.
+
+Say which one in `~/.config/specs/config.toml`, which is not in this repo:
+
+```toml
+name = "Acme"
+repo = "acme/docs"
+
+[[links]]                     # opened in the browser
+name = "Acme designs"
+url = "https://example.com/designs"
+words = "mockups review"      # more to find it by
+
+[[folders]]                   # opened in a terminal
+name = "Acme website"
+path = "~/src/website"
+```
+
+Every part but `name` can be left out. After making the file, restart the shell with `qs kill` and
+`shellbar start`; later changes show at once. `gh` has to be signed in, with `gh auth login`,
+to an account that can read the repository.
+
+The `specs` script (`scripts/.local/bin/specs`) keeps the latest edition in
+`~/.local/share/specs`. It looks for a new one every four hours, and says so when it gets one;
+"Latest edition" in the launcher looks now. The headings are the bookmarks of the PDFs, so a
+document without any is there by its name only.
 
 ### Power mode
 

@@ -10,7 +10,8 @@ import Quickshell.Services.UPower
 Singleton {
     id: root
 
-    readonly property var available: [..._panels, ..._switches, ..._modes, ..._programs, ..._session.instances]
+    readonly property var available: [..._panels, ..._switches, ..._modes, ..._programs,
+                                      ..._links.instances, ..._folders.instances, ..._session.instances]
         .filter(action => action.available)
 
     // Another program can change the switches, so the launcher asks for a check as it opens.
@@ -172,8 +173,45 @@ Singleton {
             detail: "wiremix"
             words: "sound volume output input"
             onRun: Commands.mixer()
+        },
+        Action {
+            key: "specs-update"
+            name: "Latest edition of " + Specs.name
+            icon: "󰚰"
+            detail: Specs.updating ? "Checking" : Specs.error || (Specs.edition ? Specs.edition + " is here" : "None here yet")
+            words: "update check download spec pdf"
+            available: Specs.published
+            onRun: Specs.update(false)
         }
     ]
+
+    // ── What goes with the specification ──
+    Variants {
+        id: _links
+        model: Specs.links
+        Action {
+            required property var modelData
+            key: "link:" + modelData.name
+            name: modelData.name
+            icon: "󰌹"
+            detail: "Link"
+            words: Specs.name + " " + (modelData.words || "")
+            onRun: Commands.link(modelData.url)
+        }
+    }
+    Variants {
+        id: _folders
+        model: Specs.folders
+        Action {
+            required property var modelData
+            key: "folder:" + modelData.name
+            name: modelData.name
+            icon: "󰉋"
+            detail: "Terminal in " + modelData.path.replace(Utils.home, "~")
+            words: Specs.name + " folder terminal " + (modelData.words || "")
+            onRun: Commands.terminalIn(modelData.path)
+        }
+    }
 
     // ── The session, as in the power menu ──
     Variants {

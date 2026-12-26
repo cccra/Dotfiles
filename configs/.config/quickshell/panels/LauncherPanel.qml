@@ -8,7 +8,8 @@ import qs.widgets
 // the screen. Type to search: the best match is the one just above the search field, which
 // stays in place as the list changes length.
 // services/Apps.qml finds them, and remembers which are used most and which are hidden.
-// services/Actions.qml has all that are not apps.
+// services/Actions.qml has all that are not apps, and services/Specs.qml the pages of a
+// specification.
 //
 // Keys: Return starts the selected one, and those that end the session ask for it twice.
 // Up and Down, Tab, or Ctrl with J/K or N/P move the selection. Ctrl + H, or the eye on the
