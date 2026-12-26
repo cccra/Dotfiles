@@ -4,29 +4,35 @@ import Quickshell.Hyprland
 import qs.services
 import qs.widgets
 
-// Starts apps, from the bottom of the screen. Type to search: the best match is the one
-// just above the search field, which stays in place as the list changes length.
+// Starts apps, opens panels and does things such as switching Bluetooth, from the bottom of
+// the screen. Type to search: the best match is the one just above the search field, which
+// stays in place as the list changes length.
 // services/Apps.qml finds them, and remembers which are used most and which are hidden.
+// services/Actions.qml has all that are not apps.
 //
-// Keys: Return starts the selected app. Up and Down, Tab, or Ctrl with J/K or N/P move
-// the selection. Ctrl + H, or the eye on the selected app, hides it. Ctrl + Shift + H, or
-// the eye in the search field, includes the hidden ones, where the same shows one again.
+// Keys: Return starts the selected one, and those that end the session ask for it twice.
+// Up and Down, Tab, or Ctrl with J/K or N/P move the selection. Ctrl + H, or the eye on the
+// selected one, hides it. Ctrl + Shift + H, or the eye in the search field, includes the
+// hidden ones, where the same shows one again.
 Panel {
     id: root
 
-    property bool showingHidden: false   // including the hidden apps
+    property bool showingHidden: false   // including the hidden ones
     property int selected: 0             // its place in the results
+    onSelectedChanged: armed = ""
+    property string armed: ""            // the id of the action that waits for a second press
     // Worked out by the functions below instead of a binding, so that starting an app does
     // not reorder them while the panel closes.
     property var results: []
     property var _ids: []                // of the results, which outlast the apps themselves
-    onResultsChanged: _ids = results.map(app => app.id)
+    onResultsChanged: _ids = results.map(Apps.idOf)
 
     // ── The list ──
     // Search again, from the top.
     function search() {
         results = Apps.search(field.text, showingHidden);
         selected = 0;
+        armed = "";
         scroll.stop();
         list.positionViewAtBeginning();
     }
@@ -47,7 +53,7 @@ Panel {
         const before = selected;
         const scrolled = list.start() - list.contentY;
         const found = Apps.search(field.text, showingHidden);
-        const places = new Map(found.map((app, place) => [app.id, place]));
+        const places = new Map(found.map((app, place) => [Apps.idOf(app), place]));
         const next = _ids.slice(before).find(id => places.has(id));
 
         list.cancelFlick();
@@ -69,7 +75,11 @@ Panel {
 
     function launch(app: var) {
         if (!app) return;
-        Panels.close();
+        if (app.confirm && armed !== Apps.idOf(app)) {
+            armed = Apps.idOf(app);
+            return;
+        }
+        if (!app.leads) Panels.close();
         Apps.launch(app);
     }
 
@@ -92,6 +102,7 @@ Panel {
     typed: field.text !== ""
     onShownChanged: {
         if (!shown) return;
+        Actions.check();
         field.clear();
         showingHidden = false;
         _superHeld = false;
@@ -110,7 +121,9 @@ Panel {
 
         if (_isSuper(key)) _superHeld = true;
         if (key === Qt.Key_Escape) Panels.close();
-        else if (key === Qt.Key_Return || key === Qt.Key_Enter) launch(results[selected]);
+        else if (key === Qt.Key_Return || key === Qt.Key_Enter) {
+            if (!event.isAutoRepeat) launch(results[selected]);      // holding it does not confirm
+        }
         else if (isUp) moveSelection(1);
         else if (isDown) moveSelection(-1);
         else if (ctrl && shift && key === Qt.Key_H) showingHidden = !showingHidden;
@@ -142,7 +155,7 @@ Panel {
 
     EmptyNote {
         visible: root.results.length === 0
-        text: "No apps found"
+        text: "Nothing found"
     }
     ListView {
         id: list
@@ -160,10 +173,11 @@ Panel {
         verticalLayoutDirection: ListView.BottomToTop
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel { values: root.results }
-        delegate: AppRow {
+        delegate: LauncherRow {
             width: list.width
             height: list.rowHeight
             selected: index === root.selected
+            armed: modelData !== null && root.armed === Apps.idOf(modelData)
             onPointed: at => root.pointAt(index, at)
             onClicked: root.launch(modelData)
         }
@@ -178,7 +192,7 @@ Panel {
         id: field
         width: parent.width
         icon: "󰍉"
-        placeholder: "Search apps"
+        placeholder: "Search apps, panels and actions"
         onTextChanged: root.search()
         onKeyPressed: event => root.handleKey(event)
         onKeyReleased: event => root.handleRelease(event)

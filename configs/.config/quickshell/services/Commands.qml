@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The programs that the shell opens, for the bar and the panels alike.
+// The programs that the shell opens, for the bar, the panels and the launcher alike.
 Singleton {
     id: root
 
@@ -23,6 +23,20 @@ Singleton {
 
     function calendarApp() { run("$HOME/.local/bin/thunderbird-window calendar"); }
     function tasksApp() { run(Tasks.script + " app"); }
+
+    function flipBar() { run("$HOME/.local/bin/shellbar flip"); }
+
+    // Ending the session or leaving it, for the power menu and the launcher. The key is for
+    // the menu, and the words are what else finds it in the launcher.
+    readonly property var session: [
+        { key: "l", icon: "󰌾", label: "Lock", words: "screen", confirm: false, command: "hyprlock" },
+        { key: "s", icon: "󰒲", label: "Sleep", words: "suspend", confirm: false, command: "systemctl suspend" },
+        { key: "e", icon: "󰗽", label: "Exit", words: "log out logout hyprland", confirm: true, command: "hyprshutdown" },
+        { key: "r", icon: "󰜉", label: "Reboot", words: "restart", confirm: true,
+          command: "hyprshutdown -t 'Restarting...' -p 'systemctl reboot'" },
+        { key: "p", icon: "󰐥", label: "Power off", words: "shut down shutdown", confirm: true,
+          command: "hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff'" }
+    ]
 
     // The wait gives an open panel or tooltip the time to go.
     readonly property string _wait: "sleep " + (Theme.time(200) + 100) / 1000 + "; "
