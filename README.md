@@ -96,7 +96,8 @@ While the bar is hidden (Super + B), resting the pointer on the top or left edge
 the screen brings it out there, until the pointer leaves.
 
 The bell opens the notification history, which lasts until logout: click an entry to
-open it, or its cross to remove it. Changing the volume or brightness shows the new
+open it, or its cross to remove it. That brings the program's window forward, on whichever
+workspace it is (`services/Attention.qml`). Changing the volume or brightness shows the new
 level briefly on the focused monitor (`windows/OsdCard.qml`).
 
 | Bar module          | Left click            | Other                                   |
@@ -336,6 +337,7 @@ lists the tags that leave one kind, and all of it:
 | `!t` | Open tasks. The last line adds what is typed to the inbox                         |
 | `!e` | Events of the coming three months, each once                                      |
 | `!d` | The specification, under its own name: its pages, links and folders               |
+| `!c` | [Claude](#claude): a chat or session to start with what is typed                  |
 | `!w` | The web, with DuckDuckGo                                                          |
 
 A tag can stand anywhere, as in `invoice !f`, and the start of the name does too, as in `!files`.
@@ -344,6 +346,14 @@ their own app. Hidden files, `node_modules` and what git ignores are left out, a
 search for files without a word of three letters. `fd` finds them.
 
 The tags and the web search are at the top of `services/Finds.qml`.
+
+#### Claude
+
+`!c fix the header` offers a new chat, a Claude Code session, or a Cowork task in the Claude app,
+which opens with the words filled in; <kbd>Return</kbd> there sends them. Code can start in any of
+the folders in `~/.config/specs/config.toml`, described under [specification](#specification), and
+the app asks to confirm the folder. "Claude sessions waiting for you" opens the app's own list of them.
+`services/Claude.qml` has the places and their links.
 
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
