@@ -59,8 +59,22 @@ switch() {
 	hyprctl eval 'theme_changed()' >/dev/null 2>&1
 	write "$set" kitty      "$out/kitty.conf"
 	pkill -USR1 -x kitty
+	write "$set" zathura    "$out/zathurarc"
+	zathura_windows
 	# The first time, `finish` does this once there is a theme to load.
 	[ -e "$themes/palette-$set/index.theme" ] && desktop_settings
+}
+
+# Give every open zathura the new colours, one `set` at a time. Loading its whole config
+# again would also undo `i`, which shows a document in its own colours.
+zathura_windows() {
+	command -v busctl >/dev/null || return 0
+	for name in $(timeout 2 busctl --user --acquired --no-legend list 2>/dev/null | awk '$1 ~ /^org\.pwmt\.zathura\./ { print $1 }'); do
+		while read -r line; do
+			# One that does not answer is left alone.
+			timeout 1 busctl --user call "$name" /org/pwmt/zathura org.pwmt.zathura ExecuteCommand s "$line" || break
+		done < "$out/zathurarc" >/dev/null 2>&1
+	done
 }
 
 # GTK 3 apps load their theme again when its name changes. GTK 4, browsers and Electron
@@ -90,7 +104,6 @@ finish() {
 
 	write "$set" hyprlock   "$out/hyprlock.conf"
 	write "$set" fuzzel     "$out/fuzzel.ini"
-	write "$set" zathura    "$out/zathurarc"
 	write "$set" gtk4       "$out/gtk-4.css"
 	write "$set" dark-reader "$out/dark-reader.json"
 	write "$set" claude     "$out/claude.json"

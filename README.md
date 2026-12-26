@@ -409,9 +409,9 @@ Super + Alt + T and the switch in quick settings. Both sets of colours are in
 `theme` writes each app's colours to `~/.local/state/theme`, which the configs
 include:
 
-- **While running**: Quickshell, Hyprland, kitty, Neovim, Spotify, GTK and
+- **While running**: Quickshell, Hyprland, kitty, zathura, Neovim, Spotify, GTK and
   Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
-- **When next opened**: fuzzel and zathura.
+- **When next opened**: fuzzel.
 
 GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which

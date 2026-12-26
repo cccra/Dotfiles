@@ -17,4 +17,6 @@ map p print
 set font "JetBrainsMono Nerd Font normal 7"
 set guioptions "s"
 set recolor true
-include ../../.local/state/theme/zathurarc
+# The whole path: zathura knows no ~ here, and a relative path starts from the folder in the
+# dotfiles that stow links to.
+include /home/gus/.local/state/theme/zathurarc
