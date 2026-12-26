@@ -61,22 +61,47 @@ Column {
         current: root.monitor ? String(root.monitor.rate) : ""
         onChosen: name => Displays.edit(root.monitorId, { rate: Number(name) })
     }
-    Choice {
+    // It stops only at the scales that fit, all as far apart: some are too close to tell from
+    // each other by how much they are.
+    Amount {
         width: parent.width
-        onCard: true
-        usable: root.own
+        usable: root.own && root.scales.length > 1
         title: "Scale"
-        options: root.scales.map(scale => ({ name: scale.toFixed(2), label: Math.round(scale * 100) + "%" }))
-        current: root.monitor ? root.monitor.scale.toFixed(2) : ""
-        onChosen: name => Displays.edit(root.monitorId, { scale: root.scales.find(scale => scale.toFixed(2) === name) })
+        to: Math.max(1, root.scales.length - 1)
+        value: root.monitor ? Displays.nearest(root.scales, root.monitor.scale) : 0
+        reading: Math.round((root.monitor?.scale ?? 1) * 100) + "%"
+        onMoved: index => {
+            if (root.scales[index] !== root.monitor.scale) Displays.edit(root.monitorId, { scale: root.scales[index] });
+        }
     }
-    Choice {
+    Item {
         width: parent.width
-        onCard: true
-        usable: root.own
-        title: "Rotation"
-        options: [0, 1, 2, 3].map(turns => ({ name: String(turns), label: turns * 90 + "°" }))
-        current: root.monitor ? String(root.monitor.transform) : ""
-        onChosen: name => Displays.edit(root.monitorId, { transform: Number(name) })
+        height: Theme.buttonSize
+        enabled: root.own
+        opacity: root.own ? 1 : 0.35
+
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Rotation"
+            color: Theme.dim
+        }
+        Row {
+            x: 84                            // as the settings above
+            spacing: Theme.gap
+            IconBtn {
+                icon: "󰑥"
+                color: Theme.surfaceHi
+                onClicked: Displays.turn(root.monitorId, -1)
+            }
+            IconBtn {
+                icon: "󰑧"
+                color: Theme.surfaceHi
+                onClicked: Displays.turn(root.monitorId, 1)
+            }
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                text: ["Not turned", "Turned left", "Upside down", "Turned right"][(root.monitor?.transform ?? 0) % 4]
+            }
+        }
     }
 }
