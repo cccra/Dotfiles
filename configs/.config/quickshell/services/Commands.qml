@@ -25,9 +25,8 @@ Singleton {
     function tasksApp() { run(Tasks.script + " app"); }
 
     function link(url: string) { Quickshell.execDetached(["xdg-open", url]); }
-    function browserWindow(url: string) {
-        Quickshell.execDetached([Quickshell.env("BROWSER") || "zen-browser", "--new-window", url]);
-    }
+    readonly property string browser: Quickshell.env("BROWSER") || "zen-browser"
+    function browserWindow(url: string) { Quickshell.execDetached([browser, "--new-window", url]); }
     function terminalIn(folder: string) { Quickshell.execDetached(["kitty", "-1", "--directory", folder]); }
 
     function flipBar() { run("$HOME/.local/bin/shellbar flip"); }

@@ -102,8 +102,17 @@ Singleton {
             known.source = notification;
             return;
         }
+        _enter({ source: notification });
+    }
+    // One of the shell's own, which stays on the screen until it is clicked or closed. A click
+    // opens the link in a browser window, also after a restart of the shell.
+    function offer(app: string, summary: string, body: string, link: string) {
+        _load();
+        _enter({ app, summary, body, link });
+    }
+    function _enter(values: var) {
         const now = Date.now();
-        const entry = _track(entryType.createObject(root, { time: now, first: now, source: notification }));
+        const entry = _track(entryType.createObject(root, Object.assign({ time: now, first: now }, values)));
         items = [entry, ...items];
         _announce(entry);
         _arrange();
@@ -133,7 +142,7 @@ Singleton {
     }
 
     // ── The history file ──
-    readonly property var _stored: ["serial", "first", "time", "app", "summary", "body", "icon", "critical", "seen"]
+    readonly property var _stored: ["serial", "first", "time", "app", "summary", "body", "icon", "critical", "seen", "link"]
 
     FileView {
         id: file

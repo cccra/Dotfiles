@@ -63,6 +63,7 @@ To change…
 | what the launcher has besides apps                 | `services/Actions.qml`                         |
 | what else the launcher finds, and its tags such as `!f` | `services/Finds.qml`, and `search` in `services/Apps.qml` |
 | what a design review hides                         | `services/Review.qml`                          |
+| when the page to start the day with is offered     | `services/Daily.qml`                           |
 | the pages of a specification in the launcher       | `services/Specs.qml`, and the `specs` script   |
 | where `!c` can start Claude                        | `services/Claude.qml`                          |
 | which window a clicked notification brings forward | `services/Attention.qml`                       |

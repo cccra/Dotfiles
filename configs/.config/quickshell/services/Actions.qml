@@ -227,9 +227,9 @@ Singleton {
             group: "spec"
             name: modelData.name
             icon: "󰌹"
-            detail: "Link"
+            detail: modelData.daily ? "In a window of its own" : "Link"
             words: Specs.name + " " + (modelData.words || "")
-            onRun: Commands.link(modelData.url)
+            onRun: modelData.daily ? Daily.open() : Commands.link(modelData.url)
         }
     }
     // A review of one of the links, or the end of it.
