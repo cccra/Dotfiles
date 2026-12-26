@@ -50,6 +50,7 @@ local sharedTerminal = "kitty -1"   -- a window in the background kitty started 
 local fileManager = sharedTerminal .. " -e lf"
 local menu = 'qs ipc call panels toggle launcher || fuzzel'   -- fuzzel if Quickshell is not running
 local browser = "zen-browser"
+local claude = "claude-desktop --password-store=gnome-libsecret"
 
 
 ---------------------
@@ -65,7 +66,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(sharedTerminal .. " --start-as=hidden")   -- holds kitty ready with no window of its own
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
     hl.exec_cmd("xrdb /home/gus/.config/x11/xresources")
-    hl.exec_cmd(browser)
+    -- The rule is for the first window of each. Later ones open where you are.
+    hl.exec_cmd(browser, { workspace = "1 silent" })
+    hl.exec_cmd(claude, { workspace = "2 silent" })
     -- put cursor on workspace 1
     hl.dispatch(hl.dsp.focus({ workspace = 1 }))
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
@@ -354,7 +357,7 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("thunderbird-window calendar"), { des
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("tasks app"), { description = "Apps: Tasks" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Logseq" })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("claude-desktop --password-store=gnome-libsecret"), { description = "Apps: Claude" })
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(claude), { description = "Apps: Claude" })
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
 hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
@@ -577,7 +580,6 @@ if hl.plugin.hyprglass then
     glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
 end
 
-hl.window_rule({ name = "ws-zen", match = { class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })
 hl.window_rule({ name = "ws-thunderbird", match = { class = "org.mozilla.Thunderbird" }, workspace = "7 silent" })
 hl.window_rule({ name = "ws-slack", match = { class = "Slack" }, workspace = "8 silent" })
