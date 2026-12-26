@@ -3,8 +3,8 @@ import Quickshell
 import qs.services
 import qs.widgets
 
-// The monitors as they lie beside each other. A click picks one, and dragging moves it:
-// the outline shows where it will go.
+// The monitors as they lie beside each other, each turned as its picture is. A click picks
+// one, and dragging moves it: the outline shows where it will go.
 Rectangle {
     id: root
 
@@ -41,7 +41,7 @@ Rectangle {
     Repeater {
         // By id, so that each stays the same item while its place changes.
         model: ScriptModel { values: root.boxes.map(box => box.id) }
-        Rectangle {
+        Item {
             id: screen
             required property string modelData
             readonly property var monitor: Displays.get(modelData)
@@ -57,32 +57,52 @@ Rectangle {
             height: box.height * root.factor
             Behavior on x { enabled: !mouse.pressed; Spring { duration: Theme.time(350) } }
             Behavior on y { enabled: !mouse.pressed; Spring { duration: Theme.time(350) } }
-            Behavior on width { NumberAnimation { duration: Theme.time(200) } }
-            Behavior on height { NumberAnimation { duration: Theme.time(200) } }
+            Behavior on width { Spring { duration: Theme.time(350) } }
+            Behavior on height { Spring { duration: Theme.time(350) } }
 
-            radius: 8
-            color: inUse ? Theme.fill : mouse.containsMouse ? Theme.accentTrack : Theme.surfaceHi
-            opacity: mouse.dragging ? 0.8 : 1
-            border.color: Theme.border
-            border.width: 1
-
-            Column {
+            // It keeps its own shape and turns within its place, the label along with it.
+            Rectangle {
+                id: face
+                readonly property int turns: (screen.monitor?.transform ?? 0) % 4       // to the left
+                readonly property bool sideways: turns % 2 === 1
                 anchors.centerIn: parent
-                width: parent.width - 8
-                Txt {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: screen.monitor?.label ?? ""
-                    font.bold: true
-                    color: screen.inUse ? Theme.ink : Theme.fg
+                width: (sideways ? screen.box.height : screen.box.width) * root.factor
+                height: (sideways ? screen.box.width : screen.box.height) * root.factor
+                rotation: -90 * turns
+                Behavior on width { NumberAnimation { duration: Theme.time(350); easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: Theme.time(350); easing.type: Easing.OutCubic } }
+                Behavior on rotation {
+                    RotationAnimation {
+                        duration: Theme.time(350)
+                        easing.type: Easing.OutCubic
+                        direction: RotationAnimation.Shortest        // from the last quarter on to upright
+                    }
                 }
-                Txt {
-                    width: parent.width
-                    visible: screen.height > 40
-                    horizontalAlignment: Text.AlignHCenter
-                    text: screen.box.width + "×" + screen.box.height
-                    font.pixelSize: Theme.fontSmall
-                    color: screen.inUse ? Theme.ink : Theme.dim
+
+                radius: 8
+                color: screen.inUse ? Theme.fill : mouse.containsMouse ? Theme.accentTrack : Theme.surfaceHi
+                opacity: mouse.dragging ? 0.8 : 1
+                border.color: Theme.border
+                border.width: 1
+
+                Column {
+                    anchors.centerIn: parent
+                    width: parent.width - 8
+                    Txt {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: screen.monitor?.label ?? ""
+                        font.bold: true
+                        color: screen.inUse ? Theme.ink : Theme.fg
+                    }
+                    Txt {
+                        width: parent.width
+                        visible: face.height > 40
+                        horizontalAlignment: Text.AlignHCenter
+                        text: screen.box.width + "×" + screen.box.height
+                        font.pixelSize: Theme.fontSmall
+                        color: screen.inUse ? Theme.ink : Theme.dim
+                    }
                 }
             }
             ClickArea {
