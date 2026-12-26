@@ -49,7 +49,7 @@ autocmd("BufWritePre", {
 autocmd("VimLeave", { pattern = "*.tex",  command = "!texclear %:S" })
 
 -- Sync the open-questions register and rebuild the docx whenever a PRD is saved
-autocmd("BufWritePost", { pattern = "*prd.md",  command = "!python ~/dox/Work/prd/.build/sync-oq-register.py && ~/dox/Work/prd/.build/build-docx.sh" })
+autocmd("BufWritePost", { pattern = "*prd.md",  command = "!python ~/dox/Work/archive/prd/.build/sync-oq-register.py && ~/dox/Work/archive/prd/.build/build-docx.sh" })
 
 -- Run xrdb whenever Xdefaults or Xresources are updated
 autocmd({"BufRead", "BufNewFile"}, { pattern = {"Xresources", "Xdefaults", "xresources", "xdefaults"}, command = "set filetype=xdefaults" })
