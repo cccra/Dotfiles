@@ -185,6 +185,15 @@ Singleton {
             available: Review.on
             onRun: Review.stop()
         },
+        Action {
+            key: "claude-waiting"
+            group: "claude"
+            name: "Claude sessions waiting for you"
+            icon: "󰚩"
+            detail: "In the Claude app"
+            words: "needs input answer reply agents code"
+            onRun: Claude.waiting()
+        },
         // What keeps the specification from being searched, in place of its pages.
         Action {
             key: "specs-problem"
