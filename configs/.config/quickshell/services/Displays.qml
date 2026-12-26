@@ -61,9 +61,15 @@ Singleton {
         const mode = { width: width, height: height, rate: rate };
         const scales = scalesFor(width, height);
         const scale = get(id).scale;
-        if (!scales.some(it => Math.abs(it - scale) < 0.01))
-            mode.scale = scales.reduce((best, it) => Math.abs(it - scale) < Math.abs(best - scale) ? it : best);
+        if (!scales.some(it => Math.abs(it - scale) < 0.01)) mode.scale = scales[nearest(scales, scale)];
         edit(id, mode);
+    }
+
+    // Turn the picture by quarters, to the right or, below 0, to the left. Hyprland counts
+    // them to the left, and from 4 for a mirrored picture, which stays so.
+    function turn(id: string, quarters: int) {
+        const now = get(id).transform;
+        edit(id, { transform: now - now % 4 + (now % 4 - quarters + 4) % 4 });
     }
 
     // The last one stays on.
@@ -157,6 +163,11 @@ Singleton {
         const fitting = steps.filter(step => step === 120
             || (width * 120 % step === 0 && height * 120 % step === 0 && Math.min(width, height) * 120 / step >= 600));
         return fitting.map(step => step / 120);
+    }
+
+    // Which of these scales is closest to this one: its index.
+    function nearest(scales: var, scale: real): int {
+        return scales.reduce((best, it, index) => Math.abs(it - scale) < Math.abs(scales[best] - scale) ? index : best, 0);
     }
 
     // ── Applying ──
