@@ -4,18 +4,9 @@ import qs.widgets
 
 // Lock, sleep, exit, reboot and power off, on every monitor. Each has a key as well as a
 // button. Those that end the session ask for a second click or key press.
+// They are listed in services/Commands.qml.
 Overlay {
     id: root
-
-    readonly property var actions: [
-        { key: "l", icon: "󰌾", label: "Lock", confirm: false, command: "hyprlock" },
-        { key: "s", icon: "󰒲", label: "Sleep", confirm: false, command: "systemctl suspend" },
-        { key: "e", icon: "󰗽", label: "Exit", confirm: true, command: "hyprshutdown" },
-        { key: "r", icon: "󰜉", label: "Reboot", confirm: true,
-          command: "hyprshutdown -t 'Restarting...' -p 'systemctl reboot'" },
-        { key: "p", icon: "󰐥", label: "Power off", confirm: true,
-          command: "hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff'" }
-    ]
 
     property string armed: ""            // the key of the action that waits for a second press
     onOpenChanged: if (open) armed = ""
@@ -33,14 +24,14 @@ Overlay {
     everywhere: true
     onKeyPressed: event => {
         if (event.isAutoRepeat) return;  // holding a key does not confirm it
-        const action = actions.find(action => action.key === event.text);
+        const action = Commands.session.find(action => action.key === event.text);
         if (action) activate(action);
     }
 
     content: Row {
         spacing: 18
         Repeater {
-            model: root.actions
+            model: Commands.session
             Rectangle {
                 id: button
                 required property var modelData

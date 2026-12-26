@@ -59,7 +59,8 @@ To change…
 | the folder of wallpapers                           | `folder` in `services/Wallpapers.qml`          |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
 | the power mode on mains power                      | `services/MainsPower.qml`                      |
-| what the power menu offers                         | `actions` in `windows/PowerMenu.qml`           |
+| what the power menu offers                         | `session` in `services/Commands.qml`           |
+| what the launcher has besides apps                 | `services/Actions.qml`                         |
 | how long a notification stays                      | `timeout` in `services/NotificationEntry.qml`  |
 
 Leave these for later. They work out shapes and movement, and are the hardest to follow:
@@ -231,6 +232,23 @@ or a keybinding, with `qs ipc call panels toggle hello`.
 In `panels/QuickPanel.qml`, copy a `Tile { … }` and change it. For a program, add a line to
 `services/Commands.qml`, such as `function files() { run("thunar"); }`, and use it with
 `onClicked: root.launch(Commands.files)`.
+
+### Add something to the launcher
+
+In `services/Actions.qml`, add an `Action { … }` to one of the lists, such as `_programs`:
+
+```qml
+        Action {
+            key: "files"
+            name: "Files"
+            icon: "󰉋"
+            words: "folders thunar"
+            onRun: Commands.files()
+        }
+```
+
+The `words` find it too. A switch is a `SwitchAction`, with `on` saying whether it is on, and a
+panel is a `PanelAction`, with the name of the panel.
 
 ### Show what a program prints
 

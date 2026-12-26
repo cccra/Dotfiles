@@ -28,7 +28,7 @@ ShellRoot {
     // keybindings in hyprland.lua and the shellbar script use these.
     IpcHandler {
         target: "panels"
-        // calendar, tasks, media, system, quick, displays, tweaks, notifications, launcher, power or keys
+        // calendar, tasks, media, system, quick, displays, tweaks, wallpapers, notifications, launcher, power or keys
         function toggle(name: string): void {
             Panels.toggle(name);
         }

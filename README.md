@@ -287,21 +287,33 @@ Super + Shift + M, or a click on the media module, opens the media panel
 | <kbd>↑</kbd> <kbd>↓</kbd>                   | Volume                       |
 | <kbd>M</kbd>                                | Mute                         |
 
-### App launcher
+### Launcher
 
 Super + D opens the launcher (`panels/LauncherPanel.qml`) at the bottom of the focused
 monitor, as does resting the pointer on the middle of the screen's bottom edge, except over a
 fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
-something has been typed. Type to search names and keywords; the apps
-launched most come first, nearest the search field, counted in `~/.local/state/launcher.json`.
+something has been typed. Type to search names and keywords; what is
+launched most comes first, nearest the search field, counted in `~/.local/state/launcher.json`.
 <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
 <kbd>Return</kbd> launches it. Any other Super key binding, or a change of workspace,
 closes the launcher.
 
-The eye on the selected app, or Ctrl + H, hides it. The eye in the search field, or
-Ctrl + Shift + H, includes the hidden apps in the list, struck through, where the same
+Besides apps it has these, listed in `services/Actions.qml`:
+
+- **Panels**: calendar, tasks, media, system, notifications, quick settings, displays,
+  wallpapers, UI tweaks, the keybindings and the power menu.
+- **Switches**: Bluetooth, night light, do not disturb, mute, the microphone, light or dark,
+  the bar, and its place. Each says what it is now and what <kbd>Return</kbd> does, and
+  `bluetooth off` finds it only while it is on.
+- **Power modes**: Saver, Balanced and Fast.
+- **Programs**: screenshots, Wi-Fi, Bluetooth devices and the audio mixer.
+- **The session**: lock, sleep, exit, reboot and power off. The last three ask for a second
+  <kbd>Return</kbd>.
+
+The eye on the selected app or action, or Ctrl + H, hides it. The eye in the search field, or
+Ctrl + Shift + H, includes the hidden ones in the list, struck through, where the same
 eye or key shows one again. Their
-desktop entry ids are in `.config/quickshell/hidden-apps`, one per line.
+ids are in `.config/quickshell/hidden-apps`, one per line.
 
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
@@ -461,7 +473,7 @@ Super + F1 shows them all. They are set in `.config/hypr/hyprland.lua`.
 | Keys                          | Action                                         |
 | ----------------------------- | ---------------------------------------------- |
 | Super + Return                | Terminal (kitty)                               |
-| Super + D                     | App launcher                                   |
+| Super + D                     | Launcher                                       |
 | Super + W / E / M / N         | Browser / Thunderbird / Spotify / Logseq       |
 | Super + C / T                 | Calendar in Thunderbird / Planify              |
 | Super + O                     | File manager (lf)                              |
