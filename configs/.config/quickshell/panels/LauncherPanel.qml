@@ -199,8 +199,7 @@ Panel {
     TextField {
         id: field
         width: parent.width
-        icon: "󰍉"
-        placeholder: "Search everything, or ! for one kind"
+        icon: ">"
         onTextChanged: root.search()
         onKeyPressed: event => root.handleKey(event)
         onKeyReleased: event => root.handleRelease(event)
