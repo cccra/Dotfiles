@@ -1,0 +1,29 @@
+#!/bin/sh
+# Find files and folders in the home folder by name, and open them.
+#   files.sh find WORD [WORD...]   those with every word in their name: "changed<TAB>type<TAB>path"
+#                                  lines, last changed first. What is hidden, or ignored by git, is left out
+#   files.sh open PATH             a folder in lf, text in the editor, and the rest in its own app
+
+mode=$1
+shift
+
+case $mode in
+	find)
+		word=$1
+		shift
+		for more; do
+			shift
+			set -- "$@" --and "$more"
+		done
+		timeout 5 fd --ignore-case --fixed-strings --type file --type directory --exclude node_modules \
+			"$@" --exec-batch stat --printf '%Y\t%F\t%n\n' ';' -- "$word" "$HOME" | sort -rn | head -n 200 ;;
+	open)
+		case $(file --brief --mime-type --dereference -- "$1") in
+			inode/directory) exec kitty -1 -e lf -- "$1" ;;
+			text/html | image/*) exec xdg-open "$1" ;;
+			text/* | application/json | application/toml | application/javascript | application/x-shellscript | inode/x-empty)
+				exec kitty -1 -e "${EDITOR:-nvim}" -- "$1" ;;
+			*) exec xdg-open "$1" ;;
+		esac ;;
+	*) sed -n '2,6s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
+esac

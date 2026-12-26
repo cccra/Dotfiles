@@ -48,7 +48,7 @@ Scope {
         id: summoning
         interval: 400
         onTriggered: {
-            if (Panels.active || root.fullscreen) return;
+            if (Panels.active || root.fullscreen || Review.on) return;
             Panels.toggleOn("launcher", root.screen);
             root.summoned = root.openPanel === "launcher";
         }

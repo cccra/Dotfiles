@@ -25,8 +25,17 @@ Panel {
         choosing = false;
         agenda.contentY = 0;
         showThisMonth();
+        if (Calendar.asked) showDay(Calendar.asked);
+        Calendar.asked = "";
     }
 
+    function showDay(day: string) {
+        const [itsYear, itsMonth] = day.split("-").map(Number);
+        year = itsYear;
+        month = itsMonth - 1;
+        selected = day;
+        readEvents();
+    }
     function showThisMonth() {
         year = today.getFullYear();
         month = today.getMonth();

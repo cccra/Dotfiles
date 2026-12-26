@@ -32,7 +32,7 @@ Core: `hyprland hyprlock hyprsunset hyprpolkitagent quickshell kitty
 fuzzel stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
 Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber wiremix
-impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop
+impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop fd file
 libsecret khal vdirsyncer python-icalendar`
 
 The [pages of a specification](#specification) in the launcher: `github-cli poppler zathura
@@ -295,7 +295,7 @@ Super + Shift + M, or a click on the media module, opens the media panel
 Super + D opens the launcher (`panels/LauncherPanel.qml`) at the bottom of the focused
 monitor, as does resting the pointer on the middle of the screen's bottom edge, except over a
 fullscreen window. Opened with the pointer, it closes when the pointer leaves it, unless
-something has been typed. Type to search names and keywords; what is
+something has been typed. Type to search [everything](#searching-everything); what is
 launched most comes first, nearest the search field, counted in `~/.local/state/launcher.json`.
 <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Tab</kbd> or Ctrl + J / K move the selection and
 <kbd>Return</kbd> launches it. Any other Super key binding, or a change of workspace,
@@ -321,6 +321,29 @@ Ctrl + Shift + H, includes the hidden ones in the list, struck through, where th
 eye or key shows one again. Their
 ids are in `.config/quickshell/hidden-apps`, one per line.
 
+#### Searching everything
+
+Apps, panels and switches come first, then a few of the matching tasks, events, pages of the
+[specification](#specification) and files, and a search of the web last. An exclamation mark
+lists the tags that leave one kind, and all of it:
+
+| Tag  | Finds                                                                             |
+| ---- | --------------------------------------------------------------------------------- |
+| `!a` | Apps                                                                              |
+| `!s` | Settings: panels, switches, power modes and the session                           |
+| `!f` | Files and folders in the home folder, by name, last changed first                 |
+| `!t` | Open tasks. The last line adds what is typed to the inbox                         |
+| `!e` | Events of the coming three months, each once                                      |
+| `!d` | The specification, under its own name: its pages, links and folders               |
+| `!w` | The web, with DuckDuckGo                                                          |
+
+A tag can stand anywhere, as in `invoice !f`, and the start of the name does too, as in `!files`.
+Tasks and events open in their panels. A folder opens in lf, text in Neovim, and other files in
+their own app. Hidden files, `node_modules` and what git ignores are left out, and so is any
+search for files without a word of three letters. `fd` finds them.
+
+The tags and the web search are at the top of `services/Finds.qml`.
+
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
 
@@ -340,7 +363,8 @@ repo = "acme/docs"
 [[links]]                     # opened in the browser
 name = "Acme designs"
 url = "https://example.com/designs"
-words = "mockups review"      # more to find it by
+words = "mockups"             # more to find it by
+review = true                 # offers a review of it
 
 [[folders]]                   # opened in a terminal
 name = "Acme website"
@@ -350,6 +374,12 @@ path = "~/src/website"
 Every part but `name` can be left out. After making the file, restart the shell with `qs kill` and
 `shellbar start`; later changes show at once. `gh` has to be signed in, with `gh auth login`,
 to an account that can read the repository.
+
+**A review** is for going through a design with somebody at the same screen. "Review" and the
+name of the link in the launcher opens it in a browser window of its own that covers the
+screen. Until it is over, no notification shows, the bar stays away, and the night light is
+off so that colours are true. Close the window, or choose "End the review", and everything goes
+back to how it was. `services/Review.qml` does this.
 
 The `specs` script (`scripts/.local/bin/specs`) keeps the latest edition in
 `~/.local/share/specs`. It looks for a new one every four hours, and says so when it gets one;

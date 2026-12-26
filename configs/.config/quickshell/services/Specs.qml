@@ -30,6 +30,7 @@ Singleton {
     function _page(file: var, heading: var): var {
         const above = heading.above;
         return {
+            kind: "spec",
             key: [file.file, ...above, heading.title].join("/"),
             name: heading.title,
             icon: "󰈙",
@@ -43,9 +44,6 @@ Singleton {
             file: file.file,
             page: heading.page
         };
-    }
-    function isPage(item: var): bool {
-        return item !== null && item.file !== undefined && item.page !== undefined;
     }
 
     function open(page: var) {

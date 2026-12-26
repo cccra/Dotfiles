@@ -3,7 +3,7 @@ import Quickshell.Widgets
 import qs.services
 import qs.widgets
 
-// An app, action or page in the launcher. The selected one has a button that hides it, or shows it again.
+// An app, action or find in the launcher. The selected one has a button that hides it, or shows it again.
 Rectangle {
     id: root
 
@@ -16,8 +16,8 @@ Rectangle {
 
     readonly property bool hidden: modelData !== null && Apps.hidden.includes(Apps.idOf(modelData))
     readonly property string icon: modelData ? Apps.icon(modelData) : ""
-    // An action or a page, which have the same kind of icon and details.
-    readonly property var action: Apps.isAction(modelData) || Specs.isPage(modelData) ? modelData : null
+    // An action or a find, which have the same kind of icon and details.
+    readonly property var action: Apps.isAction(modelData) || Finds.isFind(modelData) ? modelData : null
     readonly property string detail: {
         if (armed) return "Again to confirm";
         if (action) return action.detail;

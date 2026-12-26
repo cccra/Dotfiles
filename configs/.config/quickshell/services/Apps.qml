@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 // What the launcher lists: the installed applications, the actions of Actions.qml and, once
-// something is typed, the pages of Specs.qml. It searches and launches them. Launches are
+// something is typed, what Finds.qml has. It searches and launches them. Launches are
 // counted, so that the ones used most come first. Hidden ones are left out unless asked for.
 Singleton {
     id: root
@@ -15,9 +15,9 @@ Singleton {
     function isAction(app: var): bool {
         return app instanceof Action;
     }
-    // Its desktop entry id, or "action:" or "page:" and the key of one.
+    // Its desktop entry id, or "action:" or the kind of a find, and its key.
     function idOf(app: var): string {
-        if (Specs.isPage(app)) return "page:" + app.key;
+        if (Finds.isFind(app)) return app.kind + ":" + app.key;
         return isAction(app) ? "action:" + app.key : app.id;
     }
 
@@ -27,7 +27,6 @@ Singleton {
     readonly property var _apps: DesktopEntries.applications.values.map(
         app => _entry(app, [app.genericName, app.id, ...app.keywords]))
     readonly property var _actions: Actions.available.map(action => _entry(action, [action.words]))
-    readonly property var _pages: Specs.pages.map(page => _entry(page, [page.words]))
     function _entry(app: var, about: var): var {
         const name = _plain(app.name);
         const parts = _split(name);
@@ -41,15 +40,38 @@ Singleton {
         };
     }
 
-    // The apps and actions that match every word of the query, best first, and then the pages.
-    // Only a page whose code is typed, such as AB-01 or ab01, comes before them.
+    // What matches every word of the query, best first: apps and actions, then a few of each
+    // kind in Finds.qml. A tag, such as !f, leaves one kind, and all of it.
+    // Only a page whose code is typed, such as AB-01 or ab01, comes before the apps.
     function search(query: string, withHidden: bool): var {
-        const found = _matches(entries, query, withHidden);
-        if (query.trim().length < 2) return found;
-        const code = _bare(query);
-        const coded = /\d/.test(code) ? Specs.pages.filter(page => _bare(page.code).startsWith(code)) : [];
-        const pages = _matches(_pages, query, withHidden).filter(page => !coded.includes(page));
-        return [...coded, ...found, ...pages].slice(0, found.length + 50);
+        const { tag, choosing, rest } = Finds.read(query);
+        const kind = tag ? tag.kind : "";
+        const has = name => !kind || kind === name;
+
+        Files.find(has("files") ? _plain(rest).split(" ").filter(word => word) : []);
+        if (choosing) return Finds.tagFinds;
+        const found = _matches(entries.filter(entry => has(isAction(entry.app) ? entry.app.group : "apps")), rest, withHidden);
+        if (!kind && rest.length < 2) return found;
+
+        const code = _bare(rest);
+        const coded = has("spec") && /\d/.test(code) ? Specs.pages.filter(page => _bare(page.code).startsWith(code)) : [];
+        for (const [name, most] of [["tasks", 3], ["events", 3], ["spec", 12], ["files", 8]]) {
+            if (!has(name) || name === "files" && !rest) continue;
+            const finds = _matches(_finds[name], rest, true).filter(find => !coded.includes(find));
+            found.push(...finds.slice(0, kind ? 200 : most));
+        }
+        if (kind === "tasks" && rest) found.push(Finds.newTask(rest));
+        if (has("web") && rest) found.push(Finds.web(rest));
+        return [...coded, ...found];
+    }
+    // Each kind by itself, so that new files do not have the pages worked out again.
+    readonly property var _finds: ({ tasks: _tasks, events: _events, spec: _pages, files: _files })
+    readonly property var _tasks: Finds.tasks.map(_findEntry)
+    readonly property var _events: Finds.events.map(_findEntry)
+    readonly property var _pages: Specs.pages.map(_findEntry)
+    readonly property var _files: Finds.files.map(_findEntry)
+    function _findEntry(find: var): var {
+        return _entry(find, [find.words]);
     }
     function _bare(text: string): string {
         return _plain(text).replace(/[^a-z0-9]/g, "");
@@ -80,7 +102,7 @@ Singleton {
         if (name.includes(word)) return 3;
         if (entry.initials.startsWith(word)) return 3;
         if (entry.about.some(part => part.startsWith(word))) return 2;
-        if (Specs.isPage(entry.app)) return 0;       // there are too many for guesses
+        if (Finds.isFind(entry.app)) return 0;       // there are too many for guesses
         // Its letters in order, for names typed in haste.
         let at = 0;
         for (const letter of name) if (letter === word[at]) at++;
@@ -96,8 +118,8 @@ Singleton {
     }
 
     function launch(app: var) {
-        if (Specs.isPage(app)) Specs.open(app);
-        else if (isAction(app)) app.run();
+        if (Finds.isFind(app)) return Finds.open(app);
+        if (isAction(app)) app.run();
         else Quickshell.execDetached({
             command: app.runInTerminal ? ["kitty", ...app.command] : [...app.command],
             workingDirectory: app.workingDirectory || Utils.home
@@ -109,7 +131,7 @@ Singleton {
     }
 
     function canHide(app: var): bool {
-        return app !== null && !Specs.isPage(app);
+        return app !== null && !Finds.isFind(app);
     }
     // Hide an app or action, or show it again.
     function toggleHidden(app: var) {
@@ -121,7 +143,7 @@ Singleton {
 
     // Where the app's icon is, or "" when the icon theme has none. The others have a character.
     function icon(app: var): string {
-        if (isAction(app) || Specs.isPage(app)) return "";
+        if (isAction(app) || Finds.isFind(app)) return "";
         return app.icon.startsWith("/") ? "file://" + app.icon : Quickshell.iconPath(app.icon, true);
     }
 

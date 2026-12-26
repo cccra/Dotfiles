@@ -103,10 +103,22 @@ Panel {
         field.clear();
         expanded = "";
         list.positionViewAtBeginning();
+        showAsked();
         Tasks.refresh();
         Tasks.sync();
         // Later, as the window gives focus to its own item when it opens.
         Qt.callLater(field.takeKeyboard);
+    }
+    // A task that was found in the launcher.
+    function showAsked() {
+        const task = Tasks.byId[Tasks.asked];
+        Tasks.asked = "";
+        if (!task) return;
+        kind = "list";
+        picked = Object.assign({}, picked, { list: task.list });
+        filters = [];
+        expanded = task.id;
+        list.positionViewAtIndex(lines.indexOf(task.id), ListView.Contain);
     }
     // With the pointer on the bar, keys arrive at the panel instead of the field.
     Keys.forwardTo: [field.input]

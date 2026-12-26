@@ -11,7 +11,8 @@ Singleton {
     id: root
 
     readonly property var available: [..._panels, ..._switches, ..._modes, ..._programs,
-                                      ..._links.instances, ..._folders.instances, ..._session.instances]
+                                      ..._links.instances, ..._reviews.instances,
+                                      ..._folders.instances, ..._session.instances]
         .filter(action => action.available)
 
     // Another program can change the switches, so the launcher asks for a check as it opens.
@@ -175,7 +176,18 @@ Singleton {
             onRun: Commands.mixer()
         },
         Action {
+            key: "review-end"
+            group: "spec"
+            name: "End the review"
+            icon: "󰈉"
+            detail: "Notifications and the bar come back"
+            words: "stop finish client"
+            available: Review.on
+            onRun: Review.stop()
+        },
+        Action {
             key: "specs-update"
+            group: "spec"
             name: "Latest edition of " + Specs.name
             icon: "󰚰"
             detail: Specs.updating ? "Checking" : Specs.error || (Specs.edition ? Specs.edition + " is here" : "None here yet")
@@ -192,11 +204,27 @@ Singleton {
         Action {
             required property var modelData
             key: "link:" + modelData.name
+            group: "spec"
             name: modelData.name
             icon: "󰌹"
             detail: "Link"
             words: Specs.name + " " + (modelData.words || "")
             onRun: Commands.link(modelData.url)
+        }
+    }
+    // A review of one of the links, or the end of it.
+    Variants {
+        id: _reviews
+        model: Review.on ? [] : Specs.links.filter(link => link.review)
+        Action {
+            required property var modelData
+            key: "review:" + modelData.name
+            group: "spec"
+            name: "Review " + modelData.name
+            icon: "󰈈"
+            detail: "Full screen, without notifications or the bar"
+            words: Specs.name + " present show client start " + (modelData.words || "")
+            onRun: Review.start(modelData.url)
         }
     }
     Variants {
@@ -205,6 +233,7 @@ Singleton {
         Action {
             required property var modelData
             key: "folder:" + modelData.name
+            group: "spec"
             name: modelData.name
             icon: "󰉋"
             detail: "Terminal in " + modelData.path.replace(Utils.home, "~")

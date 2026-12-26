@@ -8,8 +8,8 @@ import qs.widgets
 // the screen. Type to search: the best match is the one just above the search field, which
 // stays in place as the list changes length.
 // services/Apps.qml finds them, and remembers which are used most and which are hidden.
-// services/Actions.qml has all that are not apps, and services/Specs.qml the pages of a
-// specification.
+// services/Actions.qml has the panels and switches, and services/Finds.qml the files, tasks,
+// events and pages, with the tags, such as !f, that narrow a search to one of these.
 //
 // Keys: Return starts the selected one, and those that end the session ask for it twice.
 // Up and Down, Tab, or Ctrl with J/K or N/P move the selection. Ctrl + H, or the eye on the
@@ -22,6 +22,7 @@ Panel {
     property int selected: 0             // its place in the results
     onSelectedChanged: armed = ""
     property string armed: ""            // the id of the action that waits for a second press
+    readonly property var tag: Finds.read(field.text).tag    // that the search is narrowed to
     // Worked out by the functions below instead of a binding, so that starting an app does
     // not reorder them while the panel closes.
     property var results: []
@@ -70,6 +71,7 @@ Panel {
         target: Apps
         enabled: root.shown
         function onEntriesChanged() { root.update(); }
+        function on_FindsChanged() { root.update(); }
         function onLaunchesChanged() { root.update(); }      // read from disk after the first opening
         function onHiddenChanged() { root.update(); }
     }
@@ -78,6 +80,10 @@ Panel {
         if (!app) return;
         if (app.confirm && armed !== Apps.idOf(app)) {
             armed = Apps.idOf(app);
+            return;
+        }
+        if (app.kind === "tag") {
+            field.input.text = "!" + app.key + " ";
             return;
         }
         if (!app.leads) Panels.close();
@@ -104,6 +110,7 @@ Panel {
     onShownChanged: {
         if (!shown) return;
         Actions.check();
+        Finds.check();
         field.clear();
         showingHidden = false;
         _superHeld = false;
@@ -156,7 +163,7 @@ Panel {
 
     EmptyNote {
         visible: root.results.length === 0
-        text: "Nothing found"
+        text: root.tag && !Finds.read(field.text).rest ? root.tag.hint : "Nothing found"
     }
     ListView {
         id: list
@@ -193,11 +200,18 @@ Panel {
         id: field
         width: parent.width
         icon: "󰍉"
-        placeholder: "Search apps, panels and actions"
+        placeholder: "Search everything, or ! for one kind"
         onTextChanged: root.search()
         onKeyPressed: event => root.handleKey(event)
         onKeyReleased: event => root.handleRelease(event)
 
+        Txt {
+            visible: root.tag !== null
+            anchors.verticalCenter: parent.verticalCenter
+            rightPadding: 8
+            text: root.tag ? root.tag.name : ""
+            color: Theme.accent
+        }
         IconBtn {
             visible: Apps.hidden.length > 0 || root.showingHidden
             icon: "󰈉"
