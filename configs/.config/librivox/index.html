@@ -574,8 +574,12 @@ events.onmessage = event => {
   lost = it.lost || "";
 };
 events.onerror = () => { now.mode = "idle"; };
-// Out of sight for a while, the microphone is let go. It listens again when you are back.
-const sight = () => call("sight", { page, hidden: document.hidden }).catch(error => console.info(error.message));
+// Out of sight, the microphone is let go. It listens again when you are back.
+const sight = async () => {
+  try {
+    if ((await call("sight", { page, hidden: document.hidden })).cut) complain("The recording was paused when this window went out of sight. What you recorded is kept.");
+  } catch (error) { console.info(error.message); }
+};
 addEventListener("visibilitychange", sight);
 events.onopen = sight;
 
