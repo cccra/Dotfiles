@@ -1377,7 +1377,7 @@ def named_in(text, proper, same):
 def passages(blocks, lines):
     """The stretches of a text that share a key of characters. The key is to stay as it is for as
     long as it can: it changes only where nobody has spoken for a while, and only if those who
-    come next don't fit in it. Each has the words where it begins and ends, and who speaks in it."""
+    come next don't fit in it, or in a long talk that has more names than fit. Each has the words where it begins and ends, and who speaks in it."""
     FEW, APART, SILENT = 5, 120, 600        # names that fit, and words without speech
     begins, count = [], 0
     for block in blocks:
@@ -1389,16 +1389,15 @@ def passages(blocks, lines):
         start = begins[block] + len(text[:line["start"]].split())
         spoken.append((start, start + len(text[line["start"]:line["end"]].split()), line["who"], block))
     talks = []
-    for start, end, who, block in spoken:
+    for line in spoken:
         if talks:
-            gap = start - talks[-1]["to"]
-            cut = any(blocks[n]["kind"] == "h" or not re.search(r"\w", blocks[n]["text"]) for n in range(talks[-1]["block"] + 1, block))
-        if not talks or cut or gap >= APART:
-            talks.append({"from": start, "who": Counter(), "lines": Counter()})
-        talks[-1].update(to=end, block=block)
-        if who:
-            talks[-1]["who"][who] += end - start
-            talks[-1]["lines"][who] += 1
+            _, to, _, last = talks[-1][-1]
+            cut = any(blocks[n]["kind"] == "h" or not re.search(r"\w", blocks[n]["text"]) for n in range(last + 1, line[3]))
+        if not talks or cut or line[0] - to >= APART:
+            talks.append([])
+        talks[-1].append(line)
+    talks = [{"from": part[0][0], "to": part[-1][1], "who": sum((Counter({who: end - start}) for start, end, who, _ in part if who), Counter()),
+              "lines": Counter(who for _, _, who, _ in part if who)} for talk in talks for part in shorter(talk)]
     found = []
     for talk in talks:
         last = found[-1] if found else None
@@ -1409,6 +1408,19 @@ def passages(blocks, lines):
         else:
             found.append({key: talk[key] for key in ("from", "to", "who", "lines")})
     return found, spoken
+
+
+def shorter(talk):
+    """A talk in parts, if more speak in it than the key holds and some of them only come later.
+    It is cut where the fewest are left out, and there at the longest stretch without speech."""
+    KEY, LEAST = 6, 200         # names, and words in a part
+    left = lambda part: max(0, len({who for _, _, who, _ in part if who}) - KEY)
+    cuts = [(left(talk[:n]) + left(talk[n:]), talk[n - 1][1] - talk[n][0], n) for n in range(1, len(talk))
+            if talk[n][3] != talk[n - 1][3] and talk[n - 1][1] - talk[0][0] >= LEAST and talk[-1][1] - talk[n][0] >= LEAST]
+    if not left(talk) or not cuts or min(cuts)[0] >= left(talk):
+        return [talk]
+    at = min(cuts)[2]
+    return [*shorter(talk[:at]), *shorter(talk[at:])]
 
 
 def key_of(blocks, lines, kept):
@@ -2504,7 +2516,8 @@ class Studio:
                 joined = to in [it["name"] for it in self.dressed()["cast"]]
                 return self.renamed(name, to, f"“{name}” was joined to “{to}”" if joined else f"“{name}” became “{to}”")
         elif ask["do"] == "delete":
-            return self.renamed(name, ask.get("to", ""), f"“{name}” was deleted")
+            to = ask.get("to", "")
+            return self.renamed(name, to, f"“{name}” was deleted" + (f", and “{to}” has the lines" if to else ""))
         return self.dressed()
 
     def renamed(self, was, name, what):

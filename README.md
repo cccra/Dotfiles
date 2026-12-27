@@ -478,7 +478,7 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    shows above the word in the text, in every section of the book.
    **Color the characters** gives the lines of each one a color. It is off until you turn it on. At
    the top are only those who speak around the passage you are in, always in the same order. That
-   changes between scenes, not within one, and the three dots have the whole cast. Who speaks is a
+   changes as seldom as it can, mostly between scenes, and the three dots have the whole cast. Who speaks is a
    guess: click a line to put it right, for that paragraph or for all lines of the character.
    **Edit the characters**, in the three dots, is where you rename, add and delete them for the whole book. A
    name that is taken joins the two, and every change can be undone until you close the recorder.
