@@ -1292,6 +1292,10 @@ def one_name(names):
     return {name: other for name, other in same.items() if name != other}
 
 
+class Settled(str):
+    """The name of a speaker that is not to be looked up again among those that stand for another."""
+
+
 def who_speaks(blocks, chosen=None, other=None):
     """The speeches of a text with a guess of who says each. `chosen` has those that were put
     right, by the number of the speech, and `other` has names that stand for another."""
@@ -1349,10 +1353,12 @@ def who_speaks(blocks, chosen=None, other=None):
                 guess = before              # two people who take turns
             else:
                 guess = ""
+        if not isinstance(guess, Settled):
+            guess = other.get(guess, guess)
         put = [chosen[str(number)] for number in numbers if str(number) in chosen]
         for number in numbers:
-            lines[number]["who"] = chosen.get(str(number), other.get(guess, guess))
-        speaker = put[0] if put else other.get(guess, guess)
+            lines[number]["who"] = str(chosen.get(str(number), guess))
+        speaker = Settled(put[0] if put else guess)
         lately += [same.get(name, name) for name in named_in(told, proper, same)]
         if speaker != last:
             before, last = last if block - spoke <= 2 else None, speaker or None
@@ -2228,6 +2234,9 @@ def editor():
 
 # ── The page ──
 
+SHARED = ("other", "people", "cast")      # what a book has about its characters
+
+
 class Studio:
     """What the page asks for."""
 
@@ -2237,6 +2246,7 @@ class Studio:
         self.seen, self.closed = time.monotonic(), -RELOAD      # when a page was last there, and when one last went
         self.pages = {}             # the open pages, with since when each is out of sight
         self.cut = False            # whether that paused a recording
+        self.changes = []           # what was changed about the characters, with how it was before
         self.lock = threading.RLock()
 
     def set(self, **values):
@@ -2438,36 +2448,121 @@ class Studio:
         """Who says what in the text, with a colour for each, and how words are said."""
         shared, info = read_json(self.shared(), {}), self.section.info
         lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
-        cast = shared.get("cast", {})
+        cast, people = shared.get("cast", {}), shared.get("people", [])
         colors, keys, hues = key_of(info["blocks"], lines, cast)
         for line, hue in zip(lines, hues):
             line["color"] = hue
+        # Those who were added have a colour too, before they have a line.
+        for name in people:
+            if name not in colors:
+                used = Counter(colors.values())
+                colors[name] = cast.get(name, min(range(COLORS), key=lambda color: (used[color], color)))
         if colors.items() - cast.items():
             write_json(self.shared(), {**shared, "cast": {**cast, **colors}})
-        names = dict.fromkeys(line["who"] for line in lines if line["who"])     # in the order of the key
-        return {"lines": lines, "cast": [{"name": name, "color": colors[name]} for name in names], "keys": keys, "notes": shared.get("notes", {})}
+        names = dict.fromkeys([line["who"] for line in lines if line["who"]] + people)      # in the order of the key
+        return {"lines": lines, "cast": [{"name": name, "color": colors[name]} for name in names], "keys": keys, "notes": shared.get("notes", {}),
+                "changed": self.changes[-1]["what"] if self.changes and self.changes[-1]["file"] == self.shared() else None}
 
     def speaker(self, ask):
         """Put right who says a line, or all the lines of a character."""
         info, shared = self.section.info, read_json(self.shared(), {})
         lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
-        line, name = lines[int(ask["line"])], " ".join(ask["who"].split())[:60]
-        chosen, was = info.setdefault("speakers", {}), line["who"]
+        line, name = lines[int(ask["line"])], self.spelled(ask["who"])
+        was = line["who"]
+        if name == was:
+            return self.dressed()
         if ask.get("all") and was:
-            other = {old: name if new == was else new for old, new in shared.get("other", {}).items()}
-            other.pop(name, None)
-            shared["other"] = {**other, was: name}
-            write_json(self.shared(), shared)
-            for number, who in chosen.items():
-                if who == was:
-                    chosen[number] = name
-        else:
-            # The parts of a paragraph have one speaker.
-            for number, other in enumerate(lines):
-                if other["block"] == line["block"] and other["who"] == was:
-                    chosen[str(number)] = name
-        self.section.save(open=bool(self.recorder and self.recorder.mode == "recording"))
+            return self.renamed(was, name, f"All lines of “{was}” went to {f'“{name}”' if name else 'nobody'}")
+        # The parts of a paragraph have one speaker.
+        those = {str(number): name for number, other in enumerate(lines) if other["block"] == line["block"] and other["who"] == was}
+        self.change(f"A line went from {f'“{was}”' if was else 'nobody'} to {f'“{name}”' if name else 'nobody'}", shared,
+                    {self.section.folder: {**info.get("speakers", {}), **those}})
         return self.dressed()
+
+    def spelled(self, name, but=None):
+        """A name as it is written, or as a character has it who is there already."""
+        name = " ".join(name.split())[:60]
+        shared = read_json(self.shared(), {})
+        known = [*shared.get("people", []), *shared.get("cast", {})]
+        return next((other for other in known if other.casefold() == name.casefold() and other != but), name)
+
+    def character(self, ask):
+        """Add a character, give one another name, delete one, or take the last change back."""
+        name, shared = ask.get("name", ""), read_json(self.shared(), {})
+        if ask["do"] == "undo":
+            if self.changes and self.changes[-1]["file"] == self.shared():
+                last = self.changes.pop()
+                self.write(shared, last["shared"], last["speakers"])
+        elif ask["do"] == "add":
+            name = self.spelled(name)
+            if name and name not in [it["name"] for it in self.dressed()["cast"]]:
+                shared["people"] = [*shared.get("people", []), name]
+                self.change(f"“{name}” was added", shared, {})
+        elif ask["do"] == "rename":
+            to = self.spelled(ask["to"], but=name)
+            if to and to != name:
+                joined = to in [it["name"] for it in self.dressed()["cast"]]
+                return self.renamed(name, to, f"“{name}” was joined to “{to}”" if joined else f"“{name}” became “{to}”")
+        elif ask["do"] == "delete":
+            return self.renamed(name, ask.get("to", ""), f"“{name}” was deleted")
+        return self.dressed()
+
+    def renamed(self, was, name, what):
+        """Give all lines of a character to another name, or to nobody, in every section of the
+        book. That joins the two if the name is taken. Who says the other lines stays as it was."""
+        shared, speakers = read_json(self.shared(), {}), {}
+        before = shared.get("other", {})
+        other = {**{old: name if new == was else new for old, new in before.items()}, was: name}
+        for folder, info in self.sections():
+            blocks, chosen = info["blocks"], info.get("speakers", {})
+            wanted = [name if line["who"] == was else line["who"] for line in who_speaks(blocks, chosen, before)]
+            fixed = {number: name if who == was else who for number, who in chosen.items()}
+            # A guess can depend on the names around it, so what comes out otherwise is written down.
+            while off := {str(number): who for number, (line, who) in enumerate(zip(who_speaks(blocks, fixed, other), wanted)) if line["who"] != who}:
+                fixed.update(off)
+            if fixed != chosen:
+                speakers[folder] = fixed
+        shared["other"] = other
+        people = [name if one == was else one for one in shared.get("people", [])]
+        shared["people"] = [one for one in dict.fromkeys(people) if one]
+        cast = shared.get("cast", {})
+        if was in cast:
+            color = cast.pop(was)
+            if name:
+                cast.setdefault(name, color)
+        self.change(what, shared, speakers)
+        return self.dressed()
+
+    def sections(self):
+        """The folder and what is known of each section that shares these characters."""
+        open_one = self.section.folder
+        yield open_one, self.section.info
+        if self.shared().parent != open_one:
+            for file in sorted(self.shared().parent.glob("*/section.json")):
+                info = read_json(file, {})
+                if file.parent != open_one and info.get("blocks"):
+                    yield file.parent, info
+
+    def change(self, what, shared, speakers):
+        """Write a change to the characters down, and keep how it was."""
+        was, infos = read_json(self.shared(), {}), dict(self.sections())
+        self.changes = [it for it in self.changes if it["file"] == self.shared()][-49:]
+        self.changes.append({"what": what, "file": self.shared(), "shared": {key: was[key] for key in SHARED if key in was},
+                             "speakers": {folder: infos[folder].get("speakers", {}) for folder in speakers}})
+        self.write(was, {key: shared[key] for key in SHARED if key in shared}, speakers)
+
+    def write(self, was, characters, speakers):
+        write_json(self.shared(), {**{key: value for key, value in was.items() if key not in SHARED}, **characters})
+        for folder, chosen in speakers.items():
+            if folder == self.section.folder:
+                self.section.info["speakers"] = chosen
+                self.section.save(open=bool(self.recorder and self.recorder.mode == "recording"))
+                continue
+            file = folder / "section.json"
+            if info := read_json(file, {}):
+                seen = file.stat()
+                write_json(file, {**info, "speakers": chosen})
+                os.utime(file, ns=(seen.st_atime_ns, seen.st_mtime_ns))     # the first page has the latest first
 
     def words(self, _):
         """The hard words. The page asks how they are said apart, since that needs the internet."""
@@ -2770,7 +2865,7 @@ class Studio:
 
 CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
          "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave",
-         "redo", "review", "speaker", "words", "sounds", "note", "colors")
+         "redo", "review", "speaker", "character", "words", "sounds", "note", "colors")
 SLOW = ("sounds",)          # these wait for the internet, and keep nothing else waiting
 
 
