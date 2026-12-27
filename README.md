@@ -463,6 +463,16 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    waits while you don't, and learns your pace when you scroll it. After a slip,
    <kbd>Backspace</kbd> goes back to the last pause, plays the seconds before it and records on
    from there. Press it again while it plays to go back further.
+   To record **one line in the middle** over, pause, click it and choose "Record this line again".
+   It plays what it found, and you can move the start and the end from pause to pause. Then read
+   the line. It counts once you choose "Use it", and until then the old one stays.
+   Beside the time is how much is left, at the pace of the recording so far.
+   **Hard words** lists old, rare and foreign words and names, and comes up once before you start.
+   How they are said comes from Wiktionary, which is sent the words. A note that you add
+   shows above the word in the text, in every section of the book.
+   **Characters** gives the lines of each character a color. It is off until you turn it on. Who
+   speaks is a guess: click a line to put it right, for that paragraph or for all lines of the
+   character.
 5. **Finish** cleans the sound up, cuts the ends, sets the volume and writes an MP3 as LibriVox
    wants it: 44.1 kHz, mono, 128 kbps constant, 89 dB, without tags. Then it holds the file
    against those rules.
