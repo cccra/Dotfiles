@@ -117,7 +117,7 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #words > * { width: min(30em, calc(100% - 96px)); margin: 0 auto 1.1em; white-space: pre-line; opacity: .5; transition: opacity .4s; font: var(--size)/1.7 var(--book); cursor: pointer; }
 .colors #words > * { opacity: .8; } #words > .now, .colors #words > .now { opacity: 1; }
 #words > .title { font-weight: 600; } #words > .frame { font-style: italic; }
-#stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(34% + var(--size) * .35); height: calc(var(--size) * 1); width: 4px; border-radius: 2px; background: var(--lit); }
+#stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .35); height: calc(var(--size) * 1); width: 4px; border-radius: 2px; background: var(--lit); }
 #words .picked { text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 3px; text-underline-offset: .24em; }
 /* how you say a word, above it, without moving the lines */
 #words .noted { position: relative; }
@@ -368,6 +368,7 @@ const make = (tag, text, more = {}) => Object.assign(document.createElement(tag)
 const icon = name => { const it = document.createElementNS("http://www.w3.org/2000/svg", "svg"); it.setAttribute("class", "i"); it.setAttribute("aria-hidden", "true"); it.innerHTML = `<use href="#i-${name}"/>`; return it; };
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+let latest = 0;
 async function call(name, ask = {}) {
   let answer;
   try {
@@ -375,6 +376,7 @@ async function call(name, ask = {}) {
   } catch {
     answer = { error: "The recorder has stopped. Open this again from the launcher. What you recorded is kept." };
   }
+  latest = Math.max(latest, answer.clock || 0);
   if (answer.error) { complain(answer.error); throw new Error(answer.error); }
   return answer;
 }
@@ -392,6 +394,7 @@ function on(id, does) {
   };
 }
 function show(name) {
+  snap = true;
   for (const id of ["home", "stories", "prepare", "read"]) $(id).hidden = id !== name;
   for (const id of ["check", "done", "hard", "people", "menu", "more"]) $(id).hidden = true;
 }
@@ -1088,21 +1091,48 @@ function sized() {
 }
 // The filled part of a slider goes up to its handle.
 function slid(it) { it.style.setProperty("--at", `calc(2px + (100% - 4px) * ${(it.value - it.min) / (it.max - it.min)})`); }
-function measure() { for (const w of words) { w.top = w.block.offsetTop; w.height = w.block.offsetHeight; } }
+let lineTall = size * 1.7;         // of a line, when the blocks were measured
+function measure() {
+  const was = high(place);
+  lineTall = size * 1.7;
+  for (const w of words) { w.top = w.block.offsetTop; w.height = w.block.offsetHeight; }
+  text.at += high(place) - was;           // other sizes move the text, and it does not glide for that
+}
 addEventListener("resize", measure);
 document.fonts?.ready.then(measure);
 const total = () => words.length ? words.at(-1).from + words.at(-1).count : 0;
-function draw() {
+// How far down the text a word is. The middle of a line is at the mark beside the text, and from
+// the last line of a paragraph it goes on to the first one of the next, with no step between them.
+function high(word) {
+  const n = words.findIndex(w => word < w.from + w.count), at = n < 0 ? words.length - 1 : n, w = words[at];
+  if (!w?.height) return 0;
+  const first = w => w.from + half(w), last = w => w.from + w.count - half(w), half = w => w.count / Math.max(1, Math.round(w.height / lineTall)) / 2;
+  const part = (from, to, x) => Math.min(1, Math.max(0, (x - from) / Math.max(.01, to - from))), end = w => w.top + w.height - lineTall;
+  const before = words[at - 1], after = words[at + 1];
+  if (word < first(w)) return before ? end(before) + (w.top - end(before)) * part(last(before), first(w), word) : w.top;
+  if (word > last(w)) return after ? end(w) + (after.top - end(w)) * part(last(w), first(after), word) : end(w);
+  return w.top + (end(w) - w.top) * part(first(w), last(w), word);
+}
+// The text and the mark beside it follow where they should be like something with weight: they
+// neither start nor stop at once, however far they go.
+const text = { at: 0, speed: 0 }, mark = { at: 0, speed: 0 };
+let snap = true;
+function glide(it, aim, passed) {
+  if (snap) { it.at = aim; it.speed = 0; return; }
+  const quick = 10, gap = it.at - aim, pull = (it.speed + quick * gap) * passed, fade = Math.exp(-quick * passed);
+  it.at = aim + (gap + pull) * fade; it.speed = (it.speed - quick * pull) * fade;
+}
+function draw(passed = 0) {
   let at = words.findIndex(w => place < w.from + w.count);
   if (at < 0) at = words.length - 1;
   if (at < 0) return;
   present();
   const w = words[at];
-  const y = w.top + (w.height - size * 1.7) * Math.min(1, Math.max(0, (place - w.from) / Math.max(1, w.count)));
-  $("words").style.transform = `translateY(${($("stage").clientHeight * 0.34 - y).toFixed(1)}px)`;
+  glide(text, high(place), passed); glide(mark, $("stage").clientHeight * .34, passed); snap = false;
+  $("words").style.transform = `translateY(${(mark.at - text.at).toFixed(2)}px)`;
+  $("stage").style.setProperty("--mark-at", `${mark.at.toFixed(2)}px`);
   words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));
 }
-let shown = place;
 requestAnimationFrame(function step(time) {
   const passed = had ? Math.min(0.1, (time - had) / 1000) : 0;
   had = time;
@@ -1111,9 +1141,7 @@ requestAnimationFrame(function step(time) {
       place = Math.min(total(), place + pace / 60 * passed);
       if (anchor) anchor.spoken += passed;
     }
-    // Jumps are smoothed out.
-    const aim = place; shown += Math.abs(aim - shown) > 60 ? aim - shown : (aim - shown) * Math.min(1, passed * 9);
-    const kept = place; place = shown; draw(); place = kept;
+    draw(passed);
     if (time - sent > 400 && now.mode === "recording") { sent = time; call("place", { place }).catch(() => {}); }
   }
   requestAnimationFrame(step);
@@ -1186,6 +1214,7 @@ const events = new EventSource(`/now?key=${key}&page=${page}`);
 let lost = "";
 events.onmessage = event => {
   const it = JSON.parse(event.data);
+  if (it.clock < latest) return;          // it was sent before the answer to what was just asked
   if (!$("read").hidden) update(it);
   if (it.lost && it.lost !== lost) complain(it.lost);
   lost = it.lost || "";
