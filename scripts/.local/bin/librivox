@@ -56,8 +56,9 @@ LONG_TAIL = 10          # after more than half an hour
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
 PREROLL = 2.5           # seconds that are played before a retake
-PUT_AWAY = 60           # seconds out of sight after which the microphone is let go
-FORGOTTEN = 1800        # and after which the recorder stops
+PUT_AWAY = 1            # seconds out of sight after which the microphone is let go
+RELOAD = 5              # and without any page, which is time to load it again
+FORGOTTEN = 1800        # seconds out of sight after which the recorder stops
 PEAK = -1.5             # dBFS that the loudest sample may reach
 TEST_PAGE = "https://wiki.librivox.org/index.php/1-Minute_Test"
 
@@ -1332,8 +1333,9 @@ class Studio:
     def __init__(self):
         self.recorder, self.section, self.scan = None, None, None
         self.settings = read_json(STATE, {})
-        self.seen = time.monotonic()
+        self.seen, self.closed = time.monotonic(), -RELOAD      # when a page was last there, and when one last went
         self.pages = {}             # the open pages, with since when each is out of sight
+        self.cut = False            # whether that paused a recording
         self.lock = threading.RLock()
 
     def set(self, **values):
@@ -1559,6 +1561,8 @@ class Studio:
         return {"quiet": Recorder.QUIET, "spoken": Recorder.SPOKEN}
 
     def judge(self, _):
+        if not self.recorder or self.recorder.mode != "listening":
+            raise RuntimeError("The sound check was interrupted. Start it again")
         result = self.recorder.judge()
         tone = result.pop("tone", None)
         if tone is not None:
@@ -1637,10 +1641,16 @@ class Studio:
     def sight(self, ask):
         """A page went out of sight, or is back."""
         if ask["hidden"]:
-            self.pages[ask["page"]] = self.pages.get(ask["page"]) or time.monotonic()
+            # One that is being closed or loaded again says so too, and is no longer among them.
+            if ask["page"] in self.pages:
+                self.pages[ask["page"]] = self.pages[ask["page"]] or time.monotonic()
             return {}
-        self.pages[ask["page"]] = None
-        return self.connect({}) if self.section and not self.recorder else {}
+        if ask["page"] in self.pages:
+            self.pages[ask["page"]] = None
+        if not self.section or self.recorder:
+            return {}
+        cut, self.cut = self.cut, False
+        return {**self.connect({}), "cut": cut}
 
     def forgotten(self):
         """Whether to stop. Zen keeps the page of a closed window as a tab in its other windows,
@@ -1648,14 +1658,14 @@ class Studio:
         now = time.monotonic()
         pages = list(self.pages.values())
         away = now - max(pages) if pages and all(pages) else 0      # one in sight is enough
-        if now - self.seen > 20 or away > FORGOTTEN:
-            return True
-        # Whoever reads on, with another window in front, is not cut off.
-        recorder = self.recorder
-        if recorder and away > PUT_AWAY and (recorder.mode == "idle" or now - recorder.speaking > PUT_AWAY):
-            recorder.close()
+        gone = now - self.seen if not pages else 0
+        if now - self.closed < RELOAD:
+            return False            # a page that is loaded again is soon back
+        if self.recorder and (away > PUT_AWAY or gone):
+            self.cut = self.cut or self.recorder.mode in ("recording", "playing")
+            self.recorder.close()
             self.recorder = None
-        return False
+        return gone > 20 or away > FORGOTTEN
 
     def leave(self, _):
         """Back to the list, which lets go of the microphone."""
@@ -1664,6 +1674,7 @@ class Studio:
         if self.section:
             self.section.close()
         self.recorder = self.section = None
+        self.cut = False
         return {}
 
     def now(self):
@@ -1757,6 +1768,7 @@ def serve():
             except (BrokenPipeError, ConnectionResetError):
                 pass
             finally:
+                studio.closed = time.monotonic()
                 studio.pages.pop(page, None)
 
         def do_POST(self):
@@ -1784,7 +1796,7 @@ def serve():
     def watch():
         # A page that is loaded again is back at once. A closed one ends the recording.
         while True:
-            time.sleep(1)
+            time.sleep(0.25)
             with studio.lock:
                 if studio.forgotten():
                     studio.leave({})
