@@ -67,7 +67,7 @@ local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
   "light_match", "solid_text", "text_contrast",
-  "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_edge", "lens_rainbow",
+  "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_width", "lens_rainbow",
   "animations", "animation_speed",
 }
 local function show()
@@ -273,8 +273,66 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
+-- Edges are a share of the shorter side of a window, and bend by a share of their own width.
+-- So a small window looks like a large one from further away.
+--
+-- The plugin scales the width of an edge by itself, but bends everything equally far. It takes
+-- another distance from a preset, which a window has by its tag. Presets cannot change while
+-- it runs, so there is one for each tenth more bending, whatever that comes from. 1 is 50 pixels.
+local least_bend, bends = 0.02, 80
+local function bend_step(strength)
+  if strength < least_bend then return 0 end
+  return math.min(bends, 1 + math.floor(math.log(strength / least_bend) / math.log(1.1) + 0.5))
+end
+local function make_bends()
+  for step = 0, bends do
+    hl.plugin.hyprglass.preset("bend-" .. step, {
+      edge_thickness_px   = 0,                            -- the share counts
+      refraction_strength = step > 0 and least_bend * 1.1 ^ (step - 1) or 0,
+    })
+  end
+end
+
+-- How wide the edge is of something with this shorter side.
+local function edge_of(side) return get("lens_width") / 100 * side end
+local function bend_of(edge) return get("lens_bend") * edge / 50 end
+
+local tag_start = "hyprglass_preset_bend-"
+local function fit_window(window)
+  local side = math.min(window.size.x, window.size.y)
+  local wanted = tag_start .. bend_step(bend_of(edge_of(side)))
+  local has = false
+  for _, tag in ipairs(window.tags) do
+    if tag == wanted then has = true
+    elseif tag:sub(1, #tag_start) == tag_start then
+      hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = window }))
+    end
+  end
+  if not has then hl.dispatch(hl.dsp.window.tag({ tag = "+" .. wanted, window = window })) end
+end
+local function fit_windows()
+  for _, window in ipairs(hl.get_windows()) do fit_window(window) end
+end
+
+-- Hyprland does not tell when a window changes size, so this looks a few times a second while
+-- there is glass. Only a window that has changed takes any work.
+local fitting = nil
+local function keep_fitting()
+  local wanted = hl.plugin.hyprglass ~= nil and used("glass")
+  if wanted then fit_windows() end
+  if wanted and not fitting then
+    fitting = hl.timer(fit_windows, { timeout = 200, type = "repeat" })
+  elseif fitting then
+    fitting:set_enabled(wanted)
+  end
+end
+
+-- The panels and notifications are drawn on one surface, so they share an edge: that of
+-- something with this shorter side, in pixels.
+local panel_side = 320
+
 -- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
--- pixels: they are too thin for what is set for the rest.
+-- pixels: a share of something that thin would not be seen.
 local bar_edge = 3
 
 -- How bright what is behind gets in light, where text is dark. Unlike a tint, this keeps its
@@ -282,13 +340,13 @@ local bar_edge = 3
 local light_brightness = 1.1
 local function brightness() return theme.name == "light" and light_brightness or 1 end
 
--- What it looks like with an edge of this many pixels, behind something of this opacity. The
--- bending is a share of the edge. Other than its brightness, and where text would be hard to
--- read, what is behind keeps its colours: the opacities set how much shows.
+-- What it looks like with an edge of this many pixels, behind something of this opacity. Other
+-- than its brightness, and where text would be hard to read, what is behind keeps its colours:
+-- the opacities set how much shows.
 local function lens(edge, opacity, solid)
   return {
     edge_thickness_px   = edge,
-    refraction_strength = get("lens_bend") * edge / 50,   -- 1 is 50 pixels
+    refraction_strength = bend_of(edge),
     tint_color          = 0x00000000,
     brightness          = brightness(),
     contrast            = 1,
@@ -305,6 +363,9 @@ local function apply_glass()
   -- Windows and panels share one set, which goes by the most see-through of them.
   local least = drawn("panel_opacity")
   if on.opacity then least = math.min(least, drawn("active_opacity"), drawn("inactive_opacity")) end
+  -- The share is for windows, whose presets have no edge in pixels. That is for the panels.
+  local rest = lens(edge_of(panel_side), least, solid_text())
+  rest.edge_thickness = edge_of(1)
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
@@ -314,7 +375,7 @@ local function apply_glass()
     -- The plugin can change two sets of values while it runs, meant for dark and for light.
     -- Here "light" is for the bar and the small things by it, and "dark" for the rest, whatever the theme.
     default_theme        = "dark",
-    dark                 = lens(get("lens_edge"), least, solid_text()),
+    dark                 = rest,
     light                = lens(bar_edge, drawn("bar_opacity"), true),
   })
   blur_afresh(blur)
@@ -346,6 +407,7 @@ local function apply()
   for _, spec in ipairs(animations) do animate(spec) end
   apply_solid_text()
   apply_glass()
+  keep_fitting()
   show()
 end
 
@@ -409,10 +471,20 @@ local function share_opacities()
   if found then save() end
 end
 
+-- The width of the edges used to be in pixels, saved as "lens_edge". It becomes the percentage
+-- that looks the same on a window of 1000 pixels.
+local function share_edge()
+  if not saved.lens_edge then return end
+  local share = saved.lens_edge / 10
+  saved.lens_edge = nil
+  if share ~= defaults.lens_width then saved.lens_width = share end
+  save()
+end
+
 -- hyprland.lua calls this with its own values, and the theme in use.
 function tweaks.setup(values, now)
   defaults, theme, animations, springs = values, now, {}, {}
-  rules, rule_in_use = {}, nil
+  rules, rule_in_use, fitting = {}, nil, nil
   on = { gaps = true, borders = true, opacity = true }
   if hl.plugin.darkwindow then
     hl.plugin.darkwindow.load_shader("solid-text", { path = "solid-text.glsl", introduces_transparency = true })
@@ -420,6 +492,13 @@ function tweaks.setup(values, now)
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
   share_opacities()
+  share_edge()
+  if hl.plugin.hyprglass then
+    make_bends()
+    hl.on("window.open", function(window)
+      if used("glass") then fit_window(window) end
+    end)
+  end
   apply()
 end
 
