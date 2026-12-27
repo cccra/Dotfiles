@@ -38,6 +38,9 @@ PAGE = CONFIG / "librivox/index.html"
 PALETTE = CONFIG / "theme/palette.sh"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "librivox.json"
 STORIES = STATE.with_name("librivox-stories.json")     # the list of stories to choose from
+# Browsers take names that end in .localhost for this computer. Zen shows a bright toolbar for
+# developers on 127.0.0.1 and localhost, but not on this.
+PLACE = "librivox.localhost"
 RUNNING = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "librivox.json"
 POSTED = RUNNING.with_name("librivox-post.txt")     # a post that the browser sent, until the page has it
 ROOT = Path(os.environ.get("LIBRIVOX_DIR") or HOME / "aud/librivox")
@@ -1722,7 +1725,8 @@ def serve():
             # Other websites can reach this address too, but don't know the key.
             path = urllib.parse.urlsplit(self.path)
             given = urllib.parse.parse_qs(path.query).get("key", [""])[0]
-            if self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}" and secrets.compare_digest(given.encode(), key.encode()):
+            hosts = [f"{name}:{self.server.server_port}" for name in ("127.0.0.1", PLACE)]
+            if self.headers.get("Host") in hosts and secrets.compare_digest(given.encode(), key.encode()):
                 return path.path
             self.answer("Open this from the launcher", "text/plain", 403)
             return None
@@ -1855,7 +1859,7 @@ def start():
         else:
             subprocess.run(["notify-send", "LibriVox", "The reader did not start. Run `librivox serve` in a terminal to see why."], check=False)
             sys.exit("librivox: the reader did not start")
-    subprocess.Popen([os.environ.get("BROWSER") or "zen-browser", "--new-window", address], start_new_session=True)
+    subprocess.Popen([os.environ.get("BROWSER") or "zen-browser", "--new-window", address.replace("127.0.0.1", PLACE)], start_new_session=True)
 
 
 def print_check(path):
