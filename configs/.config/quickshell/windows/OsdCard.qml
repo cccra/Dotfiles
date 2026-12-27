@@ -45,7 +45,25 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 20
         anchors.verticalCenter: parent.verticalCenter
+        visible: !Osd.isSwitch
         muted: Osd.muted
         value: root._level
+    }
+    // Do not disturb has its name and state in place of the slider.
+    Txt {
+        visible: Osd.isSwitch
+        anchors.left: badge.right
+        anchors.leftMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        text: "Do not disturb"
+        font.bold: true
+    }
+    Txt {
+        visible: Osd.isSwitch
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        anchors.verticalCenter: parent.verticalCenter
+        text: Osd.muted ? "Off" : "On"
+        color: Osd.muted ? Theme.fg : Theme.accent
     }
 }

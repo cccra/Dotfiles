@@ -320,7 +320,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 -- Super alone opens something, goes to it, or does an everyday action.
 -- With Shift, a place takes the window there, and an app's letter opens its small panel.
--- With Alt, it changes how the desktop looks.
+-- With Alt, it changes a setting of the desktop, such as its theme or do not disturb.
 --
 -- Super + F1 shows every bind that has a description, written "Group: what it does".
 -- Binds with the same modifiers and description share a line there, keys in this order.
@@ -343,21 +343,22 @@ hl.bind("XF86Display", function()
     end, { timeout = 500, type = "oneshot" })
 end, { description = "System: Turn the screens off" })
 
--- ── Look ──
+-- ── Desktop ──
 local GAP_STEP = 2
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Look: Show or hide the bar" })
-hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Look: Bar on top or left" })
-hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("qs ipc call panels toggle tweaks"), { description = "Look: UI tweaks" })
-hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("theme toggle"), { description = "Look: Light or dark" })
-hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Look: Night light" })
-hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Look: Wallpapers" })
-hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { description = "Look: Gaps on or off" })
-hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Look: Borders on or off" })
-hl.bind(mainMod .. " + ALT + O", function() tweaks.toggle("opacity") end, { description = "Look: Transparency on or off" })
-hl.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Look: Inner gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + equal", function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Look: Inner gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Look: Outer gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Look: Outer gaps narrower / wider" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("shellbar toggle"), { description = "Desktop: Show or hide the bar" })
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description = "Desktop: Bar on top or left" })
+hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("qs ipc call panels toggle tweaks"), { description = "Desktop: UI tweaks" })
+hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("theme toggle"), { description = "Desktop: Light or dark" })
+hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Desktop: Night light" })
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("qs ipc call toggles flip dnd"), { description = "Desktop: Do not disturb" })
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Desktop: Wallpapers" })
+hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { description = "Desktop: Gaps on or off" })
+hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Desktop: Borders on or off" })
+hl.bind(mainMod .. " + ALT + O", function() tweaks.toggle("opacity") end, { description = "Desktop: Transparency on or off" })
+hl.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Desktop: Inner gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + equal", function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Desktop: Inner gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Desktop: Outer gaps narrower / wider" })
+hl.bind(mainMod .. " + ALT + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Desktop: Outer gaps narrower / wider" })
 
 -- ── Apps ──
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(sharedTerminal), { description = "Apps: Terminal" })

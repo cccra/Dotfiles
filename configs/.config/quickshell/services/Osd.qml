@@ -10,21 +10,30 @@ Singleton {
 
     property bool shown: false
     property ShellScreen screen: null
-    property string kind: "volume"       // or "brightness"
-    readonly property bool isVolume: kind === "volume"
-    readonly property bool muted: isVolume && Audio.muted
-    readonly property real level: isVolume ? Audio.volume : Brightness.value
-    readonly property string icon: !isVolume ? "󰃠" : muted ? "󰝟" : "󰕾"
+    property string kind: "volume"       // or "brightness" or "dnd"
+    readonly property bool isSwitch: kind === "dnd"      // on or off, with no level between
+    readonly property bool muted: kind === "volume" ? Audio.muted : isSwitch && !Notifs.dnd     // in grey
+    readonly property real level: kind === "volume" ? Audio.volume : isSwitch ? Number(Notifs.dnd) : Brightness.value
+    readonly property string icon: {
+        if (isSwitch) return Notifs.dnd ? "󰂛" : "󰂚";
+        return kind === "brightness" ? "󰃠" : muted ? "󰝟" : "󰕾";
+    }
 
     property string sliding: ""          // the kind whose slider is out on the bar
     onSlidingChanged: if (sliding === kind) shown = false
 
     function show(what: string) {
-        if (!_ready || Panels.active === "quick" || sliding === what) return;
+        if (!_ready && what !== "dnd" || Panels.active === "quick" || sliding === what) return;
         kind = what;
         if (!shown) screen = Panels.focusedScreen();
         shown = true;
         hiding.restart();
+    }
+    // Do not disturb, switched by a key or the launcher. They don't show its state themselves,
+    // as the bell and the panels do, so the readout says it.
+    function flipDnd() {
+        Notifs.toggleDnd();
+        if (Panels.active !== "notifications") show("dnd");
     }
     Timer {
         id: hiding

@@ -72,7 +72,7 @@ Singleton {
             icon: on ? "󰂛" : "󰂚"
             more: "dnd notifications silence quiet"
             on: Notifs.dnd
-            onRun: Notifs.toggleDnd()
+            onRun: Osd.flipDnd()
         },
         SwitchAction {
             key: "mute"

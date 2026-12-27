@@ -39,9 +39,10 @@ ShellRoot {
     }
     IpcHandler {
         target: "toggles"
-        // nightlight or bluetooth
+        // nightlight, bluetooth or dnd
         function flip(name: string): void {
-            Toggles.toggle(name);
+            if (name === "dnd") Osd.flipDnd();
+            else Toggles.toggle(name);
         }
     }
     IpcHandler {
