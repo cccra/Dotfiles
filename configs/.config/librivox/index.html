@@ -491,7 +491,7 @@ function entered(it) {
   place = it.place; now = it; anchor = null;
   show("read"); sized(); update(it);
   mics(it);
-  if (it.report) finished(it); else if (!it.checked) check();
+  if (it.report) finished(it); else if (!it.checked && now.mode === "idle") check();
 }
 function sized() {
   document.documentElement.style.setProperty("--size", size + "px");
