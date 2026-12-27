@@ -1264,10 +1264,10 @@ for (const id of ["h-close", "w-close", "d-close", "c-back"]) on(id, async () =>
 on("r-leave", async () => { closed(); more(false); if (!back()) await home(); });
 // The browser has an entry for each step that there is to take back, so that its Back takes one.
 // Firefox passes over an entry in which nothing was clicked or typed, so each is left only after that.
-// Escape and the likes of Shift don't count.
+// Of the keys, only Enter and those that write something count: not Escape, nor the arrows.
 const deep = () => $("home").hidden ? 1 + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
 let toward = null, until = 0, seen = 0, entry = history.state?.n ?? 0, touched = false;
-for (const kind of ["click", "keyup"]) addEventListener(kind, event => { if (!/^(Escape|Shift|Control|Alt|AltGraph|Meta|CapsLock|Tab)$/.test(event.key)) touched = true; }, true);
+for (const kind of ["click", "keyup"]) addEventListener(kind, event => { if (kind === "click" || event.key === "Enter" || (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey)) touched = true; }, true);
 function trail(time) {
   const at = history.state?.n ?? 0, deepest = deep();
   if (time < until && toward === null) return;                                // the browser is on its way
