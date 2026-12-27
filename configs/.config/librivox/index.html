@@ -738,7 +738,7 @@ async function hard() {
     });
     if (way.form) how.append(make("span", `from ${way.form}`, { className: "quiet" }));
   }
-  $("h-note").textContent = failed ? "Wiktionary could not be reached, so only the words are here." : "From Wiktionary. The loud syllable is in capitals."
+  $("h-note").textContent = failed ? "Wiktionary could not be reached, so only the words are here." : "From Wiktionary. The stressed syllable is in capitals, and “ou” is as in loud."
     + (missing ? ` It does not have ${missing === rows.size ? "any of these" : missing}.` : "");
 }
 // The list comes up by itself once for each section.
