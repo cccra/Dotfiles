@@ -974,7 +974,7 @@ addEventListener("mousemove", () => {
   document.body.classList.add("awake");
   clearTimeout(resting); resting = setTimeout(() => document.body.classList.remove("awake"), 2000);
 });
-function more(open) { $("more").hidden = !open; $("r-more").setAttribute("aria-expanded", open); }
+function more(open) { if (!open && $("more").contains(document.activeElement)) document.activeElement.blur(); $("more").hidden = !open; $("r-more").setAttribute("aria-expanded", open); }
 $("r-more").onclick = event => { $("r-more").blur(); closed(); more($("more").hidden); };
 $("r-pace").oninput = () => { pace = Number($("r-pace").value); keep(); };
 $("r-size").oninput = () => { size = Number($("r-size").value); keep(); };
