@@ -466,6 +466,10 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    To record **one line in the middle** over, pause, click it and choose "Record this line again".
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
    <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
+   To **listen back**, press <kbd>L</kbd> or Listen, or click a line and choose "Listen from here".
+   The text follows. Click a line to jump there, or use <kbd>←</kbd> and <kbd>→</kbd> for 5 seconds.
+   Where something sounds wrong, <kbd>Backspace</kbd> takes that sentence to record it again, and
+   <kbd>M</kbd> only marks it and plays on. "3 marks" then goes through them one after the other.
    Beside the time is how much is left, at the pace of the recording so far. While you read, only
    the text, the time and the button are there. Move the mouse for the rest. The three dots have the pace,
    the size of the text, the characters, the hard words, the sound check and the keys.

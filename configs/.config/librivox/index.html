@@ -140,6 +140,10 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
 .deck > :first-child { min-width: 0; }
 .round::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--good); opacity: 0; transform: scale(calc(1 + var(--loud, 0) * .36)); transition: transform .1s linear; pointer-events: none; }
 .recording .round::before { opacity: .8; } .hot .round::before { border-color: var(--bad); }
+/* listening back: a line to jump along, with a dot for each mark */
+button.play { background: var(--lit); color: var(--ink); } .play.on .stop { display: block; } .play.on .go { display: none; }
+#h-track { grid-column: 1 / -1; position: relative; margin-bottom: 12px; } #h-time { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#h-marks i { position: absolute; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--bad); pointer-events: none; }
 .fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
 #more { right: 20px; bottom: 12px; }
 #m-who > div { padding: 4px 20px 12px; }
@@ -268,7 +272,7 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
   <div id="cast" aria-label="Characters"></div>
   <div id="stage"><div id="page"><div id="words"></div></div>
     <div id="menu" class="menu" role="dialog" aria-label="This line" hidden>
-      <button id="m-redo"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record this line again</button><button id="m-go"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Read from here</button>
+      <button id="m-hear"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen from here</button><button id="m-redo"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record this line again</button><button id="m-go"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Read from here</button>
       <details id="m-who"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-colors"/></svg><span class="grow">Who says this<small id="m-now"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
         <div id="m-names"></div>
         <label class="field"><span>Somebody else</span><input id="m-new" maxlength="60"></label>
@@ -282,16 +286,21 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
       <button id="r-words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg>Hard words</button>
       <button id="r-check"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Sound check</button>
       <details><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg><span class="grow">Keyboard shortcuts</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
-        <div class="keys"><span>Record or pause</span><kbd>Space</kbd><span>Retake from the last pause</span><kbd>Backspace</kbd><span>Move the text</span><kbd>↑ ↓</kbd><span>Pace</span><kbd>← →</kbd><span>Text size</span><kbd>− +</kbd></div></details>
+        <div class="keys"><span>Record or pause</span><kbd>Space</kbd><span>Retake from the last pause</span><kbd>Backspace</kbd><span>Listen back</span><kbd>L</kbd><span>Move the text</span><kbd>↑ ↓</kbd><span>Pace</span><kbd>← →</kbd><span>Text size</span><kbd>− +</kbd></div></details>
     </div></div>
   <div id="bar" class="deck"><div id="far"><i></i></div>
     <span><span id="time">0:00</span><span id="left" class="fades"></span></span>
-    <div class="middle"><button id="r-retake" class="side fades" title="Go back to the last pause and record on from there"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Retake</button><div class="core"><button id="r-record" class="round" aria-label="Record"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="does"><span id="state" role="status"></span><kbd id="space">Space</kbd></span></div></div>
+    <div class="middle"><button id="r-retake" class="side fades" title="Go back to the last pause and record on from there"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Retake</button><div class="core"><button id="r-record" class="round" aria-label="Record"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="does"><span id="state" role="status"></span><kbd id="space">Space</kbd></span></div><button id="r-hear" class="side fades" title="Listen back, with the text following"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button></div>
     <div class="row fades"><button id="r-done" class="labelled" title="Clean it up and make the file"><svg class="i" aria-hidden="true"><use href="#i-finish"/></svg><span class="label">Finish</span></button><button id="r-more" class="bare" aria-label="More" title="More" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></div>
+  <div id="back-again" class="deck" hidden>
+    <div id="h-track"><input type="range" id="h-far" min="0" max="1000" aria-label="Place in the recording"><span id="h-marks"></span></div>
+    <span class="row"><span id="h-time"></span><button id="h-marked"></button></span>
+    <div class="middle"><button id="h-mark" class="side" title="Mark what you just heard, to record it again later"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Mark</button><div class="core"><button id="h-play" class="round play"><svg class="i go" aria-hidden="true"><use href="#i-play"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="h-does" class="does"></span></div><button id="h-redo" class="side" title="Record what you just heard again"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record again</button></div>
+    <div class="row"><button id="h-stop">Done</button></div></div>
   <div id="line" hidden><canvas id="l-wave"></canvas>
     <div class="deck"><span id="l-say"></span>
       <div class="middle"><button id="l-hear" class="side"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><div class="core"><button id="l-record" class="round" aria-label="Record the line"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="l-does" class="does"></span></div></div>
-      <div class="row"><button id="l-drop"></button><button id="l-keep" class="main">Use it</button></div></div></div>
+      <div class="row"><button id="l-later">Later</button><button id="l-drop"></button><button id="l-keep" class="main">Use it</button></div></div></div>
 </main>
 
 <div id="check" class="cover" role="dialog" aria-label="Sound check" hidden><div class="sheet">
@@ -318,7 +327,7 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
   <audio id="d-audio" hidden></audio>
   <div class="player"><button id="d-play" class="bare" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button><input id="d-at" type="range" min="0" max="1000" value="0" aria-label="Place in the recording"><span id="d-clock"></span></div>
   <p id="d-next"></p>
-  <div class="row" style="margin:32px 0 48px"><button class="main" id="d-show"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Show the file</button><button id="d-home">Another section</button></div>
+  <div class="row" style="margin:32px 0 48px"><button class="main" id="d-show"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Show the file</button><button id="d-listen"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen with the text</button><button id="d-home">Another section</button></div>
   <div class="rows"><details id="d-tools"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span class="grow">Change the sound<small id="d-did"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
     <div class="set"><span>Listen to</span><span><span class="choice" id="d-which"><button data-v="audio">Cleaned</button><button data-v="before">As recorded</button></span></span></div>
     <div class="set"><span>Clean up</span><span><span class="choice" id="d-cleaning"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="strong">Strong</button></span></span></div>
@@ -689,7 +698,7 @@ function entered(it) {
   place = it.place; now = it; anchor = null;
   show("read"); sized(); update(it); lined(it.line);
   mics(it);
-  if (it.report) finished(it); else if (!it.checked && now.mode === "idle") check(); else unseen();
+  if (it.report) finished(it); else if (!it.heard) { if (!it.checked && now.mode === "idle") check(); else unseen(); }
 }
 
 // ── What is in the text ──
@@ -709,7 +718,11 @@ function dress() {
   [...$("words").children].forEach((block, n) => {
     const text = block.textContent, marks = [];
     for (const line of lines) if (line.block === n && line.who) marks.push({ start: line.start, end: line.end, name: "c" + cast.find(c => c.name === line.who)?.color });
-    if (picked?.block === n) marks.push({ start: picked.start, end: picked.end, name: "picked" });
+    const w = words[n];
+    if (picked && w && picked.from < w.from + w.count && picked.to > w.from) {
+      const each = [...text.matchAll(/\S+/g)], last = each[Math.min(picked.to - w.from, w.count) - 1];
+      marks.push({ start: each[Math.max(0, picked.from - w.from)].index, end: last.index + last[0].length, name: "picked" });
+    }
     if (find) for (const m of text.matchAll(find)) {
       const word = said.find(s => s.toLowerCase().replace("’", "'") === m[0].toLowerCase().replace("’", "'"));
       marks.push({ start: m.index, end: m.index + m[0].length, name: "noted", note: notes[word] });
@@ -770,11 +783,12 @@ $("words").onclick = event => {
   const open = !$("menu").hidden;
   const [start, end] = sentence(text, at), from = w.from + wordsIn(text.slice(0, start));
   const line = lines.findIndex(l => l.block === words.indexOf(w) && l.start <= at && at < l.end);
-  picked = { block: words.indexOf(w), start, end, from, to: from + wordsIn(text.slice(start, end)), line };
-  const again = picked.from < now.reach, who = settings.colors && line >= 0;
+  if (review) return listen({ do: "seek", place: from });
+  picked = { from, to: from + wordsIn(text.slice(start, end)), line };
+  const again = picked.from < now.reach - 1, who = settings.colors && line >= 0;
   if (!again && !who) { $("menu").hidden = true; if (open) { picked = null; return dress(); } const to = picked.from; picked = null; return move(to - place); }
   dress();
-  $("m-redo").hidden = !again; $("m-who").hidden = !who; $("m-who").open = !again;
+  $("m-redo").hidden = $("m-hear").hidden = !again; $("m-who").hidden = !who; $("m-who").open = !again;
   if (who) asked(lines[line]);
   $("menu").hidden = false;
   const stage = $("stage").getBoundingClientRect(), box = $("menu");
@@ -802,23 +816,18 @@ on("m-go", async () => { const to = picked.from; closed(); move(to - place); });
 let over = null;
 function lined(it) {
   over = it || null;
-  if (over) {
-    place = over.from;
-    if (!picked) {          // the page was loaded again
-      const n = words.findIndex(w => over.from < w.from + w.count), text = words[n].block.textContent;
-      const start = [...text.matchAll(/\S+/g)][over.from - words[n].from].index;
-      picked = { block: n, start, end: sentence(text, start)[1] }; dress();
-    }
-  }
-  $("line").hidden = !over; $("bar").hidden = $("r-leave").hidden = !!over;
+  if (over) { place = over.from; picked = { from: over.from, to: over.to }; dress(); }
+  $("line").hidden = !over; decks();
   if (over) { stepped(); wave(); }
 }
+// Which row is below the text: the usual one, that for listening back or that for one line.
+function decks() { $("bar").hidden = !!over || !!review; $("back-again").hidden = !!over || !review; $("r-leave").hidden = !!over || !!review; }
 const redo = async ask => {
   $("menu").hidden = true; anchor = null;
   const it = await call("redo", ask);
   now = { ...now, ...it };
   lined(it.line);
-  if (!it.line) { place = it.place; picked = null; dress(); }
+  if (!it.line) { place = it.place; picked = null; dress(); heard(); }
   measure();
 };
 function stepped() {
@@ -827,7 +836,9 @@ function stepped() {
     : heard ? "This is how it sounds now" : "This part is replaced. Drag its ends if they are off.";
   $("l-wave").hidden = heard || busy;
   $("l-keep").hidden = !heard || busy; $("l-hear").hidden = busy;
-  $("l-drop").textContent = heard || busy ? "Keep the old one" : "Cancel";
+  // One that was marked can turn out to be fine, or be left for later.
+  $("l-later").hidden = !fixing || busy;
+  $("l-drop").textContent = fixing && !busy ? "It is fine" : heard || busy ? "Keep the old one" : "Cancel";
   const does = recording ? "Done" : heard ? "Read it again" : "Record the line";
   $("l-does").textContent = now.mode === "playing" ? "Wait" : does; $("l-does").append(make("kbd", heard && !busy ? "Backspace" : "Space")); $("l-does").lastChild.hidden = now.mode === "playing";
   $("l-record").title = does; $("l-record").ariaLabel = does; $("l-record").disabled = now.mode === "playing";
@@ -862,8 +873,45 @@ $("l-wave").onpointermove = event => { if (held) { over[held] = waved(event); wa
 $("l-wave").onpointerup = event => { if (held) { const edge = held === "start" ? "first" : "last"; held = null; shift(edge, { at: Math.round(waved(event)) }); } };
 on("l-hear", () => redo({ do: "hear" }));
 on("l-record", () => redo({ do: now.mode === "recording" ? "stop" : "record" }));
-on("l-keep", () => redo({ do: "keep" }));
-on("l-drop", () => redo({ do: "drop" }));
+on("l-keep", async () => { await redo({ do: "keep", quiet: fixing }); await next(); });
+on("l-drop", async () => { await redo({ do: fixing && now.mode !== "recording" && now.mode !== "playing" ? "fine" : "drop" }); await next(); });
+on("l-later", async () => { fixing = false; await redo({ do: "drop" }); });
+
+// ── Listening back ──
+let review = null, fixing = false, wheeling = false, jumping = false;
+const listen = async ask => { const it = await call("review", ask); now = { ...now, ...it }; if (ask.do === "stop") place = it.place; heard(); };
+function heard() {
+  const was = review;
+  review = now.review || null;
+  if (!was !== !review) decks();
+  if (!review) return;
+  if (!over && !wheeling) place = review.place;
+  $("h-time").textContent = `${clock(review.at)} of ${clock(review.long)}`;
+  if (!jumping) $("h-far").value = review.at / Math.max(1, review.long) * 1000;
+  slid($("h-far"));
+  $("h-play").classList.toggle("on", review.playing);
+  $("h-play").title = $("h-play").ariaLabel = $("h-does").textContent = review.playing ? "Pause" : "Go on";
+  $("h-marked").hidden = !review.marks.length;
+  const told = review.marks.length === 1 ? "1 mark" : `${review.marks.length} marks`;
+  if ($("h-marked").textContent !== told) { $("h-marked").replaceChildren(icon("mark"), told); $("h-marked").title = "Record what you marked again, one after the other"; }
+  if ($("h-marks").children.length !== review.marks.length || $("h-marks").dataset.at !== String(review.marks)) {
+    $("h-marks").dataset.at = String(review.marks);
+    $("h-marks").replaceChildren(...review.marks.map(at => make("i", undefined, { style: `left: calc(2px + (100% - 4px) * ${at})` })));
+  }
+}
+const start = async from => { closed(); more(false); await listen({ do: "start", place: from }); };
+on("r-hear", () => start(place));
+on("m-hear", () => start(picked.from));
+on("d-listen", async () => { $("d-audio").pause(); $("done").hidden = true; await start(0); });
+on("h-play", () => listen({ do: review.playing ? "pause" : "play" }));
+on("h-stop", () => listen({ do: "stop" }));
+on("h-mark", () => listen({ do: "mark" }));
+on("h-redo", () => redo({ do: "told" }));
+$("h-far").oninput = () => { jumping = true; slid($("h-far")); };
+$("h-far").onchange = () => { $("h-far").blur(); listen({ do: "seek", by: $("h-far").value / 1000 * review.long - review.at }).catch(() => {}).finally(() => { jumping = false; }); };
+// The marks, one after the other, until there are none.
+const next = async () => { fixing = fixing && now.marked > 0; if (fixing) await redo({ do: "mark" }); };
+on("h-marked", async () => { fixing = true; await listen({ do: "pause" }); await next(); });
 
 // ── Hard words ──
 const button = (name, title, more) => { const it = make("button", undefined, { className: "bare", title, ariaLabel: title, ...more }); it.append(icon(name)); return it; };
@@ -954,6 +1002,13 @@ requestAnimationFrame(function step(time) {
 // Moving the text while you read says that the pace is off, so it learns from that.
 let settling;
 function move(by) {
+  if (over) return;
+  if (review) {           // the recording goes to where the text is
+    now.review = review = { ...review, place: Math.min(total(), Math.max(0, place + by)) }; place = review.place;
+    clearTimeout(settling); wheeling = true;
+    settling = setTimeout(() => listen({ do: "seek", place }).catch(() => {}).finally(() => { wheeling = false; }), 250);
+    return;
+  }
   place = Math.min(total(), Math.max(0, place + by));
   if (now.mode !== "recording") { anchor = null; call("place", { place }).catch(() => {}); return; }
   clearTimeout(settling);
@@ -990,7 +1045,8 @@ function update(it) {
   $("space").hidden = hot || begun || !["idle", "recording"].includes(now.mode) || $("r-done").disabled;
   const does = now.mode === "idle" ? (begun ? "Go on recording" : "Record") : "Pause";
   if ($("r-record").title !== does) { $("r-record").title = does; $("r-record").ariaLabel = does; }
-  $("r-retake").hidden = $("r-done").hidden = !begun;
+  $("r-retake").hidden = $("r-done").hidden = !begun; $("r-hear").hidden = !begun || now.mode !== "idle";
+  heard();
   $("read").classList.toggle("hot", hot);
   $("read").style.setProperty("--loud", Math.min(1, Math.max(0, ((now.level ?? -90) + 60) / 57)).toFixed(2));
   $("far").firstChild.style.transform = `scaleX(${total() ? place / total() : 0})`;
@@ -1051,12 +1107,22 @@ addEventListener("keydown", event => {
   if (event.target.matches?.("input, select, textarea, summary") && !(event.key === " " && event.target.type === "range")) return;
   if (over) {
     if (!$("l-wave").hidden && /^Arrow(Left|Right)$/.test(event.key)) { event.preventDefault(); return shift(event.shiftKey ? "last" : "first", { by: event.key === "ArrowLeft" ? -1 : 1 }); }
+    if (event.key === "Escape" && fixing) { event.preventDefault(); return $("l-later").click(); }
     const press = { " ": now.redo === "heard" && now.mode !== "recording" ? "l-hear" : "l-record", Enter: "l-keep", Backspace: "l-record", Escape: "l-drop" }[event.key];
     if (press && !(event.key === "Backspace" && now.redo !== "heard")) { event.preventDefault(); if (!event.repeat && !$(press).hidden) $(press).click(); }
     return;
   }
   if (!$("check").hidden || !$("done").hidden) { if (event.key === "Escape") { $("d-audio").pause(); if ($("done").hidden) $("c-close").click(); $("done").hidden = true; } return; }
+  if (review) {
+    const press = { " ": "h-play", m: "h-mark", Backspace: "h-redo", Escape: "h-stop", l: "h-stop" }[event.key];
+    const jump = { ArrowLeft: -5, ArrowRight: 5, ArrowUp: -15, ArrowDown: 15 }[event.key];
+    if (press || jump) event.preventDefault();
+    if (press && !event.repeat) $(press).click();
+    if (jump) listen({ do: "seek", by: jump }).catch(() => {});
+    return;
+  }
   const does = {
+    l: () => event.repeat || $("r-hear").hidden || $("r-hear").click(),
     " ": () => event.repeat || record().catch(() => {}), Backspace: () => event.repeat || retake().catch(() => {}),
     ArrowUp: () => move(-line()), ArrowDown: () => move(line()), PageUp: () => move(-line() * 6), PageDown: () => move(line() * 6),
     ArrowLeft: () => { pace -= 5; keep(); }, ArrowRight: () => { pace += 5; keep(); },
