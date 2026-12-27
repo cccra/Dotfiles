@@ -122,16 +122,15 @@ kbd { font: 600 12px/1 "Noto Sans", system-ui, sans-serif; background: var(--ton
 /* how you say a word, above it, without moving the lines */
 #words .noted { position: relative; }
 #words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .5em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
-.colors .c0 { color: var(--c0); } .colors .c1 { color: var(--c1); } .colors .c2 { color: var(--c2); } .colors .c3 { color: var(--c3); }
-.colors .c4 { color: var(--c4); } .colors .c5 { color: var(--c5); } .colors .c6 { color: var(--c6); }
+:is(.colors, #people) .c0 { color: var(--c0); } :is(.colors, #people) .c1 { color: var(--c1); } :is(.colors, #people) .c2 { color: var(--c2); } :is(.colors, #people) .c3 { color: var(--c3); }
+:is(.colors, #people) .c4 { color: var(--c4); } :is(.colors, #people) .c5 { color: var(--c5); } :is(.colors, #people) .c6 { color: var(--c6); }
 /* Who speaks around here, always in the same order and evenly spaced. Who goes fades out, then
    the others glide together or apart, then who comes fades in. */
 #cast { display: none; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 20px 120px 0; font-size: 14px; font-weight: 600; box-sizing: border-box; }
 #cast > span { display: grid; grid-template-columns: 0fr; opacity: 0; transition: opacity .5s, grid-template-columns .8s ease .5s; }
 #cast > .here { grid-template-columns: 1fr; opacity: 1; transition: opacity .6s 1.3s, grid-template-columns .8s ease .5s; } #cast.still > span { transition: none; }
 #cast > span > span { min-width: 0; overflow: hidden; white-space: nowrap; } #cast > span > span > span { display: inline-block; padding: 0 12px; }
-.colors #cast { display: flex; } #r-cast { display: none; } .colors #r-cast { display: block; }
-#r-all { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 4px 20px 16px 58px; font-weight: 600; font-size: 14px; }
+.colors #cast { display: flex; } #read:not(.colors) #r-cast { display: none; }
 
 /* Below the text: the time, one button, and the way on. The line over it is how far you are. */
 .deck { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 24px; padding: 20px 28px 18px; }
@@ -156,8 +155,8 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 .fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
 #more { right: 20px; bottom: 12px; }
 #m-who > div { padding: 4px 20px 12px; }
-#m-names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } #m-names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
-#m-names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
+.names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
 #m-every { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 16px; cursor: pointer; }
 #l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; cursor: ew-resize; touch-action: none; }
 
@@ -168,6 +167,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 .word { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 16px 12px 16px 20px; align-items: center; }
 .word b { font: 21px/1.4 var(--book); } .word .around { color: var(--quiet); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1; } .word .field { grid-column: 1 / -1; background: var(--bg); margin: 12px 8px 4px 0; }
 .word > button { grid-area: 1 / 2 / span 2; } .word .row { gap: 4px 12px; } .word .row button { width: 36px; min-height: 36px; } .word a { font-size: 14px; }
+#w-add { margin: 32px 0 28px; } #people .rows .row { margin-top: 16px; } #people .names { margin: 14px 0 0; } #people b { font-weight: 600; } #people .grow { overflow: hidden; } #people small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #w-list .hint { margin: 10px 18px 0; font-size: 14px; } #people .dock { flex-wrap: nowrap; }
 .player { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 28px; padding: 10px 24px 10px 10px; margin: 32px 0; } .player { gap: 18px; border-radius: 30px; }
 .player button.bare { background: var(--lit); color: var(--ink); } #d-at { flex: 1; } #d-clock { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .report { display: grid; grid-template-columns: 1.4em auto 1fr; gap: 8px 12px; margin: 20px 0; } .report:empty { display: none; }
@@ -209,6 +209,8 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 <symbol id="i-away" viewBox="0 -960 960 960"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h249q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H180v600h600v-249q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v249q0 24-18 42t-42 18H180Zm600-617L403-360q-9 9-21 8.5t-21-9.5q-9-9-9-21t9-21l377-377H549q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h261q12.75 0 21.38 8.62Q840-822.75 840-810v261q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-188Z"/></symbol>
 <symbol id="i-mark" viewBox="0 -960 960 960"><path d="M260-429v279q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-620q0-12.75 8.63-21.38Q217.25-800 230-800h289q10.5 0 18.75 6.5T548-776l14 62h208q12.75 0 21.38 8.62Q800-696.75 800-684v310q0 12.75-8.62 21.37Q782.75-344 770-344H568q-10.5 0-18.75-6T539-367l-14-62H260Zm335 25h145v-250H535q-10.5 0-18.75-6.5T506-678l-14-62H260v251h292q10.5 0 18.75 6T581-466l14 62Zm-95-168Z"/></symbol>
 <symbol id="i-stories" viewBox="0 -960 960 960"><path d="M467-172.5q-6-1.5-11-5.5-44-29-93.57-45.5Q312.87-240 260-240q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740v506q51-33 107-49.5T700-300q36 0 78.5 7t81.5 29v-505q9.89 3.75 19.44 7.87Q889-757 898-752q10 6 16 15.68 6 9.67 6 20.32v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-52.87 0-102.43 16.5Q548-207 504-178q-5 4-11 5.5t-13 1.5q-7 0-13-1.5ZM565-349q-8 6-16.5 2.5T540-360v-314q0-2.86 1-5.36 1-2.5 3-4.64l230-230q7-7 16.5-3.46T800-904v344q0 3-1.43 5.8T795-549L565-349Zm-145 85v-439q-34-19-79-28t-81-9q-47 0-87.5 10T100-704.47V-264q35-17 75.5-26.5t85-9.5q44.5 0 84.5 9.5t75 26.5Zm0 0v-439 439Z"/></symbol>
+<symbol id="i-people" viewBox="0 -960 960 960"><path d="M80-160v-94q0-38 19-65t49-41q67-30 128.500-45T400-420q62 0 123 15.500t127.920 44.690q31.300 14.130 50.190 40.970Q720-292 720-254v94H80Zm60-60h520v-34q0-16-9.500-30.500T627-306q-64-31-117-42.500T400-360q-57 0-111 11.500T172-306q-14 7-23 21.500t-9 30.500v34Zm260-261q-66 0-108-42t-42-108q0-66 42-108t108-42q66 0 108 42t42 108q0 66-42 108t-108 42Zm0-60q39 0 64.500-25.500T490-631q0-39-25.500-64.500T400-721q-39 0-64.500 25.500T310-631q0 39 25.500 64.500T400-541Zm380 381v-94q0-48-22-86t-65-65q55 8 101 23.500t74 30.500q28 16 45 40.500t17 56.500v94H780ZM710-631q0 66-42 108t-108 42q-9 0-20-1.500t-20-4.500q24-25 37-61.500t13-82.500q0-46-13-80.500T520-775q9-2 20-4t20-2q66 0 108 42t42 108Z"/></symbol>
+<symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
 <symbol id="i-warning" viewBox="0 -960 960 960"><path d="M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm52-60h672L480-760 144-180Zm361.5-65.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5ZM480-470Z"/></symbol>
 <symbol id="i-filter" viewBox="0 -960 960 960"><path d="M435.5-128.63Q427-137.25 427-150v-165q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v53h323q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H487v52q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM150-202q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h187q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm165.5-174.63Q307-385.25 307-398v-52H150q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h157v-54q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v166q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM457-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h353q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H457Zm144.5-173.63Q593-632.25 593-645v-165q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v52h157q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H653v53q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM150-698q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h353q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></symbol>
 <symbol id="i-pace" viewBox="0 -960 960 960"><path d="M473.5-303.5Q517-305 537-336l179-280q7-11-1.5-19.5T695-637L418-456q-30 20-32 64t21 67q23 23 66.5 21.5ZM478-799q45 0 94.5 12t97.5 39q11 7 15 19.31 4 12.31-4 23.5t-20.5 12.69Q648-691 636-697q-41-22-83.5-32T478-739q-140.48 0-239.24 100.22Q140-538.57 140-396.02 140-351 152.5-305q12.5 46 35.5 85h579q22-36 35-84t13-94q0-35-9-75.5T776-551q-7-11-5.5-24t12.5-20q10.64-8 23.32-4T825-583q23 45 35.5 89.5T875-404q2 60-12 113t-41 98q-12 23-25.5 28t-33.5 5H192q-17 0-33.5-8.5T134-193q-26-48-40-97.5T80-396q0-83 31.5-156.5t85.5-128Q251-735 323.68-767T478-799Zm-9 331Z"/></symbol>
@@ -283,7 +285,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
     <div id="menu" class="menu" role="dialog" aria-label="This line" hidden>
       <button id="m-hear"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen from here</button><button id="m-redo"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record this line again</button><button id="m-go"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Read from here</button>
       <details id="m-who"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-colors"/></svg><span class="grow">Who says this<small id="m-now"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
-        <div id="m-names"></div>
+        <div id="m-names" class="names"></div>
         <label class="field"><span>Somebody else</span><input id="m-new" maxlength="60"></label>
         <label id="m-every"><input type="checkbox" id="m-all"><span></span></label></div></details>
     </div>
@@ -291,7 +293,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
       <label class="much"><svg class="i" aria-hidden="true"><use href="#i-pace"/></svg><span>Pace</span><b id="pace"></b><input type="range" id="r-pace" min="60" max="300" step="5" aria-label="Pace, in words a minute"></label>
       <label class="much"><svg class="i" aria-hidden="true"><use href="#i-size"/></svg><span>Text size</span><b id="big"></b><input type="range" id="r-size" min="18" max="60" step="2" aria-label="Text size"></label>
       <label class="item" id="r-colored"><svg class="i" aria-hidden="true"><use href="#i-colors"/></svg><span class="grow">Color the characters</span><input type="checkbox" class="switch" role="switch" id="r-colors"></label>
-      <details id="r-cast"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-stories"/></svg><span class="grow">All the characters</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div id="r-all"></div></details>
+      <button id="r-cast"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Characters</button>
       <hr>
       <button id="r-words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg>Hard words</button>
       <button id="r-check"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Sound check</button>
@@ -328,6 +330,16 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
   <p class="quiet" id="h-note"></p>
   <div id="h-list"></div>
   <div class="row end dock"><button class="main" id="h-close">To the text</button></div>
+</div></div>
+
+<div id="people" class="cover" role="dialog" aria-label="Characters" hidden><div class="sheet" style="padding-bottom:0">
+  <h1>Characters</h1>
+  <p class="quiet">Their names are guessed from the text. What you change here is for every section of the book.</p>
+  <div class="rows" id="w-add"><details><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg><span class="grow">Add a character</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
+    <label class="field"><span>Name</span><input id="w-new" maxlength="60" spellcheck="false" autocomplete="off"></label>
+    <div class="row end"><button class="main" id="w-put">Add</button></div></div></details></div>
+  <div class="rows" id="w-list"></div>
+  <div class="row dock"><button class="text" id="w-undo"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Undo</button><span class="quiet grow" id="w-what" aria-live="polite"></span><button class="main" id="w-close">To the text</button></div>
 </div></div>
 
 <div id="done" class="cover" role="dialog" aria-label="The recording" hidden><button id="d-close" class="back text"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Back to the text</button><div class="sheet">
@@ -378,7 +390,7 @@ function on(id, does) {
 }
 function show(name) {
   for (const id of ["home", "stories", "prepare", "read"]) $(id).hidden = id !== name;
-  for (const id of ["check", "done", "hard", "menu", "more"]) $(id).hidden = true;
+  for (const id of ["check", "done", "hard", "people", "menu", "more"]) $(id).hidden = true;
 }
 
 // ── The bookmark ──
@@ -714,9 +726,9 @@ function entered(it) {
 // ── What is in the text ──
 // Lines of dialogue have a character, some words have a note on how to say them, and the line that
 // was clicked is marked.
-let lines = [], cast = [], keys = [], notes = {}, picked = null;
+let lines = [], cast = [], keys = [], notes = {}, picked = null, lastChange = null;
 function dressed(it) {
-  lines = it.lines; cast = it.cast; keys = it.keys; notes = it.notes;
+  lastChange = it.changed; lines = it.lines; cast = it.cast; keys = it.keys; notes = it.notes;
   // All who are ever in the key, in the one order that it always has.
   const inKey = new Set(keys.flatMap(k => k.names));
   $("cast").replaceChildren(...cast.filter(c => inKey.has(c.name)).map(c => {
@@ -727,7 +739,6 @@ function dressed(it) {
   }));
   castWidth = 0; roomForKey();
   around = null; present();
-  $("r-all").replaceChildren(...cast.map(c => make("span", c.name, { className: "c" + c.color })));
   $("r-colored").hidden = !lines.length;
   dress();
 }
@@ -844,10 +855,12 @@ $("words").onclick = event => {
   box.style.top = Math.max(8, below + box.offsetHeight < stage.height ? below : Math.min(event.clientY - stage.top - size - box.offsetHeight, stage.height - box.offsetHeight - 8)) + "px";
 };
 $("stage").addEventListener("click", event => { if (!event.target.closest(".menu")) more(false); if (event.target === $("page")) closed(); });
+// A choice of characters, or of nobody.
+const names = (chosen, but) => [...cast.filter(c => c.name !== but).map(c => make("button", c.name, { className: "c" + c.color, value: c.name })), make("button", "Nobody", { value: "" })]
+  .map(b => { b.setAttribute("aria-pressed", b.value === chosen); return b; });
 function asked(line) {
   $("m-now").textContent = line.who || "Nobody"; $("m-now").className = "c" + cast.find(c => c.name === line.who)?.color;
-  $("m-names").replaceChildren(...[...cast.map(c => make("button", c.name, { className: "c" + c.color, value: c.name })), make("button", "Nobody", { value: "" })]
-    .map(b => { b.setAttribute("aria-pressed", b.value === line.who); return b; }));
+  $("m-names").replaceChildren(...names(line.who));
   $("m-new").value = ""; $("m-all").checked = false;
   $("m-every").hidden = !line.who;
   $("m-every").lastChild.textContent = `Change all lines of “${line.who}”`;
@@ -858,6 +871,58 @@ const says = async who => {
 $("m-names").onclick = event => { if (event.target.matches("button")) says(event.target.value); };
 $("m-new").onkeydown = event => { event.stopPropagation(); if (event.key === "Enter" && event.target.value.trim()) says(event.target.value); if (event.key === "Escape") closed(); };
 on("m-go", async () => { const to = picked.from; closed(); move(to - place); });
+
+// ── The characters ──
+const several = n => n === 1 ? "1 line" : `${n} lines`;
+async function changed(ask) {
+  dressed(await call("character", ask)); measure(); people();
+}
+function people() {
+  $("w-list").replaceChildren(...cast.map(c => {
+    const theirs = lines.filter(l => l.who === c.name), first = theirs[0];
+    const row = make("details", undefined, { name: "who" }), top = make("summary", undefined, { className: "item" }), told = make("span", undefined, { className: "grow" });
+    told.append(make("b", c.name, { className: "c" + c.color }),
+      make("small", first ? `${several(theirs.length)} · ${words[first.block].block.textContent.slice(first.start, first.end)}` : "No lines in this section yet. Click a line in the text to give it to them."));
+    top.append(told, icon("open"));
+    const box = make("div"), field = make("label", undefined, { className: "field" }), name = make("input", undefined, { value: c.name, maxLength: 60, spellcheck: false, autocomplete: "off" });
+    field.append(make("span", "Name"), name);
+    const hint = make("p", "", { className: "quiet hint", hidden: true }), save = make("button", "Rename", { className: "main", disabled: true }), away = make("button", "Delete");
+    const typed = () => name.value.trim().replace(/\s+/g, " "), rename = () => changed({ do: "rename", name: c.name, to: typed() }).catch(error => console.info(error.message));
+    name.oninput = () => {
+      const other = cast.find(o => o !== c && o.name.toLowerCase() === typed().toLowerCase());
+      save.disabled = !typed() || typed() === c.name; save.textContent = other ? "Join" : "Rename";
+      hint.hidden = !other; hint.textContent = other ? `“${other.name}” is there already, and gets the lines of “${c.name}”.` : "";
+    };
+    name.onkeydown = event => { if (event.key === "Enter" && !save.disabled) rename(); };
+    save.onclick = rename;
+    const usual = make("div", undefined, { className: "row end" }), sure = make("div", undefined, { hidden: true });
+    usual.append(away, save); box.append(field, hint, usual, sure);
+    // Who has lines leaves them to somebody.
+    const gone = to => changed({ do: "delete", name: c.name, to }).catch(error => console.info(error.message));
+    away.onclick = () => {
+      if (!theirs.length) return gone("");
+      const choice = make("div", undefined, { className: "names" }), act = make("div", undefined, { className: "row end" });
+      let to = "";
+      choice.append(...names(to, c.name).reverse());
+      choice.onclick = event => { if (event.target.matches("button")) { to = event.target.value; for (const b of choice.children) b.setAttribute("aria-pressed", b === event.target); } };
+      act.append(make("button", "Cancel", { onclick: () => { sure.hidden = true; field.hidden = usual.hidden = false; } }), make("button", "Delete", { className: "main", onclick: () => gone(to) }));
+      sure.replaceChildren(make("div", `Who gets the ${several(theirs.length)} of “${c.name}”?`), choice, act);
+      field.hidden = hint.hidden = usual.hidden = true; sure.hidden = false;
+    };
+    row.append(top, box);
+    return row;
+  }));
+  $("w-undo").hidden = !lastChange; $("w-what").textContent = lastChange || "";
+}
+on("r-cast", async () => { more(false); people(); $("people").scrollTop = 0; $("people").hidden = false; $("w-close").focus(); });
+on("w-close", async () => { $("people").hidden = true; });
+on("w-undo", () => changed({ do: "undo" }));
+on("w-put", async () => {
+  if (!$("w-new").value.trim()) return $("w-new").focus();
+  await changed({ do: "add", name: $("w-new").value });
+  $("w-new").value = ""; $("w-add").firstChild.open = false;
+});
+$("w-new").onkeydown = event => { if (event.key === "Enter") $("w-put").click(); };
 
 // ── One line over ──
 let over = null;
@@ -1150,6 +1215,7 @@ on("r-done", async () => {
 addEventListener("keydown", event => {
   if ($("read").hidden || event.ctrlKey || event.metaKey || event.altKey) return;
   if (!$("hard").hidden) { if (event.key === "Escape") $("hard").hidden = true; return; }
+  if (!$("people").hidden) { if (event.key === "Escape") $("people").hidden = true; return; }
   if (event.key === "Escape" && !$("menu").hidden) return closed();
   if (event.key === "Escape" && !$("more").hidden) return more(false);
   if (event.target.matches?.("input, select, textarea, summary") && !(event.key === " " && event.target.type === "range")) return;
