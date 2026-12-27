@@ -1697,7 +1697,7 @@ def theme():
     """The colours of the desktop, light and dark, as variables for the page."""
     if not PALETTE.exists():
         return ""
-    return subprocess.run(["bash", str(PALETTE), "gtk4"], capture_output=True, text=True, check=False).stdout
+    return subprocess.run(["bash", str(PALETTE), "page"], capture_output=True, text=True, check=False).stdout
 
 
 def serve():

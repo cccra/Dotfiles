@@ -6,14 +6,12 @@
 <title>LibriVox reader</title>
 <!-- The page of scripts/.local/bin/librivox, which serves it and does the recording. -->
 <style>
-/* the colours of the desktop */
 :root {
-  --bg: var(--window-bg-color, Canvas); --text: var(--view-fg-color, CanvasText);
-  --card: var(--popover-bg-color, Field); --quiet: var(--headerbar-fg-color, GrayText);
-  --line: var(--sidebar-border-color, #8884); --lit: var(--accent-bg-color, #ffb64d); --ink: var(--accent-fg-color, #131111);
-  --mark: var(--accent-color, #b06a00); --bad: var(--error-color, #c33); --good: var(--success-color, #383);
+  --bg: Canvas; --text: CanvasText; --card: Field; --quiet: GrayText; --line: #8884;
+  --lit: #ffb64d; --ink: #131111; --mark: #b06a00; --bad: #c33; --good: #383;
   --size: 30px;
 }
+/* the colours of the desktop */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -26,6 +24,7 @@ button:disabled { opacity: .45; cursor: default; }
 button.plain { background: none; border-color: transparent; text-align: left; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 input, select, textarea { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; min-width: 0; }
+::placeholder { color: var(--quiet) !important; opacity: .8; }
 textarea { resize: vertical; line-height: 1.45; }
 kbd { font: 12px/1 "JetBrainsMono Nerd Font", monospace; border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; color: var(--quiet); }
 h1 { font-size: 24px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 28px 0 8px; }
@@ -41,7 +40,7 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 .list button:hover, .list button[aria-current=true] { background: var(--card); }
 .list button span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .parts { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
-#error { background: var(--bad); color: var(--error-fg-color, #fff); padding: 9px 20px; display: flex; gap: 12px; align-items: center; }
+#error { background: var(--bad); color: var(--bg); padding: 9px 20px; display: flex; gap: 12px; align-items: center; }
 #error span { flex: 1; } #error button { color: var(--text); }
 
 /* The reader */
