@@ -2865,8 +2865,8 @@ class Studio:
     def now(self):
         recorder, section, heard = self.recorder, self.section, self.heard
         if not section:
-            return {"mode": "idle", "seconds": 0}
-        now = {"mode": "idle", "seconds": round(section.seconds, 1), "reach": section.reach(), "marked": len(section.marks()),
+            return {"mode": "idle", "clock": time.monotonic(), "seconds": 0}
+        now = {"mode": "idle", "clock": time.monotonic(), "seconds": round(section.seconds, 1), "reach": section.reach(), "marked": len(section.marks()),
                "review": heard.shown() if heard and not section.redo else None,
                # The step in recording a line over: chosen, or heard once there is a new one.
                "redo": section.redo and ("heard" if section.redo["take"] else "chosen")}
