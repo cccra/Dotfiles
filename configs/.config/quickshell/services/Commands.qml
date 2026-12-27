@@ -22,6 +22,7 @@ Singleton {
     function processes() { terminal(900, 600, "htop"); }
 
     function calendarApp() { run("$HOME/.local/bin/thunderbird-window calendar"); }
+    function librivox() { run("$HOME/.local/bin/librivox"); }
     function tasksApp() { run(Tasks.script + " app"); }
 
     function link(url: string) { Quickshell.execDetached(["xdg-open", url]); }
