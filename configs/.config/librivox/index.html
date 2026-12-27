@@ -919,7 +919,7 @@ function people() {
       sure.replaceChildren(choice, act);
       field.hidden = hint.hidden = usual.hidden = true; sure.hidden = false; to.focus();
     };
-    row.ontoggle = () => { if (row.open) row.scrollIntoView({ block: "nearest" }); };
+    row.ontoggle = () => { if (row.open) row.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
     row.append(top, box);
     return row;
   }));
@@ -1128,14 +1128,16 @@ function draw(passed = 0) {
   if (at < 0) return;
   present();
   const w = words[at];
-  glide(text, high(place), passed); glide(mark, $("stage").clientHeight * .34, passed); snap = false;
-  $("words").style.transform = `translateY(${(mark.at - text.at).toFixed(2)}px)`;
-  $("stage").style.setProperty("--mark-at", `${mark.at.toFixed(2)}px`);
+  glide(text, high(place), passed); const top = $("stage").offsetTop;
+  glide(mark, top + $("stage").clientHeight * .34, passed); snap = false;
+  $("words").style.transform = `translateY(${(mark.at - top - text.at).toFixed(2)}px)`;
+  $("stage").style.setProperty("--mark-at", `${(mark.at - top).toFixed(2)}px`);
   words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));
 }
 requestAnimationFrame(function step(time) {
   const passed = had ? Math.min(0.1, (time - had) / 1000) : 0;
   had = time;
+  trail(time);
   if (!$("read").hidden) {
     if (now.mode === "recording" && now.speaking) {
       place = Math.min(total(), place + pace / 60 * passed);
@@ -1260,12 +1262,26 @@ function back() {
 }
 for (const id of ["h-close", "w-close", "d-close", "c-back"]) on(id, async () => { back(); });
 on("r-leave", async () => { closed(); more(false); if (!back()) await home(); });
-// The browser goes back to the entry before this one, which is this page too.
-for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { if (history.state !== "in") history.pushState("in", ""); }, true);
+// The browser has an entry for each step that there is to take back, so that its Back takes one.
+const deep = () => $("home").hidden ? 1 + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
+let toward = null, until = 0, seen = 0;
+function trail(time) {
+  const at = history.state?.n ?? 0, deepest = deep();
+  if (time < until && toward === null) return;                                // the browser is on its way
+  if (toward !== null) {
+    if (deepest <= toward || time > until) { toward = null; until = 0; }
+    else { if (deepest < seen) { seen = deepest; until = time + 1500; back() || home(); } return; }
+  }
+  if (deepest < at) { until = time + 1000; history.go(deepest - at); }
+  for (let n = at + 1; n <= deepest; n++) history.pushState({ n }, "");
+}
 addEventListener("popstate", event => {
-  if (event.state === "in" || now?.mode === "recording") return;
-  if (!$("read").hidden) $("menu").hidden && $("more").hidden ? $("r-leave").onclick() : back();
-  else if ($("home").hidden) home();
+  const at = event.state?.n ?? 0;
+  until = 0;
+  if (at >= deep() || now.mode === "recording") return;                       // the entries are put right
+  if (!$("menu").hidden || !$("more").hidden) return back();
+  toward = at; seen = deep(); until = performance.now() + 1500;
+  if (!back()) home();
 });
 on("r-done", async () => {
   if (!now.seconds) return complain("Nothing has been recorded yet");

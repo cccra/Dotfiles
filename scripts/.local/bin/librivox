@@ -2667,7 +2667,8 @@ class Studio:
         return {"place": self.listening().retake(), **self.now()}
 
     def place(self, ask):
-        if self.section and "place" in ask and self.recorder and self.recorder.mode != "playing" and (not self.section.redo or self.recorder.mode == "recording"):
+        mode = self.recorder.mode if self.recorder else "idle"
+        if self.section and "place" in ask and mode != "playing" and (not self.section.redo or mode == "recording"):
             self.section.place = float(ask["place"])
         return {}
 
