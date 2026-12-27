@@ -573,6 +573,10 @@ events.onmessage = event => {
   lost = it.lost || "";
 };
 events.onerror = () => { now.mode = "idle"; };
+// Out of sight for a while, the microphone is let go. It listens again when you are back.
+const sight = () => call("sight", { hidden: document.hidden }).catch(error => console.info(error.message));
+addEventListener("visibilitychange", sight);
+if (document.hidden) sight();
 
 const record = async () => {
   if (now.mode === "idle") { anchor = { place, spoken: 0 }; update(await call("record", { place })); }
