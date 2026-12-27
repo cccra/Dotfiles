@@ -56,6 +56,8 @@ LONG_TAIL = 10          # after more than half an hour
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
 PREROLL = 2.5           # seconds that are played before a retake
+PUT_AWAY = 60           # seconds out of sight after which the microphone is let go
+FORGOTTEN = 1800        # and after which the recorder stops
 PEAK = -1.5             # dBFS that the loudest sample may reach
 TEST_PAGE = "https://wiki.librivox.org/index.php/1-Minute_Test"
 
@@ -1327,7 +1329,7 @@ class Studio:
     def __init__(self):
         self.recorder, self.section, self.scan = None, None, None
         self.settings = read_json(STATE, {})
-        self.seen = time.monotonic()
+        self.seen, self.hidden = time.monotonic(), None     # since when the page is out of sight
         self.lock = threading.RLock()
 
     def set(self, **values):
@@ -1621,6 +1623,28 @@ class Studio:
         self.set(pace=min(max(int(ask["pace"]), 60), 300), size=min(max(int(ask["size"]), 18), 60))
         return {}
 
+    def sight(self, ask):
+        """The page went out of sight, or is back."""
+        if ask["hidden"]:
+            self.hidden = self.hidden or time.monotonic()
+            return {}
+        self.hidden = None
+        return self.connect({}) if self.section and not self.recorder else {}
+
+    def forgotten(self):
+        """Whether to stop. Zen keeps the page of a closed window as a tab in its other windows,
+        so a page can be there without anyone to see it."""
+        now = time.monotonic()
+        away = now - (self.hidden or now)
+        if now - self.seen > 20 or away > FORGOTTEN:
+            return True
+        # Whoever reads on, with another window in front, is not cut off.
+        recorder = self.recorder
+        if recorder and away > PUT_AWAY and (recorder.mode == "idle" or now - recorder.speaking > PUT_AWAY):
+            recorder.close()
+            self.recorder = None
+        return False
+
     def leave(self, _):
         """Back to the list, which lets go of the microphone."""
         if self.recorder:
@@ -1640,7 +1664,7 @@ class Studio:
 
 
 CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
-         "restart", "finish", "edit", "edited", "show", "pace", "leave")
+         "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave")
 
 
 def theme():
@@ -1743,10 +1767,12 @@ def serve():
 
     def watch():
         # A page that is loaded again is back at once. A closed one ends the recording.
-        while time.monotonic() - studio.seen < 20:
+        while True:
             time.sleep(1)
-        with studio.lock:
-            studio.leave({})
+            with studio.lock:
+                if studio.forgotten():
+                    studio.leave({})
+                    break
         server.shutdown()
 
     threading.Thread(target=watch, daemon=True).start()
