@@ -156,7 +156,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 #more { right: 20px; bottom: 12px; }
 #m-who > div { padding: 4px 20px 12px; }
 .names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
-.names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
+.names button.text { box-shadow: none; } .names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
 #m-every { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 16px; cursor: pointer; }
 #l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; cursor: ew-resize; touch-action: none; }
 
@@ -167,7 +167,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 .word { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 16px 12px 16px 20px; align-items: center; }
 .word b { font: 21px/1.4 var(--book); } .word .around { color: var(--quiet); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1; } .word .field { grid-column: 1 / -1; background: var(--bg); margin: 12px 8px 4px 0; }
 .word > button { grid-area: 1 / 2 / span 2; } .word .row { gap: 4px 12px; } .word .row button { width: 36px; min-height: 36px; } .word a { font-size: 14px; }
-#w-add { margin: 32px 0 28px; } #people .rows .row { margin-top: 16px; } #people .names { margin: 14px 0 0; } #people b { font-weight: 600; } #people .grow { overflow: hidden; } #people small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #w-list .hint { margin: 10px 18px 0; font-size: 14px; } #people .dock { flex-wrap: nowrap; }
+#w-add { margin: 32px 0 28px; } #people .rows .row { margin-top: 16px; } #w-list > * { scroll-margin: 16px 0 104px; } #people b { font-weight: 600; } #people .grow { overflow: hidden; } #people small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #w-list .hint { margin: 10px 18px 0; font-size: 14px; } #people .dock { flex-wrap: nowrap; }
 .player { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 28px; padding: 10px 24px 10px 10px; margin: 32px 0; } .player { gap: 18px; border-radius: 30px; }
 .player button.bare { background: var(--lit); color: var(--ink); } #d-at { flex: 1; } #d-clock { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .report { display: grid; grid-template-columns: 1.4em auto 1fr; gap: 8px 12px; margin: 20px 0; } .report:empty { display: none; }
@@ -293,7 +293,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
       <label class="much"><svg class="i" aria-hidden="true"><use href="#i-pace"/></svg><span>Pace</span><b id="pace"></b><input type="range" id="r-pace" min="60" max="300" step="5" aria-label="Pace, in words a minute"></label>
       <label class="much"><svg class="i" aria-hidden="true"><use href="#i-size"/></svg><span>Text size</span><b id="big"></b><input type="range" id="r-size" min="18" max="60" step="2" aria-label="Text size"></label>
       <label class="item" id="r-colored"><svg class="i" aria-hidden="true"><use href="#i-colors"/></svg><span class="grow">Color the characters</span><input type="checkbox" class="switch" role="switch" id="r-colors"></label>
-      <button id="r-cast"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Characters</button>
+      <button id="r-cast"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Edit the characters</button>
       <hr>
       <button id="r-words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg>Hard words</button>
       <button id="r-check"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Sound check</button>
@@ -334,10 +334,10 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 
 <div id="people" class="cover" role="dialog" aria-label="Characters" hidden><div class="sheet" style="padding-bottom:0">
   <h1>Characters</h1>
-  <p class="quiet">Their names are guessed from the text. What you change here is for every section of the book.</p>
+  <p class="quiet">The names are guesses from the text. Your changes count for the whole book.</p>
   <div class="rows" id="w-add"><details><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-add"/></svg><span class="grow">Add a character</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
     <label class="field"><span>Name</span><input id="w-new" maxlength="60" spellcheck="false" autocomplete="off"></label>
-    <div class="row end"><button class="main" id="w-put">Add</button></div></div></details></div>
+    <div class="row end"><button id="w-put">Add</button></div></div></details></div>
   <div class="rows" id="w-list"></div>
   <div class="row dock"><button class="text" id="w-undo"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Undo</button><span class="quiet grow" id="w-what" aria-live="polite"></span><button class="main" id="w-close">To the text</button></div>
 </div></div>
@@ -855,9 +855,14 @@ $("words").onclick = event => {
   box.style.top = Math.max(8, below + box.offsetHeight < stage.height ? below : Math.min(event.clientY - stage.top - size - box.offsetHeight, stage.height - box.offsetHeight - 8)) + "px";
 };
 $("stage").addEventListener("click", event => { if (!event.target.closest(".menu")) more(false); if (event.target === $("page")) closed(); });
-// A choice of characters, or of nobody.
-const names = (chosen, but) => [...cast.filter(c => c.name !== but).map(c => make("button", c.name, { className: "c" + c.color, value: c.name })), make("button", "Nobody", { value: "" })]
-  .map(b => { b.setAttribute("aria-pressed", b.value === chosen); return b; });
+// Who can say a line: those around the passage, or all when there are few or you ask for them.
+const names = (chosen, all) => {
+  const near = all || cast.length <= 8 ? cast : cast.filter(c => c.name === chosen || around?.names.includes(c.name));
+  const those = [...near.map(c => make("button", c.name, { className: "c" + c.color, value: c.name })), make("button", "Nobody", { value: "" })];
+  for (const b of those) b.setAttribute("aria-pressed", b.value === chosen);
+  if (near.length < cast.length) those.push(make("button", `All ${cast.length}`, { className: "text", onclick: event => { event.stopPropagation(); $("m-names").replaceChildren(...names(chosen, true)); $("m-who").ontoggle(); } }));
+  return those;
+};
 function asked(line) {
   $("m-now").textContent = line.who || "Nobody"; $("m-now").className = "c" + cast.find(c => c.name === line.who)?.color;
   $("m-names").replaceChildren(...names(line.who));
@@ -886,7 +891,7 @@ function people() {
     top.append(told, icon("open"));
     const box = make("div"), field = make("label", undefined, { className: "field" }), name = make("input", undefined, { value: c.name, maxLength: 60, spellcheck: false, autocomplete: "off" });
     field.append(make("span", "Name"), name);
-    const hint = make("p", "", { className: "quiet hint", hidden: true }), save = make("button", "Rename", { className: "main", disabled: true }), away = make("button", "Delete");
+    const hint = make("p", "", { className: "quiet hint", hidden: true }), save = make("button", "Rename", { disabled: true }), away = make("button", "Delete", { className: "text" });
     const typed = () => name.value.trim().replace(/\s+/g, " "), rename = () => changed({ do: "rename", name: c.name, to: typed() }).catch(error => console.info(error.message));
     name.oninput = () => {
       const other = cast.find(o => o !== c && o.name.toLowerCase() === typed().toLowerCase());
@@ -901,14 +906,14 @@ function people() {
     const gone = to => changed({ do: "delete", name: c.name, to }).catch(error => console.info(error.message));
     away.onclick = () => {
       if (!theirs.length) return gone("");
-      const choice = make("div", undefined, { className: "names" }), act = make("div", undefined, { className: "row end" });
-      let to = "";
-      choice.append(...names(to, c.name).reverse());
-      choice.onclick = event => { if (event.target.matches("button")) { to = event.target.value; for (const b of choice.children) b.setAttribute("aria-pressed", b === event.target); } };
-      act.append(make("button", "Cancel", { onclick: () => { sure.hidden = true; field.hidden = usual.hidden = false; } }), make("button", "Delete", { className: "main", onclick: () => gone(to) }));
-      sure.replaceChildren(make("div", `Who gets the ${several(theirs.length)} of “${c.name}”?`), choice, act);
-      field.hidden = hint.hidden = usual.hidden = true; sure.hidden = false;
+      const choice = make("label", undefined, { className: "field" }), to = make("select"), act = make("div", undefined, { className: "row end" });
+      to.append(make("option", "Nobody", { value: "" }), ...cast.filter(o => o !== c).map(o => make("option", o.name, { value: o.name })));
+      choice.append(make("span", `Who gets the ${several(theirs.length)} of “${c.name}”`), to, icon("open"));
+      act.append(make("button", "Cancel", { className: "text", onclick: () => { sure.hidden = true; field.hidden = usual.hidden = false; } }), make("button", "Delete", { onclick: () => gone(to.value) }));
+      sure.replaceChildren(choice, act);
+      field.hidden = hint.hidden = usual.hidden = true; sure.hidden = false; to.focus();
     };
+    row.ontoggle = () => { if (row.open) row.scrollIntoView({ block: "nearest" }); };
     row.append(top, box);
     return row;
   }));
