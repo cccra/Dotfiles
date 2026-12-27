@@ -1199,7 +1199,7 @@ WHO = (rf"(?:(?:{TITLE}\s+)?(?:(?:de|von|van|du|la|of)\s+)?[A-Z][\w’'-]*(?:\s+
        r"|\b(?:[Tt]he|[Hh]is|[Hh]er|[Mm]y|[Oo]ur|[Aa]n?|[Oo]ne of the|[Tt]he other)\s+(?:[A-Za-z][\w’'-]*\s*){1,4})")
 NO_NAME = set("""then and but so when as if in at on for with to from by after before now there here what why how yes no oh ah well it its this that these those once
     again suddenly still yet or nor not all another i'll don't let just only even perhaps while where who which god heaven""".split())
-STOP = re.compile(r"\s+(?:in|with|to|at|as|and|from|by|on|who|when|while|after|before|over|of a|for|then|again|at last|had|was|softly|still|under|through|turning|"
+STOP = re.compile(r"\s+(?:in|with|to|at|as|and|from|by|on|who|which|that|behind|beside|when|while|after|before|over|of a|for|then|again|at last|had|was|softly|still|under|through|turning|"
                   r"looking|but|that|into|upon|\w+ly|\w+ing)\b.*", re.S)
 SHE = re.compile(r"\b(?:Mrs|Ms|Miss|Lady|Queen|Princess|Aunt|Sister|Madame|woman|girl|wife|mother|sister|daughter|aunt|lady|queen|maid|widow|hostess|nurse|grandmother|niece)\b")
 HE = re.compile(r"\b(?:Mr|Sir|Lord|Captain|Colonel|Major|Father|Brother|Uncle|King|Prince|Monsieur|man|boy|husband|father|brother|son|uncle|gentleman|king|"
@@ -1253,6 +1253,8 @@ def named(who, narrative=False):
     who = " ".join(who.split())
     if who.lower() in ("he", "she", "they"):
         return who.lower()
+    if re.fullmatch(r"the(?: (?:latter|former|others?|first|second|last))?", who, re.I):
+        return ""
     if who == "I":
         return "I"
     if re.match(r"(?:the|his|her|my|our|an?|one)\b", who, re.I):
@@ -1364,6 +1366,101 @@ def named_in(text, proper, same):
     if not known:
         return []
     return re.findall(r"\b(?:" + "|".join(re.escape(name) for name in sorted(known, key=len, reverse=True)) + r")(?!\w)", text)
+
+
+def passages(blocks, lines):
+    """The stretches of a text that share a key of characters. The key is to stay as it is for as
+    long as it can: it changes only where nobody has spoken for a while, and only if those who
+    come next don't fit in it. Each has the words where it begins and ends, and who speaks in it."""
+    FEW, APART, SILENT = 5, 120, 600        # names that fit, and words without speech
+    begins, count = [], 0
+    for block in blocks:
+        begins.append(count)
+        count += len(block["text"].split())
+    spoken = []
+    for line in lines:
+        text, block = blocks[line["block"]]["text"], line["block"]
+        start = begins[block] + len(text[:line["start"]].split())
+        spoken.append((start, start + len(text[line["start"]:line["end"]].split()), line["who"], block))
+    talks = []
+    for start, end, who, block in spoken:
+        if talks:
+            gap = start - talks[-1]["to"]
+            cut = any(blocks[n]["kind"] == "h" or not re.search(r"\w", blocks[n]["text"]) for n in range(talks[-1]["block"] + 1, block))
+        if not talks or cut or gap >= APART:
+            talks.append({"from": start, "who": Counter(), "lines": Counter()})
+        talks[-1].update(to=end, block=block)
+        if who:
+            talks[-1]["who"][who] += end - start
+            talks[-1]["lines"][who] += 1
+    found = []
+    for talk in talks:
+        last = found[-1] if found else None
+        if last and talk["from"] - last["to"] < SILENT and len(last["who"] | talk["who"]) <= max(FEW, len(last["who"])):
+            last["who"] += talk["who"]
+            last["lines"] += talk["lines"]
+            last["to"] = talk["to"]
+        else:
+            found.append({key: talk[key] for key in ("from", "to", "who", "lines")})
+    return found, spoken
+
+
+def key_of(blocks, lines, kept):
+    """The colours of the characters, and the key for each passage. Those who can be seen together
+    have different ones. `kept` has the colours from before. Gives the colours, the place in the
+    text and the names of each key, and the colour of each line, where it has one."""
+    found, spoken = passages(blocks, lines)
+    totals = Counter()
+    for passage in found:
+        totals += passage["who"]
+        # Those who say most. The others are not in the key, and have no colour here.
+        most = [name for name, _ in passage["who"].most_common(6)]
+        passage["names"] = most[:4] + [name for name in most[4:] if passage["lines"][name] > 1]
+    beside = Counter()          # how much two of them are in view together
+    for passage in found:
+        for one in passage["names"]:
+            for two in passage["names"]:
+                beside[one, two] += 1000
+    for n, (start, end, who, _) in enumerate(spoken):
+        for later, _, other, _ in spoken[n + 1:]:
+            if later - end > 150:
+                break
+            beside[who, other] += 1
+            beside[other, who] += 1
+    colors = {}
+    for name in sorted(totals, key=lambda name: (name not in kept, -totals[name], name)):
+        used = Counter(colors.values())
+        clash = {color: sum(beside[name, other] for other in colors if colors[other] == color) for color in range(COLORS)}
+        colors[name] = min(range(COLORS), key=lambda color: (clash[color], color != kept.get(name), used[color], color))
+    keys, places, homes = [], {}, {}
+    for passage in found:
+        names = []
+        for name in passage["names"]:
+            if colors[name] not in [colors[other] for other in names]:
+                names.append(name)
+        passage["names"] = names
+        # Who stays keeps the place in the key, who comes back takes the old one if it is free,
+        # and the others take what is left.
+        places = {name: place for name, place in places.items() if name in names}
+        for name in names:
+            if name not in places and homes.get(name, -1) not in [-1, *places.values()]:
+                places[name] = homes[name]
+        free = (n for n in range(COLORS) if n not in places.values())
+        places.update({name: next(free) for name in names if name not in places})
+        homes.update(places)
+        # It changes as soon as the last talk is over. In a long stretch without one there is no key.
+        start = keys and before + 1
+        if keys and passage["from"] - before > 600:
+            keys.append({"from": start, "names": []})
+            start = passage["from"] - 150
+        keys.append({"from": start or 0, "names": [{"name": name, "color": colors[name], "place": place} for name, place in places.items()]})
+        before = passage["to"]
+    now, hues = 0, []
+    for start, _, who, _ in spoken:
+        while start >= found[now]["to"]:
+            now += 1
+        hues.append(colors[who] if who in found[now]["names"] else None)
+    return colors, keys, hues
 
 
 # ── The first post of a LibriVox project ──
@@ -2348,18 +2445,14 @@ class Studio:
         """Who says what in the text, with a colour for each, and how words are said."""
         shared, info = read_json(self.shared(), {}), self.section.info
         lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
-        cast, taken = shared.get("cast", {}), {}
+        cast = shared.get("cast", {})
+        colors, keys, hues = key_of(info["blocks"], lines, cast)
+        for line, hue in zip(lines, hues):
+            line["color"] = hue
+        if colors.items() - cast.items():
+            write_json(self.shared(), {**shared, "cast": {**cast, **colors}})
         names = [name for name, _ in Counter(line["who"] for line in lines if line["who"]).most_common()]
-        for name in names:
-            if name in cast:
-                taken[name] = cast[name]
-        for name in names:
-            if name not in taken:
-                used = Counter(taken.values())
-                taken[name] = min(range(COLORS), key=lambda color: (used[color], color))
-        if taken.items() - cast.items():
-            write_json(self.shared(), {**shared, "cast": {**cast, **taken}})
-        return {"lines": lines, "cast": [{"name": name, "color": taken[name]} for name in names], "notes": shared.get("notes", {})}
+        return {"lines": lines, "cast": [{"name": name, "color": colors[name]} for name in names], "keys": keys, "notes": shared.get("notes", {})}
 
     def speaker(self, ask):
         """Put right who says a line, or all the lines of a character."""
