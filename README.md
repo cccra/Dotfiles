@@ -155,7 +155,7 @@ which sets for windows, the bar and its panels alike:
   [its plugin](#solid-text) is installed. **Contrast** is what the glass keeps text at.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
 - **Glass**: on or off, once [its plugin](#glass) is installed. While it is on: how much its
-  edges bend what is behind, how wide they are, and how far apart the colours go there. The
+  edges bend what is behind, how wide they are, as a share of the window, and how far apart the colours go there. The
   blur settings count with and without it.
 - **Animations**: on or off, and their speed. It counts for [everything that moves](#motion).
 
@@ -260,10 +260,12 @@ hyprpm reload
   mirror what is behind.
 - It cannot blur as far as Hyprland can. From a size of about 10 with 2 passes, or 5 with 3,
   more makes no difference while it is on.
+- Its edges are a share of the shorter side of each window, and bend less on a small one. The
+  panels and notifications have one width between them, as they are drawn together.
 - It takes more power while something moves behind it.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of
-the bar. The rest of how it looks is under `glass` in `.config/hypr/hyprland.lua`.
+the bar, and the size that the panels count as. The rest of how it looks is under `glass` in `.config/hypr/hyprland.lua`.
 
 ### Wallpapers
 
