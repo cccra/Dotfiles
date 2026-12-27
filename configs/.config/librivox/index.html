@@ -1267,7 +1267,10 @@ on("r-leave", async () => { closed(); more(false); if (!back()) await home(); })
 // Of the keys, only Enter and those that write something count: not Escape, nor the arrows.
 const deep = () => $("home").hidden ? 1 + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
 let toward = null, until = 0, seen = 0, entry = history.state?.n ?? 0, touched = false;
-for (const kind of ["click", "keyup"]) addEventListener(kind, event => { if (kind === "click" || event.key === "Enter" || (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey)) touched = true; }, true);
+for (const kind of ["click", "keyup"]) addEventListener(kind, event => {
+  if (!event.isTrusted) return;                                               // a click by the page itself
+  if (kind === "click" || event.key === "Enter" || (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey)) touched = true;
+}, true);
 function trail(time) {
   const at = history.state?.n ?? 0, deepest = deep();
   if (time < until && toward === null) return;                                // the browser is on its way
