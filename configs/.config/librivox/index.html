@@ -94,6 +94,9 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 <main id="prepare" class="scroll" hidden><div class="sheet">
   <h1 id="p-head">What will you read?</h1>
   <p class="quiet" id="p-hint"></p>
+  <label id="p-window" style="margin-bottom:12px">The Magic Window, for the titles of the sections. Click in it on the forum, press Ctrl + A and Ctrl + C, and paste it here
+    <textarea id="p-rows" rows="2"></textarea></label>
+  <input id="p-find" type="search" placeholder="Search the parts of the book" aria-label="Search the parts of the book" style="margin-bottom:8px">
   <div class="parts list" id="parts"></div>
   <div class="pair"><label>Title<input id="p-title"></label><label>Author<input id="p-author"></label>
     <label>Section number<input id="p-number" inputmode="numeric" value="1"></label><label>Your name, as you want it read<input id="p-reader"></label></div>
@@ -182,7 +185,9 @@ function sendPost() {
   let text = String(getSelection());
   if (text.length < 80) {
     if (!box) return alert("Open a project or a poem in the LibriVox forum first");
-    text = [document.querySelector(".topic-title")?.innerText || "", box.innerText,
+    // The Magic Window may be a page within the page, which can't always be read.
+    const frames = [...box.querySelectorAll("iframe")].map(f => { try { return f.contentDocument.body.innerText; } catch { return ""; } });
+    text = [document.querySelector(".topic-title")?.innerText || "", box.innerText, ...frames,
       ...[...box.querySelectorAll("a[href]")].map(a => a.href).filter(url => /gutenberg|wikisource|archive\.org|fadedpage|hathitrust/.test(url))].join("\n\n");
   }
   location.href = "librivox:" + encodeURIComponent(text.slice(0, 20000));
@@ -236,7 +241,7 @@ let book, first = 0, last = 0;
 function prepare(from) {
   book = from;
   for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
-  for (const id of ["parts", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || book.poem);
+  for (const id of ["parts", "p-find", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || book.poem);
   for (const id of ["p-initials", "p-words"]) $(id).closest("label").hidden = !book.poem;
   $("p-words").value = book.text || "";
   $("p-initials").value = settings.initials || "";
@@ -252,6 +257,11 @@ function prepare(from) {
   $("p-tail").value = book.tail || "";
   $("p-post").hidden = !book.post;
   $("p-post").lastElementChild.textContent = book.post || "";
+  $("p-window").hidden = !book.post || book.poem || !!book.rows;
+  $("p-rows").value = ""; $("p-find").value = "";
+  // A project with as many sections as a part of the book has pieces is about that part.
+  const groups = Object.groupBy(book.chapters.filter(c => c.group), c => c.group);
+  book.about = book.sections ? Object.keys(groups).find(g => groups[g].length === book.sections) : undefined;
   first = last = Math.max(0, book.chapters.findIndex(c => c.words > 200 && !/^(before the first|contents|preface|.*project gutenberg)/i.test(c.title)));
   $("parts").replaceChildren(...book.chapters.map((part, at) => {
     const button = make("button", undefined, { className: "plain" });
@@ -262,11 +272,36 @@ function prepare(from) {
     };
     return button;
   }));
-  parts();
-  fill();
+  find(); fitting(); parts(); fill();
   show("prepare");
   $("parts").children[first]?.scrollIntoView({ block: "center" });
 }
+// The part that goes with the section number, where that is clear.
+function fitting() {
+  const number = Number($("p-number").value), title = book.rows?.[number]?.[0];
+  let at = title ? book.chapters.findIndex(c => nameOf(c.title) === nameOf(title)) : -1;
+  if (at < 0 && book.about) at = book.chapters.findIndex(c => c.group === book.about && c.number === number);
+  if (at < 0) return;
+  first = last = at; parts();
+  $("parts").children[at].scrollIntoView({ block: "nearest" });
+}
+function find() {
+  const wanted = $("p-find").value.toLowerCase().split(/\s+/).filter(Boolean);
+  [...$("parts").children].forEach((button, at) => {
+    const part = book.chapters[at];
+    button.hidden = !(wanted.length ? wanted.every(w => part.title.toLowerCase().includes(w)) : !book.about || part.group === book.about);
+  });
+}
+$("p-find").oninput = find;
+$("p-rows").oninput = () => {
+  const rows = {};
+  for (const line of $("p-rows").value.split("\n")) {
+    const cells = line.split("\t").map(c => c.trim());
+    if (cells.length > 2 && /^\d{1,4}$/.test(cells[0]) && cells[1]) rows[Number(cells[0])] = cells.slice(1).filter(Boolean);
+  }
+  if (!Object.keys(rows).length) return;
+  book.rows = rows; fitting(); fill();
+};
 function parts() {
   [...$("parts").children].forEach((button, at) => button.setAttribute("aria-current", at >= first && at <= last));
 }
@@ -275,9 +310,12 @@ function fill() {
   const number = $("p-number").value.trim(), reader = $("p-reader").value.trim();
   if (book.test) { $("p-name").value = `test_${nameOf(reader) || "yourforumname"}`; return; }
   const words = { number, title: $("p-title").value, author: $("p-author").value, reader: reader || "[your name]" };
+  const part = book.chapters[first];
+  words.section = book.rows?.[Number(number)]?.[0] || (part?.number ? String(part.number) : part?.title) || "[section title]";
   const put = text => (text || "").replace(/\{(\w+)\}/g, (all, name) => words[name] ?? all)
     .replace(/\[(section |chapter )?number\]/gi, number).replace(/\[(your |reader'?s? )?name\]/gi, words.reader)
-    .replace(/librivox DOT org/g, "librivox.org");
+    .replace(/\byour name\b/gi, words.reader).replace(/#+/g, number).replace(/\[?\b(section|chapter) title\b\]?/gi, words.section)
+    .replace(/librivox DOT org/g, "librivox.org").replace(/ +([.,])/g, "$1");
   const two = number.padStart(2, "0");
   const surname = nameOf(words.author.split(" ").pop() || "");
   if (book.poem) {
@@ -288,16 +326,19 @@ function fill() {
     $("p-outro").value = put(book.outro || book.standard.outro);
     return;
   }
+  const row = book.rows?.[Number(number)];
+  if (book.rows) $("p-hint").textContent = row ? `Section ${number} in the Magic Window: ${row.join(" · ")}. Check the words below against the post.` : `The Magic Window has no section ${number}.`;
   $("p-name").value = (book.pattern || `${nameOf(words.title) || "title"}_##_${surname || "author"}_128kb`)
     .replace(/#+/, hashes => number.padStart(hashes.length, "0")).replace(/\[?\b(xx|nn)\b\]?/i, two).toLowerCase();
   // Later sections can have the short words.
   const intro = Number(number) > 1 ? book.short || (book.intro ? book.intro : book.standard.short) : book.intro || book.standard.intro;
   $("p-intro").value = put(intro);
   const end = [book.outro || book.standard.outro];
-  if (last === book.chapters.length - 1 && book.chapters.length > 1) end.push(book.last || book.standard.last);
+  if (book.sections ? Number(number) === book.sections : last === book.chapters.length - 1 && last > 0) end.push(book.last || book.standard.last);
   $("p-outro").value = end.map(put).join("\n\n");
 }
 for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials"]) $(id).oninput = fill;
+$("p-number").oninput = () => { fitting(); fill(); };
 on("back", home);
 on("go", async () => {
   const chosen = book.poem ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]

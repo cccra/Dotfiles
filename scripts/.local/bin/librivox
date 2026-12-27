@@ -23,6 +23,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -401,6 +402,17 @@ def frame_rates(path):
 
 # ── The text ──
 
+def value(text):
+    """12 for "12", "12." and "XII", and 0 for what is not a number by itself."""
+    text = text.strip().rstrip(".")
+    if re.fullmatch(r"\d{1,3}", text):
+        return int(text)
+    if not re.fullmatch(r"(?=.)(C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})", text):
+        return 0
+    digits = [{"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}[letter] for letter in text]
+    return sum(-d if d < after else d for d, after in zip(digits, [*digits[1:], 0]))
+
+
 class Text(HTMLParser):
     """The headings and paragraphs of a page, without page numbers, notes and pictures."""
     BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div", "blockquote", "pre", "td", "dt", "dd", "center", "section", "table", "tr"}
@@ -460,9 +472,9 @@ class Text(HTMLParser):
         lines = [re.sub(r"\s+", " ", line).strip() for line in "".join(self.text).split("\n")]
         self.text = []
         text = "\n".join(line for line in lines if line)
-        # Page numbers and rows of stars are not read.
-        if re.search(r"\w", text) and not re.fullmatch(r"[\[{(]?([ivxlc]+|\d+)[\]})]?", text):
-            self.blocks.append({"kind": self.kind, "text": text})
+        # Page numbers in brackets and rows of stars are not read.
+        if re.search(r"\w", text) and not re.fullmatch(r"[\[{(]([ivxlc]+|\d+)[\]})]", text, re.I):
+            self.blocks.append({"kind": "n" if self.kind == "p" and value(text) else self.kind, "text": text})
 
 
 def text_blocks(data, kind):
@@ -501,6 +513,9 @@ def plain_blocks(text):
         lines = [line for line in part.split("\n") if line.strip()]
         if not re.search(r"\w", part):
             continue
+        if value(part):
+            blocks.append({"kind": "n", "text": part.strip()})
+            continue
         heading = HEADING.fullmatch(part.strip().rstrip("."))
         # Indented lines are a poem, whose lines count.
         verse = len(lines) > 1 and all(line.startswith("  ") for line in lines)
@@ -518,11 +533,43 @@ def chapters(blocks):
     for block in blocks:
         if kind and block["kind"][0] == "h" and block["kind"] <= kind:
             parts.append({"title": block["text"].replace("\n", " · "), "blocks": []})
-        parts[-1]["blocks"].append({"kind": "h" if block["kind"][0] == "h" else "p", "text": block["text"]})
+        parts[-1]["blocks"].append({"kind": block["kind"][0], "text": block["text"]})
+    # The acts of every play have the same names, so they get that of the play before them.
+    names, above = Counter(part["title"] for part in parts), ""
+    for part in parts:
+        if names[part["title"]] == 1:
+            above = part["title"]
+        elif above:
+            part["title"] = f"{above} · {part['title']}"
+    parts = [piece for part in parts for piece in numbered(part)]
     for part in parts:
         part["words"] = sum(len(block["text"].split()) for block in part["blocks"])
         part["title"] = part["title"] or "Before the first heading"
     return [part for part in parts if part["words"] > 0]
+
+
+def numbered(part):
+    """The pieces of a part whose pieces have only numbers, such as sonnets."""
+    blocks, marks = [], []
+    for block in part["blocks"]:
+        # The number can be the first line of a poem.
+        top, _, rest = block["text"].partition("\n")
+        if block["kind"] == "p" and rest and value(top):
+            blocks += [{"kind": "n", "text": top}, {"kind": "p", "text": rest}]
+        elif not re.fullmatch(r"\W*(the end|finis)\W*", block["text"], re.I):
+            blocks.append(block)
+    for at, block in enumerate(blocks):
+        if block["kind"] == "n" and value(block["text"]) == len(marks) + 1:
+            marks.append(at)
+    words = sum(len(block["text"].split()) for block in blocks)
+    if len(marks) < 3 or words / len(marks) < 25:
+        # They are page numbers then, or what is left of a table.
+        return [{**part, "blocks": [block for block in part["blocks"] if block["kind"] != "n"]}]
+    pieces = [{**part, "blocks": blocks[:marks[0]]}] if any(b["kind"] == "p" for b in blocks[:marks[0]]) else []
+    for number, (start, end) in enumerate(zip(marks, [*marks[1:], len(blocks)]), 1):
+        inside = [{"kind": "h", "text": blocks[start]["text"]}] + [b for b in blocks[start + 1:end] if b["kind"] != "n"]
+        pieces.append({"title": f"{part['title']} · {number}", "group": part["title"], "number": number, "blocks": inside})
+    return pieces
 
 
 def text_url(url):
@@ -591,6 +638,10 @@ def read_post(post):
             found["outro"] = outro[0]
             if len(outro) > 1:
                 found["last"] = outro[1]
+    if count := re.search(r"number of sections[^:\n]*:\s*(\d+)", post, re.I):
+        found["sections"] = int(count[1])
+    if rows := section_rows(post):
+        found["rows"] = rows
     if mc := re.search(r"\bMC to select\W+([\w.-]+)", post, re.I):
         found["mc"] = mc[1]
     second = r"(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\s*(?:sec\w*)"
@@ -633,6 +684,17 @@ def find_poem(post):
     if len(found) > 1 and len(found[0]) <= 2 and title and title in found[0][0].lower():
         found = found[1:]
     return unwrapped("\n\n".join("\n".join(lines) for lines in found)) if best else ""
+
+
+def section_rows(text):
+    """The sections in the Magic Window, as {number: [title, reader and so on]}, from its rows
+    with tabs between."""
+    rows = {}
+    for line in text.split("\n"):
+        cells = [cell.strip() for cell in line.split("\t")]
+        if len(cells) >= 3 and re.fullmatch(r"\d{1,4}", cells[0]) and cells[1]:
+            rows[str(int(cells[0]))] = [cell for cell in cells[1:] if cell]
+    return rows
 
 
 def unwrapped(poem):
@@ -1118,6 +1180,8 @@ class Studio:
             title, author = gutenberg(data, "Title") or title, gutenberg(data, "Author") or author
         else:
             title, author, blocks = "", "", plain_blocks(text)
+        if named := re.search(r"\bof ([^\"]+?)\s*\. This is a LibriVox", found.get("intro", "")):
+            title = named[1]            # a project can be a part of the book
         parts = chapters(blocks)
         if not parts:
             raise RuntimeError("There are no words on that page")
