@@ -13,199 +13,261 @@
   --size: 30px;
   /* the characters */
   --c0: #1450ad; --c1: #b3201a; --c2: #0f5c25; --c3: #8440c4; --c4: #8f4a00; --c5: #005f70; --c6: #b01569;
+  --book: "Literata", "Source Serif 4", "Noto Serif", Georgia, serif;
 }
+/* The text comes first. Fields look like text until they are used, there is one filled button on a
+   page at most, and what a moment does not need waits behind a word. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 15px/1.5 "Noto Sans", system-ui, sans-serif; display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--text); font: 15px/1.55 "Noto Sans", system-ui, sans-serif; display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
-button:hover { border-color: var(--mark); }
-button.main { background: var(--lit); color: var(--ink); border-color: transparent; font-weight: 600; }
+button { background: none; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; color: var(--quiet); }
+button:hover, summary:hover { color: var(--text); }
+button.main { background: var(--lit); color: var(--ink); padding: 9px 24px; font-weight: 600; }
 button:disabled { opacity: .45; cursor: default; }
-button.plain { background: none; border-color: transparent; text-align: left; }
-:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-input, select, textarea { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; min-width: 0; }
+button.link { padding: 0; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+input, select, textarea { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 7px 0; width: 100%; min-width: 0; }
+input:focus, textarea:focus, select:focus { outline: 0; border-color: var(--mark); }
+select { width: auto; cursor: pointer; } option { background: var(--bg); color: var(--text); }
 ::placeholder { color: var(--quiet); opacity: 1; }
-textarea { resize: vertical; line-height: 1.45; }
-kbd { font: 12px/1 "JetBrainsMono Nerd Font", monospace; border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; color: var(--quiet); }
-h1 { font-size: 24px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 28px 0 8px; }
-p { margin: 0 0 10px; } .quiet { color: var(--quiet); } .bad { color: var(--bad); } .good { color: var(--good); }
-.sheet { width: min(760px, 100%); margin: 0 auto; padding: 36px 24px 60px; }
+textarea { display: block; resize: none; line-height: 1.55; }
+input[type=checkbox] { width: auto; margin: 0 8px 0 0; accent-color: var(--lit); }
+a { color: var(--mark); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+h1 { font: 400 32px/1.25 var(--book); margin: 0 0 10px; text-wrap: balance; } h2 { font-size: 13px; font-weight: 400; color: var(--quiet); margin: 36px 0 4px; }
+p { margin: 0 0 12px; } .quiet { color: var(--quiet); } .bad { color: var(--bad); } .good { color: var(--good); }
 .scroll { flex: 1; overflow: auto; }
-.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.row > .grow { flex: 1 1 200px; }
-label { display: block; color: var(--quiet); font-size: 13px; }
-label > input, label > select, label > textarea { margin-top: 3px; color: var(--text); font-size: 15px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-.list button { display: flex; gap: 12px; width: 100%; padding: 9px 12px; border-radius: 8px; }
-.list button:hover, .list button[aria-current=true] { background: var(--card); }
-.list button span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.parts { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
-#error { background: var(--bad); color: var(--bg); padding: 9px 20px; display: flex; gap: 12px; align-items: center; }
-#error span { flex: 1; } #error button { color: var(--text); }
+.sheet { width: min(640px, 100%); margin: 0 auto; padding: clamp(28px, 12vh, 120px) 24px 48px; }
+.row { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; } .end { justify-content: flex-end; }
+.grow { flex: 1 1 200px; }
+summary { cursor: pointer; color: var(--quiet); list-style: none; } summary::-webkit-details-marker { display: none; }
+summary::after { content: "›"; display: inline-block; margin-left: .5em; transition: transform .2s; } [open] > summary::after { transform: rotate(90deg); }
+.back { position: absolute; margin: 18px 12px; z-index: 1; }
+
+/* Lists: a line of text, and what there is to know about it */
+.list button { display: flex; gap: 16px; width: 100%; padding: 11px 0; border-radius: 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--text); }
+.list button span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; font: 18px/1.4 var(--book); }
+.list button:hover span:first-child, .list button[aria-current=true] span:first-child { color: var(--mark); }
+.list button:hover { border-color: var(--mark); }
+
+/* The first page */
+#given { font: 20px/1.5 var(--book); min-height: 2.2em; max-height: 34vh; overflow: auto; }
+#mic { flex: 1 1 200px; } #foot { margin-top: 48px; font-size: 14px; } #foot > * { padding-left: 0; }
+#to-mark[open] { flex-basis: 100%; } #to-mark p { margin: 8px 0 0; }
+
+/* Stories */
+#s-list > div { position: relative; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+#s-list button.plain { border: 0; } #s-list button:first-child { flex: 1; min-width: 0; }
+#s-list .aside { position: absolute; right: 0; display: flex; gap: 16px; padding-left: 24px; background: var(--bg); opacity: 0; transition: opacity .15s; font-size: 14px; white-space: nowrap; }
+#s-list > div:is(:hover, :focus-within) .aside { opacity: 1; } #s-list .aside button { width: auto; flex: none; padding: 0; color: var(--quiet); }
+
+/* What to read. A line for each thing, with its name on the left. */
+#prepare label { display: grid; grid-template-columns: 11em 1fr; align-items: baseline; border-bottom: 1px solid var(--line); color: var(--quiet); }
+#prepare label > :is(input, textarea) { border: 0; color: var(--text); padding: 11px 0; }
+#prepare label:focus-within { border-color: var(--mark); }
+#prepare label.wide { display: block; padding-top: 11px; border: 0; } #prepare label.wide > textarea { border-bottom: 1px solid var(--line); }
+#p-title.name { font: 32px/1.25 var(--book); border: 0; padding: 0; } #p-author.name { border: 0; padding: 4px 0 14px; color: var(--quiet); font-size: 17px; }
+.name:hover, .name:focus { color: var(--mark) !important; }
+.parts { max-height: 34vh; overflow: auto; margin-bottom: 8px; }
+.parts button[aria-current=true] { border-color: var(--lit); }
+#p-words, #p-intro, #p-outro { font: 18px/1.55 var(--book); } #p-words { max-height: 46vh; overflow: auto; }
+#p-rest { margin-top: 18px; } #p-post p { max-height: 40vh; overflow: auto; }
+#prepare .go { position: sticky; bottom: 0; background: var(--bg); padding: 16px 0; margin-top: 12px; }
+/* the words of a scan, beside the pages they were read from */
+#prepare.scan .sheet { width: min(1240px, 100%); }
+#prepare.scan #p-story { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+#prepare.scan #p-words { height: 74vh; max-height: none; }
+#p-pages { height: 78vh; overflow: auto; } #p-pages img { width: 100%; display: block; }
+@media (max-width: 620px) { #p-story { grid-template-columns: 1fr !important; } #prepare label { grid-template-columns: 1fr; padding-top: 8px; } }
 
 /* The reader */
 #read { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-#stage { flex: 1; position: relative; overflow: hidden; }
+#stage { flex: 1; position: relative; min-height: 0; }
+#page { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); }
 #words { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
-#words > * { width: min(32em, calc(100% - 96px)); margin: 0 auto .85em; white-space: pre-line; opacity: .6; transition: opacity .25s;
-  font: var(--size)/1.55 "Literata", "Source Serif 4", "Noto Serif", Georgia, serif; }
-#words > .now { opacity: 1; }
-#words > .title { font-weight: 700; }
-#words > .frame { font-style: italic; }
-#stage::before { content: ""; position: absolute; z-index: 1; left: max(14px, calc(50% - 16.8 * var(--size))); top: 34%; height: calc(var(--size) * 1.5); width: 4px; border-radius: 2px; background: var(--lit); }
-#bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--bg); }
-#time { font: 600 20px/1 "JetBrainsMono Nerd Font", monospace; font-variant-numeric: tabular-nums; min-width: 3.2em; }
-#dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--quiet); flex: none; }
-.recording #dot { background: var(--bad); border-color: var(--bad); } .playing #dot { background: var(--lit); border-color: var(--lit); }
-#state { min-width: 7em; color: var(--quiet); }
-#meter { flex: 1; min-width: 80px; max-width: 260px; height: 8px; border-radius: 4px; background: var(--card); position: relative; overflow: hidden; }
-#meter i { position: absolute; inset: 0; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--good); }
-#meter.hot i { background: var(--bad); }
-#keys { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; padding: 0 18px 10px; color: var(--quiet); font-size: 13px; background: var(--bg); }
-
-#left { color: var(--quiet); font-variant-numeric: tabular-nums; }
-#words .picked { text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 3px; text-underline-offset: .22em; }
+#words > * { width: min(30em, calc(100% - 96px)); margin: 0 auto .85em; white-space: pre-line; opacity: .5; transition: opacity .4s; font: var(--size)/1.55 var(--book); }
+.colors #words > * { opacity: .7; } #words > .now, .colors #words > .now { opacity: 1; }
+#words > .title { font-weight: 600; } #words > .frame { font-style: italic; }
+#stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(34% + var(--size) * .28); height: calc(var(--size) * 1); width: 3px; border-radius: 2px; background: var(--lit); }
+#words .picked { text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 2px; text-underline-offset: .24em; }
 /* how you say a word, above it, without moving the lines */
-#words .noted { position: relative; border-bottom: 1px dotted var(--quiet); }
+#words .noted { position: relative; }
 #words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .5em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
 .colors .c0 { color: var(--c0); } .colors .c1 { color: var(--c1); } .colors .c2 { color: var(--c2); } .colors .c3 { color: var(--c3); }
 .colors .c4 { color: var(--c4); } .colors .c5 { color: var(--c5); } .colors .c6 { color: var(--c6); }
-#cast { display: none; flex-wrap: wrap; gap: 2px 16px; justify-content: center; padding: 8px 18px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line); max-height: 4.6em; overflow: auto; }
+#cast { display: none; flex-wrap: wrap; gap: 0 20px; justify-content: center; padding: 14px 24px 0; font-size: 14px; max-height: 4.4em; overflow: auto; }
 .colors #cast { display: flex; }
-#r-colors[aria-pressed=true] { border-color: var(--mark); }
-#menu { position: absolute; z-index: 3; width: min(420px, calc(100% - 24px)); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
-#m-who { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-#m-who .row { gap: 6px; margin: 6px 0; } #m-names button { padding: 3px 10px; font-weight: 600; } #m-names button[aria-pressed=true] { border-color: currentColor; }
-#m-who input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
-#line { padding: 10px 18px; border-top: 1px solid var(--line); background: var(--bg); }
-#line .row { margin-top: 8px; } #l-say { flex: 1 1 200px; }
-#l-wave { display: block; width: 100%; height: 44px; cursor: pointer; }
-.nudge { display: inline-flex; align-items: center; gap: 4px; color: var(--quiet); } .nudge button { padding: 6px 10px; }
-#h-list { max-height: 56vh; overflow: auto; margin: 12px 0; }
-.word { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 14px; padding: 8px 4px; border-bottom: 1px solid var(--line); align-items: center; }
-.word b { font-size: 17px; } .word .around { grid-column: 1 / -1; color: var(--quiet); font-size: 13px; } .word button { padding: 2px 9px; }
-#hard .card { width: min(760px, 100%); }
+
+/* Below the text: the time, one button, and the way on. The line over it is how far you are. */
+.deck { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 24px; padding: 10px 24px 14px; }
+.deck > :last-child { justify-self: end; flex-wrap: nowrap; gap: 2px; }
+#far { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); } #far i { position: absolute; inset: 0; background: var(--lit); transform: scaleX(0); transform-origin: left; }
+#time { font-variant-numeric: tabular-nums; } #left { color: var(--quiet); margin-left: 12px; }
+#middle { display: grid; justify-items: center; gap: 4px; }
+#state { color: var(--quiet); font-size: 13px; min-height: 1.55em; text-align: center; } .hot #state { color: var(--bad); }
+.round { position: relative; width: 52px; height: 52px; padding: 0; border: 1px solid var(--quiet); display: grid; place-items: center; }
+.round:hover { border-color: var(--text); }
+.round::after { content: ""; width: 20px; height: 20px; border-radius: 10px; background: var(--bad); transition: border-radius .2s, width .2s, height .2s; }
+.recording .round::after { border-radius: 4px; width: 16px; height: 16px; } .playing .round::after { opacity: .3; }
+/* how loud it is, around the button */
+.round::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--good); opacity: 0; transform: scale(calc(1 + var(--loud, 0) * .42)); transition: transform .1s linear; }
+.recording .round::before { opacity: .7; } .hot .round::before { border-color: var(--bad); }
+.fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
+
+/* What opens over the text */
+.menu { position: absolute; z-index: 3; width: min(320px, calc(100% - 24px)); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .14); max-height: calc(100% - 16px); overflow: auto; }
+.menu > button, .menu > div.item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 8px; color: var(--text); text-align: left; }
+.menu > button:hover { background: var(--card); } .menu hr { border: 0; border-top: 1px solid var(--line); margin: 8px 12px; }
+.menu .step { display: flex; align-items: center; } .menu .step button { padding: 0 9px; font-size: 18px; line-height: 1; } .menu .step b { font-weight: 400; min-width: 2em; text-align: center; }
+kbd { font: 12px/1 "Noto Sans", system-ui, sans-serif; color: var(--quiet); }
+#more { right: 16px; bottom: 6px; }
+#m-who { border-top: 1px solid var(--line); margin: 8px 12px 4px; padding-top: 10px; }
+#m-names { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0; } #m-names button { padding: 2px 0; } #m-names button[aria-pressed=true] { text-decoration: underline; text-underline-offset: .3em; }
+#m-every { display: flex; align-items: center; font-size: 14px; color: var(--quiet); margin-top: 8px; }
+#l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 52px; margin: 0 auto; cursor: ew-resize; touch-action: none; }
 
 /* Before and after */
-.cover { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 80%, transparent); display: grid; place-items: center; z-index: 5; padding: 20px; overflow: auto; }
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; width: min(640px, 100%); }
-#countdown { font-size: 20px; font-weight: 600; min-height: 1.6em; }
-#say { font: 21px/1.5 "Literata", "Noto Serif", Georgia, serif; }
-.report { display: grid; grid-template-columns: 1.4em auto 1fr; gap: 3px 10px; margin: 12px 0; }
+.cover { position: fixed; inset: 0; background: var(--bg); z-index: 5; overflow: auto; }
+#check .sheet { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding-block: 28px; }
+#countdown { font: 24px/1.45 var(--book); min-height: 1.45em; } #say { font: 21px/1.6 var(--book); }
+#check label { font-size: 14px; color: var(--quiet); margin-top: 40px; } #c-mic { border: 0; } #c-h6 { font-size: 14px; }
+.word { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 20px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.word b { font: 20px/1.4 var(--book); } .word .around { grid-column: 1 / -1; color: var(--quiet); font-size: 14px; } .word button { padding: 0 2px; } .word input { border: 0; padding: 2px 0; } .word input:focus { box-shadow: 0 1px var(--mark); }
+.dock { position: sticky; bottom: 0; background: var(--bg); padding: 16px 0; }
+.player { display: flex; align-items: center; gap: 14px; margin: 24px 0 20px; } #d-play { font-size: 20px; padding: 0; width: 28px; color: var(--text); }
+#d-at { flex: 1; padding: 0; border: 0; height: 20px; cursor: pointer; appearance: none; }
+#d-at::-webkit-slider-runnable-track { height: 2px; background: var(--line); } #d-at::-moz-range-track { height: 2px; background: var(--line); } #d-at::-moz-range-progress { height: 2px; background: var(--lit); }
+#d-at::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--lit); } #d-at::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--lit); } #d-clock { font-variant-numeric: tabular-nums; color: var(--quiet); }
+.report { display: grid; grid-template-columns: 1.4em auto 1fr; gap: 3px 10px; margin: 12px 0; } .report:empty { display: none; }
 .report small { grid-column: 3; color: var(--quiet); }
-.choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.choice button { border: 0; border-radius: 0; background: none; } .choice button[aria-pressed=true] { background: var(--lit); color: var(--ink); }
-#mark { color: var(--mark); font-weight: 600; } audio { width: 100%; margin: 6px 0; }
-@media (max-width: 620px) { .pair, #p-story { grid-template-columns: 1fr !important; } }
-/* the words of a scan, beside the pages they were read from */
-#prepare.scan .sheet { width: min(1240px, 100%); }
-#prepare.scan #p-story { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-#prepare.scan #p-words { height: 74vh; }
-#p-pages { height: 74vh; overflow: auto; margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; } #p-pages img { display: block; width: 100%; min-height: 200px; }
-#stories .list > div { display: flex; align-items: center; gap: 6px; } #stories .list button:first-child { flex: 1; min-width: 0; } #stories .list .quiet, #stories .list button:last-child { flex: none; } #stories .list a { color: var(--mark); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { #words > * { transition: none; } }
+.choice { display: inline-flex; gap: 16px; } .choice button { padding: 2px 0; border-radius: 0; border-bottom: 2px solid transparent; } .choice button[aria-pressed=true] { color: var(--text); border-color: var(--lit); }
+#d-tools { margin: 18px 0; } #d-tools .row { display: grid; grid-template-columns: 7em 1fr; margin: 10px 0; }
+#d-file { font-size: 14px; word-break: break-all; }
+
+#error { position: fixed; z-index: 9; left: 50%; top: 16px; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100% - 32px)); background: var(--bg); color: var(--bad); border: 1px solid var(--bad); border-radius: 12px; padding: 9px 8px 9px 18px; display: flex; gap: 8px; align-items: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .14); }
+@media (max-height: 460px) { .deck { padding-block: 6px 8px; } .round { width: 40px; height: 40px; } #middle { grid-auto-flow: column; align-items: center; } #state:empty { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div id="error" role="alert" hidden><span></span><button>Close</button></div>
 
 <main id="home" class="scroll" hidden><div class="sheet">
-  <h1>Record for LibriVox</h1>
-  <p class="quiet" id="mic"></p>
-  <label>The first post of the project or the poem on the LibriVox forum, a link to the text, the words themselves, or a list of stories
-    <textarea id="given" rows="4" placeholder="Paste it here"></textarea></label>
-  <div class="row" style="margin-top:10px"><button class="main" id="get">Get the text</button><button id="test">Record the one-minute test</button></div>
-  <p class="quiet" style="margin-top:14px">To skip the copying, drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser, once. On a project or poem in the forum, click it, and its first post opens here.</p>
-  <div class="row" id="h-stories" hidden style="margin-top:14px"><button id="to-stories"></button></div>
+  <h1>What will you read?</h1>
+  <textarea id="given" rows="1" aria-label="The text to read" placeholder="Paste a link, a forum post or the words"></textarea>
+  <div class="row end" style="margin-top:16px; min-height:41px"><button class="main" id="get" hidden>Get the text</button></div>
   <div id="recent"></div>
   <div id="books"></div>
+  <div id="foot" class="row">
+    <span id="mic"></span><button id="to-stories" hidden></button><button id="test">One-minute test</button>
+    <details id="to-mark"><summary>Bookmark</summary><p class="quiet">Drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser, once. On a project or poem in the forum, click it, and its first post opens here.</p></details>
+  </div>
 </div></main>
 
-<main id="stories" class="scroll" hidden><div class="sheet">
+<main id="stories" class="scroll" hidden><button id="s-back" class="back">‹ Back</button><div class="sheet">
   <h1>Stories to read</h1>
-  <p class="quiet">Click a story to open it. “Recorded before?” looks for it in the catalog of LibriVox. Look in the thread of the collection too, for what others have claimed.</p>
   <div class="row"><input id="s-find" class="grow" type="search" placeholder="Search titles and authors" aria-label="Search titles and authors">
-    <label>Up to<select id="s-long"><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="0">Any length</option></select></label>
-    <label>From<select id="s-from"><option value="">Anywhere</option><option value="gutenberg">Project Gutenberg</option><option value="archive">Scans</option></select></label></div>
-  <p class="quiet" id="s-count" style="margin-top:10px"></p>
-  <div class="list" id="s-list"></div>
-  <div class="row" style="margin-top:16px"><button id="s-back">Back</button><button id="s-hidden">Show the hidden ones</button></div>
+    <select id="s-long" aria-label="Length"><option value="10">Up to 10 minutes</option><option value="20" selected>Up to 20 minutes</option><option value="30">Up to 30 minutes</option><option value="60">Up to 1 hour</option><option value="0">Any length</option></select>
+    <select id="s-from" aria-label="Where it is"><option value="">From anywhere</option><option value="gutenberg">Project Gutenberg</option><option value="archive">Scans</option></select></div>
+  <div class="list" id="s-list" style="margin-top:12px"></div>
+  <div class="row quiet" style="margin-top:20px; font-size:14px"><span id="s-count" class="grow"></span><button id="s-hidden" class="link">Show the hidden ones</button></div>
+  <p class="quiet" style="margin-top:8px; font-size:14px">Look in the thread of the collection too, for what others have claimed.</p>
 </div></main>
 
-<main id="prepare" class="scroll" hidden><div class="sheet">
-  <h1 id="p-head">What will you read?</h1>
+<main id="prepare" class="scroll" hidden><button id="back" class="back">‹ Back</button><div class="sheet">
+  <h1 id="p-head"></h1>
+  <input id="p-title" class="name" aria-label="Title" placeholder="Title"><input id="p-author" class="name" aria-label="Author" placeholder="Author">
   <p class="quiet" id="p-hint"></p>
-  <label id="p-window" style="margin-bottom:12px">The title of your section in the Magic Window, such as Sonnets 11-20. Or click in the window on the forum, press Ctrl + A and Ctrl + C, and paste it all here
-    <textarea id="p-rows" rows="2"></textarea></label>
-  <input id="p-find" type="search" placeholder="Search the parts of the book" aria-label="Search the parts of the book" style="margin-bottom:8px">
+  <label id="p-window" class="wide">The title of your section in the Magic Window, such as Sonnets 11-20. Or click in the window on the forum, press Ctrl + A and Ctrl + C, and paste it all here
+    <textarea id="p-rows" rows="1"></textarea></label>
+  <input id="p-find" type="search" placeholder="Search the parts of the book" aria-label="Search the parts of the book">
   <div class="parts list" id="parts"></div>
-  <div class="pair"><label>Title<input id="p-title"></label><label>Author<input id="p-author"></label>
-    <label>Section number<input id="p-number" inputmode="numeric" value="1"></label><label>Your name, as you want it read<input id="p-reader"></label></div>
-  <label style="margin-bottom:12px">Your initials, for the file name<input id="p-initials" spellcheck="false"></label>
-  <label id="p-collection" style="margin-bottom:12px">The first post of the collection it is for, to take the file name and the words around the story from
-    <textarea id="p-given" rows="2" placeholder="Paste it here"></textarea></label>
-  <div id="p-scan" class="row" style="margin-bottom:12px"><button id="p-earlier">Start a page earlier</button><button id="p-later">Start a page later</button><button id="p-fewer">One page less</button><button id="p-more">One page more</button><span class="quiet" id="p-size"></span></div>
-  <div id="p-story"><label style="margin-bottom:12px"><span id="p-what">The poem</span><textarea id="p-words" rows="14" style="font-size:17px"></textarea></label><div id="p-pages"></div></div>
-  <label style="margin-bottom:12px">File name<input id="p-name" spellcheck="false"></label>
-  <label style="margin-bottom:12px">Read first<textarea id="p-intro" rows="5"></textarea></label>
-  <label style="margin-bottom:12px">Read last<textarea id="p-outro" rows="2"></textarea></label>
-  <div class="pair"><label>Seconds of silence before<input id="p-lead" inputmode="decimal"></label><label>And after<input id="p-tail" inputmode="decimal" placeholder="5, or 10 after half an hour"></label></div>
-  <details id="p-post"><summary>The first post</summary><p style="white-space:pre-wrap" class="quiet"></p></details>
-  <div class="row" style="margin-top:16px"><button class="main" id="go">Start</button><button id="back">Back</button></div>
+  <div id="p-scan" class="row"><button id="p-earlier">Start a page earlier</button><button id="p-later">Start a page later</button><button id="p-fewer">One page less</button><button id="p-more">One page more</button><span class="quiet" id="p-size"></span></div>
+  <div id="p-story"><label class="wide"><textarea id="p-words" rows="8" aria-label="The words"></textarea></label><div id="p-pages"></div></div>
+  <label>Section<input id="p-number" inputmode="numeric" value="1"></label>
+  <label><span id="p-who">Your name, as read</span><input id="p-reader"></label>
+  <label>Your initials<input id="p-initials" spellcheck="false" placeholder="For the file name"></label>
+  <label id="p-collection" class="wide">The first post of the collection it is for, to take the file name and the words around the story from
+    <textarea id="p-given" rows="1" placeholder="Paste it here"></textarea></label>
+  <details id="p-rest"><summary>Words around it, file name and silence</summary>
+    <label>You begin with<textarea id="p-intro" rows="1"></textarea></label>
+    <label>You end with<textarea id="p-outro" rows="1"></textarea></label>
+    <label>File name<input id="p-name" spellcheck="false"></label>
+    <label>Silence before<input id="p-lead" inputmode="decimal" placeholder="Seconds"></label>
+    <label>Silence after<input id="p-tail" inputmode="decimal" placeholder="5 seconds, or 10 after half an hour"></label>
+  </details>
+  <details id="p-post" style="margin-top:12px"><summary>The first post</summary><p style="white-space:pre-wrap" class="quiet"></p></details>
+  <div class="row end go"><button class="main" id="go">Start</button></div>
 </div></main>
 
 <main id="read" hidden>
   <div id="cast" aria-label="Characters"></div>
-  <div id="stage"><div id="words"></div>
-    <div id="menu" role="dialog" aria-label="This line" hidden>
-      <div class="row"><button class="main" id="m-redo">Record this line again</button><button id="m-go">Read from here</button></div>
+  <div id="stage"><div id="page"><div id="words"></div></div>
+    <div id="menu" class="menu" role="dialog" aria-label="This line" hidden>
+      <button id="m-redo">Record this line again</button><button id="m-go">Read from here</button>
       <div id="m-who"><span class="quiet">Who says this?</span>
-        <div class="row" id="m-names"></div>
-        <div class="row"><input id="m-new" class="grow" placeholder="Somebody else" aria-label="Another character" maxlength="60"></div>
+        <div id="m-names"></div>
+        <input id="m-new" placeholder="Somebody else" aria-label="Another character" maxlength="60">
         <label id="m-every"><input type="checkbox" id="m-all"><span></span></label></div>
+    </div>
+    <div id="more" class="menu" role="dialog" aria-label="More" hidden>
+      <button id="r-words">Hard words</button>
+      <button id="r-colors" aria-pressed="false">Color the characters<span id="r-on" class="quiet"></span></button>
+      <button id="r-check">Sound check</button>
+      <hr>
+      <div class="item">Pace<span class="step"><button id="r-slower" aria-label="Slower">−</button><b id="pace"></b><button id="r-faster" aria-label="Faster">+</button><kbd>← →</kbd></span></div>
+      <div class="item">Text size<span class="step"><button id="r-smaller" aria-label="Smaller">−</button><b id="big"></b><button id="r-bigger" aria-label="Bigger">+</button><kbd>− +</kbd></span></div>
+      <hr>
+      <div class="item">Record or pause<kbd>Space</kbd></div>
+      <div class="item">Retake from the last pause<kbd>Backspace</kbd></div>
+      <div class="item">Move the text<kbd>↑ ↓</kbd></div>
+      <div class="item">Record a line again<kbd>Click it</kbd></div>
+      <hr>
+      <button id="r-leave">Close this recording</button>
     </div></div>
-  <div id="line" hidden><canvas id="l-wave" title="Click where the line starts or ends"></canvas>
-    <div class="row"><span id="l-say"></span>
-      <span id="l-ends" class="row"><span class="nudge">Start <button id="l-a0" aria-label="Start one pause earlier">◂</button><button id="l-a1" aria-label="Start one pause later">▸</button></span>
-        <span class="nudge">End <button id="l-b0" aria-label="End one pause earlier">◂</button><button id="l-b1" aria-label="End one pause later">▸</button></span></span>
-      <button id="l-hear">Listen</button><button id="l-record" class="main">Record</button><button id="l-keep" class="main">Use it</button><button id="l-drop">Keep the old one</button></div></div>
-  <div id="bar"><span id="dot"></span><span id="time">0:00</span><span id="left"></span><span id="state"></span><div id="meter" title="How loud it is"><i></i></div>
-    <button id="r-record" class="main">Record</button><button id="r-retake">Retake</button><button id="r-words">Hard words</button><button id="r-colors" aria-pressed="false">Characters</button><button id="r-check">Sound check</button><button id="r-done">Finish</button><button id="r-leave">Close</button></div>
-  <div id="keys"><span><kbd>Space</kbd> record or pause</span><span><kbd>Backspace</kbd> retake from the last pause</span><span><b>Click</b> a line to record it again</span><span><kbd>↑</kbd> <kbd>↓</kbd> move the text</span><span><kbd>←</kbd> <kbd>→</kbd> pace <b id="pace"></b></span><span><kbd>−</kbd> <kbd>+</kbd> size</span></div>
+  <div id="bar" class="deck"><div id="far"><i></i></div>
+    <span><span id="time">0:00</span><span id="left" class="fades"></span></span>
+    <div id="middle"><button id="r-record" class="round" aria-label="Record"></button><span id="state" role="status"></span></div>
+    <div class="row fades"><button id="r-retake">Retake</button><button id="r-done">Finish</button><button id="r-more" aria-label="More" aria-expanded="false">More</button></div></div>
+  <div id="line" hidden><canvas id="l-wave"></canvas>
+    <div class="deck"><span id="l-say" class="quiet"></span>
+      <button id="l-record" class="round" aria-label="Record the line"></button>
+      <div class="row"><button id="l-hear">Listen</button><button id="l-drop">Cancel</button><button id="l-keep" class="main">Use it</button></div></div></div>
 </main>
 
-<div id="check" class="cover" hidden><div class="card" role="dialog" aria-label="Sound check">
+<div id="check" class="cover" role="dialog" aria-label="Sound check" hidden><div class="sheet">
   <h1>Sound check</h1>
-  <label>Microphone<select id="c-mic"></select></label>
-  <p id="c-h6" class="quiet" style="margin-top:12px"></p>
-  <p id="countdown" aria-live="polite" style="margin-top:14px"></p>
+  <p id="countdown" aria-live="polite"></p>
   <p id="say" hidden></p>
   <p id="c-result"></p>
-  <div class="row"><button class="main" id="c-start">Start the check</button><button id="c-close">Close</button></div>
+  <div class="row" style="margin-top:12px"><button class="main" id="c-start">Start</button><button id="c-close">Skip</button></div>
+  <label>Microphone <select id="c-mic"></select></label>
+  <p id="c-h6" class="quiet"></p>
 </div></div>
 
-<div id="hard" class="cover" hidden><div class="card" role="dialog" aria-label="Hard words">
+<div id="hard" class="cover" role="dialog" aria-label="Hard words" hidden><div class="sheet" style="padding-bottom:0">
   <h1>Words to look up</h1>
   <p class="quiet" id="h-note"></p>
   <div id="h-list"></div>
-  <div class="row"><button class="main" id="h-close">Back to the text</button></div>
+  <div class="row end dock"><button class="main" id="h-close">To the text</button></div>
 </div></div>
 
-<div id="done" class="cover" hidden><div class="card" role="dialog" aria-label="The recording">
+<div id="done" class="cover" role="dialog" aria-label="The recording" hidden><div class="sheet">
   <h1 id="d-head"></h1>
-  <p class="quiet" id="d-file" style="word-break:break-all"></p>
-  <audio id="d-audio" controls></audio>
-  <div id="d-tools">
-    <div class="row" style="margin-bottom:10px"><span class="quiet">Listen to</span><span class="choice" id="d-which"><button data-v="audio">Cleaned</button><button data-v="before">As recorded</button></span></div>
-    <div class="row" style="margin-bottom:10px"><span class="quiet">Clean up</span><span class="choice" id="d-cleaning"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="strong">Strong</button></span>
-      <span class="quiet">Voice</span><span class="choice" id="d-voice"><button data-v="natural">Natural</button><button data-v="warmer">Warmer</button><button data-v="clearer">Clearer</button></span></div>
-    <p class="quiet" id="d-did"></p>
-  </div>
-  <p class="good" id="d-fine"></p>
+  <p class="quiet" id="d-fine"></p>
   <div class="report" id="d-report"></div>
-  <p id="d-next" class="quiet"></p>
-  <div class="row"><button class="main" id="d-show">Show the file</button><button id="d-edit"></button><button id="d-edited">Use my edits</button><button id="d-close">Back to the text</button><button id="d-home">Another section</button></div>
+  <audio id="d-audio" hidden></audio>
+  <div class="player"><button id="d-play" aria-label="Play">▶</button><input id="d-at" type="range" min="0" max="1000" value="0" aria-label="Place in the recording"><span id="d-clock"></span></div>
+  <p id="d-next"></p>
+  <p class="quiet" id="d-file"></p>
+  <details id="d-tools"><summary>Change the sound</summary>
+    <div class="row"><span class="quiet">Listen to</span><span class="choice" id="d-which"><button data-v="audio">Cleaned</button><button data-v="before">As recorded</button></span></div>
+    <div class="row"><span class="quiet">Clean up</span><span class="choice" id="d-cleaning"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="strong">Strong</button></span></div>
+    <div class="row"><span class="quiet">Voice</span><span class="choice" id="d-voice"><button data-v="natural">Natural</button><button data-v="warmer">Warmer</button><button data-v="clearer">Clearer</button></span></div>
+    <div class="row"><span class="quiet">By hand</span><span class="choice"><button id="d-edit"></button><button id="d-edited">Use my edits</button></span></div>
+    <p class="quiet" id="d-did"></p>
+  </details>
+  <div class="row" style="margin-top:28px"><button class="main" id="d-show">Show the file</button><button id="d-close">Back to the text</button><button id="d-home">Another section</button></div>
 </div></div>
 
 <script>
@@ -239,7 +301,7 @@ function on(id, does) {
 }
 function show(name) {
   for (const id of ["home", "stories", "prepare", "read"]) $(id).hidden = id !== name;
-  for (const id of ["check", "done", "hard", "menu"]) $(id).hidden = true;
+  for (const id of ["check", "done", "hard", "menu", "more"]) $(id).hidden = true;
 }
 
 // ── The bookmark ──
@@ -268,20 +330,24 @@ async function home() {
   const here = await call("home");
   settings = here.settings;
   const mic = here.microphone;
-  $("mic").textContent = !mic ? "No microphone is connected." : mic.outside ? `Microphone: ${mic.label}`
-    : `Only the laptop's own microphone is here (${mic.label}). Plug yours in before you start.`;
+  $("mic").textContent = !mic ? "No microphone is connected." : mic.outside ? mic.label
+    : "Only the laptop's own microphone is here. Plug yours in before you start.";
   $("mic").className = mic?.outside ? "quiet" : "bad";
-  if (here.clipboard) $("given").value = here.clipboard;
-  $("h-stories").hidden = !here.stories;
-  $("to-stories").textContent = `Stories to read (${here.stories})`;
+  $("given").value = here.clipboard || ""; given();
+  $("to-stories").hidden = !here.stories;
+  $("to-stories").textContent = "Stories to read";
   if (here.ready) return prepare(await call("book", { given: here.clipboard }));
-  $("recent").replaceChildren(...list("Go on with", here.sections, s => [[...new Set([s.book || "Test", s.chapter || s.name])].join(" · "),
+  $("recent").replaceChildren(...list("Go on with", here.sections, s => [[...new Set([s.book || "Test", (s.chapter || s.name).replace("Before the first heading", s.book)])].join(" · "),
     s.done ? (s.passed ? "Ready to upload" : "Needs another look") : clock(s.seconds) + " so far"], s => open(s.folder)));
   $("books").replaceChildren(...list("Another section of", here.books, b => [b.title || b.folder, b.author || ""],
     async b => prepare(await call("book", { folder: b.folder }))));
   show("home");
-  $("given").focus();
+  tall("given"); $("given").focus();
 }
+// Fields for longer words are as tall as what is in them.
+function tall(...ids) { for (const id of ids) { $(id).style.height = "auto"; if ($(id).scrollHeight) $(id).style.height = $(id).scrollHeight + 2 + "px"; } }
+function given() { $("get").hidden = !$("given").value.trim(); tall("given"); }
+$("given").oninput = given;
 function list(title, items, words, does) {
   if (!items.length) return [];
   const box = make("div", undefined, { className: "list" });
@@ -324,11 +390,12 @@ function pick() {
       button.disabled = true;
       try { complain(""); prepare(await call("book", { given: s.link, story: s })); } catch (error) { console.info(error.message); } finally { button.disabled = false; }
     };
-    const look = make("a", "Recorded before?", { target: "_blank", rel: "noreferrer",
+    const look = make("a", "Recorded before?", { title: "Look for it in the catalog of LibriVox", target: "_blank", rel: "noreferrer",
       href: "https://librivox.org/search?" + new URLSearchParams({ title: s.title.replace(/, part \d+$/, ""), author: "", reader: "", keywords: "", genre_id: 0, status: "all", project_type: "either", recorded_language: "", sort_order: "alpha", search_page: 1, search_form: "advanced" }) });
-    const away = make("button", hidden ? "Put back" : "Hide", { className: "plain", style: "width:auto" });
+    const away = make("button", hidden ? "Put back" : "Hide");
     away.onclick = async () => { await call("hide", { title: s.title, author: s.author, hidden: !hidden }); s.hidden = !hidden; pick(); };
-    row.append(button, look, away);
+    const aside = make("span", undefined, { className: "aside" });
+    aside.append(look, away); row.append(button, aside);
     return row;
   }));
 }
@@ -345,20 +412,24 @@ function prepare(from) {
   book = from;
   for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
   for (const id of ["parts", "p-find", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || boxed());
+  // With one part there is nothing to choose, and with a few nothing to search.
+  const few = book.chapters.length;
+  if (few < 2) $("parts").hidden = true;
+  if (few < 9) $("p-find").hidden = true;
   for (const id of ["p-initials", "p-words"]) $(id).closest("label").hidden = !boxed();
   $("p-collection").hidden = !book.story; $("p-given").value = "";
-  $("p-what").textContent = book.story ? "The story" : "The poem";
   scan();
   $("p-words").value = book.text || "";
   counted();
   $("p-initials").value = settings.initials || "";
-  $("p-head").textContent = book.story ? "The story" : book.poem ? "The poem" : book.test ? "The one-minute test" : "What will you read?";
+  $("p-head").textContent = "The one-minute test";
+  $("p-head").hidden = !book.test; $("p-rest").open = false;
   $("p-hint").textContent = book.test ? "LibriVox listens to this before your first section. It is sent as it is recorded, so nothing is cleaned up or changed in it. Keep quiet for 3 to 5 seconds at the end."
     : book.scan ? "A machine read these words from the scan, so hold them against the pages: names and signs are often wrong. Take out what is not the story, such as advertisements and the start of the next one."
     : book.story ? "These are the words of the story. Take out what is not to be read."
     : book.poem ? "This is what looks like the poem in the post. Take out what is not to be read, and check the rest below against the post."
-    : "Choose the part you claimed. Shift and click takes in several. Check the words below against the first post of the project.";
-  $("p-reader").closest("label").firstChild.data = book.test ? "Your name on the forum" : "Your name, as you want it read";
+    : few < 2 ? "" : "Choose the part you claimed. Shift and click takes in several.";
+  $("p-who").textContent = book.test ? "Your name on the forum" : "Your name, as read";
   $("p-title").value = book.title || "";
   $("p-author").value = book.author || "";
   $("p-reader").value = (book.test ? settings.forum : settings.reader) || "";
@@ -383,7 +454,7 @@ function prepare(from) {
     return button;
   }));
   find(); fitting(); parts(); fill();
-  show("prepare");
+  show("prepare"); tall("p-rows", "p-given"); if (!book.scan) tall("p-words");
   $("parts").children[first]?.scrollIntoView({ block: "center" });
 }
 // ── The pages of a scan ──
@@ -401,7 +472,7 @@ function counted() {
   const count = $("p-words").value.split(/\s+/).filter(Boolean).length;
   $("p-size").textContent = [`${count} words${book.words ? `, and the list says ${book.words}` : ""}.`, ...book.scan.notes].join(" ");
 }
-$("p-words").oninput = counted;
+$("p-words").oninput = () => { counted(); if (!book.scan) tall("p-words"); };
 async function turn(start, pages) {
   const { pages: old, story } = book.scan;
   const got = await call("scanned", { link: book.link, story, start: old[0] + start, pages: Math.max(1, old.length + pages) });
@@ -411,6 +482,7 @@ async function turn(start, pages) {
 }
 on("p-earlier", () => turn(-1, 1)); on("p-later", () => turn(1, -1)); on("p-fewer", () => turn(0, -1)); on("p-more", () => turn(0, 1));
 $("p-given").oninput = async () => {
+  tall("p-given");
   if ($("p-given").value.trim().length < 80) return;
   Object.assign(book, await call("post", { given: $("p-given").value }));
   if (book.lead) $("p-lead").value = book.lead;
@@ -447,6 +519,7 @@ function find() {
 }
 $("p-find").oninput = find;
 $("p-rows").oninput = () => {
+  tall("p-rows");
   const rows = {};
   for (const line of $("p-rows").value.split("\n")) {
     const cells = line.split("\t").map(c => c.trim());
@@ -483,6 +556,7 @@ function fill() {
       .replace(/(^|_)\[?author(?:s?(?:last|sur)name)?\]?(?=_)/, `$1${surname}`);
     $("p-intro").value = put(book.intro || book.standard.intro);
     $("p-outro").value = put(book.outro || book.standard.outro);
+    tall("p-intro", "p-outro");
     return;
   }
   const row = book.rows?.[Number(number)];
@@ -497,7 +571,10 @@ function fill() {
   const end = [book.outro || book.standard.outro];
   if (book.rows ? Number(number) === Math.max(...Object.keys(book.rows).map(Number)) : last === book.chapters.length - 1 && last > 0) end.push(book.last || book.standard.last);
   $("p-outro").value = end.map(put).join("\n\n");
+  tall("p-intro", "p-outro");
 }
+$("p-rest").ontoggle = () => tall("p-intro", "p-outro");
+for (const id of ["p-intro", "p-outro"]) $(id).oninput = () => tall(id);
 for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials"]) $(id).oninput = fill;
 $("p-number").oninput = () => { fitting(); fill(); };
 on("back", home);
@@ -505,7 +582,7 @@ on("go", async () => {
   const chosen = boxed() ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]
     : book.chapters.slice(first, last + 1);
   if (!chosen.some(c => c.blocks.length)) return complain(`Paste the ${book.story ? "story" : "poem"} in its box first`);
-  if (boxed() && !$("p-initials").value.trim()) return complain("Fill in your initials. LibriVox wants them in the file name");
+  if (boxed() && !$("p-initials").value.trim()) { $("p-initials").focus(); return complain("Fill in your initials. LibriVox wants them in the file name"); }
   const frame = id => $(id).value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "frame", text: text.trim() }));
   const reader = $("p-reader").value.trim();
   if (book.test && !reader) return complain("Fill in your name on the forum. The file is named after it");
@@ -574,7 +651,7 @@ function dress() {
 function colored(yes) {
   settings.colors = yes;
   $("read").classList.toggle("colors", yes);
-  $("r-colors").setAttribute("aria-pressed", yes);
+  $("r-colors").setAttribute("aria-pressed", yes); $("r-on").textContent = yes ? "On" : "Off";
   measure();
 }
 on("r-colors", async () => { closed(); colored(!settings.colors); await call("colors", { on: settings.colors }); });
@@ -608,7 +685,7 @@ function letterAt(block, x, y) {
 function closed() { if (!$("menu").hidden) { $("menu").hidden = true; picked = null; dress(); } }
 $("words").onclick = event => {
   const block = event.target.closest("#words > *"), w = words.find(w => w.block === block);
-  if (!w) return closed();
+  if (!w || !$("more").hidden) return closed();
   const text = block.textContent, at = Math.min(letterAt(block, event.clientX, event.clientY) ?? 0, text.length - 1);
   if (now.mode === "recording") return move(w.from + wordsIn(text.slice(0, at)) - place);
   if (now.mode !== "idle" || !$("line").hidden) return;
@@ -627,7 +704,7 @@ $("words").onclick = event => {
   const below = event.clientY - stage.top + size;
   box.style.top = Math.max(8, below + box.offsetHeight < stage.height ? below : Math.min(event.clientY - stage.top - size - box.offsetHeight, stage.height - box.offsetHeight - 8)) + "px";
 };
-$("stage").addEventListener("click", event => { if (event.target === $("stage")) closed(); });
+$("stage").addEventListener("click", event => { if (!event.target.closest(".menu")) more(false); if (event.target === $("page")) closed(); });
 function asked(line) {
   $("m-names").replaceChildren(...[...cast.map(c => make("button", c.name, { className: "c" + c.color, value: c.name })), make("button", "Nobody", { value: "" })]
     .map(b => { b.setAttribute("aria-pressed", b.value === line.who); return b; }));
@@ -654,7 +731,7 @@ function lined(it) {
       picked = { block: n, start, end: sentence(text, start)[1] }; dress();
     }
   }
-  $("line").hidden = !over; $("bar").hidden = $("keys").hidden = !!over;
+  $("line").hidden = !over; $("bar").hidden = !!over;
   if (over) { stepped(); wave(); }
 }
 const redo = async ask => {
@@ -667,37 +744,42 @@ const redo = async ask => {
 };
 function stepped() {
   const heard = now.redo === "heard", recording = now.mode === "recording", busy = recording || now.mode === "playing";
-  $("l-say").textContent = recording ? "Recording: read the marked line" : now.mode === "playing" ? "Listen, then read the marked line"
-    : heard ? "This is how it sounds with the new line" : `This is replaced: ${over.seconds.toFixed(1)} s`;
-  $("l-wave").hidden = heard || busy; $("l-ends").hidden = heard || busy;
+  $("l-say").textContent = recording ? "Read the marked line" : now.mode === "playing" ? "Listen, then read the marked line"
+    : heard ? "This is how it sounds now" : "This part is replaced. Drag its ends if they are off.";
+  $("l-wave").hidden = heard || busy;
   $("l-keep").hidden = !heard || busy; $("l-hear").hidden = busy;
-  $("l-record").textContent = recording ? "Done" : now.mode === "playing" ? "Wait…" : heard ? "Read it again" : "Record";
-  $("l-record").disabled = now.mode === "playing"; $("l-record").classList.toggle("main", !heard || busy);
   $("l-drop").textContent = heard || busy ? "Keep the old one" : "Cancel";
-  $("l-hear").textContent = now.mode === "hearing" ? "Listen again" : "Listen";
+  const does = recording ? "Done" : heard ? "Read it again" : "Record the line";
+  $("l-record").title = does; $("l-record").ariaLabel = does; $("l-record").disabled = now.mode === "playing";
 }
 function wave() {
   const canvas = $("l-wave"), wide = canvas.width = canvas.clientWidth * devicePixelRatio, high = canvas.height = canvas.clientHeight * devicePixelRatio;
   if (!wide) return;
   const pen = canvas.getContext("2d"), count = over.levels.length, step = wide / count;
-  const quiet = getComputedStyle($("left")).color, lit = getComputedStyle($("l-record")).backgroundColor;
+  const quiet = getComputedStyle($("left")).color, lit = getComputedStyle($("l-keep")).backgroundColor;
   over.levels.forEach((level, n) => {
     const tall = Math.max(.04, Math.min(1, (level + 62) / 50)) * high;
     const inside = n >= over.start && n < over.end;
-    pen.fillStyle = inside ? lit : quiet; pen.globalAlpha = inside ? 1 : .45;
+    pen.fillStyle = inside ? lit : quiet; pen.globalAlpha = inside ? 1 : .3;
     pen.fillRect(n * step, (high - tall) / 2, Math.max(1, step * .8), tall);
   });
+  // The ends, to take hold of.
+  pen.fillStyle = lit; pen.globalAlpha = 1;
+  for (const at of [over.start, over.end]) pen.fillRect(at * step - devicePixelRatio, 0, 2 * devicePixelRatio, high);
 }
 addEventListener("resize", () => over && wave());
-const shift = (edge, by) => redo({ do: "shift", edge, by });
+const shift = async (edge, more) => { try { await redo({ do: "shift", edge, ...more }); } catch (error) { console.info(error.message); } };
 on("m-redo", () => redo({ do: "choose", from: picked.from, to: picked.to }));
-on("l-a0", () => shift("first", -1)); on("l-a1", () => shift("first", 1)); on("l-b0", () => shift("last", -1)); on("l-b1", () => shift("last", 1));
-// A click goes to the end of the line that is nearest.
-$("l-wave").onclick = async event => {
-  const at = event.offsetX / $("l-wave").clientWidth * over.levels.length;
-  const edge = Math.abs(at - over.start) < Math.abs(at - over.end) ? "first" : "last";
-  try { await redo({ do: "shift", edge, at: Math.round(at) }); } catch (error) { console.info(error.message); }
+// A press takes hold of the end that is nearest, and lets it go at the nearest pause.
+let held = null;
+const waved = event => Math.min(over.levels.length, Math.max(0, event.offsetX / $("l-wave").clientWidth * over.levels.length));
+$("l-wave").onpointerdown = event => {
+  const at = waved(event);
+  held = Math.abs(at - over.start) < Math.abs(at - over.end) ? "start" : "end";
+  $("l-wave").setPointerCapture(event.pointerId); $("l-wave").onpointermove(event);
 };
+$("l-wave").onpointermove = event => { if (held) { over[held] = waved(event); wave(); } };
+$("l-wave").onpointerup = event => { if (held) { const edge = held === "start" ? "first" : "last"; held = null; shift(edge, { at: Math.round(waved(event)) }); } };
 on("l-hear", () => redo({ do: "hear" }));
 on("l-record", () => redo({ do: now.mode === "recording" ? "stop" : "record" }));
 on("l-keep", () => redo({ do: "keep" }));
@@ -709,7 +791,7 @@ async function hard() {
   $("h-note").textContent = it.words.length ? "Looking up how they are said…" : "There are no unusual words in this text.";
   const rows = new Map(it.words.map(w => {
     const row = make("div", undefined, { className: "word" }), how = make("span", "", { className: "row" });
-    const note = make("input", undefined, { value: it.notes[w.word] || "", placeholder: "Your note, shown above the word", maxLength: 60, ariaLabel: `How you say ${w.word}` });
+    const note = make("input", undefined, { value: it.notes[w.word] || "", placeholder: "Add a note", title: "Shown above the word while you read", maxLength: 60, ariaLabel: `How you say ${w.word}` });
     note.onchange = async () => { try { notes = (await call("note", { word: w.word, note: note.value })).notes; dress(); measure(); } catch (error) { console.info(error.message); } };
     how.append(make("b", w.word));
     if (w.count > 1) how.append(make("span", `${w.count} times`, { className: "quiet" }));
@@ -747,11 +829,11 @@ async function unseen() {
   now.info.looked = true;
   if ((await call("words")).words.length) await hard();
 }
-on("r-words", hard);
+on("r-words", async () => { more(false); await hard(); });
 on("h-close", async () => { $("hard").hidden = true; });
 function sized() {
   document.documentElement.style.setProperty("--size", size + "px");
-  $("pace").textContent = pace;
+  $("pace").textContent = pace; $("big").textContent = size;
   measure();
 }
 function measure() { for (const w of words) { w.top = w.block.offsetTop; w.height = w.block.offsetHeight; } }
@@ -810,20 +892,32 @@ function left() {
   const minutes = (total() - place) / so;
   return minutes < .1 ? "" : minutes < 1 ? "under 1 min left" : minutes < 90 ? `${Math.round(minutes)} min left` : `${(minutes / 60).toFixed(1)} h left`;
 }
-const spoken = { idle: "Paused", recording: "Recording", playing: "Listen, then read on", hearing: "Playing", listening: "Listening" };
+const spoken = { recording: "", playing: "Listen, then read on", hearing: "Playing", listening: "Listening" };
 function update(it) {
   now = { ...now, ...it };
-  document.body.className = now.mode;
+  for (const mode of ["idle", "recording", "playing", "hearing", "listening"]) document.body.classList.toggle(mode, now.mode === mode);
   $("time").textContent = clock(now.seconds || 0);
   $("left").textContent = left();
   if (over) stepped();
-  $("state").textContent = now.mode === "idle" && !now.seconds ? "Not started" : spoken[now.mode] || "";
-  $("r-record").textContent = now.mode === "idle" ? "Record" : "Pause";
-  const loud = Math.min(1, Math.max(0, ((now.level ?? -90) + 60) / 57));
-  $("meter").firstChild.style.transform = `scaleX(${loud})`;
-  $("meter").classList.toggle("hot", now.peak > -1);
-  if (now.peak > -1 && now.mode === "recording") $("state").textContent = "Too loud, it clips";
+  const hot = now.peak > -1 && now.mode === "recording", begun = !!now.seconds;
+  if (!$("r-done").disabled) $("state").textContent = hot ? "Too loud, it clips" : now.mode === "idle" ? (begun ? "" : "Space to record") : spoken[now.mode] || "";
+  const does = now.mode === "idle" ? (begun ? "Go on recording" : "Record") : "Pause";
+  if ($("r-record").title !== does) { $("r-record").title = does; $("r-record").ariaLabel = does; }
+  $("r-retake").hidden = $("r-done").hidden = !begun;
+  $("read").classList.toggle("hot", hot);
+  $("read").style.setProperty("--loud", Math.min(1, Math.max(0, ((now.level ?? -90) + 60) / 57)).toFixed(2));
+  $("far").firstChild.style.transform = `scaleX(${total() ? place / total() : 0})`;
 }
+// While you read, only the text, the time and the button are there. The rest is back when the mouse moves.
+let resting;
+addEventListener("mousemove", () => {
+  document.body.classList.add("awake");
+  clearTimeout(resting); resting = setTimeout(() => document.body.classList.remove("awake"), 2000);
+});
+function more(open) { $("more").hidden = !open; $("r-more").setAttribute("aria-expanded", open); }
+$("r-more").onclick = event => { $("r-more").blur(); closed(); more($("more").hidden); };
+for (const [id, does] of Object.entries({ "r-slower": () => pace -= 5, "r-faster": () => pace += 5, "r-smaller": () => size -= 2, "r-bigger": () => size += 2 }))
+  $(id).onclick = () => { $(id).blur(); does(); keep(); };
 const page = Math.random().toString(36).slice(2);
 const events = new EventSource(`/now?key=${key}&page=${page}`);
 let lost = "";
@@ -844,7 +938,7 @@ addEventListener("visibilitychange", sight);
 events.onopen = sight;
 
 const record = async () => {
-  closed();
+  closed(); more(false);
   if (now.mode === "idle") { anchor = { place, spoken: 0 }; update(await call("record", { place })); }
   else update(await call("stop"));
 };
@@ -855,7 +949,7 @@ const retake = async () => {
 };
 on("r-record", record);
 on("r-retake", retake);
-on("r-check", async () => check());
+on("r-check", async () => { more(false); check(); });
 on("r-leave", home);
 on("r-done", async () => {
   if (!now.seconds) return complain("Nothing has been recorded yet");
@@ -866,7 +960,10 @@ addEventListener("keydown", event => {
   if ($("read").hidden || event.ctrlKey || event.metaKey || event.altKey) return;
   if (!$("hard").hidden) { if (event.key === "Escape") $("hard").hidden = true; return; }
   if (event.key === "Escape" && !$("menu").hidden) return closed();
+  if (event.key === "Escape" && !$("more").hidden) return more(false);
+  if (event.target.matches?.("input, select, textarea")) return;
   if (over) {
+    if (!$("l-wave").hidden && /^Arrow(Left|Right)$/.test(event.key)) { event.preventDefault(); return shift(event.shiftKey ? "last" : "first", { by: event.key === "ArrowLeft" ? -1 : 1 }); }
     const press = { " ": now.redo === "heard" && now.mode !== "recording" ? "l-hear" : "l-record", Enter: "l-keep", Backspace: "l-record", Escape: "l-drop" }[event.key];
     if (press && !(event.key === "Backspace" && now.redo !== "heard")) { event.preventDefault(); if (!event.repeat && !$(press).hidden) $(press).click(); }
     return;
@@ -894,6 +991,7 @@ $("c-mic").onchange = async () => { try { mics(await call("connect", { name: $("
 $("c-mic").onfocus = async () => { try { const here = await call("home"); mics({ microphones: here.microphones, microphone: { name: $("c-mic").value } }); } catch (error) { console.info(error.message); } };
 function check() {
   $("c-result").textContent = ""; $("say").hidden = true;
+  $("c-start").textContent = "Start"; $("c-close").textContent = "Skip"; $("c-start").classList.add("main"); $("c-close").classList.remove("main");
   $("countdown").textContent = "Three quiet seconds, then read a few lines aloud as you will read the book.";
   $("check").hidden = false; $("c-start").focus();
 }
@@ -912,7 +1010,8 @@ on("c-start", async () => {
     $("say").hidden = true;
     $("countdown").textContent = it.ok ? "Good to go" : "Change something first";
     $("c-result").textContent = it.advice + (it.volume ? ` Peaks at ${it.peak.toFixed(0)} dB, and the noise of the room will be at ${it.noise.toFixed(0)} dB.` : "");
-    $("c-start").textContent = "Check again";
+    $("c-start").textContent = "Check again"; $("c-close").textContent = "To the text";
+    $("c-start").classList.toggle("main", !it.ok); $("c-close").classList.toggle("main", it.ok);
     if (it.ok) $("c-close").focus();
   } finally { testing = false; $("c-mic").disabled = false; }
 });
@@ -931,22 +1030,32 @@ function finished(it) {
   $("d-did").textContent = it.did.length ? it.did.join(", ").replace(/^./, c => c.toUpperCase()) + "." : "Only the volume was set, and the ends were cut.";
   press("d-cleaning", it.cleaning); press("d-voice", it.voice);
   $("d-edit").textContent = `Edit in ${program.startsWith("audacity") ? "Audacity" : "Tenacity"}`;
-  $("d-edit").hidden = $("d-edited").hidden = !program;
+  $("d-edit").closest(".row").hidden = !program;
   // What is right fits on a line. The rest says what to do.
-  $("d-fine").textContent = "✓ " + it.report.filter(l => l.ok && l.name !== "File name")
+  $("d-fine").textContent = it.report.filter(l => l.ok && l.name !== "File name")
     .map(l => ({ "Sample rate": "", Format: "", "Bit rate": "", Channels: "", Tags: "tags ", Length: "length " }[l.name] ?? l.name.toLowerCase() + " ") + l.value).join(" · ");
   $("d-report").replaceChildren(...it.report.filter(l => !l.ok).flatMap(l => [
     make("span", l.ok ? "✓" : l.ok === null ? "!" : "✗", { className: l.ok ? "good" : l.ok === null ? "" : "bad" }),
     make("span", l.name), make("span", l.value), ...(l.help ? [make("small", l.help)] : [])]));
   // The forum asks for the length beside the link.
-  const link = make("a", "Upload it", { href: "https://librivox.org/login/uploader", target: "_blank", rel: "noreferrer", style: "color: var(--mark)" });
+  const link = make("a", "Upload it", { href: "https://librivox.org/login/uploader", target: "_blank", rel: "noreferrer" });
   $("d-next").replaceChildren(link, `${it.mc ? `, with ${it.mc} as the MC,` : ""} and post the link you get in the project's thread, with the length: ${it.report.find(l => l.name === "Length")?.value}.`);
   $("d-next").hidden = !fine;
   which = "audio"; hear();
+  if ($("done").hidden) $("d-tools").open = false;
   $("done").hidden = false;
 }
+const player = $("d-audio");
+$("d-play").onclick = () => player.paused ? player.play() : player.pause();
+player.onplay = player.onpause = player.onended = () => { $("d-play").textContent = player.paused ? "▶" : "❚❚"; $("d-play").ariaLabel = player.paused ? "Play" : "Pause"; };
+player.ontimeupdate = player.ondurationchange = () => {
+  const long = Number.isFinite(player.duration) ? player.duration : 0;
+  $("d-clock").textContent = `${clock(player.currentTime)} / ${clock(long)}`;
+  $("d-at").value = long ? player.currentTime / long * 1000 : 0;
+};
+$("d-at").oninput = () => { if (player.duration) player.currentTime = $("d-at").value / 1000 * player.duration; };
 function hear() {
-  const player = $("d-audio"), at = player.currentTime, playing = !player.paused;
+  const at = player.currentTime, playing = !player.paused;
   press("d-which", which);
   player.src = `/${which}?key=${key}&t=${Date.now()}`;
   player.onloadedmetadata = () => { player.currentTime = Math.min(at, player.duration || 0); if (playing) player.play(); };
