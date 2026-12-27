@@ -121,7 +121,7 @@ kbd { font: 600 12px/1 "Noto Sans", system-ui, sans-serif; background: var(--ton
 #words .picked { text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 3px; text-underline-offset: .24em; }
 /* how you say a word, above it, without moving the lines */
 #words .noted { position: relative; }
-#words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .5em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
+#words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .25em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
 :is(.colors, #people) .c0 { color: var(--c0); } :is(.colors, #people) .c1 { color: var(--c1); } :is(.colors, #people) .c2 { color: var(--c2); } :is(.colors, #people) .c3 { color: var(--c3); }
 :is(.colors, #people) .c4 { color: var(--c4); } :is(.colors, #people) .c5 { color: var(--c5); } :is(.colors, #people) .c6 { color: var(--c6); }
 /* Who speaks around here, always in the same order and evenly spaced. Who goes fades out, then
@@ -158,7 +158,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 .names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
 .names button.text { box-shadow: none; } .names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
 #m-every { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 16px; cursor: pointer; }
-#l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; cursor: ew-resize; touch-action: none; }
+#l-say { margin: 0; text-align: center; color: var(--quiet); } #l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; cursor: ew-resize; touch-action: none; }
 
 /* Before and after */
 .cover { position: fixed; inset: 0; background: var(--bg); z-index: 5; overflow: auto; }
@@ -178,7 +178,9 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 
 #error { position: fixed; z-index: 9; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: min(640px, calc(100% - 32px)); background: var(--bad); color: var(--over); border-radius: 12px; padding: 8px 8px 8px 18px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
 #error button { background: none; color: inherit; }
-@media (max-width: 760px) { .label { display: none; } .labelled { width: 40px; padding: 0 !important; } .deck { padding-inline: 16px; gap: 4px 12px; } .middle { gap: 8px; } .side { min-width: 64px; } #cast { padding-inline: 56px; } #left { display: block; margin: 0; } #l-say { font-size: 13px; } }
+@media (max-width: 760px) { .label { display: none; } .labelled { width: 40px; padding: 0 !important; } .deck { padding-inline: 16px; gap: 4px 12px; } .middle { gap: 8px; } .side { min-width: 64px; } #cast { padding-inline: 56px; } #left { display: block; margin: 0; } }
+/* the choices go below the buttons, which so stay in the middle */
+@media (max-width: 760px) and (min-height: 461px) { #line .deck { grid-template-columns: 1fr; gap: 14px; } #line .deck > :first-child { display: none; } #line .deck > .row { justify-self: center; } }
 @media (max-height: 460px) { .deck { padding-block: 8px 6px; } button.round { width: 44px; height: 44px; min-height: 44px; } .does { display: none; } .middle { align-items: center; } .side { font-size: 0; line-height: 0; min-width: 44px; padding: 0 !important; } .side .i { margin: 0; } .core { min-width: 0; } h1 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 </style>
@@ -309,8 +311,8 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
     <span class="row"><span id="h-time"></span><button id="h-marked"></button></span>
     <div class="middle"><button id="h-mark" class="side" title="Mark what you just heard, to record it again later"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Mark</button><div class="core"><button id="h-play" class="round play"><svg class="i go" aria-hidden="true"><use href="#i-play"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="h-does" class="does"></span></div><button id="h-redo" class="side" title="Record what you just heard again"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record again</button></div>
     <div class="row"><button id="h-stop">Done</button></div></div>
-  <div id="line" hidden><canvas id="l-wave"></canvas>
-    <div class="deck"><span id="l-say"></span>
+  <div id="line" hidden><canvas id="l-wave"></canvas><p id="l-say" aria-live="polite"></p>
+    <div class="deck"><span></span>
       <div class="middle"><button id="l-hear" class="side"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><div class="core"><button id="l-record" class="round" aria-label="Record the line"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="l-does" class="does"></span></div></div>
       <div class="row"><button id="l-later">Later</button><button id="l-drop"></button><button id="l-keep" class="main">Use it</button></div></div></div>
 </main>
