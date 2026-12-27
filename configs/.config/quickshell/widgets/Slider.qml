@@ -21,8 +21,8 @@ Item {
     readonly property alias held: mouse.pressed          // the pointer has hold of it
 
     // Asked to go up (1) or down (-1) from where it can't.
-    function push(direction: int) { stretch.push(direction); }
-    readonly property alias pushed: stretch.amount       // how far that has it stretched, from -1 to 1
+    function push(direction: int) { give.push(direction); }
+    readonly property alias pushed: give.amount       // how far that has it stretched, from -1 to 1
 
     readonly property color _fill: muted ? Theme.dim : Theme.fill
     readonly property int _handle: thickness + 8         // its height
@@ -37,7 +37,7 @@ Item {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         height: root.thickness
-        transform: Stretch { id: stretch; item: track }
+        transform: Stretch { id: give; item: track }
 
         // The handle glides to a new value, but keeps up with a drag.
         property real shown: Utils.clamp(root.value, 0, 1)

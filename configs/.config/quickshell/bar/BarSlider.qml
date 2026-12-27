@@ -61,7 +61,7 @@ BarStrip {
     }
 
     // Asked to go up (1) or down (-1) from where it can't.
-    function push(direction: int) { stretch.push(direction); }
+    function push(direction: int) { give.push(direction); }
 
     // ── The slider ──
     // It swells out behind the icon first, then stretches away from it.
@@ -130,7 +130,7 @@ BarStrip {
                     origin.x: BarMode.vertical ? track.width / 2 : track.length - item.glyphEnd / 2
                     origin.y: BarMode.vertical ? track.length - item.glyphEnd / 2 : track.height / 2
                 },
-                Stretch { id: stretch; item: track; vertical: BarMode.vertical; reach: 3 }
+                Stretch { id: give; item: track; vertical: BarMode.vertical; reach: 3 }
             ]
 
             // The icon rests at its end of the slider. When the handle gets there it hops

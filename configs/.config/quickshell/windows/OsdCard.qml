@@ -21,11 +21,22 @@ Rectangle {
     visible: opacity > 0
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.8
-    transform: Translate { x: 4 * slider.pushed }
+    transform: Translate { x: 5 * slider.pushed }
     Connections {
         target: Osd
         enabled: root.shown
-        function onPushed(direction: int) { slider.push(direction); }
+        // While the pill still fades in, the slider waits, so that the first press is seen too.
+        function onPushed(direction: int) {
+            arriving.direction = direction;
+            if (root.opacity === 1) slider.push(direction);
+            else if (!arriving.running) arriving.start();
+        }
+    }
+    Timer {
+        id: arriving
+        property int direction: 0
+        interval: Theme.time(180)
+        onTriggered: slider.push(direction)
     }
     Behavior on opacity { NumberAnimation { duration: Theme.time(180) } }
     Behavior on scale { Spring { duration: Theme.time(350); easing.bezierCurve: Theme.springFast } }
