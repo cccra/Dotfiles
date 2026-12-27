@@ -35,7 +35,6 @@ import numpy as np
 HOME = Path.home()
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 PAGE = CONFIG / "librivox/index.html"
-PALETTE = CONFIG / "theme/palette.sh"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "librivox.json"
 STORIES = STATE.with_name("librivox-stories.json")     # the list of stories to choose from
 # Browsers take names that end in .localhost for this computer. Zen shows a bright toolbar for
@@ -1693,13 +1692,6 @@ CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test"
          "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave")
 
 
-def theme():
-    """The colours of the desktop, light and dark, as variables for the page."""
-    if not PALETTE.exists():
-        return ""
-    return subprocess.run(["bash", str(PALETTE), "page"], capture_output=True, text=True, check=False).stdout
-
-
 def serve():
     studio, key = Studio(), secrets.token_urlsafe(24)
 
@@ -1734,7 +1726,7 @@ def serve():
         def do_GET(self):
             path = self.allowed()
             if path == "/":
-                self.answer(PAGE.read_text().replace("/* the colours of the desktop */", theme()), "text/html")
+                self.answer(PAGE.read_text(), "text/html")
             elif path == "/now":
                 self.now()
             elif path == "/audio" and studio.section and studio.section.mp3.exists():
