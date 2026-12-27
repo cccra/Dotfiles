@@ -467,7 +467,7 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
    <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
    Beside the time is how much is left, at the pace of the recording so far. While you read, only
-   the text, the time and the button are there. Move the mouse for the rest. "More" has the hard
+   the text, the time and the button are there. Move the mouse for the rest. The three dots have the hard
    words, the characters, the sound check, the pace, the size of the text and the keys.
    **Hard words** lists old, rare and foreign words and names, and comes up once before you start.
    How they are said comes from Wiktionary, which is sent the words. A note that you add
