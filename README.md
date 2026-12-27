@@ -443,6 +443,11 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    click on it in the forum opens the first post in the reader, through a `librivox:` link.
    For a weekly or fortnightly poem, use the first post: it has the poem in it, which you can
    trim before you read, and the file is named with your initials.
+   For a short story, paste its link. One into a magazine at Project Gutenberg opens that story.
+   One to a scan at the Internet Archive opens the words that a machine read there, beside the
+   pages, to be corrected before you read. A whole list, with lines such as
+   `Title - Author | 2,165 wc https://...`, is kept as "Stories to read", which you can search and
+   filter by length.
 2. **The section**: pick the chapter. The Magic Window of the project says which
    parts make up a section, such as "Sonnets 11-20", and which are unclaimed. When the page asks
    for it, paste its rows, and the section number then picks the parts. The words to read before and after it, the file name and the
@@ -464,7 +469,7 @@ export over the same file, and "Use my edits" makes the MP3 again. The one-minut
 readers, is left as it was recorded, because LibriVox asks for that.
 
 A book has a folder in `~/aud/librivox`, with an MP3 and a WAV for each section. Poems
-are together in `poems`, and tests in `tests`. The folder
+are together in `poems`, short stories in `stories`, and tests in `tests`. The folder
 beside them with the same name has everything that was recorded, retakes too, at 10 MB a minute.
 Delete it once the section is accepted.
 

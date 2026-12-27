@@ -74,7 +74,13 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 .choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .choice button { border: 0; border-radius: 0; background: none; } .choice button[aria-pressed=true] { background: var(--lit); color: var(--ink); }
 #mark { color: var(--mark); font-weight: 600; } audio { width: 100%; margin: 6px 0; }
-@media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .pair, #p-story { grid-template-columns: 1fr !important; } }
+/* the words of a scan, beside the pages they were read from */
+#prepare.scan .sheet { width: min(1240px, 100%); }
+#prepare.scan #p-story { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#prepare.scan #p-words { height: 74vh; }
+#p-pages { height: 74vh; overflow: auto; margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; } #p-pages img { display: block; width: 100%; min-height: 200px; }
+#stories .list > div { display: flex; align-items: center; gap: 6px; } #stories .list button:first-child { flex: 1; min-width: 0; } #stories .list .quiet, #stories .list button:last-child { flex: none; } #stories .list a { color: var(--mark); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { #words > * { transition: none; } }
 </style>
 
@@ -83,12 +89,24 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 <main id="home" class="scroll" hidden><div class="sheet">
   <h1>Record for LibriVox</h1>
   <p class="quiet" id="mic"></p>
-  <label>The first post of the project or the poem on the LibriVox forum, a link to the text, or the words themselves
+  <label>The first post of the project or the poem on the LibriVox forum, a link to the text, the words themselves, or a list of stories
     <textarea id="given" rows="4" placeholder="Paste it here"></textarea></label>
   <div class="row" style="margin-top:10px"><button class="main" id="get">Get the text</button><button id="test">Record the one-minute test</button></div>
   <p class="quiet" style="margin-top:14px">To skip the copying, drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser, once. On a project or poem in the forum, click it, and its first post opens here.</p>
+  <div class="row" id="h-stories" hidden style="margin-top:14px"><button id="to-stories"></button></div>
   <div id="recent"></div>
   <div id="books"></div>
+</div></main>
+
+<main id="stories" class="scroll" hidden><div class="sheet">
+  <h1>Stories to read</h1>
+  <p class="quiet">Click a story to open it. “Recorded before?” looks for it in the catalog of LibriVox. Look in the thread of the collection too, for what others have claimed.</p>
+  <div class="row"><input id="s-find" class="grow" type="search" placeholder="Search titles and authors" aria-label="Search titles and authors">
+    <label>Up to<select id="s-long"><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="0">Any length</option></select></label>
+    <label>From<select id="s-from"><option value="">Anywhere</option><option value="gutenberg">Project Gutenberg</option><option value="archive">Scans</option></select></label></div>
+  <p class="quiet" id="s-count" style="margin-top:10px"></p>
+  <div class="list" id="s-list"></div>
+  <div class="row" style="margin-top:16px"><button id="s-back">Back</button><button id="s-hidden">Show the hidden ones</button></div>
 </div></main>
 
 <main id="prepare" class="scroll" hidden><div class="sheet">
@@ -101,7 +119,10 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
   <div class="pair"><label>Title<input id="p-title"></label><label>Author<input id="p-author"></label>
     <label>Section number<input id="p-number" inputmode="numeric" value="1"></label><label>Your name, as you want it read<input id="p-reader"></label></div>
   <label style="margin-bottom:12px">Your initials, for the file name<input id="p-initials" spellcheck="false"></label>
-  <label style="margin-bottom:12px">The poem<textarea id="p-words" rows="14" style="font-size:17px"></textarea></label>
+  <label id="p-collection" style="margin-bottom:12px">The first post of the collection it is for, to take the file name and the words around the story from
+    <textarea id="p-given" rows="2" placeholder="Paste it here"></textarea></label>
+  <div id="p-scan" class="row" style="margin-bottom:12px"><button id="p-earlier">Start a page earlier</button><button id="p-later">Start a page later</button><button id="p-fewer">One page less</button><button id="p-more">One page more</button><span class="quiet" id="p-size"></span></div>
+  <div id="p-story"><label style="margin-bottom:12px"><span id="p-what">The poem</span><textarea id="p-words" rows="14" style="font-size:17px"></textarea></label><div id="p-pages"></div></div>
   <label style="margin-bottom:12px">File name<input id="p-name" spellcheck="false"></label>
   <label style="margin-bottom:12px">Read first<textarea id="p-intro" rows="5"></textarea></label>
   <label style="margin-bottom:12px">Read last<textarea id="p-outro" rows="2"></textarea></label>
@@ -173,7 +194,7 @@ function on(id, does) {
   };
 }
 function show(name) {
-  for (const id of ["home", "prepare", "read"]) $(id).hidden = id !== name;
+  for (const id of ["home", "stories", "prepare", "read"]) $(id).hidden = id !== name;
   for (const id of ["check", "done"]) $(id).hidden = true;
 }
 
@@ -207,8 +228,10 @@ async function home() {
     : `Only the laptop's own microphone is here (${mic.label}). Plug yours in before you start.`;
   $("mic").className = mic?.outside ? "quiet" : "bad";
   if (here.clipboard) $("given").value = here.clipboard;
+  $("h-stories").hidden = !here.stories;
+  $("to-stories").textContent = `Stories to read (${here.stories})`;
   if (here.ready) return prepare(await call("book", { given: here.clipboard }));
-  $("recent").replaceChildren(...list("Go on with", here.sections, s => [`${s.book || "Test"} · ${s.chapter || s.name}`,
+  $("recent").replaceChildren(...list("Go on with", here.sections, s => [[...new Set([s.book || "Test", s.chapter || s.name])].join(" · "),
     s.done ? (s.passed ? "Ready to upload" : "Needs another look") : clock(s.seconds) + " so far"], s => open(s.folder)));
   $("books").replaceChildren(...list("Another section of", here.books, b => [b.title || b.folder, b.author || ""],
     async b => prepare(await call("book", { folder: b.folder }))));
@@ -229,24 +252,66 @@ function list(title, items, words, does) {
 }
 on("get", async () => {
   if (!$("given").value.trim()) return complain("Paste something first");
-  prepare(await call("book", { given: $("given").value }));
+  const got = await call("book", { given: $("given").value });
+  if (got.stories) stories(got.stories); else prepare(got);
 });
 on("test", async () => {
   const { blocks } = await call("test");
   prepare({ test: true, title: "LibriVox test", author: "", chapters: [{ title: "The one-minute test", words: 0, blocks }] });
 });
 
+// ── Stories to choose from ──
+let all = [], hidden = false;
+const minutes = words => Math.max(1, Math.round(words / 150));
+function stories(from) {
+  all = from; hidden = false;
+  pick(); show("stories"); $("s-find").focus();
+}
+function pick() {
+  const wanted = $("s-find").value.toLowerCase().split(/\s+/).filter(Boolean), long = Number($("s-long").value);
+  const some = all.filter(s => !!s.hidden === hidden && (!long || s.words && minutes(s.words) <= long) && s.link.includes($("s-from").value)
+    && wanted.every(w => `${s.title} ${s.author}`.toLowerCase().includes(w))).sort((a, b) => (a.words || Infinity) - (b.words || Infinity) || 0);
+  $("s-count").textContent = `${some.length} of ${all.filter(s => !!s.hidden === hidden).length}, the shortest first`;
+  $("s-hidden").textContent = hidden ? "Show the others" : "Show the hidden ones";
+  $("s-list").replaceChildren(...some.map(s => {
+    const row = make("div"), button = make("button", undefined, { className: "plain" });
+    button.append(make("span", `${s.title} · ${s.author}`), make("span", [s.state, /gutenberg/.test(s.link) ? "" : "scan", s.words ? `about ${minutes(s.words)} min` : ""].filter(Boolean).join(" · "), { className: "quiet" }));
+    button.onclick = async () => {
+      button.disabled = true;
+      try { complain(""); prepare(await call("book", { given: s.link, story: s })); } catch (error) { console.info(error.message); } finally { button.disabled = false; }
+    };
+    const look = make("a", "Recorded before?", { target: "_blank", rel: "noreferrer",
+      href: "https://librivox.org/search?" + new URLSearchParams({ title: s.title.replace(/, part \d+$/, ""), author: "", reader: "", keywords: "", genre_id: 0, status: "all", project_type: "either", recorded_language: "", sort_order: "alpha", search_page: 1, search_form: "advanced" }) });
+    const away = make("button", hidden ? "Put back" : "Hide", { className: "plain", style: "width:auto" });
+    away.onclick = async () => { await call("hide", { title: s.title, author: s.author, hidden: !hidden }); s.hidden = !hidden; pick(); };
+    row.append(button, look, away);
+    return row;
+  }));
+}
+for (const id of ["s-find", "s-long", "s-from"]) $(id).oninput = pick;
+on("to-stories", async () => stories((await call("stories")).stories));
+on("s-back", home);
+on("s-hidden", () => { hidden = !hidden; pick(); });
+
 // ── What to read ──
+// A poem and a story have their words in a box, to be trimmed. A book has parts to choose.
+const boxed = () => book.poem || book.story;
 let book, first = 0, last = 0;
 function prepare(from) {
   book = from;
   for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
-  for (const id of ["parts", "p-find", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || book.poem);
-  for (const id of ["p-initials", "p-words"]) $(id).closest("label").hidden = !book.poem;
+  for (const id of ["parts", "p-find", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || boxed());
+  for (const id of ["p-initials", "p-words"]) $(id).closest("label").hidden = !boxed();
+  $("p-collection").hidden = !book.story; $("p-given").value = "";
+  $("p-what").textContent = book.story ? "The story" : "The poem";
+  scan();
   $("p-words").value = book.text || "";
+  counted();
   $("p-initials").value = settings.initials || "";
-  $("p-head").textContent = book.poem ? "The poem" : book.test ? "The one-minute test" : "What will you read?";
+  $("p-head").textContent = book.story ? "The story" : book.poem ? "The poem" : book.test ? "The one-minute test" : "What will you read?";
   $("p-hint").textContent = book.test ? "LibriVox listens to this before your first section. It is sent as it is recorded, so nothing is cleaned up or changed in it. Keep quiet for 3 to 5 seconds at the end."
+    : book.scan ? "A machine read these words from the scan, so hold them against the pages: names and signs are often wrong. Take out what is not the story, such as advertisements and the start of the next one."
+    : book.story ? "These are the words of the story. Take out what is not to be read."
     : book.poem ? "This is what looks like the poem in the post. Take out what is not to be read, and check the rest below against the post."
     : "Choose the part you claimed. Shift and click takes in several. Check the words below against the first post of the project.";
   $("p-reader").closest("label").firstChild.data = book.test ? "Your name on the forum" : "Your name, as you want it read";
@@ -257,13 +322,13 @@ function prepare(from) {
   $("p-tail").value = book.tail || "";
   $("p-post").hidden = !book.post;
   $("p-post").lastElementChild.textContent = book.post || "";
-  $("p-window").hidden = !book.post || book.poem || !!book.rows;
+  $("p-window").hidden = !book.post || boxed() || !!book.rows;
   book.typed = ""; $("p-rows").value = ""; $("p-find").value = "";
   // A project that speaks of as many sections as a part of the book has pieces is about that
   // part. Only the Magic Window says how they were divided in the end.
   const groups = Object.groupBy(book.chapters.filter(c => c.group), c => c.group);
   book.about = book.sections ? Object.keys(groups).find(g => groups[g].length === book.sections) : undefined;
-  first = last = Math.max(0, book.chapters.findIndex(c => book.about ? c.group === book.about : c.words > 200 && !/^(before the first|contents|preface|.*project gutenberg)/i.test(c.title)));
+  first = last = book.at ?? Math.max(0, book.chapters.findIndex(c => book.about ? c.group === book.about : c.words > 200 && !/^(before the first|contents|preface|.*project gutenberg)/i.test(c.title)));
   $("parts").replaceChildren(...book.chapters.map((part, at) => {
     const button = make("button", undefined, { className: "plain" });
     button.append(make("span", part.title), make("span", `about ${Math.max(1, Math.round(part.words / 150))} min`, { className: "quiet" }));
@@ -277,6 +342,37 @@ function prepare(from) {
   show("prepare");
   $("parts").children[first]?.scrollIntoView({ block: "center" });
 }
+// ── The pages of a scan ──
+function scan() {
+  const it = book.scan;
+  $("prepare").classList.toggle("scan", !!it);
+  $("p-scan").hidden = $("p-pages").hidden = !it;
+  if (!it) return;
+  $("p-pages").replaceChildren(...it.pages.map(n => make("img", undefined, { loading: "lazy", alt: `Page n${n} of the scan`, title: `n${n}`,
+    src: `https://archive.org/download/${encodeURIComponent(it.item)}/page/n${n}_w1000.jpg` })));
+  counted();
+}
+function counted() {
+  if (!book.scan) return;
+  const count = $("p-words").value.split(/\s+/).filter(Boolean).length;
+  $("p-size").textContent = [`${count} words${book.words ? `, and the list says ${book.words}` : ""}.`, ...book.scan.notes].join(" ");
+}
+$("p-words").oninput = counted;
+async function turn(start, pages) {
+  const { pages: old, story } = book.scan;
+  const got = await call("scanned", { link: book.link, story, start: old[0] + start, pages: Math.max(1, old.length + pages) });
+  book.scan = got.scan;
+  $("p-words").value = got.text;
+  scan();
+}
+on("p-earlier", () => turn(-1, 1)); on("p-later", () => turn(1, -1)); on("p-fewer", () => turn(0, -1)); on("p-more", () => turn(0, 1));
+$("p-given").oninput = async () => {
+  if ($("p-given").value.trim().length < 80) return;
+  Object.assign(book, await call("post", { given: $("p-given").value }));
+  if (book.lead) $("p-lead").value = book.lead;
+  if (book.tail) $("p-tail").value = book.tail;
+  fill();
+};
 // The part that goes with the section number, where that is clear.
 const titled = number => book.rows ? book.rows[number]?.[0] : book.typed;
 let fitted = false;
@@ -327,16 +423,20 @@ function fill() {
   const words = { number, title: $("p-title").value, author: $("p-author").value, reader: reader || "[your name]" };
   const part = book.chapters[first];
   words.section = titled(Number(number)) || (part?.group ? "[section title]" : part?.title) || "[section title]";
-  const put = text => (text || "").replace(/\{(\w+)\}/g, (all, name) => words[name] ?? all)
+  const told = text => !book.story ? text : text.replace(/\[[^\]\n]*\btitle\b[^\]\n]*\]/gi, words.title).replace(/\[[^\]\n]*\bauthor\b[^\]\n]*\]/gi, words.author);
+  const put = text => told(text || "").replace(/\{(\w+)\}/g, (all, name) => words[name] ?? all)
     .replace(/\[(section |chapter )?number\]/gi, number).replace(/\[(your |reader'?s? )?name\]/gi, words.reader)
     .replace(/\byour name\b/gi, words.reader).replace(/#+/g, number).replace(/\[?\b(section|chapter) title\b\]?/gi, words.section)
     .replace(/librivox DOT org/g, "librivox.org").replace(/ +([.,])/g, "$1");
   const two = number.padStart(2, "0");
   const surname = nameOf(words.author.split(" ").pop() || "");
-  if (book.poem) {
+  if (boxed()) {
     const initials = nameOf($("p-initials").value) || "yourinitials";
     $("p-name").value = (book.pattern || `${nameOf(words.title) || "title"}_${surname || "author"}_readerinitials_128kb`)
       .replace(/readerinitials|yourinitials|initials/i, initials).toLowerCase();
+    // The post of a collection has "title" and "author" where those of the story go.
+    if (book.story && book.pattern) $("p-name").value = $("p-name").value.replace(/(^|_)\[?(?:story)?title\]?(?=_)/, `$1${nameOf(words.title)}`)
+      .replace(/(^|_)\[?author(?:s?(?:last|sur)name)?\]?(?=_)/, `$1${surname}`);
     $("p-intro").value = put(book.intro || book.standard.intro);
     $("p-outro").value = put(book.outro || book.standard.outro);
     return;
@@ -358,10 +458,10 @@ for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials"]) 
 $("p-number").oninput = () => { fitting(); fill(); };
 on("back", home);
 on("go", async () => {
-  const chosen = book.poem ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]
+  const chosen = boxed() ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]
     : book.chapters.slice(first, last + 1);
-  if (!chosen.some(c => c.blocks.length)) return complain("Paste the poem in its box first");
-  if (book.poem && !$("p-initials").value.trim()) return complain("Fill in your initials. LibriVox wants them in the file name");
+  if (!chosen.some(c => c.blocks.length)) return complain(`Paste the ${book.story ? "story" : "poem"} in its box first`);
+  if (boxed() && !$("p-initials").value.trim()) return complain("Fill in your initials. LibriVox wants them in the file name");
   const frame = id => $(id).value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "frame", text: text.trim() }));
   const reader = $("p-reader").value.trim();
   if (book.test && !reader) return complain("Fill in your name on the forum. The file is named after it");
@@ -369,9 +469,9 @@ on("go", async () => {
   if (!book.test) blocks = [...frame("p-intro"), ...blocks, ...frame("p-outro")];
   else blocks = blocks.map(b => ({ ...b, text: b.text.replace(/YOUR ?NAME/i, reader) }));
   entered(await call("make", {
-    name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: (!book.test && !book.poem && titled(Number($("p-number").value))) || chosen[0].title, blocks,
+    name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: (!book.test && !boxed() && titled(Number($("p-number").value))) || chosen[0].title, blocks,
     lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test, mc: book.mc,
-    ...(book.poem ? { poem: true, reader, initials: $("p-initials").value.trim() } : book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
+    ...(boxed() ? { poem: !!book.poem, story: !!book.story, reader, initials: $("p-initials").value.trim() } : book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
   }));
 });
 

@@ -11,6 +11,7 @@ librivox export WAV [MP3]
 Recordings are in ~/aud/librivox. The README has more. Needs ffmpeg, libpulse and python-numpy.
 """
 
+import difflib
 import html
 import json
 import os
@@ -23,6 +24,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -35,6 +37,7 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 PAGE = CONFIG / "librivox/index.html"
 PALETTE = CONFIG / "theme/palette.sh"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "librivox.json"
+STORIES = STATE.with_name("librivox-stories.json")     # the list of stories to choose from
 RUNNING = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "librivox.json"
 POSTED = RUNNING.with_name("librivox-post.txt")     # a post that the browser sent, until the page has it
 ROOT = Path(os.environ.get("LIBRIVOX_DIR") or HOME / "aud/librivox")
@@ -426,6 +429,7 @@ class Text(HTMLParser):
         self.blocks, self.title = [], ""
         self.open, self.text, self.kind = [], [], "p"
         self.in_title = False
+        self.places = {}            # which block each link into the page goes to
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -447,6 +451,8 @@ class Text(HTMLParser):
         if tag in self.BLOCKS and not self.skipping():
             self.flush()
             self.kind = tag if re.fullmatch(r"h\d", tag) else "p"
+        for name in {attrs.get("id"), attrs.get("name") if tag == "a" else None} - {None}:
+            self.places.setdefault(name, len(self.blocks))
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -477,13 +483,16 @@ class Text(HTMLParser):
             self.blocks.append({"kind": "n" if self.kind == "p" and value(text) else self.kind, "text": text})
 
 
-def text_blocks(data, kind):
+def text_blocks(data, kind, place=""):
+    """The title of the page and its blocks. The one that a link with #place goes to is marked."""
     if "html" in kind or re.match(rb"\s*(<!doctype html|<html|<\?xml)", data[:200], re.I):
         page = decoded(data)
         parser = Text()
         parser.feed(page)
         parser.close()
         parser.flush()
+        if parser.places.get(place, len(parser.blocks)) < len(parser.blocks):
+            parser.blocks[parser.places[place]]["here"] = True
         return re.sub(r"\s+", " ", parser.title).strip(), parser.blocks
     return "", plain_blocks(decoded(data))
 
@@ -534,6 +543,8 @@ def chapters(blocks):
         if kind and block["kind"][0] == "h" and block["kind"] <= kind:
             parts.append({"title": block["text"].replace("\n", " · "), "blocks": []})
         parts[-1]["blocks"].append({"kind": block["kind"][0], "text": block["text"]})
+        if block.get("here"):
+            parts[-1]["here"] = True
     # The acts of every play have the same names, so they get that of the play before them.
     names, above = Counter(part["title"] for part in parts), ""
     for part in parts:
@@ -602,9 +613,210 @@ def titles(title, blocks):
     return title, " ".join(author.split()).title() if author.isupper() else " ".join(author.split())
 
 
+BY = re.compile(r"\W*by\s+(.{3,60}?)\W*", re.I | re.S)
+
+
+def story_text(parts, title="", count=0):
+    """The author and the words of the first of these parts, without its heading. A story with
+    chapters goes on in the next parts, until it has about as many words as the list says."""
+    blocks, name = list(parts[0]["blocks"]), parts[0].get("group", parts[0]["title"])
+    for part in parts[1:]:
+        if part.get("group") != name and sum(len(b["text"].split()) for b in blocks) >= count * 0.85:
+            break
+        blocks += part["blocks"]
+    author, begin = "", 1 if blocks[0]["kind"] == "h" else 0
+    for at, block in enumerate(blocks[:12]):
+        last = block["text"].split("\n")[-1]
+        if named := BY.fullmatch(block["text"]) or BY.fullmatch(last):
+            author, begin = " ".join(named[1].split()), at + 1
+            break
+        if title and alike(block["text"], title):
+            begin = at + 1
+    texts = [b["text"] for b in blocks[begin:]]
+    texts = [t for t in texts if not re.match(r"\W*(transcriber.s note|\[illustration)", t, re.I)]
+    while texts and re.fullmatch(r"\W*(the end|finis)\W*", texts[-1], re.I):
+        texts.pop()
+    return author.title() if author.isupper() else author, "\n\n".join(texts)
+
+
+def alike(one, other):
+    """Whether two titles are the same but for capitals, signs and what a scan got wrong."""
+    one, other = (re.sub(r"[^a-z0-9]", "", text.lower()) for text in (one, other))
+    return bool(one and other) and difflib.SequenceMatcher(None, one, other, autojunk=False).ratio() > 0.8
+
+
 def gutenberg(data, name):
     found = re.search(rf"(?:^\s*|<strong>){name}(?:</strong>)?:\s*([^<\r\n]+)", decoded(data[:20_000]), re.M)
     return html.unescape(found[1]).strip() if found else ""
+
+
+# ── Short stories ──
+
+LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"“”]+")
+
+
+def story_list(text):
+    """The stories in a list with lines such as "Title - Author | 2,165 wc https://...", which can
+    go on with the links to the other parts of a serial. A part is a story by itself."""
+    found = []
+    for line in html.unescape(text).splitlines():
+        if start := re.match(r"\s*(.+) [-–—] (.+?)\s*\|\s*([\d,]*)\s*(?:wc|words)\b", line):
+            found.append({"title": start[1].strip(), "author": start[2].strip(), "words": int(start[3].replace(",", "") or 0), "links": []})
+        if found:
+            found[-1]["links"] += [url if url.startswith("http") else "https://" + url for url in LINK.findall(line)]
+    stories = []
+    for story in found:
+        links = story.pop("links")
+        for number, link in enumerate(links, 1):
+            many = {"title": f"{story['title']}, part {number}", "words": story["words"] // len(links)} if len(links) > 1 else {}
+            stories.append({**story, **many, "link": link})
+    return stories
+
+
+def scan_link(url):
+    """The item and the page of a link to a scan at the Internet Archive: ("item", "n117"), where
+    n counts the pages from 0, or ("item", "127") for the number that is printed on it."""
+    found = re.search(r"archive\.org/(?:details|stream)/([\w.-]+)(?:/[^?#]*?page/(n?\d+))?", url)
+    return (found[1], found[2] or "n0") if found else None
+
+
+class Scan:
+    """The words that the Internet Archive's machine read in a scan, page by page."""
+
+    def __init__(self, item):
+        self.item = item
+        self.names = [file.get("name", "") for file in json.loads(fetch(f"https://archive.org/metadata/{item}/files")[0]).get("result") or []]
+        words = self.file("_djvu.xml")
+        if not words:
+            raise RuntimeError("There are no words with that scan, only pictures. Look for the story at Project Gutenberg")
+        self.pages = []
+        # Signs that XML does not allow turn up in scans.
+        data = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", words)
+        try:
+            for page in ET.fromstring(data).iter("OBJECT"):
+                self.pages.append((int(page.get("height") or 0), [
+                    [([word.text or "" for word in line.iter("WORD")], self.top(line)) for line in paragraph.iter("LINE")]
+                    for paragraph in page.iter("PARAGRAPH")]))
+        except ET.ParseError as error:
+            raise RuntimeError("The words of that scan can't be read. Copy them from the page and paste them here") from error
+        self.printed = {}
+        if numbers := self.file("_page_numbers.json"):
+            for at, page in enumerate(json.loads(numbers).get("pages") or []):
+                if page.get("pageNumber"):
+                    self.printed.setdefault(str(page["pageNumber"]), at)
+
+    def file(self, end):
+        name = next((name for name in self.names if name.endswith(end)), None)
+        return fetch(f"https://archive.org/download/{self.item}/{urllib.parse.quote(name)}")[0] if name else None
+
+    @staticmethod
+    def top(line):
+        # left, bottom, right, top, counted from the top of the page
+        spots = [[int(n) for n in (word.get("coords") or "").split(",")[:4] if n.strip().isdigit()] for word in line.iter("WORD")]
+        return min((min(spot[1], spot[3]) for spot in spots if len(spot) == 4), default=0)
+
+    def place(self, page):
+        """Where a page of a link is among the pages."""
+        at = int(page[1:]) if page.startswith("n") else self.printed.get(page)
+        if at is None or at >= len(self.pages):
+            raise RuntimeError(f"Page {page} is not in that scan")
+        return at
+
+    def paragraphs(self, at, title):
+        """The paragraphs of a page as lists of lines, without the line above the text."""
+        height, found = self.pages[at]
+        out = []
+        for lines in found:
+            kept = []
+            for words, top in lines:
+                line = " ".join(" ".join(words).split())
+                bare = re.sub(r"\d", "", line)
+                above = height and top < height * 0.1 and len(line) < 60
+                if re.search(r"\w", line) and not (above and (not re.search(r"[A-Za-z]{2}", bare) or alike(bare, "Weird Tales") or alike(bare, title))):
+                    kept.append(line)
+            if kept:
+                out.append(kept)
+        return out
+
+    def story(self, start, title="", count=0, pages=0):
+        """The story that begins on this page: on so many pages, or else until it has the words
+        that the list says. What is before its title is left out, where the title was read."""
+        parts, used, notes, at = [], [], [], start
+        while at < len(self.pages) and at not in used and len(used) < (pages or 60):
+            # A title stands above the text of its first page, just as a running head does.
+            page = self.paragraphs(at, "" if at == start else title)
+            if at == start:
+                page, seen = self.after_title(page, title)
+                if title and not seen:
+                    notes.append("The title was not found on the first page, so take out what comes before the story.")
+            used.append(at)
+            at += 1
+            # The end of a story can be among the advertisements at the back.
+            for part in page:
+                if onward := re.search(r"\bcontinued on (?:page|p\.?)\s*(\d+)", " ".join(part), re.I):
+                    if self.printed.get(onward[1], 0) >= at:
+                        at = self.printed[onward[1]]
+                        notes.append(f"It goes on at page {onward[1]}, below other things that may be on that page.")
+                    else:
+                        notes.append(f"It goes on at page {onward[1]}, which was not found. Copy the rest from the scan.")
+                else:
+                    parts.append(part)
+            words = sum(len(line.split()) for part in parts for line in part)
+            if not pages and (words >= count * 1.03 if count else len(used) >= 2):
+                break
+        text = tidied(parts)
+        # Its last page can have the start of the next story.
+        if count and (end := next((m for m in re.finditer(r"^\W*(the end|finis)\W*$", text, re.I | re.M) if len(text[:m.start()].split()) > count * 0.8), None)):
+            text = text[:end.start()].strip()
+        return {"text": text, "pages": used, "notes": notes}
+
+    @staticmethod
+    def after_title(page, title):
+        lines = [(p, n, line) for p, part in enumerate(page) for n, line in enumerate(part)]
+        for at in range(len(lines)):
+            for size in (1, 2, 3):
+                if title and alike(" ".join(line for _, _, line in lines[at:at + size]), re.sub(r", part \d+$", "", title)):
+                    end = at + size
+                    # The author comes under it, on one line or on two.
+                    for more in range(end, min(end + 3, len(lines))):
+                        if re.match(r"\W*by\b", lines[more][2], re.I):
+                            end = more + (2 if re.fullmatch(r"\W*by\W*", lines[more][2], re.I) else 1)
+                            break
+                    left = {}
+                    for p, _, line in lines[end:]:
+                        left.setdefault(p, []).append(line)
+                    return list(left.values()), True
+        return page, False
+
+
+def tidied(parts):
+    """Paragraphs of lines as they were printed, as text: with the words whole again that were cut
+    at the end of a line, and the paragraphs that were cut at the end of a column."""
+    everything = " ".join(line for part in parts for line in part)
+    known = set(re.findall(r"[a-z]+(?:-[a-z]+)*", everything.lower()))
+    marked = re.search("[¬\u00ad]", everything)
+
+    def joined(before, after):
+        if before[-1:] in ("¬", "\u00ad"):
+            return before[:-1] + after
+        if re.search(r"[A-Za-z]-$", before) and after[:1].islower():
+            first, second = re.search(r"[A-Za-z]+-$", before)[0].lower(), re.match(r"[a-z]*", after)[0]
+            # A hyphen that belongs there stays, if the scan tells them apart or the text has it elsewhere.
+            whole = first[:-1] + second in known or not marked and first + second not in known
+            return (before[:-1] if whole else before) + after
+        return f"{before} {after}"
+
+    texts = []
+    for part in parts:
+        text = part[0]
+        for line in part[1:]:
+            text = joined(text, line)
+        if texts and text[:1].islower() and not re.search(r"[.!?:][\"'”’)\]]*$", texts[-1]):
+            texts[-1] = joined(texts[-1], text)
+        else:
+            texts.append(text)
+    # The large first letter stands apart: "W E WERE", "I T WAS", but not "I WAS" or "A MAN".
+    return "\n\n".join(re.sub(r"^(\W?)([B-HJ-Z]|A(?= (?:S|T|N|ND|LL|FTER|LTHOUGH|BOUT|BOVE|LONG)\b)|I(?= (?:T|N|F|S)\b)) (?=[A-Z]+\b)", r"\1\2", text) for text in texts)
 
 
 # ── The first post of a LibriVox project ──
@@ -759,6 +971,9 @@ OUTRO = "End of section {number}."
 POEM_INTRO = "{title}, by {author}. Read for LibriVox.org by {reader}."
 POEM_OUTRO = "End of poem. This recording is in the public domain."
 LAST = "End of {title}, by {author}."
+STORY_INTRO = ("{title}, by {author}. This is a LibriVox recording. All LibriVox recordings are in the public domain. "
+               "For more information, or to volunteer, please visit librivox.org. Read by {reader}.")
+STORY_OUTRO = "End of {title}, by {author}."
 
 
 # ── The microphone ──
@@ -1110,7 +1325,7 @@ class Studio:
     """What the page asks for."""
 
     def __init__(self):
-        self.recorder, self.section = None, None
+        self.recorder, self.section, self.scan = None, None, None
         self.settings = read_json(STATE, {})
         self.seen = time.monotonic()
         self.lock = threading.RLock()
@@ -1139,7 +1354,7 @@ class Studio:
         return {"sections": sections, "books": [{k: b.get(k) for k in ("folder", "title", "author")} for b in books],
                 "clipboard": clip.strip() if useful else "",
                 # A book is fetched only when that is asked for, since any website could send a link.
-                "ready": sent and bool(POEM.search(clip)), "settings": self.settings,
+                "stories": len(read_json(STORIES, [])), "ready": sent and bool(POEM.search(clip)), "settings": self.settings,
                 "microphone": pick_microphone(self.settings.get("microphone")), "microphones": microphones(), "root": str(ROOT)}
 
     def posted(self):
@@ -1158,7 +1373,15 @@ class Studio:
                 raise RuntimeError("That book is not here any more")
             return book
         given = ask["given"].strip()
-        found, text = {}, given
+        found, text, story = {}, given, ask.get("story") or {}
+        if not story and (listed := story_list(given)):
+            if len(listed) > 1:
+                return self.keep(listed)
+            story, given = listed[0], listed[0]["link"]
+        if re.fullmatch(r"www\.\S+", given):
+            given = "https://" + given
+        if re.fullmatch(r"https?://\S+", given) and scan_link(given):
+            return self.scanned({"link": given, "story": story})
         if re.fullmatch(r"https?://\S+", given):
             if re.search(r"librivox\.org/viewtopic", given):
                 raise RuntimeError("The forum shows its posts only to members who are logged in. Copy the whole first post there and paste that here instead of the link")
@@ -1176,7 +1399,7 @@ class Studio:
                 raise RuntimeError("There is no link to the text in that post. Paste the link by itself")
         if "url" in found:
             data, kind = fetch(text_url(found["url"]))
-            page, blocks = text_blocks(data, kind)
+            page, blocks = text_blocks(data, kind, urllib.parse.unquote(urllib.parse.urlsplit(found["url"]).fragment))
             title, author = titles(page, blocks)
             # Project Gutenberg says both at the top.
             title, author = gutenberg(data, "Title") or title, gutenberg(data, "Author") or author
@@ -1187,8 +1410,65 @@ class Studio:
         parts = chapters(blocks)
         if not parts:
             raise RuntimeError("There are no words on that page")
-        return {"title": title, "author": author, **found, "chapters": parts,
+        at = next((n for n, part in enumerate(parts) if part.get("here")), None)
+        if "url" in found and "post" not in found:
+            # A link into a magazine goes to one story, which says who wrote it. One that goes to
+            # a chapter doesn't, and opens the book there.
+            if at is None and story:
+                at = next((n for n, part in enumerate(parts) if alike(part["title"], story["title"])), None)
+            writer, words = story_text(parts[at or 0:], story.get("title", ""), story.get("words", 0))
+            if story or at is not None and writer:
+                name = parts[at or 0]["title"].split(" · ")[0]
+                return self.story(story.get("title") or (name.title() if name.isupper() else name), story.get("author") or writer or author,
+                                  words, link=given, words=story.get("words", 0))
+        return {"title": title, "author": author, **found, "chapters": parts, "at": at,
                 "standard": {"intro": INTRO, "short": SHORT, "outro": OUTRO, "last": LAST}}
+
+    def story(self, title, author, text, **more):
+        return {"title": title, "author": author, "text": text, "story": True, "chapters": [], **more,
+                "standard": {"intro": STORY_INTRO, "outro": STORY_OUTRO}}
+
+    def scanned(self, ask):
+        """A story in a scan. The page can ask for other pages than those it seems to be on."""
+        story = ask.get("story") or {}
+        item, page = scan_link(ask["link"])
+        if not self.scan or self.scan.item != item:
+            self.scan = Scan(item)
+        start = ask["start"] if "start" in ask else self.scan.place(page)
+        if not 0 <= start < len(self.scan.pages):
+            raise RuntimeError("The scan has no such page")
+        found = self.scan.story(start, story.get("title", ""), story.get("words", 0), ask.get("pages", 0))
+        return self.story(story.get("title", ""), story.get("author", ""), found["text"], link=ask["link"], words=story.get("words", 0),
+                          scan={"item": item, "pages": found["pages"], "notes": found["notes"], "story": story})
+
+    def keep(self, stories):
+        """Adds stories to the list to choose from, and keeps what was hidden in it."""
+        kept = {(s["title"], s["author"]): s for s in read_json(STORIES, [])}
+        for story in stories:
+            key = story["title"], story["author"]
+            kept[key] = {**story, "hidden": kept.get(key, {}).get("hidden", False)}
+        write_json(STORIES, list(kept.values()))
+        return self.stories({})
+
+    def stories(self, _):
+        begun = {}
+        for file in ROOT.glob("stories/*/section.json"):
+            info = read_json(file, {})
+            begun[info.get("title")] = "Recorded" if (file.parent.parent / f"{file.parent.name}.mp3").exists() else "Begun"
+        return {"stories": [{**s, "state": begun.get(s["title"], "")} for s in read_json(STORIES, [])]}
+
+    def hide(self, ask):
+        stories = read_json(STORIES, [])
+        for story in stories:
+            if story["title"] == ask["title"] and story["author"] == ask["author"]:
+                story["hidden"] = bool(ask["hidden"])
+        write_json(STORIES, stories)
+        return {}
+
+    def post(self, ask):
+        """What the first post of a collection asks for, to go with a story that is open."""
+        found = read_post(ask["given"])
+        return {k: found[k] for k in ("intro", "outro", "pattern", "lead", "tail", "mc") if k in found}
 
     def test(self, _):
         """The words of LibriVox's one-minute test, from its wiki."""
@@ -1205,7 +1485,7 @@ class Studio:
         name = ask["name"].strip().removesuffix(".mp3")
         if not NAME.fullmatch(name + ".mp3"):
             raise RuntimeError("The file name can have only small letters, digits, _, - and .")
-        folder = ROOT / ("poems" if ask.get("poem") else "tests" if ask.get("raw") else slug(ask["title"] or "untitled"))
+        folder = ROOT / ("poems" if ask.get("poem") else "stories" if ask.get("story") else "tests" if ask.get("raw") else slug(ask["title"] or "untitled"))
         if ask.get("book"):
             write_json(folder / "book.json", ask["book"])
         place = folder / name
@@ -1359,7 +1639,7 @@ class Studio:
                 "speaking": time.monotonic() - recorder.speaking < 0.45}
 
 
-CALLS = ("home", "current", "book", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
+CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
          "restart", "finish", "edit", "edited", "show", "pace", "leave")
 
 
