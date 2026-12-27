@@ -103,7 +103,7 @@ open it, or its cross to remove it. That brings the program's window forward, on
 workspace it is (`services/Attention.qml`). Changing the volume or brightness shows the new
 level briefly on the focused monitor (`windows/OsdCard.qml`).
 
-Do not disturb (Super + Alt + D, or a right click on the bell) keeps new notifications off the
+Do not disturb (Super + Alt + Z, or a right click on the bell) keeps new notifications off the
 screen. They wait in the history. The key says in the same place whether it is now on or off,
 so it can be used while the bar is hidden or a window is fullscreen.
 
@@ -714,7 +714,7 @@ Super + F1 shows them all. Type there to search what they do or their keys, such
 | Super + Alt + B               | Move the bar to the top or left                |
 | Super + Alt + T               | Light or dark theme                            |
 | Super + Alt + N               | Night light                                    |
-| Super + Alt + D               | Do not disturb                                 |
+| Super + Alt + Z               | Do not disturb                                 |
 | Super + Alt + W               | Wallpapers                                     |
 | Super + Alt + A               | UI tweaks                                      |
 | Super + P / , / .             | Play-pause / previous / next track             |

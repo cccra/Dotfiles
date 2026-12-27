@@ -350,7 +350,7 @@ hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("shellbar flip"), { description
 hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("qs ipc call panels toggle tweaks"), { description = "Desktop: UI tweaks" })
 hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("theme toggle"), { description = "Desktop: Light or dark" })
 hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call toggles flip nightlight || ~/.config/quickshell/scripts/toggle.sh nightlight toggle"), { description = "Desktop: Night light" })
-hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd("qs ipc call toggles flip dnd"), { description = "Desktop: Do not disturb" })
+hl.bind(mainMod .. " + ALT + Z", hl.dsp.exec_cmd("qs ipc call toggles flip dnd"), { description = "Desktop: Do not disturb" })
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Desktop: Wallpapers" })
 hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { description = "Desktop: Gaps on or off" })
 hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Desktop: Borders on or off" })
