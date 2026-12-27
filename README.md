@@ -439,6 +439,8 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
 1. **The text**: paste the first post of the project on the LibriVox forum, a link to the text,
    or the words themselves. What is on the clipboard is filled in already. The forum shows its
    posts only to members, so a link to a post does not work.
+   For a weekly or fortnightly poem, paste the first post: it has the poem in it, which you can
+   trim before you read, and the file is named with your initials.
 2. **The section**: pick the chapter. The words to read before and after it, the file name and the
    silences come from the post, or else are the usual ones. Check them against the post.
 3. **The sound check**: three quiet seconds and a few lines of reading. It says how far to turn the
@@ -457,7 +459,8 @@ Compare it with how it was recorded before you choose. **Edit** opens the WAV in
 export over the same file, and "Use my edits" makes the MP3 again. The one-minute test, for new
 readers, is left as it was recorded, because LibriVox asks for that.
 
-A book has a folder in `~/aud/librivox`, with an MP3 and a WAV for each section. The folder
+A book has a folder in `~/aud/librivox`, with an MP3 and a WAV for each section. Poems
+are together in `poems`, and tests in `tests`. The folder
 beside them with the same name has everything that was recorded, retakes too, at 10 MB a minute.
 Delete it once the section is accepted.
 

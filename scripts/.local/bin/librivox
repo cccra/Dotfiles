@@ -10,6 +10,7 @@ librivox export WAV [MP3]
 Recordings are in ~/aud/librivox. The README has more. Needs ffmpeg, libpulse and python-numpy.
 """
 
+import html
 import json
 import os
 import re
@@ -347,7 +348,7 @@ def check(path, lead=(0.5, 1), tail=None, raw=False):
     tags = {**probe["format"].get("tags", {}), **stream.get("tags", {})}
     tags = [tag for tag in tags if tag.lower() != "encoder"]
     add("Tags", ", ".join(tags) or "empty", not tags, "LibriVox fills them in itself. " + export)
-    add("File name", path.name, NAME.fullmatch(path.name), "Small letters and digits only, with _ for spaces")
+    add("File name", path.name, bool(NAME.fullmatch(path.name)), "Small letters and digits only, with _ for spaces")
 
     now = volume(audio)
     low, high = VOLUME_RANGE
@@ -550,6 +551,11 @@ def titles(title, blocks):
     return title, " ".join(author.split()).title() if author.isupper() else " ".join(author.split())
 
 
+def gutenberg(data, name):
+    found = re.search(rf"(?:^\s*|<strong>){name}(?:</strong>)?:\s*([^<\r\n]+)", decoded(data[:20_000]), re.M)
+    return html.unescape(found[1]).strip() if found else ""
+
+
 # ── The first post of a LibriVox project ──
 
 def read_post(post):
@@ -557,6 +563,7 @@ def read_post(post):
     from the clipboard. Coordinators write it by one pattern, but not to the letter: the page
     shows all of this to be checked."""
     found = {}
+    post = re.sub(r"[\[<(][^\[\]<>()\n]*initials[^\[\]<>()\n]*[\]>)]", "readerinitials", post, flags=re.I)
     links = re.findall(r"https?://[^\s<>\"')\]]+", post)
     texts = [url for url in links if re.search(r"gutenberg\.(org|ca|net\.au)|wikisource|archive\.org|hathitrust|google\.\w+/books|fadedpage", url)]
     if texts:
@@ -590,6 +597,48 @@ def read_post(post):
     return found
 
 
+POEM = re.compile(r"(weekly|fortnightly)\W+(poem|poetry)|end of (this |the )?poem|readerinitials", re.I)
+NOT_VERSE = re.compile(r"https?://|www\.|librivox|kbps|kHz|\bmp3\b|128kb|\brecord|upload|\bfile|silence|public domain|"
+                       r"\bID3|\bvolume\b|\bPM\b|\bpost(ed)?\b|^\W*(say|note|reader|title|artist|album|genre|source|quote|code|re|by)\b.{0,3}:|"
+                       r"^\s*[-•*●]\s", re.I)
+
+
+def find_poem(post):
+    """The poem in the first post of a weekly or fortnightly project: the longest stretch of
+    stanzas between the instructions. The page lets it be trimmed."""
+    best, poem, found = 0, [], []
+    for stanza in [*re.split(r"\n\s*\n", post.replace("\r", "")), "https://"]:
+        lines = [line.strip() for line in stanza.split("\n") if line.strip()]
+        if not lines:
+            continue
+        told = sum(bool(NOT_VERSE.search(line)) for line in lines) > len(lines) / 4
+        long = sum(len(line) for line in lines) / len(lines) > 90
+        if told or long:
+            # A title above it is short, and the instructions have few lines each.
+            size = sum(map(len, poem))
+            if size > best:
+                best, found = size, poem
+            poem = []
+        else:
+            poem = [*poem, lines]
+    # The title is read with the words before the poem.
+    title = poem_titles(post)[0].lower()
+    if len(found) > 1 and len(found[0]) <= 2 and title and title in found[0][0].lower():
+        found = found[1:]
+    return "\n\n".join("\n".join(lines) for lines in found) if best else ""
+
+
+def poem_titles(post):
+    """The title and the author, from "[WEEKLY POETRY] Title by Author - xx"."""
+    for line in post.split("\n"):
+        if m := re.search(r"(?:poem|poetry)\W*[\])]\W*(.+?),?\s+by\s+(.+?)(?:\s*[-–/]\s*\w{1,12})?\s*$", line, re.I):
+            return m[1].strip(' "“”'), m[2].strip()
+    for line in post.split("\n"):
+        if m := re.fullmatch(r"\W*([^.:]{2,70}?),?\s+by\s+([A-Z][^:,]{3,50}?)(?:\s*\(.*\))?\W*", line):
+            return m[1].strip(' "“”'), m[2].strip()
+    return "", ""
+
+
 def quotes(text):
     """What is in quotation marks, or in square brackets on lines of its own."""
     return [re.sub(r"\s+", " ", q).strip() for q in re.findall(r"[\"“]([^\"“”]{6,}?)[\"”]", text)]
@@ -599,6 +648,8 @@ INTRO = ("Section {number} of {title}. This is a LibriVox recording. All LibriVo
          "For more information, or to volunteer, please visit librivox.org.\n\n{title}, by {author}. Read by {reader}.")
 SHORT = "Section {number} of {title}, by {author}. This LibriVox recording is in the public domain."
 OUTRO = "End of section {number}."
+POEM_INTRO = "{title}, by {author}. Read for LibriVox.org by {reader}."
+POEM_OUTRO = "End of poem. This recording is in the public domain."
 LAST = "End of {title}, by {author}."
 
 
@@ -790,6 +841,8 @@ class Recorder(threading.Thread):
         self.stop()
         self.process.kill()
         self.process.wait()
+        self.join(1)
+        self.process.stdout.close()
 
 
 class Section:
@@ -991,14 +1044,23 @@ class Studio:
             if re.search(r"librivox\.org/viewtopic", given):
                 raise RuntimeError("The forum shows its posts only to members who are logged in. Copy the whole first post there and paste that here instead of the link")
             found = {"url": given}
-        elif re.search(r"librivox", given, re.I) and re.search(r"https?://", given) and len(given) < 60_000:
+        elif len(given) < 60_000 and re.search(r"librivox", given, re.I) and (POEM.search(given) or re.search(r"https?://", given)):
             found = read_post(given)
             found["post"] = given
+            if POEM.search(given):
+                # The link is to where the poem is from, which may be a whole book.
+                found.pop("url", None)
+                title, author = poem_titles(given)
+                return {"title": title, "author": author, **found, "poem": True, "text": find_poem(given), "chapters": [],
+                        "standard": {"intro": POEM_INTRO, "outro": POEM_OUTRO}}
             if "url" not in found:
                 raise RuntimeError("There is no link to the text in that post. Paste the link by itself")
         if "url" in found:
-            page, blocks = text_blocks(*fetch(text_url(found["url"])))
+            data, kind = fetch(text_url(found["url"]))
+            page, blocks = text_blocks(data, kind)
             title, author = titles(page, blocks)
+            # Project Gutenberg says both at the top.
+            title, author = gutenberg(data, "Title") or title, gutenberg(data, "Author") or author
         else:
             title, author, blocks = "", "", plain_blocks(text)
         parts = chapters(blocks)
@@ -1010,30 +1072,26 @@ class Studio:
     def test(self, _):
         """The words of LibriVox's one-minute test, from its wiki."""
         _, blocks = text_blocks(*fetch(TEST_PAGE))
-        words = [block["text"] for block in blocks]
-        first = next((i for i, w in enumerate(words) if w.startswith("People were pleased")), None)
-        if first is None:
+        words = next((b["text"] for b in blocks if re.match(r"\W*People were pleased", b["text"])), None)
+        if not words:
             raise RuntimeError(f"The words of the test are not where they were. They are at {TEST_PAGE}")
-        last = first
-        for i in range(first, min(first + 6, len(words))):
-            if re.search(r"public domain", words[i], re.I):
-                last = i
-                break
-        return {"blocks": [{"kind": "p", "text": w} for w in words[first:last + 1]]}
+        # It ends with a note in brackets, on keeping quiet at the end, that is not read.
+        words = re.sub(r"\s*\([^()]*seconds[^()]*\)", "", words).strip(' "“”')
+        return {"blocks": [{"kind": "p", "text": words}]}
 
     def make(self, ask):
         """A new section, or the one with that name, to go on with."""
         name = ask["name"].strip().removesuffix(".mp3")
         if not NAME.fullmatch(name + ".mp3"):
             raise RuntimeError("The file name can have only small letters, digits, _, - and .")
-        folder = ROOT / slug(ask["title"] or "untitled")
+        folder = ROOT / ("poems" if ask.get("poem") else "tests" if ask.get("raw") else slug(ask["title"] or "untitled"))
         if ask.get("book"):
             write_json(folder / "book.json", ask["book"])
         place = folder / name
         info = read_json(place / "section.json", {})
         info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "raw")}, name=name)
         write_json(place / "section.json", info)
-        self.set(reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
+        self.set(initials=ask.get("initials") or self.settings.get("initials", ""), reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
         return self.open({"folder": str(place.relative_to(ROOT))})
 
     def inside(self, folder):
@@ -1059,7 +1117,12 @@ class Studio:
         return {"info": {k: v for k, v in self.section.info.items() if k not in ("takes", "places")},
                 "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
                 "microphone": self.recorder.mic if self.recorder else None, "microphones": microphones(),
-                "checked": "threshold" in self.section.info, "editor": editor(), **self.made()}
+                "checked": self.checked(), "editor": editor(), **self.made()}
+
+    def checked(self):
+        """Whether the sound of this microphone was checked for this section."""
+        info = self.section.info
+        return "threshold" in info and info.get("microphone") == self.recorder.mic["name"]
 
     def connect(self, ask):
         """Listen to a microphone."""
@@ -1095,6 +1158,9 @@ class Studio:
         self.place(ask)
         if self.recorder.lost:
             self.connect({})
+        if self.section.info.get("microphone") and not self.checked():
+            raise RuntimeError(f"The microphone is now {self.recorder.mic['label']}, not the one this section began with. "
+                               "Plug that one in and open the section again, or do a sound check with this one")
         self.recorder.record()
         return self.now()
 
@@ -1344,4 +1410,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        sys.exit(f"librivox: {error}")

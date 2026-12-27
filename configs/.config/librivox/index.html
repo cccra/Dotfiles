@@ -83,7 +83,7 @@ audio { width: 100%; margin: 6px 0; }
 <main id="home" class="scroll" hidden><div class="sheet">
   <h1>Record for LibriVox</h1>
   <p class="quiet" id="mic"></p>
-  <label>The first post of the project on the LibriVox forum, a link to the text, or the words themselves
+  <label>The first post of the project or the poem on the LibriVox forum, a link to the text, or the words themselves
     <textarea id="given" rows="4" placeholder="Paste it here"></textarea></label>
   <div class="row" style="margin-top:10px"><button class="main" id="get">Get the text</button><button id="test">Record the one-minute test</button></div>
   <div id="recent"></div>
@@ -96,6 +96,8 @@ audio { width: 100%; margin: 6px 0; }
   <div class="parts list" id="parts"></div>
   <div class="pair"><label>Title<input id="p-title"></label><label>Author<input id="p-author"></label>
     <label>Section number<input id="p-number" inputmode="numeric" value="1"></label><label>Your name, as you want it read<input id="p-reader"></label></div>
+  <label style="margin-bottom:12px">Your initials, for the file name<input id="p-initials" spellcheck="false"></label>
+  <label style="margin-bottom:12px">The poem<textarea id="p-words" rows="14" style="font-size:17px"></textarea></label>
   <label style="margin-bottom:12px">File name<input id="p-name" spellcheck="false"></label>
   <label style="margin-bottom:12px">Read first<textarea id="p-intro" rows="5"></textarea></label>
   <label style="margin-bottom:12px">Read last<textarea id="p-outro" rows="2"></textarea></label>
@@ -214,10 +216,15 @@ on("test", async () => {
 let book, first = 0, last = 0;
 function prepare(from) {
   book = from;
-  $("p-head").textContent = book.test ? "The one-minute test" : "What will you read?";
-  $("p-hint").textContent = book.test ? "LibriVox listens to this before your first section. It is sent as it is recorded, so nothing is cleaned up or changed in it. Keep quiet for 3 to 5 seconds at the end."
-    : "Choose the part you claimed. Shift and click takes in several. Check the words below against the first post of the project.";
   for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
+  for (const id of ["parts", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || book.poem);
+  for (const id of ["p-initials", "p-words"]) $(id).closest("label").hidden = !book.poem;
+  $("p-words").value = book.text || "";
+  $("p-initials").value = settings.initials || "";
+  $("p-head").textContent = book.poem ? "The poem" : book.test ? "The one-minute test" : "What will you read?";
+  $("p-hint").textContent = book.test ? "LibriVox listens to this before your first section. It is sent as it is recorded, so nothing is cleaned up or changed in it. Keep quiet for 3 to 5 seconds at the end."
+    : book.poem ? "This is what looks like the poem in the post. Take out what is not to be read, and check the rest below against the post."
+    : "Choose the part you claimed. Shift and click takes in several. Check the words below against the first post of the project.";
   $("p-reader").closest("label").firstChild.data = book.test ? "Your name on the forum" : "Your name, as you want it read";
   $("p-title").value = book.title || "";
   $("p-author").value = book.author || "";
@@ -254,6 +261,14 @@ function fill() {
     .replace(/librivox DOT org/g, "librivox.org");
   const two = number.padStart(2, "0");
   const surname = nameOf(words.author.split(" ").pop() || "");
+  if (book.poem) {
+    const initials = nameOf($("p-initials").value) || "yourinitials";
+    $("p-name").value = (book.pattern || `${nameOf(words.title) || "title"}_${surname || "author"}_readerinitials_128kb`)
+      .replace(/readerinitials|yourinitials|initials/i, initials).toLowerCase();
+    $("p-intro").value = put(book.intro || book.standard.intro);
+    $("p-outro").value = put(book.outro || book.standard.outro);
+    return;
+  }
   $("p-name").value = (book.pattern || `${nameOf(words.title) || "title"}_##_${surname || "author"}_128kb`)
     .replace(/#+/, hashes => number.padStart(hashes.length, "0")).replace(/\[?\b(xx|nn)\b\]?/i, two).toLowerCase();
   // Later sections can have the short words.
@@ -263,10 +278,13 @@ function fill() {
   if (last === book.chapters.length - 1 && book.chapters.length > 1) end.push(book.last || book.standard.last);
   $("p-outro").value = end.map(put).join("\n\n");
 }
-for (const id of ["p-title", "p-author", "p-number", "p-reader"]) $(id).oninput = fill;
+for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials"]) $(id).oninput = fill;
 on("back", home);
 on("go", async () => {
-  const chosen = book.chapters.slice(first, last + 1);
+  const chosen = book.poem ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]
+    : book.chapters.slice(first, last + 1);
+  if (!chosen.some(c => c.blocks.length)) return complain("Paste the poem in its box first");
+  if (book.poem && !$("p-initials").value.trim()) return complain("Fill in your initials. LibriVox wants them in the file name");
   const frame = id => $(id).value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "frame", text: text.trim() }));
   const reader = $("p-reader").value.trim();
   if (book.test && !reader) return complain("Fill in your name on the forum. The file is named after it");
@@ -276,7 +294,7 @@ on("go", async () => {
   entered(await call("make", {
     name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: chosen[0].title, blocks,
     lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test,
-    ...(book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
+    ...(book.poem ? { poem: true, reader, initials: $("p-initials").value.trim() } : book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
   }));
 });
 
