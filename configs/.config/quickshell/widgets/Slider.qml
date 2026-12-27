@@ -3,7 +3,7 @@ import qs.services
 
 // A slider from 0 to 1: a thick track split by an upright handle, with an icon in its far
 // end, and a reading. It does not move by itself: `moved` asks for a new value while the
-// handle is dragged, and `value` says where the handle is.
+// handle is dragged, and `value` says where the handle is. push() shows that it is at its end.
 Item {
     id: root
 
@@ -20,6 +20,10 @@ Item {
     signal iconClicked()
     readonly property alias held: mouse.pressed          // the pointer has hold of it
 
+    // Asked to go up (1) or down (-1) from where it can't.
+    function push(direction: int) { stretch.push(direction); }
+    readonly property alias pushed: stretch.amount       // how far that has it stretched, from -1 to 1
+
     readonly property color _fill: muted ? Theme.dim : Theme.fill
     readonly property int _handle: thickness + 8         // its height
     readonly property real _radius: Math.min(Theme.sliderRadius, thickness / 2)
@@ -33,6 +37,7 @@ Item {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         height: root.thickness
+        transform: Stretch { id: stretch; item: track }
 
         // The handle glides to a new value, but keeps up with a drag.
         property real shown: Utils.clamp(root.value, 0, 1)
@@ -132,7 +137,9 @@ Item {
                 event.accepted = root.wheel;
                 if (!root.wheel) return;
                 const steps = notches.take(event);
-                if (steps) root.moved(Utils.clamp(root.value + steps * root.notch, 0, 1));
+                if (!steps) return;
+                if (steps > 0 ? root.value >= 1 : root.value <= 0) root.push(steps);
+                else root.moved(Utils.clamp(root.value + steps * root.notch, 0, 1));
             }
         }
     }

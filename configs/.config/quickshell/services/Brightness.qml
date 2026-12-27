@@ -12,6 +12,11 @@ Singleton {
     property real value: 0
     property real _highest: 1            // what the file says at full brightness
 
+    readonly property int _lowest: 2     // and at the lowest that the keys go to
+
+    // It was asked to go up (1) or down (-1) from where it can't.
+    signal pushed(direction: int)
+
     // Dragging a slider asks for many changes, so brightnessctl runs once in 60 ms.
     // It stays above 0, where the screen would be black.
     function set(brightness: real) {
@@ -26,8 +31,12 @@ Singleton {
 
     // Turn it up by a number of steps, or down when that is below 0.
     function step(steps: int) {
+        if (steps > 0 ? value >= 1 : value * _highest <= _lowest) {
+            pushed(Math.sign(steps));
+            return;
+        }
         const percent = 5 * Math.abs(steps);
-        Commands.run(steps > 0 ? "brightnessctl -q set " + percent + "%+" : "brightnessctl -q -n2 set " + percent + "%-");
+        Commands.run(steps > 0 ? "brightnessctl -q set " + percent + "%+" : "brightnessctl -q -n" + _lowest + " set " + percent + "%-");
     }
 
     FileView {

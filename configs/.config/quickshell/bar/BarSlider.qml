@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.widgets
 
 // A bar item for a level. Resting the pointer on it grows a small slider out of the
 // icon, which stays where it is. While the bar is tight, the number shows only beside the
@@ -58,6 +59,9 @@ BarStrip {
         const part = Utils.clamp((along - trackStart - track.margin) / track.travel, 0, 1);
         moved(BarMode.vertical ? 1 - part : part);
     }
+
+    // Asked to go up (1) or down (-1) from where it can't.
+    function push(direction: int) { stretch.push(direction); }
 
     // ── The slider ──
     // It swells out behind the icon first, then stretches away from it.
@@ -119,12 +123,15 @@ BarStrip {
             y: BarMode.vertical ? slider.height - out : 0
             width: BarMode.vertical ? Theme.barSize : length
             height: BarMode.vertical ? length : Theme.barSize
-            transform: Scale {
-                xScale: slider.swell
-                yScale: slider.swell
-                origin.x: BarMode.vertical ? track.width / 2 : track.length - item.glyphEnd / 2
-                origin.y: BarMode.vertical ? track.length - item.glyphEnd / 2 : track.height / 2
-            }
+            transform: [
+                Scale {
+                    xScale: slider.swell
+                    yScale: slider.swell
+                    origin.x: BarMode.vertical ? track.width / 2 : track.length - item.glyphEnd / 2
+                    origin.y: BarMode.vertical ? track.length - item.glyphEnd / 2 : track.height / 2
+                },
+                Stretch { id: stretch; item: track; vertical: BarMode.vertical; reach: 3 }
+            ]
 
             // The icon rests at its end of the slider. When the handle gets there it hops
             // to the other side of it, and rides along.

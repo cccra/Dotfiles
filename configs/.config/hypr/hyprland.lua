@@ -414,8 +414,8 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
 hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("playerctl previous"), { description = "Media: Previous / next track" })
 hl.bind(mainMod .. " + Period", hl.dsp.exec_cmd("playerctl next"), { description = "Media: Previous / next track" })
-hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"), { repeating = true, description = "Media: Volume down / up" })
-hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + Minus", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh volume - 2"), { repeating = true, description = "Media: Volume down / up" })
+hl.bind(mainMod .. " + Equal", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh volume + 2"), { repeating = true, description = "Media: Volume down / up" })
 hl.bind(mainMod .. " + SHIFT + Minus", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Media: Mute" })
 
 -- ── Swiping between workspaces ──
@@ -536,12 +536,12 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, descrip
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize" })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh volume +"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh volume -"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("~/.config/hypr/brightness-key.sh +"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/brightness-key.sh -"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh brightness +"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("~/.config/hypr/level-key.sh brightness -"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })

@@ -3,7 +3,8 @@ import qs.services
 import qs.widgets
 
 // The volume and brightness readout: a pill of its own near the top of the screen.
-// The scalloped badge turns with the level. services/Osd.qml says when it shows.
+// The scalloped badge turns with the level. At the end of the range, another press makes
+// the slider stretch, and the pill and the badge give with it. services/Osd.qml says when it shows.
 Rectangle {
     id: root
 
@@ -20,6 +21,12 @@ Rectangle {
     visible: opacity > 0
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.8
+    transform: Translate { x: 4 * slider.pushed }
+    Connections {
+        target: Osd
+        enabled: root.shown
+        function onPushed(direction: int) { slider.push(direction); }
+    }
     Behavior on opacity { NumberAnimation { duration: Theme.time(180) } }
     Behavior on scale { Spring { duration: Theme.time(350); easing.bezierCurve: Theme.springFast } }
 
@@ -30,8 +37,9 @@ Rectangle {
         width: 40
         height: 40
         color: Osd.muted ? Theme.surfaceHi : Theme.accentSoft
-        rotation: root._level * 200
-        Behavior on rotation { Spring {} }
+        property real turned: root._level * 200
+        Behavior on turned { Spring {} }
+        rotation: turned + 14 * slider.pushed
     }
     Txt {
         anchors.centerIn: badge
@@ -40,6 +48,7 @@ Rectangle {
         color: Osd.muted ? Theme.dim : Theme.accent
     }
     Slider {
+        id: slider
         anchors.left: badge.right
         anchors.leftMargin: 12
         anchors.right: parent.right

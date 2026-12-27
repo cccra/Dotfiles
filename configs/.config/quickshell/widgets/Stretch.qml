@@ -1,0 +1,35 @@
+import QtQuick
+import qs.services
+
+// How a level gives when it is asked to go past its end: it stretches a little that way,
+// thinner, and springs back. Asked again and again, it stays stretched. For use as the
+// `transform` of what shows the level.
+Scale {
+    id: root
+
+    required property Item item          // what it stretches
+    property bool vertical: false        // a higher level is further up, not to the right
+    property real reach: 6               // how much longer it gets, in pixels
+    property real amount: 0              // how far it is stretched: down to -1 at the low end, up to 1 at the high end
+
+    // Past the high end when this is above 0, and past the low end when it is below.
+    function push(direction: int) {
+        _towards = Math.sign(direction);
+        _movement.restart();
+    }
+    property int _towards: 0
+    readonly property SequentialAnimation _movement: SequentialAnimation {
+        NumberAnimation { target: root; property: "amount"; to: root._towards; duration: Theme.time(90); easing.type: Easing.OutCubic }
+        Spring { target: root; property: "amount"; to: 0 }
+    }
+
+    readonly property real _length: Math.max(1, vertical ? item.height : item.width)
+    readonly property real _longer: 1 + Math.abs(amount) * reach / _length
+    readonly property real _thinner: 1 - 0.12 * Math.abs(amount)
+
+    // The other end stays where it is.
+    origin.x: vertical ? item.width / 2 : _towards > 0 ? 0 : item.width
+    origin.y: !vertical ? item.height / 2 : _towards > 0 ? item.height : 0
+    xScale: vertical ? _thinner : _longer
+    yScale: vertical ? _longer : _thinner
+}

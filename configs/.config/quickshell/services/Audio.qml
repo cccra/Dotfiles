@@ -13,6 +13,9 @@ Singleton {
     readonly property real volume: speaker?.audio?.volume ?? 0
     readonly property bool muted: speaker?.audio?.muted ?? false
 
+    // The volume was asked to go up (1) or down (-1) from where it can't.
+    signal pushed(direction: int)
+
     readonly property PwNode mic: Pipewire.defaultAudioSource
     readonly property real micVolume: mic?.audio?.volume ?? 0
     readonly property bool micMuted: mic?.audio?.muted ?? false
@@ -24,7 +27,8 @@ Singleton {
         if (speaker?.audio) speaker.audio.volume = Utils.clamp(volume, 0, 1);
     }
     function changeVolume(by: real) {
-        setVolume(volume + by);
+        if (by > 0 ? volume >= 1 : volume <= 0) pushed(Math.sign(by));
+        else setVolume(volume + by);
     }
     function toggleMute() {
         if (speaker?.audio) speaker.audio.muted = !muted;
