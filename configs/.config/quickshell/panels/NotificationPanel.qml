@@ -8,7 +8,7 @@ Panel {
     id: root
 
     panelWidth: 360
-    onShownChanged: if (shown) list.contentY = 0
+    onShownChanged: if (shown) list.positionViewAtBeginning()
 
     PanelHeader {
         title: "󰂚  Notifications"
@@ -35,32 +35,24 @@ Panel {
         text: "No past notifications"
     }
 
-    Flickable {
+    CardList {
         id: list
         visible: Notifs.items.length > 0
         width: parent.width
         height: Math.min(contentHeight, 480)
-        contentHeight: column.implicitHeight
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-
-        Column {
-            id: column
-            width: parent.width
-            spacing: Theme.gap
-            Repeater {
-                model: ScriptModel {
-                    values: Notifs.items
-                    objectProp: "key"
-                }
-                NotificationCard {
-                    required property var modelData
-                    width: column.width
-                    entry: modelData
-                    onClicked: Notifs.open(entry)
-                    onClosed: Notifs.remove(entry)
-                }
-            }
+        spacing: Theme.gap
+        clip: contentHeight > height     // otherwise the last cards would be cut off as they slide up
+        model: ScriptModel {
+            values: Notifs.items
+            objectProp: "key"
         }
+        delegate: NotificationCard {
+            required property var modelData
+            width: list.width
+            entry: modelData
+            onClicked: Notifs.open(entry)
+            onClosed: Notifs.remove(entry)
+        }
+        SmoothScroll { view: list }
     }
 }

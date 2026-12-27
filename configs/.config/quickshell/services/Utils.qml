@@ -16,6 +16,20 @@ Singleton {
         return Math.max(lowest, Math.min(highest, value));
     }
 
+    // Where a spring that is at `value` and moving at `speed` a second is after `seconds`:
+    // [value, speed]. It is drawn to `goal`, the harder the higher its `pull`, which is about
+    // 5 / the seconds it takes. With a `damping` of 1 it settles without going past the goal,
+    // and below 1 it bounces. Something new can be asked of it halfway: it keeps its speed.
+    function spring(value: real, speed: real, goal: real, pull: real, damping: real, seconds: real): var {
+        const steps = Math.max(1, Math.ceil(seconds * pull / 0.05));
+        const step = seconds / steps;
+        for (let i = 0; i < steps; i++) {
+            speed += ((goal - value) * pull * pull - 2 * damping * pull * speed) * step;
+            value += speed * step;
+        }
+        return [value, speed];
+    }
+
     // One of the icons, for a level from 0 to 1: the first is for the lowest.
     function iconFor(level: real, icons: var): string {
         return icons[clamp(Math.floor(level * icons.length), 0, icons.length - 1)];

@@ -228,11 +228,19 @@ hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
+-- Windows and workspaces move as they do in macOS: off quickly, then a long, soft landing
+-- without a bounce. A spring also keeps its speed when something else is asked of it on the
+-- way, where a curve starts again from a standstill.
+tweaks.spring("settle", 20, 1)
+-- Going to another workspace always starts afresh, so it gets a curve. This one sets off at
+-- about the speed of the fingers, where a spring would hesitate as they lift.
+hl.curve("glide", { type = "bezier", points = { { 0.32, 0.72 }, { 0, 1 } } })
+
 tweaks.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 tweaks.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-tweaks.animation({ leaf = "windows", enabled = true, speed = 4.79, bezier = "easeOutQuint" })
-tweaks.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 87%" })
-tweaks.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
+tweaks.animation({ leaf = "windows", enabled = true, speed = 5, spring = "settle" })     -- a spring goes by its own speed, not this one
+tweaks.animation({ leaf = "windowsIn", enabled = true, speed = 5, spring = "settle", style = "popin 90%" })
+tweaks.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "glide", style = "popin 92%" })
 tweaks.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
 tweaks.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })
 tweaks.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
@@ -241,6 +249,9 @@ tweaks.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeO
 tweaks.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 tweaks.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 tweaks.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+-- The scratchpad drops in from above, and goes back up: "bottom" is where it leaves from.
+tweaks.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 5, spring = "settle", style = "slidevert top" })
+tweaks.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 5, spring = "settle", style = "slidevert bottom" })
 tweaks.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
@@ -411,6 +422,7 @@ hl.bind(mainMod .. " + SHIFT + Minus", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_
 -- show: those that are open on the same monitor. Each passes at an even speed, and
 -- the last one eases in. Quickshell's bar calls it too.
 local SWIPE_STEP, SWIPE_MOST = 120, 400   -- ms for one workspace, and for all that are passed
+local SWIPE_LAST = 500                    -- ms for the one it ends on
 local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
@@ -430,7 +442,7 @@ function bar_changed()
   local now = bar == "left" and "vertical" or "horizontal"
   if now == lie then return end
   lie = now
-  slide(400, "easeOutQuint")
+  slide(SWIPE_LAST, "glide")
 end
 bar_changed()
 
@@ -440,6 +452,12 @@ bar_changed()
 for _, direction in ipairs({ "horizontal", "vertical" }) do
   hl.gesture({ fingers = 3, direction = direction, action = "workspace" })
 end
+hl.config({
+  gestures = {
+    workspace_swipe_min_speed_to_force = 15,  -- a short flick is enough
+    workspace_swipe_direction_lock = false,   -- the fingers can turn back, and go past where they began
+  },
+})
 
 local function note_workspace()
   local ws = hl.get_active_workspace()
@@ -452,17 +470,23 @@ hl.on("monitor.focused", note_workspace)
 note_workspace()
 
 local swipe_run = 0
-local function swipe_step(run, ms)
+local function swipe_step(run, ms, passing)
   if run ~= swipe_run then return end     -- another swipe has started since
   local id = table.remove(swipe, 1)
   if #swipe == 0 then
-    slide(400, "easeOutQuint")
+    -- After passing others it is already fast, and goes on at that speed.
+    slide(SWIPE_LAST, passing and "easeOutQuint" or "glide")
     hl.dispatch(hl.dsp.focus({ workspace = id }))
     note_workspace()
+    if not passing then return end
+    -- For the next switch, once this one is over: a change would show in it.
+    hl.timer(function()
+      if run == swipe_run then slide(SWIPE_LAST, "glide") end
+    end, { timeout = tweaks.time(SWIPE_LAST) + 50, type = "oneshot" })
   else
     slide(ms, "linear")
     hl.dispatch(hl.dsp.focus({ workspace = id }))
-    hl.timer(function() swipe_step(run, ms) end, { timeout = tweaks.time(ms), type = "oneshot" })
+    hl.timer(function() swipe_step(run, ms, true) end, { timeout = tweaks.time(ms), type = "oneshot" })
   end
 end
 

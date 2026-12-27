@@ -32,6 +32,40 @@ Rectangle {
         return time ? name + " " + time : name;
     }
 
+    // ── Ticking it off ──
+    // The circle fills with a small pop, and then a line goes through the title. This is only
+    // for a click on it here: one that arrives ticked looks so at once.
+    property real _filled: 0             // the circle, and a little over 1 on the way
+    property real _struck: 0             // the title, from 0 to 1
+    property bool _byHand: false
+    function _show() {
+        ticking.stop();
+        if (_byHand && done) return ticking.start();
+        _filled = _struck = done ? 1 : 0;
+    }
+    onDoneChanged: _show()
+    Component.onCompleted: _show()
+    SequentialAnimation {
+        id: ticking
+        NumberAnimation {
+            target: root
+            property: "_filled"
+            from: 0
+            to: 1
+            duration: Theme.time(300)
+            easing.type: Easing.OutBack
+            easing.overshoot: 3
+        }
+        NumberAnimation {
+            target: root
+            property: "_struck"
+            from: 0
+            to: 1
+            duration: Theme.time(250)
+            easing.type: Easing.OutCubic
+        }
+    }
+
     height: isHeading ? 30 : column.implicitHeight + 14
     radius: Theme.radiusInner
     color: !isHeading && (expanded || mouse.containsMouse) ? Theme.surface : "transparent"
@@ -57,8 +91,23 @@ Rectangle {
         visible: !root.isHeading
         x: 2
         y: 3
-        icon: root.done ? "󰄴" : "󰄰"
-        onClicked: if (root.task.id) Tasks.toggle(root.task)
+        icon: "󰄰"
+        onClicked: {
+            if (!root.task.id) return;
+            root._byHand = true;
+            Tasks.toggle(root.task);
+            root._byHand = false;
+        }
+
+        // It fills up from the middle.
+        Txt {
+            visible: scale > 0
+            anchors.centerIn: parent
+            scale: root._filled
+            text: "󰗠"
+            font.pixelSize: circle.size * 0.5
+            color: Theme.accent
+        }
     }
     Column {
         id: column
@@ -70,14 +119,11 @@ Rectangle {
         y: 7
         spacing: 3
 
-        Txt {
+        StruckText {
             width: parent.width
             text: root.task.title
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
             maximumLineCount: root.expanded ? 20 : 2
-            font.strikeout: root.done
-            color: root.done ? Theme.dim : Theme.fg
+            struck: root._struck
         }
         Row {
             visible: root.dueText !== "" || root.tagText !== ""

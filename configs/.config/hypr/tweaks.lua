@@ -94,7 +94,7 @@ local function tell_bar()
 end
 
 -- ── Animations ──
-local animations = {}
+local animations, springs = {}, {}
 
 -- `speed` is how long one takes, in tenths of a second, and Hyprland allows up to 100.
 local function animate(spec)
@@ -102,6 +102,26 @@ local function animate(spec)
   for field, value in pairs(spec) do paced[field] = value end
   paced.speed = math.min(100, spec.speed / get("animation_speed"))
   hl.animation(paced)
+end
+
+-- A spring has no length to divide. It runs its course in half the time with four times the
+-- stiffness and twice the damping. The name stays, and what is moving on it changes pace.
+local function wind(name, spring)
+  local pace = get("animation_speed")
+  hl.curve(name, {
+    type      = "spring",
+    mass      = 1,
+    stiffness = math.max(1, spring.stiffness * pace ^ 2),
+    damping   = math.max(1, spring.damping * pace),
+  })
+end
+
+-- A spring for tweaks.animation, at that speed. It takes about 5 / `quickness` seconds to get
+-- within a twentieth of where it is going. `damping` is 1 for one that settles without
+-- going past it, and less for one that bounces.
+function tweaks.spring(name, quickness, damping)
+  springs[name] = { stiffness = quickness ^ 2, damping = 2 * damping * quickness }
+  wind(name, springs[name])
 end
 
 -- hl.animation, at the speed that is set in the panel.
@@ -322,6 +342,7 @@ local function apply()
     },
     animations = { enabled = used("animations") },
   })
+  for name, spring in pairs(springs) do wind(name, spring) end
   for _, spec in ipairs(animations) do animate(spec) end
   apply_solid_text()
   apply_glass()
@@ -390,7 +411,7 @@ end
 
 -- hyprland.lua calls this with its own values, and the theme in use.
 function tweaks.setup(values, now)
-  defaults, theme, animations = values, now, {}
+  defaults, theme, animations, springs = values, now, {}, {}
   rules, rule_in_use = {}, nil
   on = { gaps = true, borders = true, opacity = true }
   if hl.plugin.darkwindow then
