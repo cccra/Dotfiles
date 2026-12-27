@@ -271,6 +271,35 @@ gtk4)
 		echo "}"
 	done
 	;;
+page)
+	# A page of our own, such as the LibriVox reader: the colours that other websites
+	# have. Dark Reader would tint them a second time, so its own copies of the
+	# variables, one for each thing they can colour, are set to the same.
+	for set in light dark; do
+		$set
+		echo "@media (prefers-color-scheme: $set) {"
+		echo "  :root {"
+		while read -r name value; do
+			echo "    --$name: $value;"
+			for kind in bg text border; do
+				echo "    --darkreader-$kind--$name: $value !important;"
+			done
+		done <<-END
+			bg $web_bg
+			text $web_fg
+			card $surface
+			quiet $chrome
+			line $surface_top
+			lit $fill
+			ink $ink
+			mark $accent
+			bad $red
+			good $green
+		END
+		echo "  }"
+		echo "}"
+	done
+	;;
 zathura)
 	cat <<-END
 		set recolor-lightcolor "$bg"
@@ -1044,7 +1073,7 @@ wallpaper)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie | wallpaper]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | page | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie | wallpaper]" >&2
 	exit 1
 	;;
 esac
