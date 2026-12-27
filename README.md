@@ -126,8 +126,8 @@ any of this: what is where, how to read QML, and how to add a chip or a panel.
 
 ### Displays panel
 
-The Displays tile in quick settings leads to the displays panel (`panels/DisplaysPanel.qml`),
-and the arrow at its top leads back:
+Super + Shift + D, or the Displays tile in quick settings, opens the displays panel
+(`panels/DisplaysPanel.qml`). The arrow at its top goes to quick settings. In the panel:
 
 - Extend, mirror, or use only the laptop's screen or only the external one.
 - Drag a monitor in the map to where it stands. The outline shows where it will go.
@@ -691,6 +691,7 @@ Super + F1 shows them all. Type there to search what they do or their keys, such
 | Super + A                     | Claude                                         |
 | Super + G                     | Lichess                                        |
 | Super + Shift + C / T / M / N | Calendar / tasks / media / notifications panel |
+| Super + Shift + D             | Displays panel                                 |
 | Super + Q                     | Close window                                   |
 | Super + F                     | Fullscreen                                     |
 | Super + V                     | Side by side or stacked                        |

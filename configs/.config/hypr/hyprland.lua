@@ -335,6 +335,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("qs ipc call panels toggle ca
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call panels toggle tasks"), { description = "System: Tasks" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs ipc call panels toggle media"), { description = "System: Media" })
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call panels toggle notifications"), { description = "System: Notifications" })
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("qs ipc call panels toggle displays"), { description = "System: Displays" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"), { description = "System: Reload Hyprland" })
 hl.bind("XF86Display", function()
     hl.timer(function()
