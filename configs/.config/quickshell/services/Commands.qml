@@ -27,7 +27,9 @@ Singleton {
 
     function link(url: string) { Quickshell.execDetached(["xdg-open", url]); }
     readonly property string browser: Quickshell.env("BROWSER") || "zen-browser"
-    function browserWindow(url: string) { Quickshell.execDetached([browser, "--new-window", url]); }
+    // A page by itself, in what Zen calls a blank window: its --new-window shares every tab with
+    // the other windows, and keeps the page as a tab when the window closes.
+    function browserWindow(url: string) { Quickshell.execDetached([browser, "--blank-window", url]); }
     function terminalIn(folder: string) { Quickshell.execDetached(["kitty", "-1", "--directory", folder]); }
 
     function flipBar() { run("$HOME/.local/bin/shellbar flip"); }
