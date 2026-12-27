@@ -1432,28 +1432,21 @@ def key_of(blocks, lines, kept):
         used = Counter(colors.values())
         clash = {color: sum(beside[name, other] for other in colors if colors[other] == color) for color in range(COLORS)}
         colors[name] = min(range(COLORS), key=lambda color: (clash[color], color != kept.get(name), used[color], color))
-    keys, places, homes = [], {}, {}
+    # Always in the order in which they first speak, so nobody changes sides with another.
+    order = list(dict.fromkeys(who for _, _, who, _ in spoken if who))
+    keys = []
     for passage in found:
         names = []
         for name in passage["names"]:
             if colors[name] not in [colors[other] for other in names]:
                 names.append(name)
         passage["names"] = names
-        # Who stays keeps the place in the key, who comes back takes the old one if it is free,
-        # and the others take what is left.
-        places = {name: place for name, place in places.items() if name in names}
-        for name in names:
-            if name not in places and homes.get(name, -1) not in [-1, *places.values()]:
-                places[name] = homes[name]
-        free = (n for n in range(COLORS) if n not in places.values())
-        places.update({name: next(free) for name in names if name not in places})
-        homes.update(places)
         # It changes as soon as the last talk is over. In a long stretch without one there is no key.
         start = keys and before + 1
         if keys and passage["from"] - before > 600:
             keys.append({"from": start, "names": []})
             start = passage["from"] - 150
-        keys.append({"from": start or 0, "names": [{"name": name, "color": colors[name], "place": place} for name, place in places.items()]})
+        keys.append({"from": start or 0, "names": sorted(names, key=order.index)})
         before = passage["to"]
     now, hues = 0, []
     for start, _, who, _ in spoken:
@@ -2451,7 +2444,7 @@ class Studio:
             line["color"] = hue
         if colors.items() - cast.items():
             write_json(self.shared(), {**shared, "cast": {**cast, **colors}})
-        names = [name for name, _ in Counter(line["who"] for line in lines if line["who"]).most_common()]
+        names = dict.fromkeys(line["who"] for line in lines if line["who"])     # in the order of the key
         return {"lines": lines, "cast": [{"name": name, "color": colors[name]} for name in names], "keys": keys, "notes": shared.get("notes", {})}
 
     def speaker(self, ask):

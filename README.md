@@ -477,9 +477,9 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    How they are said comes from Wiktionary, which is sent the words. A note that you add
    shows above the word in the text, in every section of the book.
    **Color the characters** gives the lines of each one a color. It is off until you turn it on. At
-   the top are only those who speak around the passage you are in. That changes between scenes, not
-   within one, and the three dots have the whole cast. Who speaks is a guess: click a line to put it right, for that paragraph or for all lines of the
-   character.
+   the top are only those who speak around the passage you are in, always in the same order. That
+   changes between scenes, not within one, and the three dots have the whole cast. Who speaks is a
+   guess: click a line to put it right, for that paragraph or for all lines of the character.
 5. **Finish** cleans the sound up, cuts the ends, sets the volume and writes an MP3 as LibriVox
    wants it: 44.1 kHz, mono, 128 kbps constant, 89 dB, without tags. Then it holds the file
    against those rules.
