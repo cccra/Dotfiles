@@ -153,85 +153,120 @@ def guess_threshold(levels):
     return float(threshold_for(np.percentile(levels, 5), np.percentile(levels, 90)))
 
 
-def find_words(blocks, start, end, runs, times, places):
-    """The first and the last of the `runs` of speech in which the words from `start` to `end` were
-    read. The text scrolls only about as fast as it is read, so the place that it was at
-    (`places`, at the frames `times`) is a hint. What fits is where the pauses are at the ends of
-    sentences, and the time between them is right for the number of letters."""
-    # The ends of clauses: words before it, letters before it, and how much of a pause it asks for.
-    marks, letters, count = [(0, 0, 2.0)], 0, 0
-    for block in blocks:
-        words = re.findall(r"\S+\s*", block["text"])
-        for n, word in enumerate(words):
-            bare = word.strip()
-            letters += len(bare) + 1
-            count += 1
-            wanted = (2.0 if n == len(words) - 1 else 1.2 if "\n" in word else 1.5 if re.search(r"[.!?…][\"'”’)\]]*$", bare) and not re.match(r"(Mr|Mrs|Dr|St|Ms)\.$", bare)
-                      else 0.5 if re.search(r"[,;:—–)][\"'”’]*$|--$", bare) else 0)
-            if wanted or count in (start, end):
-                marks.append((count, letters, wanted))
-    # The place is only written down while somebody reads, and moves only then.
-    order = np.argsort(places, kind="stable")
-    near = np.interp([m[0] for m in marks], places[order], times[order])
-    spoken = np.concatenate(([0], np.cumsum([b - a for a, b in runs])))
-    reached = letters_at(marks, places.max())
-    pace = spoken[-1] / max(reached, 1)         # frames for a letter
-    a = next(n for n, m in enumerate(marks) if m[0] == start)
-    b = next(n for n, m in enumerate(marks) if m[0] == end)
-    low, high = max(0, a - 25), min(len(marks) - 1, b + 15)
-    # The pause before each run. The one after the last is the end.
-    gaps = np.array([runs[0][0] + 50, *(runs[n + 1][0] - runs[n][1] for n in range(len(runs) - 1)), 100])
-    at = np.array([runs[0][0], *((runs[n][1] + runs[n + 1][0]) / 2 for n in range(len(runs) - 1)), runs[-1][1]])
-    window = np.flatnonzero((at > near[low] - 750) & (at < near[high] + 750))
-    if not len(window):
-        window = np.arange(len(at))
-    best, came = {}, {}
-    # Pauses that are passed over cost too, if they are long.
-    passed = np.concatenate(([0], np.cumsum(np.clip(gaps - 15, 0, 60) / 25)))
-    for n in range(low, high + 1):
-        _, chars, wanted = marks[n]
-        gap = gaps[window]
-        fits = np.abs(np.clip(gap, 0, 45) / 30 - np.minimum(wanted, 1.5)) * 0.8 + ((at[window] - near[n]) / 400) ** 2
-        scores, froms = np.full(len(window), np.inf), np.full((len(window), 2), -1)
-        if n - low < 6:
-            scores = fits + (n - low)
-        for m in range(max(low, n - 6), n):
-            asked = max((chars - marks[m][1]) * pace, 5)
-            took = spoken[window][:, None] - spoken[window][None, :]
-            cost = (took - asked) ** 2 / (asked * 12 + 150) + passed[window][:, None] - passed[window + 1][None, :]
-            cost = np.where(took > 0, cost, np.inf) + best[m][None, :] + sum(marks[k][2] for k in range(m + 1, n)) * 0.8
-            to = np.argmin(cost, axis=1)
-            total = cost[np.arange(len(window)), to] + fits
-            better = total < scores
-            scores[better] = total[better]
-            froms[better] = np.stack([np.full(len(window), m), to], axis=1)[better]
-        best[n], came[n] = scores, froms
+class Following:
+    """Where the words of a text are in a recording of it. The text scrolls only about as fast as it
+    is read, so the place that it was at (`places`, at the frames `times`) is a hint. What fits is
+    where the pauses are at the ends of sentences, and the time between them is right for the number
+    of letters."""
 
-    def back(n, w):
+    def __init__(self, blocks, runs, times, places):
+        self.runs = runs
+        # The ends of clauses: words before it, letters before it, and how much of a pause it asks for.
+        marks, letters, count = [(0, 0, 2.0)], 0, 0
+        for block in blocks:
+            words = re.findall(r"\S+\s*", block["text"])
+            for n, word in enumerate(words):
+                bare = word.strip()
+                letters += len(bare) + 1
+                count += 1
+                wanted = (2.0 if n == len(words) - 1 else 1.2 if "\n" in word
+                          else 1.5 if re.search(r"[.!?…][\"'”’)\]]*$", bare) and not re.match(r"(Mr|Mrs|Dr|St|Ms)\.$", bare)
+                          else 0.5 if re.search(r"[,;:—–)][\"'”’]*$|--$", bare) else 0)
+                if wanted:
+                    marks.append((count, letters, wanted))
+        self.marks = marks
+        order = np.argsort(places, kind="stable")
+        self.near = np.interp([m[0] for m in marks], places[order], times[order])
+        spoken = np.concatenate(([0], np.cumsum([b - a for a, b in runs])))
+        reached = float(places.max())
+        letters = float(np.interp(reached, [m[0] for m in marks], [m[1] for m in marks]))
+        self.pace = spoken[-1] / max(letters, 1)            # frames for a letter
+        self.path = self.follow(spoken, reached)
+        self.words, self.frames = self.map(reached, times, places, order)
+
+    def follow(self, spoken, reached):
+        """The pause that goes with each mark, by the number of the run of speech after it."""
+        marks, runs = self.marks, self.runs
+        # The pause before each run. The one after the last is the end.
+        gaps = np.array([runs[0][0] + 50, *(runs[n + 1][0] - runs[n][1] for n in range(len(runs) - 1)), 100])
+        at = np.array([runs[0][0], *((runs[n][1] + runs[n + 1][0]) / 2 for n in range(len(runs) - 1)), runs[-1][1]])
+        # Pauses that are passed over cost too, if they are long.
+        passed = np.concatenate(([0], np.cumsum(np.clip(gaps - 15, 0, 60) / 25)))
+        # The text may be a little behind or ahead of the voice at the end.
+        high = next((n for n, m in enumerate(marks) if m[0] > reached + 30), len(marks)) - 1
+        best, came, windows = [], [], []
+        for n in range(high + 1):
+            _, chars, wanted = marks[n]
+            low, up = np.searchsorted(at, [self.near[n] - 750, self.near[n] + 750])
+            window = np.arange(max(low - 1, 0), min(up + 1, len(at)))
+            gap = gaps[window]
+            fits = np.abs(np.clip(gap, 0, 45) / 30 - np.minimum(wanted, 1.5)) * 0.8 + ((at[window] - self.near[n]) / 400) ** 2
+            scores, froms = np.full(len(window), np.inf), np.full((len(window), 2), -1)
+            # It begins with the first words, or a little into the text.
+            if n < 6:
+                scores = fits + n * 3 + passed[window]
+            for m in range(max(0, n - 6), n):
+                asked = max((chars - marks[m][1]) * self.pace, 5)
+                took = spoken[window][:, None] - spoken[windows[m]][None, :]
+                cost = (took - asked) ** 2 / (asked * 12 + 150) + passed[window][:, None] - passed[windows[m] + 1][None, :]
+                cost = np.where(took > 0, cost, np.inf) + best[m][None, :] + sum(marks[k][2] for k in range(m + 1, n)) * 0.8
+                to = np.argmin(cost, axis=1)
+                total = cost[np.arange(len(window)), to] + fits
+                better = total < scores
+                scores[better] = total[better]
+                froms[better] = np.stack([np.full(len(window), m), to], axis=1)[better]
+            best.append(scores), came.append(froms), windows.append(window)
+        # It ends with the last speech, at one of the last marks.
+        found = None
+        for n in range(max(0, high - 60), high + 1):
+            for w in np.flatnonzero(windows[n] == len(runs)):
+                if np.isfinite(best[n][w]) and (not found or best[n][w] < found[0]):
+                    found = best[n][w], n, w
         path = {}
-        while n >= low and w >= 0:
-            path[n] = w
-            n, w = came[n][w]
+        if found:
+            _, n, w = found
+            while n >= 0:
+                path[n] = int(windows[n][w])
+                n, w = came[n][w]
         return path
 
-    # The path that is best behind the line, and goes through both of its ends.
-    found = None
-    for n in range(high, b - 1, -1):
-        for w in np.argsort(best[n])[:20]:
-            if np.isfinite(best[n][w]):
-                path = back(n, w)
-                score = best[n][w] + (high - n) * 1.2
-                if a in path and b in path and (not found or score < found[0]):
-                    found = score, window[path[a]], window[path[b]] - 1
-    if not found:
-        close = lambda n: int(np.argmin(np.abs(at - near[n])))
-        found = 0, close(a), close(b) - 1
-    first = min(max(int(found[1]), 0), len(runs) - 1)
-    return first, min(max(int(found[2]), first), len(runs) - 1)
+    def map(self, reached, times, places, order):
+        """Words, and the frame at which each is read. A pause has the same word at both ends."""
+        words, frames = [], []
+        for n in sorted(self.path):
+            w = self.path[n]
+            if w:
+                words.append(self.marks[n][0]), frames.append(self.runs[w - 1][1])
+            if w < len(self.runs):
+                words.append(self.marks[n][0]), frames.append(self.runs[w][0])
+        if len(words) < 2:
+            # Nothing fits, so it is as the text was scrolled.
+            return np.maximum.accumulate(places[order]), np.maximum.accumulate(times[order])
+        return np.array(words, float), np.array(frames, float)
 
+    def word(self, frame):
+        """The place in the text at a moment."""
+        return float(np.interp(frame, self.frames, self.words))
 
-def letters_at(marks, place):
-    return float(np.interp(place, [m[0] for m in marks], [m[1] for m in marks]))
+    def frame(self, word):
+        """The moment at which the words from there on begin."""
+        after = np.searchsorted(self.words, word, "right")
+        if after and self.words[after - 1] == word:
+            return float(self.frames[after - 1])
+        return float(np.interp(word, self.words, self.frames))
+
+    def sentence(self, word):
+        """The words of the sentence, or the line of a poem, at a place."""
+        ends = [m[0] for m in self.marks if m[2] >= 1.2]
+        after = next((n for n, end in enumerate(ends) if end > word + 0.01), len(ends) - 1)
+        return ends[after - 1] if after else 0, ends[after]
+
+    def stretch(self, start, end):
+        """The first and the last of the runs of speech with the words from `start` to `end`."""
+        first, last = self.frame(start), self.frame(end - 0.01)
+        from_ = min(range(len(self.runs)), key=lambda n: abs(self.runs[n][0] - first))
+        to = min(range(len(self.runs)), key=lambda n: abs(self.runs[n][1] - last))
+        return from_, max(from_, to)
 
 
 # ── The finished recording ──
@@ -1608,6 +1643,7 @@ class Recorder(threading.Thread):
         self.player = subprocess.Popen(
             ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
              "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        audio = np.clip(audio * self.section.gain(), -1, 1).astype(np.float32)
         threading.Thread(target=self._play, args=(self.player, audio), daemon=True).start()
 
     def _play(self, player, audio):
@@ -1698,6 +1734,70 @@ class Recorder(threading.Thread):
         self.process.stdout.close()
 
 
+class Review:
+    """Listening back. It needs no microphone, and plays from one place to the end of what counts."""
+    LATE = 0.1          # seconds until what is played is heard
+    TELLING = 0.7       # and until somebody says that it was wrong
+
+    def __init__(self, section, frame):
+        self.section, self.frame = section, frame
+        self.process, self.begun = None, 0.0
+
+    @property
+    def playing(self):
+        return self.process is not None
+
+    def at(self):
+        """The frame that is heard."""
+        ahead = max(0, time.monotonic() - self.begun - self.LATE) * 50 if self.process else 0
+        return min(self.frame + ahead, self.section.length)
+
+    def play(self):
+        self.pause()
+        if self.frame >= self.section.length - 10:
+            self.frame = 0
+        self.process = subprocess.Popen(
+            ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
+             "--latency-msec", "60", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.begun = time.monotonic()
+        threading.Thread(target=self._play, args=(self.process, int(self.frame)), daemon=True).start()
+
+    def _play(self, process, frame):
+        gain = self.section.gain()
+        try:
+            while len(audio := self.section.loud(frame, 25)):
+                process.stdin.write(np.clip(audio * gain, -1, 1).astype(np.float32).tobytes())
+                frame += 25
+            process.stdin.close()
+        except (BrokenPipeError, ValueError, OSError):
+            pass
+        process.wait()
+        if self.process is process:
+            self.process, self.frame = None, self.section.length
+
+    def pause(self):
+        self.frame = self.at()
+        process, self.process = self.process, None
+        if process:
+            process.kill()
+
+    def seek(self, frame):
+        playing = self.playing
+        self.pause()
+        self.frame = min(max(frame, 0), self.section.length)
+        if playing:
+            self.play()
+
+    def told(self):
+        """What somebody means who stops it now: what was heard a moment ago."""
+        return max(0, self.at() - (self.TELLING * 50 if self.playing else 0))
+
+    def shown(self):
+        section, at, length = self.section, self.at(), max(self.section.length, 1)
+        return {"at": round(at / 50, 1), "long": round(length / 50, 1), "playing": self.playing, "place": round(section.following().word(at), 2),
+                "marks": [round(mark / length, 4) for mark in section.marks()]}
+
+
 class Section:
     """One recording: the text to read, and what has been recorded of it."""
 
@@ -1710,6 +1810,7 @@ class Section:
         self.levels = []
         self.place = self.info.get("place", 0)
         self.redo = None            # the line that is being recorded over
+        self.followed = None
         if self.path.exists():
             self.size = self.path.stat().st_size // 4 // FRAME * FRAME
             os.truncate(self.path, self.size * 4)
@@ -1821,6 +1922,19 @@ class Section:
         levels = np.array(self.levels)
         return np.concatenate([levels[s // FRAME:e // FRAME] for s, e in self.takes] or [np.zeros(0)])
 
+    def loud(self, frame, count):
+        """A stretch to listen to, without a click where takes meet, and as long as asked for."""
+        parts = []
+        self.file.flush()
+        whole = np.memmap(self.path, np.float32, "r")
+        for start, end in self.cut(frame, frame + count):
+            part = np.array(whole[start:end])
+            ramp = np.linspace(0, 1, min(RATE // 400, len(part)), dtype=np.float32)
+            part[:len(ramp)] *= ramp
+            part[-len(ramp):] *= ramp[::-1]
+            parts.append(part)
+        return np.concatenate(parts) if parts else np.zeros(0, np.float32)
+
     def reach(self):
         """How far into the text the recording goes."""
         if not self.takes:
@@ -1831,8 +1945,15 @@ class Section:
         """Find the words from `start` to `end` in the recording, to record them over. The page can
         move the ends of what was found."""
         self.drop()
-        levels = self.heard()
-        runs = speech_runs(levels, self.threshold, hold=0.14)
+        follow = self.following()
+        first, last = follow.stretch(start, end)
+        self.redo = {"from": start, "to": end, "back": self.place, "runs": follow.runs, "first": first, "last": last, "take": None}
+
+    def following(self):
+        """Where the words are in what counts. It is worked out again when that has changed."""
+        if self.followed and self.followed[0] == self.takes:
+            return self.followed[1]
+        runs = speech_runs(self.heard(), self.threshold, hold=0.14)
         if not runs:
             raise RuntimeError("Nothing has been recorded yet")
         # When the text was at which place, as the page had it.
@@ -1843,8 +1964,42 @@ class Section:
                     times.append((at + sample - first) / FRAME)
                     places.append(place)
             at += last - first
-        first, last = find_words(self.info["blocks"], start, end, runs, np.array(times), np.array(places))
-        self.redo = {"from": start, "to": end, "back": self.place, "runs": runs, "first": first, "last": last, "take": None}
+        follow = Following(self.info["blocks"], runs, np.array(times), np.array(places))
+        self.followed = [list(take) for take in self.takes], follow
+        return follow
+
+    @property
+    def length(self):
+        """In frames, like all places in what counts."""
+        return sum(end - start for start, end in self.takes) // FRAME
+
+    def sample(self, frame):
+        """Where a moment of what counts is in the file. There it stays when others are cut."""
+        at = int(frame) * FRAME
+        for start, end in self.takes:
+            if at < end - start:
+                return start + at
+            at -= end - start
+        return self.takes[-1][1] - 1 if self.takes else 0
+
+    def moment(self, sample):
+        """The other way round. Nothing, if it is not among what counts any more."""
+        at = 0
+        for start, end in self.takes:
+            if start <= sample < end:
+                return (at + sample - start) / FRAME
+            at += end - start
+        return None
+
+    def marks(self):
+        """The places that sounded wrong. One that was recorded over is gone."""
+        return sorted(at for at in map(self.moment, self.info.get("marks", [])) if at is not None)
+
+    def gain(self):
+        """What makes the voice loud enough to listen to, for the volume is set only at the end."""
+        levels = np.array(self.levels)
+        loud = levels[levels > self.threshold]
+        return float(10 ** (min(max(-20 - np.percentile(loud, 85), 0), 20) / 20)) if len(loud) else 1.0
 
     def shift(self, edge, by=0, at=None):
         """Move the start or the end of the line to another pause, or to the one nearest to `at`,
@@ -1858,6 +2013,10 @@ class Section:
             redo["first"] = min(max(redo["first"] + by, 0), redo["last"])
         else:
             redo["last"] = max(min(redo["last"] + by, len(redo["runs"]) - 1), redo["first"])
+        # The words that go with it, for the page to mark.
+        follow = self.following()
+        redo["from"] = round(follow.word(redo["runs"][redo["first"]][0]))
+        redo["to"] = max(round(follow.word(redo["runs"][redo["last"]][1])), redo["from"] + 1)
 
     def stretch(self, runs=None, first=None, last=None, length=None):
         """The frames of some speech, with a little around it for soft starts and ends."""
@@ -1897,8 +2056,10 @@ class Section:
         if not new:
             raise RuntimeError("There is no speech in the new line. Record it again, or keep the old one")
         start, end = self.stretch()
+        until = start + (new[1] - new[0]) // FRAME
         self.takes[:] = [*self.cut(0, start), new, *self.cut(end, 1 << 40)]
         self.drop()
+        return until
 
     def drop(self):
         """Back to where the reading was."""
@@ -1981,7 +2142,7 @@ class Studio:
     """What the page asks for."""
 
     def __init__(self):
-        self.recorder, self.section, self.scan = None, None, None
+        self.recorder, self.section, self.scan, self.heard = None, None, None, None
         self.settings = read_json(STATE, {})
         self.seen, self.closed = time.monotonic(), -RELOAD      # when a page was last there, and when one last went
         self.pages = {}             # the open pages, with since when each is out of sight
@@ -2176,7 +2337,7 @@ class Studio:
         return {"info": {k: v for k, v in self.section.info.items() if k not in ("takes", "places")},
                 "settings": self.settings, "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
                 "microphone": self.recorder.mic if self.recorder else None, "microphones": microphones(),
-                "checked": self.checked(), "editor": editor(), "line": self.section.redoing(), **self.dressed(), **self.made()}
+                "checked": self.checked(), "heard": bool(self.heard), "editor": editor(), "line": self.section.redoing(), **self.dressed(), **self.made()}
 
     def shared(self):
         """What the sections of a book have in common: how names are said, and the characters."""
@@ -2291,6 +2452,7 @@ class Studio:
         return result
 
     def record(self, ask):
+        self.unheard()
         self.section.drop()
         self.place(ask)
         self.listening()
@@ -2306,6 +2468,7 @@ class Studio:
         return self.now()
 
     def retake(self, _):
+        self.unheard()
         self.section.drop()
         return {"place": self.listening().retake(), **self.now()}
 
@@ -2317,9 +2480,21 @@ class Studio:
     def redo(self, ask):
         """Record a line in the middle over."""
         does, recorder = ask["do"], self.listening()
-        if does == "choose":
+        if does in ("choose", "told", "mark"):
             recorder.stop()
-            self.section.choose(int(ask["from"]), int(ask["to"]))
+            if does == "choose":
+                self.section.choose(int(ask["from"]), int(ask["to"]))
+            elif does == "told":
+                # What was just heard.
+                frame = self.heard.told()
+                self.heard.pause()
+                self.line_at(frame)
+            else:
+                marks = self.section.marks()
+                if not marks:
+                    raise RuntimeError("Nothing is marked")
+                self.line_at(marks[0])
+                self.section.redo["mark"] = marks[0]
             recorder.hear()
         elif not self.section.redo:
             raise RuntimeError("Choose the line again")
@@ -2339,16 +2514,74 @@ class Studio:
                 recorder.hear()
         elif does == "keep":
             recorder.stop()
-            self.section.keep()
-        elif does == "drop":
+            self.unmark()
+            until = self.section.keep()
+            if self.heard:
+                self.heard.frame = until        # and on from there
+                if not ask.get("quiet"):
+                    self.heard.play()
+        elif does in ("drop", "fine"):
             recorder.stop()
+            if does == "fine":
+                self.unmark()
             self.section.drop()
         return {"line": self.section.redoing(), "place": self.section.place, **self.now()}
+
+    def review(self, ask):
+        """Listen back, with the text following."""
+        does, section = ask["do"], self.section
+        if does == "start":
+            if self.recorder:
+                self.recorder.stop()
+            section.drop()
+            follow = section.following()
+            place = ask.get("place", 0)
+            # From the start, if the reading stopped there.
+            self.heard = Review(section, 0 if place >= section.reach() - 3 else follow.frame(place))
+            self.heard.play()
+        elif not self.heard:
+            raise RuntimeError("Listen from the start again")
+        elif does == "play":
+            self.heard.play()
+        elif does == "pause":
+            self.heard.pause()
+        elif does == "seek":
+            follow = section.following()
+            self.heard.seek(follow.frame(ask["place"]) if "place" in ask else self.heard.at() + ask["by"] * 50)
+        elif does == "mark":
+            section.info["marks"] = [mark for mark in section.info.get("marks", []) if section.moment(mark) is not None] + [section.sample(self.heard.told())]
+            section.save()
+        elif does == "stop":
+            self.unheard()
+        return {"place": section.place, **self.now()}
+
+    def unheard(self):
+        if self.heard:
+            self.heard.pause()
+        self.heard = None
+
+    def line_at(self, frame):
+        """Choose the sentence that is heard at a moment, to record it over."""
+        follow = self.section.following()
+        # In the pause after a sentence, that one is meant.
+        run = max((n for n, run in enumerate(follow.runs) if run[0] <= frame), default=0)
+        self.section.choose(*follow.sentence(follow.word(min(frame, follow.runs[run][1] - 1))))
+        redo = self.section.redo
+        redo["first"], redo["last"] = min(redo["first"], run), max(redo["last"], run)
+
+    def unmark(self):
+        """Take away the marks of the line that is chosen."""
+        section = self.section
+        start, end = section.stretch()
+        own = section.redo.get("mark")
+        section.info["marks"] = [mark for mark in section.info.get("marks", [])
+                                 if (at := section.moment(mark)) is not None and at != own and not start <= at < end]
 
     def restart(self, _):
         """Start the section over. What was recorded stays in the file."""
         if self.recorder:
             self.recorder.stop()
+        self.unheard()
         self.section.drop()
         self.section.takes.clear()
         self.section.place = 0
@@ -2358,6 +2591,7 @@ class Studio:
     def finish(self, ask):
         if self.recorder:
             self.recorder.stop()
+        self.unheard()
         self.section.drop()
         how = ask.get("cleaning") or self.section.info.get("cleaning") or self.settings.get("cleaning", "light")
         voice = ask.get("voice") or self.section.info.get("voice") or self.settings.get("voice", "natural")
@@ -2415,6 +2649,8 @@ class Studio:
         gone = now - self.seen if not pages else 0
         if now - self.closed < RELOAD:
             return False            # a page that is loaded again is soon back
+        if gone:
+            self.unheard()
         if self.recorder and (away > PUT_AWAY or gone):
             self.cut = self.cut or self.recorder.mode in ("recording", "playing")
             self.recorder.close()
@@ -2423,6 +2659,7 @@ class Studio:
 
     def leave(self, _):
         """Back to the list, which lets go of the microphone."""
+        self.unheard()
         if self.recorder:
             self.recorder.close()
         if self.section:
@@ -2432,19 +2669,22 @@ class Studio:
         return {}
 
     def now(self):
-        recorder, section = self.recorder, self.section
-        if not recorder or not section:
-            return {"mode": "idle", "seconds": section.seconds if section else 0, "reach": section.reach() if section else 0}
-        return {"mode": recorder.mode, "level": round(recorder.level, 1), "peak": round(recorder.peak, 1),
-                "threshold": round(recorder.threshold, 1), "seconds": round(section.seconds, 1), "lost": recorder.lost, "reach": section.reach(),
-                # The step in recording a line over: chosen, or heard once there is a new one.
-                "redo": section.redo and ("heard" if section.redo["take"] else "chosen"),
-                "speaking": time.monotonic() - recorder.speaking < 0.45}
+        recorder, section, heard = self.recorder, self.section, self.heard
+        if not section:
+            return {"mode": "idle", "seconds": 0}
+        now = {"mode": "idle", "seconds": round(section.seconds, 1), "reach": section.reach(), "marked": len(section.marks()),
+               "review": heard.shown() if heard and not section.redo else None,
+               # The step in recording a line over: chosen, or heard once there is a new one.
+               "redo": section.redo and ("heard" if section.redo["take"] else "chosen")}
+        if recorder:
+            now.update(mode=recorder.mode, level=round(recorder.level, 1), peak=round(recorder.peak, 1),
+                       threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45)
+        return now
 
 
 CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
          "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave",
-         "redo", "speaker", "words", "sounds", "note", "colors")
+         "redo", "review", "speaker", "words", "sounds", "note", "colors")
 SLOW = ("sounds",)          # these wait for the internet, and keep nothing else waiting
 
 
