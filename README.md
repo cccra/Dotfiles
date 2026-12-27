@@ -424,6 +424,9 @@ back to how it was. `services/Review.qml` does this.
 log in, open the laptop or come back to it, a notification offers it, and a click opens it in a
 browser window of its own. The notification stays until you click or close it. After that it is in
 the history of the bell, where a click still opens the page, and the launcher has it at any time.
+The window is one of Zen's blank windows, which hold only their own page, and so are those of a
+review and of the LibriVox reader. With Zen's compact mode on, the sidebar and address bar stay
+hidden until the pointer goes to the edge.
 The day starts at five in the morning. `services/Daily.qml` does this, with `gdbus`, which is part
 of `glib2`, to hear the laptop wake up.
 

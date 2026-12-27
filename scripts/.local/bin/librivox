@@ -1656,7 +1656,7 @@ class Studio:
         return {**self.connect({}), "cut": cut}
 
     def forgotten(self):
-        """Whether to stop. Zen keeps the page of a closed window as a tab in its other windows,
+        """Whether to stop. Zen keeps the page of a closed window as a tab if it was not a blank one,
         so a page can be there without anyone to see it."""
         now = time.monotonic()
         pages = list(self.pages.values())
@@ -1859,7 +1859,8 @@ def start():
         else:
             subprocess.run(["notify-send", "LibriVox", "The reader did not start. Run `librivox serve` in a terminal to see why."], check=False)
             sys.exit("librivox: the reader did not start")
-    subprocess.Popen([os.environ.get("BROWSER") or "zen-browser", "--new-window", address.replace("127.0.0.1", PLACE)], start_new_session=True)
+    # A blank window is Zen's for a page by itself, without the tabs of the other windows.
+    subprocess.Popen([os.environ.get("BROWSER") or "zen-browser", "--blank-window", address.replace("127.0.0.1", PLACE)], start_new_session=True)
 
 
 def print_check(path):
