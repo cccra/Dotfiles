@@ -35,6 +35,9 @@ Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber w
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop fd file
 libsecret khal vdirsyncer python-icalendar`
 
+[Recording for LibriVox](#recording-for-librivox): `ffmpeg libpulse python-numpy`, and `tenacity`
+to edit by hand
+
 The [pages of a specification](#specification) in the launcher: `github-cli poppler zathura
 zathura-pdf-poppler`
 
@@ -327,7 +330,8 @@ Besides apps it has these, listed in `services/Actions.qml`:
   the bar, and its place. Each says what it is now and what <kbd>Return</kbd> does, and
   `bluetooth off` finds it only while it is on.
 - **Power modes**: Saver, Balanced and Fast.
-- **Programs**: screenshots, Wi-Fi, Bluetooth devices and the audio mixer.
+- **Programs**: screenshots, Wi-Fi, Bluetooth devices, the audio mixer and
+  [recording for LibriVox](#recording-for-librivox).
 - **The session**: lock, sleep, exit, reboot and power off. The last three ask for a second
   <kbd>Return</kbd>.
 
@@ -425,6 +429,44 @@ The `specs` script (`scripts/.local/bin/specs`) keeps the latest edition in
 `~/.local/share/specs`. It looks for a new one every four hours, and says so when it gets one;
 "Latest edition" in the launcher looks now. The headings are the bookmarks of the PDFs, so a
 document without any is there by its name only.
+
+### Recording for LibriVox
+
+"Record for LibriVox" in the launcher, or `librivox` in a terminal, opens a reader that scrolls
+while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
+`.config/librivox/index.html`).
+
+1. **The text**: paste the first post of the project on the LibriVox forum, a link to the text,
+   or the words themselves. What is on the clipboard is filled in already. The forum shows its
+   posts only to members, so a link to a post does not work.
+2. **The section**: pick the chapter. The words to read before and after it, the file name and the
+   silences come from the post, or else are the usual ones. Check them against the post.
+3. **The sound check**: three quiet seconds and a few lines of reading. It says how far to turn the
+   gain, and how noisy the room is.
+4. **Reading**: <kbd>Space</kbd> records and pauses. The text moves at your pace while you speak,
+   waits while you don't, and learns your pace when you scroll it. After a slip,
+   <kbd>Backspace</kbd> goes back to the last pause, plays the seconds before it and records on
+   from there. Press it again while it plays to go back further.
+5. **Finish** cleans the sound up, cuts the ends, sets the volume and writes an MP3 as LibriVox
+   wants it: 44.1 kHz, mono, 128 kbps constant, 89 dB, without tags. Then it holds the file
+   against those rules.
+
+**Cleaning up** repairs clipped peaks, cuts what is below 80 Hz, takes out the hum of the mains
+and some of the hiss, and evens out the volume. Light takes 6 dB off the hiss and Strong takes 12.
+Compare it with how it was recorded before you choose. **Edit** opens the WAV in Tenacity:
+export over the same file, and "Use my edits" makes the MP3 again. The one-minute test, for new
+readers, is left as it was recorded, because LibriVox asks for that.
+
+A book has a folder in `~/aud/librivox`, with an MP3 and a WAV for each section. The folder
+beside them with the same name has everything that was recorded, retakes too, at 10 MB a minute.
+Delete it once the section is accepted.
+
+On a Zoom H6, choose Menu → USB → Audio Interface → Multi Track, which has 24 bits where Stereo
+Mix has 16. Leave its Lo Cut and its compressor off, and aim for peaks of about −12 dB. The
+recorder finds the channel with your voice by itself.
+
+`librivox check FILE` holds any recording against the rules, and `librivox export FILE.wav` makes
+the MP3 from one that was recorded or edited elsewhere.
 
 ### Power mode
 

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<title>LibriVox reader</title>
+<!-- The page of scripts/.local/bin/librivox, which serves it and does the recording. -->
+<style>
+/* the colours of the desktop */
+:root {
+  --bg: var(--window-bg-color, Canvas); --text: var(--view-fg-color, CanvasText);
+  --card: var(--popover-bg-color, Field); --quiet: var(--headerbar-fg-color, GrayText);
+  --line: var(--sidebar-border-color, #8884); --lit: var(--accent-bg-color, #ffb64d); --ink: var(--accent-fg-color, #131111);
+  --mark: var(--accent-color, #b06a00); --bad: var(--error-color, #c33); --good: var(--success-color, #383);
+  --size: 30px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 "Noto Sans", system-ui, sans-serif; display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--mark); }
+button.main { background: var(--lit); color: var(--ink); border-color: transparent; font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+button.plain { background: none; border-color: transparent; text-align: left; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+input, select, textarea { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; min-width: 0; }
+textarea { resize: vertical; line-height: 1.45; }
+kbd { font: 12px/1 "JetBrainsMono Nerd Font", monospace; border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; color: var(--quiet); }
+h1 { font-size: 24px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 28px 0 8px; }
+p { margin: 0 0 10px; } .quiet { color: var(--quiet); } .bad { color: var(--bad); } .good { color: var(--good); }
+.sheet { width: min(760px, 100%); margin: 0 auto; padding: 36px 24px 60px; }
+.scroll { flex: 1; overflow: auto; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row > .grow { flex: 1 1 200px; }
+label { display: block; color: var(--quiet); font-size: 13px; }
+label > input, label > select, label > textarea { margin-top: 3px; color: var(--text); font-size: 15px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.list button { display: flex; gap: 12px; width: 100%; padding: 9px 12px; border-radius: 8px; }
+.list button:hover, .list button[aria-current=true] { background: var(--card); }
+.list button span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.parts { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+#error { background: var(--bad); color: var(--error-fg-color, #fff); padding: 9px 20px; display: flex; gap: 12px; align-items: center; }
+#error span { flex: 1; }
+
+/* The reader */
+#read { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#stage { flex: 1; position: relative; overflow: hidden; }
+#words { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+#words > * { width: min(32em, calc(100% - 96px)); margin: 0 auto .85em; white-space: pre-line; opacity: .6; transition: opacity .25s;
+  font: var(--size)/1.55 "Literata", "Source Serif 4", "Noto Serif", Georgia, serif; }
+#words > .now { opacity: 1; }
+#words > .title { font-weight: 700; }
+#words > .frame { font-style: italic; }
+#stage::before { content: ""; position: absolute; z-index: 1; left: max(14px, calc(50% - 16.8 * var(--size))); top: 34%; height: calc(var(--size) * 1.5); width: 4px; border-radius: 2px; background: var(--lit); }
+#bar { display: flex; gap: 14px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+#time { font: 600 20px/1 "JetBrainsMono Nerd Font", monospace; font-variant-numeric: tabular-nums; min-width: 4.6em; }
+#dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--quiet); flex: none; }
+.recording #dot { background: var(--bad); border-color: var(--bad); } .playing #dot { background: var(--lit); border-color: var(--lit); }
+#state { min-width: 9em; color: var(--quiet); }
+#meter { flex: 1; min-width: 80px; max-width: 260px; height: 8px; border-radius: 4px; background: var(--card); position: relative; overflow: hidden; }
+#meter i { position: absolute; inset: 0; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--good); }
+#meter.hot i { background: var(--bad); }
+#keys { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; padding: 0 18px 10px; color: var(--quiet); font-size: 13px; background: var(--bg); }
+
+/* Before and after */
+.cover { position: fixed; inset: 0; background: color-mix(in srgb, var(--bg) 80%, transparent); display: grid; place-items: center; z-index: 5; padding: 20px; overflow: auto; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; width: min(640px, 100%); }
+#countdown { font-size: 20px; font-weight: 600; min-height: 1.6em; }
+#say { font: 21px/1.5 "Literata", "Noto Serif", Georgia, serif; }
+.report { display: grid; grid-template-columns: 1.4em auto 1fr; gap: 3px 10px; margin: 12px 0; }
+.report small { grid-column: 3; color: var(--quiet); }
+.choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.choice button { border: 0; border-radius: 0; background: none; } .choice button[aria-pressed=true] { background: var(--lit); color: var(--ink); }
+audio { width: 100%; margin: 6px 0; }
+@media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #words > * { transition: none; } }
+</style>
+
+<div id="error" role="alert" hidden><span></span><button>Close</button></div>
+
+<main id="home" class="scroll" hidden><div class="sheet">
+  <h1>Record for LibriVox</h1>
+  <p class="quiet" id="mic"></p>
+  <label>The first post of the project on the LibriVox forum, a link to the text, or the words themselves
+    <textarea id="given" rows="4" placeholder="Paste it here"></textarea></label>
+  <div class="row" style="margin-top:10px"><button class="main" id="get">Get the text</button><button id="test">Record the one-minute test</button></div>
+  <div id="recent"></div>
+  <div id="books"></div>
+</div></main>
+
+<main id="prepare" class="scroll" hidden><div class="sheet">
+  <h1 id="p-head">What will you read?</h1>
+  <p class="quiet" id="p-hint"></p>
+  <div class="parts list" id="parts"></div>
+  <div class="pair"><label>Title<input id="p-title"></label><label>Author<input id="p-author"></label>
+    <label>Section number<input id="p-number" inputmode="numeric" value="1"></label><label>Your name, as you want it read<input id="p-reader"></label></div>
+  <label style="margin-bottom:12px">File name<input id="p-name" spellcheck="false"></label>
+  <label style="margin-bottom:12px">Read first<textarea id="p-intro" rows="5"></textarea></label>
+  <label style="margin-bottom:12px">Read last<textarea id="p-outro" rows="2"></textarea></label>
+  <div class="pair"><label>Seconds of silence before<input id="p-lead" inputmode="decimal"></label><label>And after<input id="p-tail" inputmode="decimal" placeholder="5, or 10 after half an hour"></label></div>
+  <details id="p-post"><summary>The first post</summary><p style="white-space:pre-wrap" class="quiet"></p></details>
+  <div class="row" style="margin-top:16px"><button class="main" id="go">Start</button><button id="back">Back</button></div>
+</div></main>
+
+<main id="read" hidden>
+  <div id="stage"><div id="words"></div></div>
+  <div id="bar"><span id="dot"></span><span id="time">0:00</span><span id="state"></span><div id="meter" title="How loud it is"><i></i></div>
+    <button id="r-record" class="main">Record</button><button id="r-retake">Retake</button><button id="r-check">Sound check</button><button id="r-done">Finish</button><button id="r-leave">Close</button></div>
+  <div id="keys"><span><kbd>Space</kbd> record or pause</span><span><kbd>Backspace</kbd> retake from the last pause</span><span><kbd>↑</kbd> <kbd>↓</kbd> move the text</span><span><kbd>←</kbd> <kbd>→</kbd> pace <b id="pace"></b></span><span><kbd>−</kbd> <kbd>+</kbd> size</span></div>
+</main>
+
+<div id="check" class="cover" hidden><div class="card" role="dialog" aria-label="Sound check">
+  <h1>Sound check</h1>
+  <label>Microphone<select id="c-mic"></select></label>
+  <p id="c-h6" class="quiet" style="margin-top:12px"></p>
+  <p id="countdown" aria-live="polite" style="margin-top:14px"></p>
+  <p id="say" hidden></p>
+  <p id="c-result"></p>
+  <div class="row"><button class="main" id="c-start">Start the check</button><button id="c-close">Close</button></div>
+</div></div>
+
+<div id="done" class="cover" hidden><div class="card" role="dialog" aria-label="The recording">
+  <h1 id="d-head"></h1>
+  <p class="quiet" id="d-file" style="word-break:break-all"></p>
+  <audio id="d-audio" controls></audio>
+  <div id="d-tools">
+    <div class="row" style="margin-bottom:10px"><span class="quiet">Listen to</span><span class="choice" id="d-which"><button data-v="audio">Cleaned</button><button data-v="before">As recorded</button></span></div>
+    <div class="row" style="margin-bottom:10px"><span class="quiet">Clean up</span><span class="choice" id="d-cleaning"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="strong">Strong</button></span>
+      <span class="quiet">Voice</span><span class="choice" id="d-voice"><button data-v="natural">Natural</button><button data-v="warmer">Warmer</button><button data-v="clearer">Clearer</button></span></div>
+    <p class="quiet" id="d-did"></p>
+  </div>
+  <p class="good" id="d-fine"></p>
+  <div class="report" id="d-report"></div>
+  <div class="row"><button class="main" id="d-show">Show the file</button><button id="d-edit"></button><button id="d-edited">Use my edits</button><button id="d-close">Back to the text</button><button id="d-home">Another section</button></div>
+</div></div>
+
+<script>
+const key = new URLSearchParams(location.search).get("key");
+const $ = id => document.getElementById(id);
+const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, more);
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+async function call(name, ask = {}) {
+  let answer;
+  try {
+    answer = await (await fetch(`/${name}?key=${key}`, { method: "POST", body: JSON.stringify(ask) })).json();
+  } catch {
+    answer = { error: "The recorder has stopped. Open this again from the launcher. What you recorded is kept." };
+  }
+  if (answer.error) { complain(answer.error); throw new Error(answer.error); }
+  return answer;
+}
+function complain(text) {
+  $("error").hidden = !text;
+  $("error").firstChild.textContent = text || "";
+}
+$("error").lastChild.onclick = () => complain("");
+// Waits with the button, so that a second click does nothing.
+function on(id, does) {
+  $(id).onclick = async () => {
+    $(id).blur();                       // so that Space stays with the reader
+    $(id).disabled = true;
+    try { complain(""); await does(); } catch (error) { console.info(error.message); } finally { $(id).disabled = false; }
+  };
+}
+function show(name) {
+  for (const id of ["home", "prepare", "read"]) $(id).hidden = id !== name;
+  for (const id of ["check", "done"]) $(id).hidden = true;
+}
+
+// ── The list ──
+let settings = {};
+async function home() {
+  $("d-audio").pause();
+  await call("leave");
+  const here = await call("home");
+  settings = here.settings;
+  const mic = here.microphone;
+  $("mic").textContent = !mic ? "No microphone is connected." : mic.outside ? `Microphone: ${mic.label}`
+    : `Only the laptop's own microphone is here (${mic.label}). Plug yours in before you start.`;
+  $("mic").className = mic?.outside ? "quiet" : "bad";
+  if (here.clipboard) $("given").value = here.clipboard;
+  $("recent").replaceChildren(...list("Go on with", here.sections, s => [`${s.book || "Test"} · ${s.chapter || s.name}`,
+    s.done ? (s.passed ? "Ready to upload" : "Needs another look") : clock(s.seconds) + " so far"], s => open(s.folder)));
+  $("books").replaceChildren(...list("Another section of", here.books, b => [b.title || b.folder, b.author || ""],
+    async b => prepare(await call("book", { folder: b.folder }))));
+  show("home");
+  $("given").focus();
+}
+function list(title, items, words, does) {
+  if (!items.length) return [];
+  const box = make("div", undefined, { className: "list" });
+  for (const item of items) {
+    const button = make("button", undefined, { className: "plain" });
+    const [left, right] = words(item);
+    button.append(make("span", left), make("span", right, { className: "quiet" }));
+    button.onclick = async () => { try { complain(""); await does(item); } catch (error) { console.info(error.message); } };
+    box.append(button);
+  }
+  return [make("h2", title), box];
+}
+on("get", async () => {
+  if (!$("given").value.trim()) return complain("Paste something first");
+  prepare(await call("book", { given: $("given").value }));
+});
+on("test", async () => {
+  const { blocks } = await call("test");
+  prepare({ test: true, title: "LibriVox test", author: "", chapters: [{ title: "The one-minute test", words: 0, blocks }] });
+});
+
+// ── What to read ──
+let book, first = 0, last = 0;
+function prepare(from) {
+  book = from;
+  $("p-head").textContent = book.test ? "The one-minute test" : "What will you read?";
+  $("p-hint").textContent = book.test ? "LibriVox listens to this before your first section. It is sent as it is recorded, so nothing is cleaned up or changed in it. Keep quiet for 3 to 5 seconds at the end."
+    : "Choose the part you claimed. Shift and click takes in several. Check the words below against the first post of the project.";
+  for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
+  $("p-reader").closest("label").firstChild.data = book.test ? "Your name on the forum" : "Your name, as you want it read";
+  $("p-title").value = book.title || "";
+  $("p-author").value = book.author || "";
+  $("p-reader").value = (book.test ? settings.forum : settings.reader) || "";
+  $("p-lead").value = book.lead || 0.75;
+  $("p-tail").value = book.tail || "";
+  $("p-post").hidden = !book.post;
+  $("p-post").lastElementChild.textContent = book.post || "";
+  first = last = Math.max(0, book.chapters.findIndex(c => c.words > 200 && !/^(before the first|contents|preface|.*project gutenberg)/i.test(c.title)));
+  $("parts").replaceChildren(...book.chapters.map((part, at) => {
+    const button = make("button", undefined, { className: "plain" });
+    button.append(make("span", part.title), make("span", `about ${Math.max(1, Math.round(part.words / 150))} min`, { className: "quiet" }));
+    button.onclick = event => {
+      if (event.shiftKey) { first = Math.min(first, at); last = Math.max(at, first); } else first = last = at;
+      parts(); fill();
+    };
+    return button;
+  }));
+  parts();
+  fill();
+  show("prepare");
+  $("parts").children[first]?.scrollIntoView({ block: "center" });
+}
+function parts() {
+  [...$("parts").children].forEach((button, at) => button.setAttribute("aria-current", at >= first && at <= last));
+}
+const nameOf = text => text.toLowerCase().replace(/['’]/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 40);
+function fill() {
+  const number = $("p-number").value.trim(), reader = $("p-reader").value.trim();
+  if (book.test) { $("p-name").value = `test_${nameOf(reader) || "yourforumname"}`; return; }
+  const words = { number, title: $("p-title").value, author: $("p-author").value, reader: reader || "[your name]" };
+  const put = text => (text || "").replace(/\{(\w+)\}/g, (all, name) => words[name] ?? all)
+    .replace(/\[(section |chapter )?number\]/gi, number).replace(/\[(your |reader'?s? )?name\]/gi, words.reader)
+    .replace(/librivox DOT org/g, "librivox.org");
+  const two = number.padStart(2, "0");
+  const surname = nameOf(words.author.split(" ").pop() || "");
+  $("p-name").value = (book.pattern || `${nameOf(words.title) || "title"}_##_${surname || "author"}_128kb`)
+    .replace(/#+/, hashes => number.padStart(hashes.length, "0")).replace(/\[?\b(xx|nn)\b\]?/i, two).toLowerCase();
+  // Later sections can have the short words.
+  const intro = Number(number) > 1 ? book.short || (book.intro ? book.intro : book.standard.short) : book.intro || book.standard.intro;
+  $("p-intro").value = put(intro);
+  const end = [book.outro || book.standard.outro];
+  if (last === book.chapters.length - 1 && book.chapters.length > 1) end.push(book.last || book.standard.last);
+  $("p-outro").value = end.map(put).join("\n\n");
+}
+for (const id of ["p-title", "p-author", "p-number", "p-reader"]) $(id).oninput = fill;
+on("back", home);
+on("go", async () => {
+  const chosen = book.chapters.slice(first, last + 1);
+  const frame = id => $(id).value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "frame", text: text.trim() }));
+  const reader = $("p-reader").value.trim();
+  if (book.test && !reader) return complain("Fill in your name on the forum. The file is named after it");
+  let blocks = chosen.flatMap(c => c.blocks);
+  if (!book.test) blocks = [...frame("p-intro"), ...blocks, ...frame("p-outro")];
+  else blocks = blocks.map(b => ({ ...b, text: b.text.replace(/YOUR ?NAME/i, reader) }));
+  entered(await call("make", {
+    name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: chosen[0].title, blocks,
+    lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test,
+    ...(book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
+  }));
+});
+
+// ── The reader ──
+// The place in the text is counted in words. It moves at your pace while you speak, and waits
+// while you don't.
+let words = [], place = 0, now = {}, pace = 150, size = 30, anchor = null, had = null, sent = 0;
+async function open(folder) { entered(await call("open", { folder })); }
+function entered(it) {
+  pace = settings.pace || pace; size = settings.size || size;
+  $("words").replaceChildren(...it.info.blocks.map(b => make("p", b.text, { className: { h: "title", frame: "frame" }[b.kind] || "" })));
+  words = []; let from = 0;
+  for (const block of $("words").children) {
+    const count = block.textContent.split(/\s+/).filter(Boolean).length;
+    words.push({ block, from, count }); from += count;
+  }
+  place = it.place; now = it; anchor = null;
+  show("read"); sized(); update(it);
+  mics(it);
+  if (it.report) finished(it); else if (!it.checked) check();
+}
+function sized() {
+  document.documentElement.style.setProperty("--size", size + "px");
+  $("pace").textContent = pace;
+  measure();
+}
+function measure() { for (const w of words) { w.top = w.block.offsetTop; w.height = w.block.offsetHeight; } }
+addEventListener("resize", measure);
+document.fonts?.ready.then(measure);
+const total = () => words.length ? words.at(-1).from + words.at(-1).count : 0;
+function draw() {
+  let at = words.findIndex(w => place < w.from + w.count);
+  if (at < 0) at = words.length - 1;
+  if (at < 0) return;
+  const w = words[at];
+  const y = w.top + (w.height - size * 1.55) * Math.min(1, Math.max(0, (place - w.from) / Math.max(1, w.count)));
+  $("words").style.transform = `translateY(${($("stage").clientHeight * 0.34 - y).toFixed(1)}px)`;
+  words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));
+}
+let shown = place;
+requestAnimationFrame(function step(time) {
+  const passed = had ? Math.min(0.1, (time - had) / 1000) : 0;
+  had = time;
+  if (!$("read").hidden) {
+    if (now.mode === "recording" && now.speaking) {
+      place = Math.min(total(), place + pace / 60 * passed);
+      if (anchor) anchor.spoken += passed;
+    }
+    // Jumps are smoothed out.
+    const aim = place; shown += Math.abs(aim - shown) > 60 ? aim - shown : (aim - shown) * Math.min(1, passed * 9);
+    const kept = place; place = shown; draw(); place = kept;
+    if (time - sent > 400 && now.mode === "recording") { sent = time; call("place", { place }).catch(() => {}); }
+  }
+  requestAnimationFrame(step);
+});
+// Moving the text while you read says that the pace is off, so it learns from that.
+let settling;
+function move(by) {
+  place = Math.min(total(), Math.max(0, place + by));
+  if (now.mode !== "recording") { anchor = null; call("place", { place }).catch(() => {}); return; }
+  clearTimeout(settling);
+  settling = setTimeout(() => {
+    if (anchor && anchor.spoken > 15) {
+      const real = (place - anchor.place) / anchor.spoken * 60;
+      if (real > pace * 0.6 && real < pace * 1.6) { pace = Math.round((pace + real) / 2); keep(); }
+    }
+    anchor = { place, spoken: 0 };
+  }, 900);
+}
+function keep() {
+  pace = Math.min(300, Math.max(60, pace)); size = Math.min(60, Math.max(18, size));
+  settings = { ...settings, pace, size }; sized(); call("pace", { pace, size }).catch(() => {});
+}
+const line = () => Math.max(4, words.length ? Math.round(total() / Math.max(1, words.at(-1).top + words.at(-1).height) * size * 1.55) : 8);
+$("stage").addEventListener("wheel", event => { event.preventDefault(); move(Math.sign(event.deltaY) * Math.min(1, Math.abs(event.deltaY) / 60) * line()); }, { passive: false });
+$("words").onclick = event => {
+  const w = words.find(w => w.block === event.target);
+  if (w) move(w.from + Math.max(0, event.offsetY / w.height - 0.02) * w.count - place);
+};
+
+const spoken = { idle: "Paused", recording: "Recording", playing: "Listen, then read on", listening: "Listening" };
+function update(it) {
+  now = { ...now, ...it };
+  document.body.className = now.mode;
+  $("time").textContent = clock(now.seconds || 0);
+  $("state").textContent = now.mode === "idle" && !now.seconds ? "Not started" : spoken[now.mode] || "";
+  $("r-record").textContent = now.mode === "idle" ? "Record" : "Pause";
+  const loud = Math.min(1, Math.max(0, ((now.level ?? -90) + 60) / 57));
+  $("meter").firstChild.style.transform = `scaleX(${loud})`;
+  $("meter").classList.toggle("hot", now.peak > -1);
+  if (now.peak > -1 && now.mode === "recording") $("state").textContent = "Too loud, it clips";
+}
+const events = new EventSource(`/now?key=${key}`);
+let lost = "";
+events.onmessage = event => {
+  const it = JSON.parse(event.data);
+  if (!$("read").hidden) update(it);
+  if (it.lost && it.lost !== lost) complain(it.lost);
+  lost = it.lost || "";
+};
+events.onerror = () => { now.mode = "idle"; };
+
+const record = async () => {
+  if (now.mode === "idle") { anchor = { place, spoken: 0 }; update(await call("record", { place })); }
+  else update(await call("stop"));
+};
+const retake = async () => {
+  if (!now.seconds) return;
+  const it = await call("retake"); place = it.place; anchor = null; update(it);
+};
+on("r-record", record);
+on("r-retake", retake);
+on("r-check", async () => check());
+on("r-leave", home);
+on("r-done", async () => {
+  if (!now.seconds) return complain("Nothing has been recorded yet");
+  $("state").textContent = "Finishing";
+  finished(await call("finish"));
+});
+addEventListener("keydown", event => {
+  if ($("read").hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!$("check").hidden || !$("done").hidden) { if (event.key === "Escape") { $("d-audio").pause(); if (!testing) $("check").hidden = true; $("done").hidden = true; } return; }
+  const does = {
+    " ": () => event.repeat || record().catch(() => {}), Backspace: () => event.repeat || retake().catch(() => {}),
+    ArrowUp: () => move(-line()), ArrowDown: () => move(line()), PageUp: () => move(-line() * 6), PageDown: () => move(line() * 6),
+    ArrowLeft: () => { pace -= 5; keep(); }, ArrowRight: () => { pace += 5; keep(); },
+    "-": () => { size -= 2; keep(); }, "+": () => { size += 2; keep(); }, "=": () => { size += 2; keep(); },
+  }[event.key];
+  if (does) { event.preventDefault(); does(); }
+});
+addEventListener("beforeunload", event => { if (now.mode === "recording") event.preventDefault(); });
+
+// ── The sound check ──
+let testing = false;
+function mics(it) {
+  $("c-mic").replaceChildren(...it.microphones.map(m => make("option", m.label, { value: m.name, selected: m.name === it.microphone?.name })));
+  const mic = it.microphones.find(m => m.name === it.microphone?.name);
+  $("c-h6").textContent = /zoom|h6/i.test($("c-mic").selectedOptions[0]?.textContent || "") ? (mic?.channels > 2 ? "" : "The H6 is in Stereo Mix, which has 16 bits. Multi Track has 24: Menu, USB, Audio Interface, Multi Track.")
+    : mic?.outside ? "" : "This is the laptop's own microphone. For the Zoom H6: plug it in, choose Menu, USB, Audio Interface, Multi Track on it, and then open this list again.";
+}
+$("c-mic").onchange = async () => { try { mics(await call("connect", { name: $("c-mic").value })); } catch (error) { console.info(error.message); } };
+$("c-mic").onfocus = async () => { try { const here = await call("home"); mics({ microphones: here.microphones, microphone: { name: $("c-mic").value } }); } catch (error) { console.info(error.message); } };
+function check() {
+  $("c-result").textContent = ""; $("say").hidden = true;
+  $("countdown").textContent = "Three quiet seconds, then read a few lines aloud as you will read the book.";
+  $("check").hidden = false; $("c-start").focus();
+}
+const wait = ms => new Promise(done => setTimeout(done, ms));
+on("c-start", async () => {
+  testing = true; $("c-mic").disabled = true;
+  try {
+    $("c-result").textContent = "";
+    if (now.mode !== "idle") update(await call("stop"));
+    const { quiet, spoken } = await call("listen");
+    for (let s = quiet; s > 0; s--) { $("countdown").textContent = `Keep quiet… ${s}`; await wait(1000); }
+    const sample = words.find(w => w.count > 25 && !w.block.classList.contains("title"))?.block.textContent || $("words").textContent;
+    $("say").textContent = sample.split(/\s+/).slice(0, 45).join(" "); $("say").hidden = false;
+    for (let s = spoken; s > 0; s--) { $("countdown").textContent = `Now read this aloud… ${s}`; await wait(1000); }
+    const it = await call("judge");
+    $("say").hidden = true;
+    $("countdown").textContent = it.ok ? "Good to go" : "Change something first";
+    $("c-result").textContent = it.advice + (it.volume ? ` Peaks at ${it.peak.toFixed(0)} dB, and the noise of the room will be at ${it.noise.toFixed(0)} dB.` : "");
+    $("c-start").textContent = "Check again";
+    if (it.ok) $("c-close").focus();
+  } finally { testing = false; $("c-mic").disabled = false; }
+});
+on("c-close", async () => { if (!testing) $("check").hidden = true; });
+
+// ── The finished recording ──
+let which = "audio", program = "";
+function press(id, value) { for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === value); }
+function finished(it) {
+  update({ mode: "idle", seconds: it.seconds });
+  if (it.editor !== undefined) program = it.editor || "";
+  const fine = it.report.every(l => l.ok !== false);
+  $("d-head").textContent = fine ? "Ready for LibriVox" : "Not right yet";
+  $("d-file").textContent = it.mp3;
+  $("d-tools").hidden = it.raw;
+  $("d-did").textContent = it.did.length ? it.did.join(", ").replace(/^./, c => c.toUpperCase()) + "." : "Only the volume was set, and the ends were cut.";
+  press("d-cleaning", it.cleaning); press("d-voice", it.voice);
+  $("d-edit").textContent = `Edit in ${program.startsWith("audacity") ? "Audacity" : "Tenacity"}`;
+  $("d-edit").hidden = $("d-edited").hidden = !program;
+  // What is right fits on a line. The rest says what to do.
+  $("d-fine").textContent = "✓ " + it.report.filter(l => l.ok && l.name !== "File name")
+    .map(l => ({ "Sample rate": "", Format: "", "Bit rate": "", Channels: "", Tags: "tags ", Length: "length " }[l.name] ?? l.name.toLowerCase() + " ") + l.value).join(" · ");
+  $("d-report").replaceChildren(...it.report.filter(l => !l.ok).flatMap(l => [
+    make("span", l.ok ? "✓" : l.ok === null ? "!" : "✗", { className: l.ok ? "good" : l.ok === null ? "" : "bad" }),
+    make("span", l.name), make("span", l.value), ...(l.help ? [make("small", l.help)] : [])]));
+  which = "audio"; hear();
+  $("done").hidden = false;
+}
+function hear() {
+  const player = $("d-audio"), at = player.currentTime, playing = !player.paused;
+  press("d-which", which);
+  player.src = `/${which}?key=${key}&t=${Date.now()}`;
+  player.onloadedmetadata = () => { player.currentTime = Math.min(at, player.duration || 0); if (playing) player.play(); };
+}
+$("d-which").onclick = event => { if (event.target.dataset.v) { which = event.target.dataset.v; hear(); } };
+for (const id of ["cleaning", "voice"]) {
+  $("d-" + id).onclick = async event => {
+    if (!event.target.dataset.v) return;
+    press("d-" + id, event.target.dataset.v);
+    $("d-did").textContent = "Working on it";
+    try { finished(await call("finish", { [id]: event.target.dataset.v })); } catch (error) { console.info(error.message); }
+  };
+}
+on("d-show", () => call("show"));
+on("d-edit", async () => { await call("edit"); $("d-did").textContent = "Export over the same WAV when you are done, and then choose “Use my edits”."; });
+on("d-edited", async () => finished(await call("edited")));
+on("d-close", async () => { $("d-audio").pause(); $("done").hidden = true; });
+on("d-home", home);
+
+(async () => {
+  const it = await call("current");
+  settings = (await call("home")).settings;
+  if (it.info) entered(it); else await home();
+})().catch(error => console.info(error.message));
+</script>
+</html>

@@ -176,6 +176,14 @@ Singleton {
             onRun: Commands.mixer()
         },
         Action {
+            key: "librivox"
+            name: "Record for LibriVox"
+            icon: "󰍬"
+            detail: "Scrolling reader and recorder"
+            words: "audiobook narrate narration read aloud book chapter microphone voice teleprompter"
+            onRun: Commands.librivox()
+        },
+        Action {
             key: "review-end"
             group: "spec"
             name: "End the review"

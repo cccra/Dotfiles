@@ -1,0 +1,1347 @@
+#!/usr/bin/env python3
+"""Records a section of a book for LibriVox: a reader that scrolls as you speak, and the
+recorder behind it, which writes the MP3 that LibriVox asks for.
+
+librivox                 open the reader, in a browser window of its own
+librivox check FILE...   hold recordings against LibriVox's rules
+librivox export WAV [MP3]
+                         make the MP3 from a recording that was edited elsewhere
+
+Recordings are in ~/aud/librivox. The README has more. Needs ffmpeg, libpulse and python-numpy.
+"""
+
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+PAGE = CONFIG / "librivox/index.html"
+PALETTE = CONFIG / "theme/palette.sh"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "librivox.json"
+RUNNING = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "librivox.json"
+ROOT = Path(os.environ.get("LIBRIVOX_DIR") or HOME / "aud/librivox")
+
+# ── What LibriVox asks for ──
+# https://wiki.librivox.org/index.php/Tech_Specs and /1-Minute_Test, read in December 2026
+RATE = 44100            # Hz, mono
+BITRATE = 128           # kbps, constant
+VOLUME = 89             # dB, as Checker and MP3Gain count it
+VOLUME_RANGE = (87, 91)
+NAME = re.compile(r"[a-z0-9][a-z0-9_.-]*\.mp3")
+# Projects say how much silence they want in their first post. These are the usual ones.
+LEAD = 0.75             # seconds before the first word
+TAIL = 5                # and after the last
+LONG_TAIL = 10          # after more than half an hour
+
+FRAME = RATE // 50      # 20 ms: what levels are measured over
+PREROLL = 2.5           # seconds that are played before a retake
+PEAK = -1.5             # dBFS that the loudest sample may reach
+TEST_PAGE = "https://wiki.librivox.org/index.php/1-Minute_Test"
+
+
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = path.with_name(path.name + ".new")
+    new.write_text(json.dumps(value, ensure_ascii=False, indent=1))
+    new.replace(path)
+
+
+def slug(text):
+    text = text.lower().replace("'", "").replace("’", "")
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_")[:60] or "book"
+
+
+def dbfs(level):
+    return 20 * np.log10(np.maximum(level, 1e-6))
+
+
+def frames_db(audio):
+    """The level of each 20 ms."""
+    count = len(audio) // FRAME
+    if not count:
+        return np.zeros(0)
+    return dbfs(np.sqrt(np.mean(audio[:count * FRAME].reshape(count, FRAME).astype(np.float64) ** 2, axis=1)))
+
+
+# ── ffmpeg ──
+
+def ffmpeg(*arguments, data=None):
+    done = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *map(str, arguments)] if data is None else
+                          ["ffmpeg", "-hide_banner", "-y", *map(str, arguments)],
+                          input=data, capture_output=True, check=False)
+    if done.returncode:
+        raise RuntimeError("ffmpeg: " + done.stderr.decode(errors="replace").strip().splitlines()[-1])
+    return done
+
+
+RAW = ("-f", "f32le", "-ar", RATE, "-ac", 1)
+
+
+def load(path):
+    return np.frombuffer(ffmpeg("-i", path, *RAW, "-").stdout, np.float32)
+
+
+def volume(audio):
+    """The volume in dB as MP3Gain has it, which 89 is the target of. None for silence."""
+    # Mono in both ears. By itself, ffmpeg would make it 3 dB softer.
+    report = ffmpeg(*RAW, "-i", "-", "-af", "pan=stereo|c0=c0|c1=c0,replaygain", "-f", "null", "-",
+                    data=audio.astype(np.float32).tobytes()).stderr.decode()
+    gain = re.search(r"track_gain = ([-+\d.]+) dB", report)
+    return VOLUME - float(gain[1]) if gain and float(gain[1]) < 60 else None
+
+
+# ── Speech and the pauses in it ──
+
+def speech_runs(levels, threshold, hold=0.2, least=0.08):
+    """Stretches of speech, as (first frame, end frame). Gaps shorter than `hold` seconds are
+    part of the speech, and clicks shorter than `least` are not."""
+    loud = levels > threshold
+    edges = np.flatnonzero(np.diff(np.concatenate(([0], loud.view(np.int8), [0]))))
+    runs = []
+    for start, end in edges.reshape(-1, 2):
+        if runs and (start - runs[-1][1]) * FRAME / RATE < hold:
+            runs[-1][1] = end
+            runs[-1][2] += end - start
+        else:
+            runs.append([start, end, end - start])
+    return [(int(start), int(end)) for start, end, loud in runs if loud * FRAME / RATE >= least]
+
+
+def threshold_for(noise, speech):
+    return noise + min(max((speech - noise) * 0.35, 5), 20)
+
+
+def guess_threshold(levels):
+    if not len(levels):
+        return -45.0
+    return float(threshold_for(np.percentile(levels, 5), np.percentile(levels, 90)))
+
+
+# ── The finished recording ──
+
+def cut_ends(audio, threshold, lead, tail, tone):
+    """Leave `lead` seconds before the first word and `tail` after the last. What is missing is
+    filled up with the sound of the quiet room, because plain silence stands out."""
+    runs = speech_runs(frames_db(audio), threshold)
+    if not runs:
+        raise RuntimeError("there is no speech in the recording")
+    # Soft starts and ends of words are below the threshold.
+    start = max(0, runs[0][0] * FRAME - RATE // 10)
+    end = min(len(audio), runs[-1][1] * FRAME + RATE // 4)
+    before = int(lead * RATE) - RATE // 10
+    after = int(tail * RATE) - RATE // 4
+    parts = [audio[max(0, start - before):start], audio[start:end], audio[end:end + after]]
+    short = before - len(parts[0])
+    if short > 0:
+        parts.insert(0, room(tone, short))
+    short = after - len(parts[-1])
+    if short > 0:
+        parts.append(room(tone, short))
+    return join(parts)
+
+
+def room(tone, length):
+    """`length` samples of the quiet room, there and back again so that it has no seams."""
+    if len(tone) < RATE // 4:
+        return np.zeros(length, np.float32)
+    loop = np.concatenate((tone, tone[::-1]))
+    return np.tile(loop, length // len(loop) + 1)[:length]
+
+
+def join(parts, fade=RATE // 200):
+    """Put the parts one after another, with 5 ms of crossfade so that no join clicks."""
+    parts = [part for part in parts if len(part)]
+    whole = [parts[0].copy()] if parts else [np.zeros(0, np.float32)]
+    ramp = np.linspace(0, 1, fade, dtype=np.float32)
+    for part in parts[1:]:
+        last = whole[-1]
+        if len(last) > fade and len(part) > fade:
+            mixed = last[-fade:] * (1 - ramp) + part[:fade] * ramp
+            whole[-1] = last[:-fade]
+            whole += [mixed, part[fade:].copy()]
+        else:
+            whole.append(part.copy())
+    return np.concatenate(whole)
+
+
+def loudness_set(audio):
+    """The recording at 89 dB, with its peaks held below 0."""
+    for _ in range(3):
+        now = volume(audio)
+        if now is None:
+            raise RuntimeError("the recording is silent")
+        if abs(now - VOLUME) < 0.2 and np.max(np.abs(audio)) <= 10 ** (PEAK / 20) * 1.01:
+            break
+        audio = audio * 10 ** ((VOLUME - now) / 20)
+        if np.max(np.abs(audio)) > 10 ** (PEAK / 20):
+            limit = f"alimiter=level=0:limit={10 ** (PEAK / 20):.4f}:attack=5:release=60:latency=1"
+            audio = np.frombuffer(ffmpeg(*RAW, "-i", "-", "-af", limit, *RAW, "-",
+                                         data=audio.astype(np.float32).tobytes()).stdout, np.float32)
+    return audio
+
+
+# ── Cleaning up ──
+# In the order that LibriVox's wiki, Audacity's guide to audiobooks and Sound on Sound give, and
+# as gently: "rather leave some noise in your recording than garble it with over-cleaning".
+# How much noise goes, in dB, and how the volume is evened out.
+CLEANING = {"off": None, "light": {"noise": 6, "ratio": 2}, "strong": {"noise": 12, "ratio": 3}}
+VOICES = {"natural": [], "warmer": ["equalizer=f=180:t=q:w=0.9:g=2.5", "equalizer=f=5500:t=q:w=0.8:g=-2"],
+          "clearer": ["equalizer=f=300:t=q:w=0.9:g=-2.5", "equalizer=f=4000:t=q:w=0.8:g=2.5"]}
+
+
+def filtered(audio, *filters):
+    if not filters:
+        return audio
+    done = np.frombuffer(ffmpeg(*RAW, "-i", "-", "-af", ",".join(filters), *RAW, "-", data=audio.astype(np.float32).tobytes()).stdout, np.float32)
+    # The length stays, so that before and after can be compared.
+    return np.pad(done[:len(audio)], (0, max(0, len(audio) - len(done))))
+
+
+def flat_peaks(audio):
+    """How many samples are cut off flat, because they were too loud for the microphone."""
+    if not len(audio):
+        return 0
+    size = np.abs(audio)
+    top = size >= max(float(size.max()) * 0.999, 0.5)
+    return int(np.sum(top[2:] & top[1:-1] & top[:-2]))
+
+
+def hums(tone):
+    """The tones of the mains in the quiet room: multiples of 50 or 60 Hz that stick out."""
+    if len(tone) < RATE:
+        return []
+    power = np.abs(np.fft.rfft(tone * np.hanning(len(tone)))) ** 2
+    width = RATE / len(tone)            # Hz from one value to the next
+
+    def sticks_out(hertz):
+        middle, near, far = (int(round(x / width)) for x in (hertz, 2, 12))
+        around = np.concatenate((power[max(0, middle - far):middle - near], power[middle + near + 1:middle + far + 1]))
+        return power[max(0, middle - near):middle + near + 1].max() > 40 * np.median(around)
+
+    found = {base: [base * n for n in range(1, 13) if sticks_out(base * n)] for base in (50, 60)}
+    # 300 and 600 Hz are in both. One tone alone may be something else.
+    best = max(found.values(), key=len)
+    return best if len(best) >= 2 else []
+
+
+def quieter(audio, tone, depth):
+    """Take up to `depth` dB off whatever is no louder than the quiet room, in each part of the
+    spectrum by itself."""
+    size, step = 2048, 512
+    if len(tone) < size * 4:
+        return audio
+    window = np.hanning(size + 1)[:-1].astype(np.float32)
+
+    def spectra(sound):
+        return np.fft.rfft(np.lib.stride_tricks.sliding_window_view(sound, size)[::step] * window, axis=1)
+
+    profile = np.mean(np.abs(spectra(tone)) ** 2, axis=0) + 1e-12
+    padded = np.concatenate((np.zeros(size, np.float32), audio, np.zeros(size * 2, np.float32)))
+    out = np.zeros(len(padded), np.float32)
+    count = (len(padded) - size) // step + 1
+    held = np.zeros(size // 2 + 1)
+    for first in range(0, count, 2000):
+        last = min(first + 2000, count)
+        part = spectra(padded[first * step:(last - 1) * step + size])
+        # Averaged over neighbours, for single specks of noise would ring.
+        over = np.abs(part) ** 2 / profile
+        over = np.apply_along_axis(lambda row: np.convolve(row, np.ones(5) / 5, "same"), 1, over)
+        keep = np.clip((10 * np.log10(over + 1e-9) - 4) / 8, 0, 1)
+        for i in range(len(keep)):              # opens at once, and closes over a tenth of a second
+            held = keep[i] = np.maximum(keep[i], held - 0.1)
+        sound = np.fft.irfft(part * 10 ** (depth * (keep - 1) / 20), size, axis=1) * window
+        for i, block in enumerate(sound):
+            at = (first + i) * step
+            out[at:at + size] += block
+    return (out / 1.5)[size:size + len(audio)]  # what the overlapping windows add up to
+
+
+def cleaned(audio, tone, how="light", voice="natural"):
+    """The recording without what is not the voice, and what was done to it, in words."""
+    settings, did = CLEANING[how], []
+    if not settings:
+        return filtered(audio, *VOICES[voice]), did
+    if flat_peaks(audio) >= 20:
+        audio = filtered(audio, "adeclip")
+        did.append("repaired clipped peaks")
+    # A voice has nothing below 80 Hz, but desks, doors and breath do.
+    low = ["highpass=f=80", "highpass=f=80"]
+    hum = hums(tone)
+    low += [f"bandreject=f={hertz}:t=q:w=25" for hertz in hum]
+    audio = filtered(audio, *low)
+    did.append("cut the rumble below 80 Hz")
+    if hum:
+        did.append(f"took out a hum of {hum[0]} Hz")
+    if len(tone) >= RATE:
+        audio = quieter(audio, filtered(tone, *low)[RATE // 10:], settings["noise"])
+        did.append(f"took {settings['noise']} dB off the hiss of the room")
+    levels = frames_db(audio)
+    speech = float(np.percentile(levels[levels > guess_threshold(levels)], 70)) if len(levels) else -20
+    audio = filtered(audio, f"acompressor=threshold={10 ** (min(max(speech - 2, -55), -1) / 20):.5f}:ratio={settings['ratio']}:attack=8:release=160:knee=4",
+                     *VOICES[voice])
+    did.append("evened out the volume")
+    if voice != "natural":
+        did.append(f"made the voice {voice}")
+    return audio, did
+
+
+def write_wav(audio, path):
+    ffmpeg(*RAW, "-i", "-", "-c:a", "pcm_s24le", path, data=audio.astype(np.float32).tobytes())
+
+
+def write_mp3(audio, path):
+    # LibriVox writes the tags itself, and wants them empty.
+    ffmpeg(*RAW, "-i", "-", "-map_metadata", -1, "-c:a", "libmp3lame", "-b:a", f"{BITRATE}k", "-ar", RATE,
+           "-ac", 1, "-id3v2_version", 0, "-write_id3v1", 0, "-f", "mp3", path,
+           data=audio.astype(np.float32).tobytes())
+
+
+# ── Holding a recording against the rules ──
+
+def check(path, lead=(0.5, 1), tail=None, raw=False):
+    """What LibriVox looks at, as {name, value, ok, help}. ok is None for advice."""
+    path = Path(path)
+    probe = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
+        capture_output=True, check=True).stdout)
+    stream = next(s for s in probe["streams"] if s["codec_type"] == "audio")
+    audio = load(path)
+    seconds = len(audio) / RATE
+    levels = frames_db(audio)
+    runs = speech_runs(levels, guess_threshold(levels))
+    found = []
+
+    def add(name, value, ok, help=""):
+        found.append({"name": name, "value": value, "ok": ok if ok is None else bool(ok), "help": "" if ok else help})
+
+    export = "Export it again with this tool: librivox export"
+    add("Format", stream["codec_name"].upper(), stream["codec_name"] == "mp3", export)
+    rate = int(stream["sample_rate"])
+    add("Sample rate", f"{rate / 1000:g} kHz", rate == RATE, export)
+    add("Channels", {1: "mono", 2: "stereo"}.get(stream["channels"], str(stream["channels"])), stream["channels"] == 1, export)
+    if stream["codec_name"] == "mp3":
+        rates = frame_rates(path)
+        add("Bit rate", f"{'–'.join(map(str, sorted({min(rates), max(rates)})))} kbps{'' if len(rates) > 1 else ', constant'}",
+            rates == {BITRATE}, export)
+    tags = {**probe["format"].get("tags", {}), **stream.get("tags", {})}
+    tags = [tag for tag in tags if tag.lower() != "encoder"]
+    add("Tags", ", ".join(tags) or "empty", not tags, "LibriVox fills them in itself. " + export)
+    add("File name", path.name, NAME.fullmatch(path.name), "Small letters and digits only, with _ for spaces")
+
+    now = volume(audio)
+    low, high = VOLUME_RANGE
+    add("Volume", "silent" if now is None else f"{now:.1f} dB", now is not None and low <= now <= high,
+        "Turn the gain up or down a little and record it again" if raw else f"It has to be about {VOLUME} dB. {export}")
+    peak = float(dbfs(np.max(np.abs(audio)))) if len(audio) else -120
+    flat = flat_peaks(audio)
+    add("Peaks", f"{peak:.1f} dB", peak < 0 and (peak < -0.3 or flat < 20), "It distorts. Turn the gain of the microphone down and record it again")
+    if runs:
+        quiet = np.concatenate([levels[a:b] for a, b in zip([0] + [r[1] + 8 for r in runs], [max(0, r[0] - 8) for r in runs] + [len(levels)]) if b > a] or [levels[:0]])
+        if len(quiet) >= 10 and now is not None:
+            noise = float(np.median(quiet)) + VOLUME - now
+            add("Background noise", f"{noise:.0f} dB", True if noise <= -60 else None,
+                "LibriVox gives no number, but -60 dB is what audiobook shops ask for. Look for a fan, a fridge or the laptop, and move closer to the microphone")
+        before, after = runs[0][0] * FRAME / RATE, seconds - runs[-1][1] * FRAME / RATE
+        if not raw:
+            add("Silence before", f"{before:.1f} s", lead[0] - 0.15 <= before <= lead[1] + 0.15, "Half a second to a second is usual")
+            wanted = tail or (LONG_TAIL if seconds > 1800 else TAIL)
+            add("Silence after", f"{after:.1f} s", wanted - 0.6 <= after <= wanted + 1, f"{wanted:g} seconds is usual here")
+        else:
+            add("Silence after", f"{after:.1f} s", 2.7 <= after <= 6, "Keep quiet for 3 to 5 seconds before you stop")
+    add("Length", f"{int(seconds // 60)}:{int(seconds % 60):02}", True)
+    return found
+
+
+def frame_rates(path):
+    """The bit rates in the headers of the frames, which shows whether it is constant."""
+    data = path.read_bytes()
+    table = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0)
+    older = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0)
+    at, rates = 0, set()
+    if data[:3] == b"ID3":
+        at = 10 + (data[6] << 21 | data[7] << 14 | data[8] << 7 | data[9])
+    while at + 4 <= len(data):
+        if data[at] != 0xFF or data[at + 1] & 0xE6 != 0xE2:     # layer III
+            at += 1
+            continue
+        first = data[at + 1] & 0x18 == 0x18
+        rate = (table if first else older)[data[at + 2] >> 4]
+        hertz = (44100, 48000, 32000, 0)[data[at + 2] >> 2 & 3] // (1 if first else 2 if data[at + 1] & 8 == 0 and data[at + 1] & 0x10 else 4)
+        if not rate or not hertz:
+            at += 1
+            continue
+        rates.add(rate)
+        at += (144 if first else 72) * rate * 1000 // hertz + (data[at + 2] >> 1 & 1)
+    return rates or {0}
+
+
+# ── The text ──
+
+class Text(HTMLParser):
+    """The headings and paragraphs of a page, without page numbers, notes and pictures."""
+    BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div", "blockquote", "pre", "td", "dt", "dd", "center", "section", "table", "tr"}
+    SKIP = {"script", "style", "head", "nav", "header", "footer", "figcaption", "sup", "button", "form"}
+    SKIP_CLASS = re.compile(r"pagenum|pageno|page-number|caption|fnanchor|footnote|\btoc\b|ws-noexport|mw-editsection|navbox|noprint", re.I)
+    SKIP_ID = re.compile(r"^(pg-header|pg-footer|toc)$")
+    VOID = {"br", "img", "hr", "meta", "link", "input", "area", "base", "col", "embed", "source", "wbr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks, self.title = [], ""
+        self.open, self.text, self.kind = [], [], "p"
+        self.in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+        # An unclosed paragraph ends where the next one starts.
+        if tag in ("p", "li", "td", "tr") and self.open and self.open[-1][0] == tag:
+            self.handle_endtag(tag)
+        if tag == "br":
+            self.text.append("\n")
+        elif tag == "img" and not self.skipping():
+            # The first letter of a chapter can be a picture.
+            if re.fullmatch(r"[A-Z“\"‘']{1,2}", attrs.get("alt") or ""):
+                self.text.append(attrs["alt"])
+        if tag in self.VOID:
+            return
+        skip = tag in self.SKIP or self.SKIP_CLASS.search(attrs.get("class") or "") or self.SKIP_ID.match(attrs.get("id") or "")
+        self.open.append((tag, bool(skip)))
+        if tag in self.BLOCKS and not self.skipping():
+            self.flush()
+            self.kind = tag if re.fullmatch(r"h\d", tag) else "p"
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        if not any(name == tag for name, _ in self.open):
+            return
+        if tag in self.BLOCKS and not self.skipping():
+            self.flush()
+            self.kind = "p"
+        while self.open.pop()[0] != tag:
+            pass
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+        elif not self.skipping():
+            self.text.append(data.replace("\n", " ").replace("\r", " "))
+
+    def skipping(self):
+        return any(skip for _, skip in self.open)
+
+    def flush(self):
+        lines = [re.sub(r"\s+", " ", line).strip() for line in "".join(self.text).split("\n")]
+        self.text = []
+        text = "\n".join(line for line in lines if line)
+        # Page numbers and rows of stars are not read.
+        if re.search(r"\w", text) and not re.fullmatch(r"[\[{(]?([ivxlc]+|\d+)[\]})]?", text):
+            self.blocks.append({"kind": self.kind, "text": text})
+
+
+def text_blocks(data, kind):
+    if "html" in kind or re.match(rb"\s*(<!doctype html|<html|<\?xml)", data[:200], re.I):
+        page = decoded(data)
+        parser = Text()
+        parser.feed(page)
+        parser.close()
+        parser.flush()
+        return re.sub(r"\s+", " ", parser.title).strip(), parser.blocks
+    return "", plain_blocks(decoded(data))
+
+
+def decoded(data):
+    declared = re.search(rb"charset=[\"']?([\w-]+)", data[:2000])
+    for encoding in ([declared[1].decode()] if declared else []) + ["utf-8", "cp1252"]:
+        try:
+            return data.decode(encoding)
+        except (UnicodeDecodeError, LookupError):
+            pass
+    return data.decode("latin-1")
+
+
+HEADING = re.compile(r"(chapter|book|part|section|canto|act|scene|letter|stave|volume)\s+([ivxlc]+|\d+|the\s+\w+|one|two|three|four|five|six|seven|eight|nine|ten)\b.{0,80}"
+                     r"|(preface|prologue|epilogue|introduction|foreword|conclusion|appendix)\.?", re.I | re.S)
+
+
+def plain_blocks(text):
+    text = text.replace("\r\n", "\n").replace("\ufeff", "")
+    if start := re.search(r"\*\*\* ?START OF.*?\*\*\*", text, re.S):
+        text = text[start.end():]
+    if end := re.search(r"\*\*\* ?END OF", text):
+        text = text[:end.start()]
+    blocks = []
+    for part in re.split(r"\n\s*\n", text):
+        lines = [line for line in part.split("\n") if line.strip()]
+        if not re.search(r"\w", part):
+            continue
+        heading = HEADING.fullmatch(part.strip().rstrip("."))
+        # Indented lines are a poem, whose lines count.
+        verse = len(lines) > 1 and all(line.startswith("  ") for line in lines)
+        words = ("\n" if verse else " ").join(re.sub(r"\s+", " ", line).strip() for line in lines)
+        blocks.append({"kind": "h2" if heading else "p", "text": re.sub(r"\[(Illustration|Footnote)[^\]]*\]|\[\d+\]|(?<!\w)_|_(?!\w)", "", words).strip()})
+    return [block for block in blocks if block["text"]]
+
+
+def chapters(blocks):
+    """The parts of the book, by the kind of heading that has the most of them."""
+    counts = {kind: sum(block["kind"] == kind for block in blocks) for kind in ("h1", "h2", "h3", "h4")}
+    kind = next((k for k in ("h2", "h3", "h1", "h4") if counts[k] >= 2), None) or \
+        next((k for k in ("h2", "h3", "h1", "h4") if counts[k]), None)
+    parts = [{"title": "", "blocks": []}]
+    for block in blocks:
+        if kind and block["kind"][0] == "h" and block["kind"] <= kind:
+            parts.append({"title": block["text"].replace("\n", " · "), "blocks": []})
+        parts[-1]["blocks"].append({"kind": "h" if block["kind"][0] == "h" else "p", "text": block["text"]})
+    for part in parts:
+        part["words"] = sum(len(block["text"].split()) for block in part["blocks"])
+        part["title"] = part["title"] or "Before the first heading"
+    return [part for part in parts if part["words"] > 0]
+
+
+def text_url(url):
+    """The page with the whole book, for a link to it at Project Gutenberg."""
+    if book := re.search(r"gutenberg\.org/(?:ebooks/|files/|cache/epub/)(\d+)", url):
+        return f"https://www.gutenberg.org/ebooks/{book[1]}.html.images"
+    return url
+
+
+def fetch(url):
+    if not re.match(r"https?://", url):
+        raise RuntimeError("that is not a link to a web page")
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) librivox-reader"})
+    with urllib.request.urlopen(request, timeout=40) as answer:
+        data = answer.read(30_000_000)
+        kind = answer.headers.get("Content-Type", "")
+    if "pdf" in kind or data[:4] == b"%PDF":
+        raise RuntimeError("the text is a PDF. Copy the chapter out of it and paste the words here")
+    return data, kind
+
+
+def titles(title, blocks):
+    """The title and the author, from the title of a page."""
+    title = re.sub(r"^The Project Gutenberg eBook of |\s*[|–-] Project Gutenberg.*$| - Wikisource.*$", "", title, flags=re.I)
+    if found := re.fullmatch(r"(.+?),? by (.+)", title):
+        return found[1].strip(" ,"), found[2].strip()
+    author = next((m[1] for b in blocks[:30] if (m := re.fullmatch(r"by\s+(.{3,60})", b["text"], re.I | re.S))), "")
+    return title, " ".join(author.split()).title() if author.isupper() else " ".join(author.split())
+
+
+# ── The first post of a LibriVox project ──
+
+def read_post(post):
+    """What the first post of a project says. The forum shows it only to members, so it comes
+    from the clipboard. Coordinators write it by one pattern, but not to the letter: the page
+    shows all of this to be checked."""
+    found = {}
+    links = re.findall(r"https?://[^\s<>\"')\]]+", post)
+    texts = [url for url in links if re.search(r"gutenberg\.(org|ca|net\.au)|wikisource|archive\.org|hathitrust|google\.\w+/books|fadedpage", url)]
+    if texts:
+        found["url"] = texts[0].rstrip(".,;")
+    if name := re.search(r"([\w.\-\[\]()#]*_128kb)(?:\.mp3)?", post, re.I):
+        found["pattern"] = name[1]
+    # From here to there, in the instructions for the start and the end.
+    start = re.search(r"(BEGINNING of|START of|at the beginning|START recording)", post, re.I)
+    end = re.search(r"(END of (your |the )?(recording|section|chapter|file|reading)|at the end of|END recording)", post[start.end():] if start else post, re.I)
+    if start and end:
+        middle = start.end() + end.start()
+        spoken = quotes(post[start.end():middle])
+        intro = [q for q in spoken if not re.search(r"this librivox recording is in the public domain", q, re.I)]
+        short = [q for q in spoken if q not in intro]
+        if any(re.search("librivox", q, re.I) for q in intro):
+            found["intro"] = "\n\n".join(intro)
+        if short:
+            found["short"] = short[0]
+        outro = quotes(post[middle:middle + 1500])
+        outro = [q for q in outro if re.match(r"\W*(this is the )?end\b", q, re.I)]
+        if outro:
+            found["outro"] = outro[0]
+            if len(outro) > 1:
+                found["last"] = outro[1]
+    second = r"(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\s*(?:sec\w*)"
+    if lead := re.search(second + r"[^.\n]{0,40}(?:beginning|start)", post, re.I):
+        low, high = float(lead[1]), float(lead[2] or lead[1])
+        found["lead"] = (low + high) / 2 if low >= 0.2 else high
+    if tail := re.search(second + r"[^.\n]{0,40}\bend\b", post, re.I):
+        found["tail"] = float(tail[2] or tail[1])
+    return found
+
+
+def quotes(text):
+    """What is in quotation marks, or in square brackets on lines of its own."""
+    return [re.sub(r"\s+", " ", q).strip() for q in re.findall(r"[\"“]([^\"“”]{6,}?)[\"”]", text)]
+
+
+INTRO = ("Section {number} of {title}. This is a LibriVox recording. All LibriVox recordings are in the public domain. "
+         "For more information, or to volunteer, please visit librivox.org.\n\n{title}, by {author}. Read by {reader}.")
+SHORT = "Section {number} of {title}, by {author}. This LibriVox recording is in the public domain."
+OUTRO = "End of section {number}."
+LAST = "End of {title}, by {author}."
+
+
+# ── The microphone ──
+
+def microphones():
+    listed = subprocess.run(["pactl", "-f", "json", "list", "sources"], capture_output=True, check=False)
+    try:
+        sources = json.loads(listed.stdout)
+    except json.JSONDecodeError:
+        return []
+    found = []
+    for source in sources:
+        properties = source.get("properties") or {}
+        if source["name"].endswith(".monitor") or properties.get("device.class") == "monitor":
+            continue
+        count = int(re.search(r"(\d+)ch", source.get("sample_specification", ""))[1])
+        found.append({"name": source["name"], "label": source.get("description") or source["name"], "channels": count,
+                      "map": source.get("channel_map", ""), "muted": bool(source.get("mute")),
+                      "outside": properties.get("device.bus") == "usb" or ".usb-" in source["name"]})
+    return sorted(found, key=lambda mic: not mic["outside"])
+
+
+def pick_microphone(wanted):
+    """The one that was used last, or else any that is plugged in."""
+    mics = microphones()
+    return next((m for m in mics if m["name"] == wanted), None) or (mics[0] if mics else None)
+
+
+class Recorder(threading.Thread):
+    """Listens to the microphone all the time that the reader is open, so that a recording
+    starts at once. Everything that is recorded is added to one file and stays in it. The takes
+    say which stretches of it count, and a retake only shortens the last one."""
+
+    def __init__(self, mic):
+        super().__init__(daemon=True)
+        self.mic = mic
+        self.lock = threading.RLock()
+        self.level, self.peak, self.speaking, self.lost = -120.0, -120.0, 0.0, ""
+        self.channels = None        # which to use, once the sound has been checked
+        self.threshold = -45.0
+        self.mode = "idle"          # or recording, playing before a retake, listening for the check
+        self.heard = []             # what the check has listened to
+        self.section = None
+        self.player = None
+        command = ["parec", "--device", mic["name"], "--rate", str(RATE), "--channels", str(mic["channels"]),
+                   "--format", "float32le", "--raw", "--latency-msec", "20", "--client-name", "librivox",
+                   "--property", "resample.quality=10"]
+        if mic["outside"]:
+            # Its gain is on the microphone itself. A volume below 100% here only makes it softer.
+            for change in (("set-source-volume", mic["name"], "100%"), ("set-source-mute", mic["name"], "0")):
+                subprocess.run(["pactl", *change], check=False, stderr=subprocess.DEVNULL)
+        if mic["map"]:
+            command += ["--channel-map", mic["map"]]
+        self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.start()
+
+    def run(self):
+        size = FRAME * self.mic["channels"] * 4
+        while data := self.process.stdout.read(size):
+            if len(data) < size:
+                break
+            block = np.frombuffer(data, np.float32).reshape(FRAME, -1)
+            mono = self.mixed(block)
+            with self.lock:
+                self.level = float(dbfs(np.sqrt(np.mean(mono ** 2))))
+                self.peak = max(float(dbfs(np.max(np.abs(block)))), self.peak - 0.4)
+                if self.level > self.threshold:
+                    self.speaking = time.monotonic()
+                if self.mode == "listening":
+                    self.heard.append(block.copy())
+                elif self.mode == "recording":
+                    self.section.add(mono, self.level)
+        with self.lock:
+            if self.mode == "recording":
+                self.section.save()
+            self.mode = "idle"
+            self.lost = "The microphone was unplugged. What you recorded is kept."
+
+    def mixed(self, block):
+        channels = self.channels or range(min(2, block.shape[1]))
+        return block[:, list(channels)].mean(axis=1)
+
+    def record(self):
+        with self.lock:
+            self.hush()
+            self.section.begin()
+            self.mode = "recording"
+
+    def stop(self):
+        with self.lock:
+            self.hush()
+            if self.mode == "recording":
+                self.section.save()
+            self.mode = "idle"
+
+    def retake(self):
+        """Go back over what went wrong to the pause before it, play what is before that, and
+        record on from there. Doing it again while it plays goes back one more pause."""
+        with self.lock:
+            was = self.mode
+            self.hush()
+            position = self.section.back(again=was == "playing")
+            self.mode = "playing"
+            before = self.section.last(PREROLL)
+            player = self.player = subprocess.Popen(
+                ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
+                 "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        threading.Thread(target=self._play, args=(player, before), daemon=True).start()
+        return position
+
+    def _play(self, player, audio):
+        try:
+            player.stdin.write(audio.tobytes())
+            player.stdin.close()
+        except (BrokenPipeError, ValueError):
+            pass
+        player.wait()
+        with self.lock:
+            if self.player is player and self.mode == "playing":
+                self.player = None
+                self.section.begin()
+                self.mode = "recording"
+
+    def hush(self):
+        if self.player:
+            self.player.kill()
+            self.player = None
+
+    # ── The sound check ──
+    QUIET, SPOKEN = 3, 8        # seconds
+
+    def listen(self):
+        with self.lock:
+            self.hush()
+            self.heard, self.mode = [], "listening"
+
+    def judge(self):
+        """What the check has heard: which channels have the voice, and whether the gain is right."""
+        with self.lock:
+            heard, self.heard, self.mode = self.heard, [], "idle"
+        if len(heard) * FRAME / RATE < self.QUIET + 3:
+            raise RuntimeError("That was too short to tell")
+        audio = np.concatenate(heard)
+        # The quiet part, up to the first word if that came early.
+        opening = frames_db(audio[RATE // 4:self.QUIET * RATE - RATE // 4].mean(axis=1))
+        early = np.flatnonzero(opening > np.percentile(opening, 20) + 12)
+        quiet = (int(early[0]) - 10 if len(early) else len(opening)) * FRAME
+        if quiet < RATE:
+            raise RuntimeError("Something was heard in the quiet seconds. Try again, and wait with the reading until you are asked")
+        silence = audio[RATE // 4:RATE // 4 + quiet]
+        voice = audio[RATE // 4 + quiet:]
+        loud = [float(np.percentile(frames_db(voice[:, c]), 85)) for c in range(audio.shape[1])]
+        best = int(np.argmax(loud))
+        # The two microphones of a stereo pair belong together. Others would only add noise.
+        pair = [best - best % 2, best - best % 2 + 1]
+        channels = pair if pair[1] < len(loud) and abs(loud[pair[0]] - loud[pair[1]]) < 6 else [best]
+        peak = float(dbfs(np.max(np.abs(voice[:, channels]))))
+        silence, voice = silence[:, channels].mean(axis=1), voice[:, channels].mean(axis=1)
+        noise, speech = float(np.median(frames_db(silence))), float(np.percentile(frames_db(voice), 85))
+        now = volume(voice)
+        result = {"noise": noise, "speech": speech, "peak": peak, "volume": now, "channels": channels}
+        if now is None or speech - noise < 8:
+            return {**result, "ok": False, "advice": "I can't hear a voice above the room. Is the gain of the microphone up, and are you close to it?"}
+        self.channels, self.threshold = channels, float(threshold_for(noise, speech))
+        final = noise + VOLUME - now
+        advice, ok = [], True
+        # The test is sent as it is, so its volume has to be right by itself. Otherwise there is
+        # room to leave for a louder moment, and the volume is set at the end.
+        if self.section.info.get("raw"):
+            change = 0 if VOLUME - 1.5 <= now <= VOLUME + 1.5 else VOLUME - now
+        else:
+            change = 0 if -20 <= peak <= -6 else -12 - peak
+        if change and peak + change > -1:
+            change = -1 - peak
+            advice.append("Keep the same distance to the microphone, for the loudest words are much louder than the rest.")
+        if abs(change) >= 1:
+            ok = False
+            advice.append(f"Too {'soft' if change > 0 else 'loud'}: turn the gain {'up' if change > 0 else 'down'} by about {abs(round(change))} dB, and check again.")
+        if final > -45:
+            ok = False
+            advice.append("The room is noisy. Look for a fan or a fridge, move away from the laptop, or move closer to the microphone.")
+        elif final > -60:
+            advice.append("There is some noise from the room. Moving closer to the microphone helps the most.")
+        return {**result, "noise": final, "ok": ok, "advice": " ".join(advice) or "It sounds right.",
+                "tone": silence}
+
+    def close(self):
+        self.stop()
+        self.process.kill()
+        self.process.wait()
+
+
+class Section:
+    """One recording: the text to read, and what has been recorded of it."""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.info = read_json(self.folder / "section.json", {})
+        self.takes = self.info.setdefault("takes", [])          # [start, end] in samples of the file
+        self.places = self.info.setdefault("places", [])        # [sample, place in the text]
+        self.path = self.folder / "recorded.f32"
+        self.levels = []
+        self.place = self.info.get("place", 0)
+        if self.path.exists():
+            self.size = self.path.stat().st_size // 4 // FRAME * FRAME
+            os.truncate(self.path, self.size * 4)
+            self.levels = list(frames_db(np.memmap(self.path, np.float32, "r"))) if self.size else []
+            # The takes were not written down if the computer stopped.
+            if self.takes and self.info.get("open"):
+                self.takes[-1][1] = self.size
+        else:
+            self.size = 0
+        self.info["open"] = False
+        self.file = open(self.path, "ab")
+        self.saved = time.monotonic()
+
+    @property
+    def seconds(self):
+        return sum(end - start for start, end in self.takes) / RATE
+
+    @property
+    def threshold(self):
+        return self.info.get("threshold") or guess_threshold(np.array(self.levels))
+
+    def save(self, open=False):
+        self.file.flush()
+        self.info.update(open=open, place=self.place, seconds=round(self.seconds, 1), changed=time.time())
+        write_json(self.folder / "section.json", self.info)
+        self.saved = time.monotonic()
+
+    def begin(self):
+        self.takes.append([self.size, self.size])
+        self.save(open=True)
+
+    def add(self, mono, level):
+        self.file.write(mono.astype(np.float32).tobytes())
+        self.levels.append(level)
+        self.size += len(mono)
+        self.takes[-1][1] = self.size
+        if not self.places or self.size - self.places[-1][0] >= RATE // 2:
+            self.places.append([self.size, round(self.place, 1)])
+        if time.monotonic() - self.saved > 10:
+            self.save(open=True)
+
+    def back(self, again=False):
+        """Shorten the takes to the last pause, or the one before it. Returns the place in the
+        text that was being read there."""
+        self.file.flush()
+        frames = np.concatenate([np.arange(s // FRAME, e // FRAME) for s, e in self.takes] or [np.zeros(0, int)])
+        frames = frames[-90 * 50:]
+        levels = np.array(self.levels)[frames] if len(frames) else np.zeros(0)
+        runs = speech_runs(levels, self.threshold, hold=0.3)
+        # The pause before the last words, or after a cut before the ones that are left.
+        keep = runs[-2][1] + 8 if len(runs) > 1 else 0
+        drop = (len(levels) - keep) * FRAME
+        while self.takes and drop > 0:
+            start, end = self.takes[-1]
+            if end - start > drop:
+                self.takes[-1][1] = end - drop
+                break
+            drop -= end - start
+            self.takes.pop()
+        at = self.takes[-1][1] if self.takes else 0
+        self.place = max([p for p in self.places if p[0] <= at] or [[0, 0]], key=lambda p: p[0])[1] if self.takes else 0
+        self.save()
+        return self.place
+
+    def audio(self):
+        self.file.flush()
+        if not self.size:
+            return np.zeros(0, np.float32)
+        whole = np.memmap(self.path, np.float32, "r")
+        return join([np.array(whole[start:end]) for start, end in self.takes])
+
+    def last(self, seconds):
+        """The end of what counts, without the retakes."""
+        self.file.flush()
+        want, parts = int(seconds * RATE), []
+        whole = np.memmap(self.path, np.float32, "r") if self.size else np.zeros(0, np.float32)
+        for start, end in reversed(self.takes):
+            parts.insert(0, np.array(whole[max(start, end - want):end]))
+            want -= len(parts[0])
+            if want <= 0:
+                break
+        return join(parts)
+
+    def tone(self):
+        path = self.folder / "room.f32"
+        return np.fromfile(path, np.float32) if path.exists() else np.zeros(0, np.float32)
+
+    @property
+    def mp3(self):
+        return self.folder.parent / f"{self.info['name']}.mp3"
+
+    @property
+    def before(self):
+        """The same without the cleaning, to compare."""
+        return self.folder / "before.mp3"
+
+    @property
+    def wav(self):
+        return self.folder.parent / f"{self.info['name']}.wav"
+
+    def finish(self):
+        """Write the MP3 for LibriVox, and a WAV to edit."""
+        audio = self.audio()
+        if self.info.get("raw"):
+            # The test is to be as it was recorded.
+            if not len(audio):
+                raise RuntimeError("Nothing has been recorded yet")
+        else:
+            seconds = len(audio) / RATE
+            tail = self.info.get("tail") or (LONG_TAIL if seconds > 1800 else TAIL)
+            audio = cut_ends(audio, self.threshold, self.info.get("lead") or LEAD, tail, self.tone())
+            how, voice = self.info.get("cleaning", "light"), self.info.get("voice", "natural")
+            clean, self.info["did"] = cleaned(audio, self.tone(), how, voice)
+            write_mp3(loudness_set(audio), self.before)
+            audio = loudness_set(clean)
+        write_wav(audio, self.wav)
+        write_mp3(audio, self.mp3)
+        return self.report()
+
+    def report(self):
+        report = check(self.mp3, tail=self.info.get("tail"), raw=bool(self.info.get("raw")))
+        self.info["passed"] = all(line["ok"] is not False for line in report)
+        self.save()
+        return report
+
+    def export_edited(self):
+        """The MP3 again, from the WAV that was edited."""
+        audio = load(self.wav)
+        write_mp3(audio if self.info.get("raw") else loudness_set(audio), self.mp3)
+        return self.report()
+
+    def close(self):
+        self.save()
+        self.file.close()
+
+
+def editor():
+    return next((e for e in ("tenacity", "audacity", "audacity4") if shutil.which(e)), None)
+
+
+# ── The page ──
+
+class Studio:
+    """What the page asks for."""
+
+    def __init__(self):
+        self.recorder, self.section = None, None
+        self.settings = read_json(STATE, {})
+        self.seen = time.monotonic()
+        self.lock = threading.RLock()
+
+    def set(self, **values):
+        self.settings.update(values)
+        write_json(STATE, self.settings)
+
+    def home(self, _):
+        sections = []
+        for file in sorted(ROOT.glob("*/*/section.json"), key=lambda f: -f.stat().st_mtime)[:12]:
+            info = read_json(file, {})
+            if info:
+                sections.append({"folder": str(file.parent.relative_to(ROOT)), "book": info.get("title", ""), "name": info["name"],
+                                 "chapter": info.get("chapter", ""), "seconds": info.get("seconds", 0),
+                                 "done": (file.parent.parent / f"{info['name']}.mp3").exists(), "passed": info.get("passed")})
+        clip = ""
+        if shutil.which("wl-paste"):
+            try:
+                clip = subprocess.run(["wl-paste", "--no-newline", "--type", "text/plain"], capture_output=True, timeout=2, check=False).stdout.decode(errors="replace")
+            except subprocess.TimeoutExpired:
+                pass
+        useful = len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) or "librivox recording" in clip.lower())
+        books = [read_json(f, {}) | {"folder": f.parent.name} for f in sorted(ROOT.glob("*/book.json"), key=lambda f: -f.stat().st_mtime)[:8]]
+        return {"sections": sections, "books": [{k: b.get(k) for k in ("folder", "title", "author")} for b in books],
+                "clipboard": clip.strip() if useful else "", "settings": self.settings,
+                "microphone": pick_microphone(self.settings.get("microphone")), "microphones": microphones(), "root": str(ROOT)}
+
+    def book(self, ask):
+        """The book for a link, the first post of a project or the words themselves."""
+        if ask.get("folder"):
+            book = read_json(self.inside(ask["folder"]) / "book.json", None)
+            if not book:
+                raise RuntimeError("That book is not here any more")
+            return book
+        given = ask["given"].strip()
+        found, text = {}, given
+        if re.fullmatch(r"https?://\S+", given):
+            if re.search(r"librivox\.org/viewtopic", given):
+                raise RuntimeError("The forum shows its posts only to members who are logged in. Copy the whole first post there and paste that here instead of the link")
+            found = {"url": given}
+        elif re.search(r"librivox", given, re.I) and re.search(r"https?://", given) and len(given) < 60_000:
+            found = read_post(given)
+            found["post"] = given
+            if "url" not in found:
+                raise RuntimeError("There is no link to the text in that post. Paste the link by itself")
+        if "url" in found:
+            page, blocks = text_blocks(*fetch(text_url(found["url"])))
+            title, author = titles(page, blocks)
+        else:
+            title, author, blocks = "", "", plain_blocks(text)
+        parts = chapters(blocks)
+        if not parts:
+            raise RuntimeError("There are no words on that page")
+        return {"title": title, "author": author, **found, "chapters": parts,
+                "standard": {"intro": INTRO, "short": SHORT, "outro": OUTRO, "last": LAST}}
+
+    def test(self, _):
+        """The words of LibriVox's one-minute test, from its wiki."""
+        _, blocks = text_blocks(*fetch(TEST_PAGE))
+        words = [block["text"] for block in blocks]
+        first = next((i for i, w in enumerate(words) if w.startswith("People were pleased")), None)
+        if first is None:
+            raise RuntimeError(f"The words of the test are not where they were. They are at {TEST_PAGE}")
+        last = first
+        for i in range(first, min(first + 6, len(words))):
+            if re.search(r"public domain", words[i], re.I):
+                last = i
+                break
+        return {"blocks": [{"kind": "p", "text": w} for w in words[first:last + 1]]}
+
+    def make(self, ask):
+        """A new section, or the one with that name, to go on with."""
+        name = ask["name"].strip().removesuffix(".mp3")
+        if not NAME.fullmatch(name + ".mp3"):
+            raise RuntimeError("The file name can have only small letters, digits, _, - and .")
+        folder = ROOT / slug(ask["title"] or "untitled")
+        if ask.get("book"):
+            write_json(folder / "book.json", ask["book"])
+        place = folder / name
+        info = read_json(place / "section.json", {})
+        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "raw")}, name=name)
+        write_json(place / "section.json", info)
+        self.set(reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
+        return self.open({"folder": str(place.relative_to(ROOT))})
+
+    def inside(self, folder):
+        place = (ROOT / folder).resolve()
+        if not place.is_relative_to(ROOT.resolve()) or place == ROOT.resolve():
+            raise RuntimeError("That is not a recording")
+        return place
+
+    def open(self, ask):
+        self.leave({})
+        place = self.inside(ask["folder"])
+        if not (place / "section.json").exists():
+            raise RuntimeError("That recording is not here any more")
+        self.section = Section(place)
+        self.connect({})
+        return self.current({})
+
+    def current(self, _):
+        """The section that is open, for a page that is loaded again or a second window."""
+        if not self.section:
+            return {}
+        done = self.section.mp3.exists() and self.now()["mode"] == "idle"
+        return {"info": {k: v for k, v in self.section.info.items() if k not in ("takes", "places")},
+                "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
+                "microphone": self.recorder.mic if self.recorder else None, "microphones": microphones(),
+                "checked": "threshold" in self.section.info, "editor": editor(), **self.made()}
+
+    def connect(self, ask):
+        """Listen to a microphone."""
+        mic = pick_microphone(ask.get("name") or self.settings.get("microphone"))
+        if self.recorder:
+            self.recorder.close()
+            self.recorder = None
+        if not mic:
+            raise RuntimeError("There is no microphone")
+        if ask.get("name"):
+            self.set(microphone=mic["name"])
+        self.recorder = Recorder(mic)
+        self.recorder.section = self.section
+        info = self.section.info
+        if info.get("microphone") == mic["name"] and "threshold" in info:
+            self.recorder.channels, self.recorder.threshold = info["channels"], info["threshold"]
+        return {"microphone": mic, "microphones": microphones()}
+
+    def listen(self, _):
+        self.recorder.listen()
+        return {"quiet": Recorder.QUIET, "spoken": Recorder.SPOKEN}
+
+    def judge(self, _):
+        result = self.recorder.judge()
+        tone = result.pop("tone", None)
+        if tone is not None:
+            self.section.info.update(threshold=self.recorder.threshold, channels=self.recorder.channels, microphone=self.recorder.mic["name"])
+            tone.astype(np.float32).tofile(self.section.folder / "room.f32")
+            self.section.save()
+        return result
+
+    def record(self, ask):
+        self.place(ask)
+        if self.recorder.lost:
+            self.connect({})
+        self.recorder.record()
+        return self.now()
+
+    def stop(self, _):
+        self.recorder.stop()
+        return self.now()
+
+    def retake(self, _):
+        return {"place": self.recorder.retake(), **self.now()}
+
+    def place(self, ask):
+        if self.section and "place" in ask and self.recorder and self.recorder.mode != "playing":
+            self.section.place = float(ask["place"])
+        return {}
+
+    def restart(self, _):
+        """Start the section over. What was recorded stays in the file."""
+        self.recorder.stop()
+        self.section.takes.clear()
+        self.section.place = 0
+        self.section.save()
+        return self.now()
+
+    def finish(self, ask):
+        if self.recorder:
+            self.recorder.stop()
+        how = ask.get("cleaning") or self.section.info.get("cleaning") or self.settings.get("cleaning", "light")
+        voice = ask.get("voice") or self.section.info.get("voice") or self.settings.get("voice", "natural")
+        if how not in CLEANING or voice not in VOICES:
+            raise RuntimeError("There is no such way to clean up")
+        self.section.info.update(cleaning=how, voice=voice)
+        self.set(cleaning=how, voice=voice)
+        return {"report": self.section.finish(), **self.made(), **self.now()}
+
+    def made(self):
+        info = self.section.info
+        return {"mp3": str(self.section.mp3), "did": info.get("did", []), "cleaning": info.get("cleaning", "light"),
+                "voice": info.get("voice", "natural"), "raw": bool(info.get("raw")), "before": self.section.before.exists()}
+
+    def edit(self, _):
+        program = editor()
+        if not program:
+            raise RuntimeError("There is no Tenacity or Audacity to edit with")
+        subprocess.Popen([program, str(self.section.wav)], start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"program": program}
+
+    def edited(self, _):
+        return {"report": self.section.export_edited(), **self.made(), **self.now()}
+
+    def show(self, _):
+        subprocess.Popen(["xdg-open", str(self.section.folder.parent)], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {}
+
+    def pace(self, ask):
+        self.set(pace=min(max(int(ask["pace"]), 60), 300), size=min(max(int(ask["size"]), 18), 60))
+        return {}
+
+    def leave(self, _):
+        """Back to the list, which lets go of the microphone."""
+        if self.recorder:
+            self.recorder.close()
+        if self.section:
+            self.section.close()
+        self.recorder = self.section = None
+        return {}
+
+    def now(self):
+        recorder, section = self.recorder, self.section
+        if not recorder or not section:
+            return {"mode": "idle", "seconds": section.seconds if section else 0}
+        return {"mode": recorder.mode, "level": round(recorder.level, 1), "peak": round(recorder.peak, 1),
+                "threshold": round(recorder.threshold, 1), "seconds": round(section.seconds, 1), "lost": recorder.lost,
+                "speaking": time.monotonic() - recorder.speaking < 0.45}
+
+
+CALLS = ("home", "current", "book", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
+         "restart", "finish", "edit", "edited", "show", "pace", "leave")
+
+
+def theme():
+    """The colours of the desktop, light and dark, as variables for the page."""
+    if not PALETTE.exists():
+        return ""
+    return subprocess.run(["bash", str(PALETTE), "gtk4"], capture_output=True, text=True, check=False).stdout
+
+
+def serve():
+    studio, key = Studio(), secrets.token_urlsafe(24)
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            pass
+
+        def answer(self, data, kind="application/json", status=200, more=()):
+            if not isinstance(data, bytes):
+                data = (json.dumps(data) if kind == "application/json" else data).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", kind + ("" if "audio" in kind else "; charset=utf-8"))
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            for name, value in more:
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def allowed(self):
+            # Other websites can reach this address too, but don't know the key.
+            path = urllib.parse.urlsplit(self.path)
+            given = urllib.parse.parse_qs(path.query).get("key", [""])[0]
+            if self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}" and secrets.compare_digest(given.encode(), key.encode()):
+                return path.path
+            self.answer("Open this from the launcher", "text/plain", 403)
+            return None
+
+        def do_GET(self):
+            path = self.allowed()
+            if path == "/":
+                self.answer(PAGE.read_text().replace("/* the colours of the desktop */", theme()), "text/html")
+            elif path == "/now":
+                self.now()
+            elif path == "/audio" and studio.section and studio.section.mp3.exists():
+                self.audio(studio.section.mp3.read_bytes())
+            elif path == "/before" and studio.section and studio.section.before.exists():
+                self.audio(studio.section.before.read_bytes())
+            elif path:
+                self.answer("Not found", "text/plain", 404)
+
+        def audio(self, data):
+            # Browsers ask for a part of it to jump to a place.
+            part = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+            if not part or int(part[1]) >= len(data):
+                self.answer(data, "audio/mpeg", more=[("Accept-Ranges", "bytes")])
+                return
+            start, end = int(part[1]), min(int(part[2] or len(data) - 1), len(data) - 1)
+            self.answer(data[start:end + 1], "audio/mpeg", 206,
+                        [("Accept-Ranges", "bytes"), ("Content-Range", f"bytes {start}-{end}/{len(data)}")])
+
+        def now(self):
+            """The level and the state, ten times a second for as long as the page is open."""
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.close_connection = True
+            try:
+                while True:
+                    studio.seen = time.monotonic()
+                    self.wfile.write(f"data: {json.dumps(studio.now())}\n\n".encode())
+                    self.wfile.flush()
+                    time.sleep(0.1)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        def do_POST(self):
+            path = self.allowed()
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            if not path:
+                return
+            call = path.strip("/")
+            if call not in CALLS:
+                self.answer({"error": "Not found"}, status=404)
+                return
+            try:
+                with studio.lock:
+                    self.answer(getattr(studio, call)(json.loads(body or b"{}")))
+            except (RuntimeError, OSError) as error:
+                self.answer({"error": str(error)}, status=400)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    address = f"http://127.0.0.1:{server.server_port}/?key={key}"
+    RUNNING.touch(mode=0o600)
+    write_json(RUNNING, {"address": address, "pid": os.getpid()})
+    RUNNING.chmod(0o600)
+
+    def watch():
+        # A page that is loaded again is back at once. A closed one ends the recording.
+        while time.monotonic() - studio.seen < 20:
+            time.sleep(1)
+        with studio.lock:
+            studio.leave({})
+        server.shutdown()
+
+    threading.Thread(target=watch, daemon=True).start()
+    try:
+        server.serve_forever()
+    finally:
+        RUNNING.unlink(missing_ok=True)
+
+
+def answers(address):
+    try:
+        with urllib.request.urlopen(address, timeout=2) as page:
+            return page.status == 200
+    except OSError:
+        return False
+
+
+def start():
+    """Open the page of the server that runs, or start one."""
+    address = read_json(RUNNING, {}).get("address")
+    if not address or not answers(address):
+        RUNNING.unlink(missing_ok=True)
+        subprocess.Popen([sys.executable, __file__, "serve"], start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(100):
+            address = read_json(RUNNING, {}).get("address")
+            if address:
+                break
+            time.sleep(0.1)
+        else:
+            subprocess.run(["notify-send", "LibriVox", "The reader did not start. Run `librivox serve` in a terminal to see why."], check=False)
+            sys.exit("librivox: the reader did not start")
+    subprocess.Popen([os.environ.get("BROWSER") or "zen-browser", "--new-window", address], start_new_session=True)
+
+
+def print_check(path):
+    print(path)
+    lines = check(path)
+    for line in lines:
+        mark = {True: "✓", False: "✗", None: "!"}[line["ok"]]
+        print(f"  {mark} {line['name']:<17} {line['value']}" + (f"   {line['help']}" if line["help"] else ""))
+    return all(line["ok"] is not False for line in lines)
+
+
+def main():
+    command, *rest = sys.argv[1:] or ["open"]
+    if command == "open":
+        start()
+    elif command == "serve":
+        serve()
+    elif command == "check" and rest:
+        sys.exit(0 if all([print_check(path) for path in rest]) else 1)
+    elif command == "export" and rest:
+        source = Path(rest[0])
+        target = Path(rest[1]) if len(rest) > 1 else source.with_suffix(".mp3")
+        if target == source:
+            sys.exit("librivox: give another name for the MP3")
+        write_mp3(loudness_set(load(source)), target)
+        sys.exit(0 if print_check(target) else 1)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
