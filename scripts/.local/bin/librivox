@@ -594,6 +594,9 @@ def text_url(url):
     return url
 
 
+TEXTS = re.compile(r"gutenberg\.(org|ca|net\.au)|wikisource|archive\.org|hathitrust|google\.\w+/books|fadedpage")
+
+
 def fetch(url):
     if not re.match(r"https?://", url):
         raise RuntimeError("that is not a link to a web page")
@@ -831,7 +834,7 @@ def read_post(post):
     post = re.sub(r"[\[<(][^\[\]<>()\n]*initials[^\[\]<>()\n]*[\]>)]", "readerinitials", post, flags=re.I)
     post = re.sub(r"(?<=_)(your|reader'?s?) initials[^_\n]*(?=_)", "readerinitials", post, flags=re.I).replace("½", "0.5")
     links = re.findall(r"https?://[^\s<>\"')\]]+", post)
-    texts = [url for url in links if re.search(r"gutenberg\.(org|ca|net\.au)|wikisource|archive\.org|hathitrust|google\.\w+/books|fadedpage", url)]
+    texts = [url for url in links if TEXTS.search(url)]
     if texts:
         found["url"] = texts[0].rstrip(".,;")
     if name := re.search(r"([\w.\-\[\]()#]*_128kb)(?:\.mp3)?", post, re.I):
@@ -1329,7 +1332,8 @@ class Studio:
     def __init__(self):
         self.recorder, self.section, self.scan = None, None, None
         self.settings = read_json(STATE, {})
-        self.seen, self.hidden = time.monotonic(), None     # since when the page is out of sight
+        self.seen = time.monotonic()
+        self.pages = {}             # the open pages, with since when each is out of sight
         self.lock = threading.RLock()
 
     def set(self, **values):
@@ -1351,7 +1355,7 @@ class Studio:
                 clip = subprocess.run(["wl-paste", "--no-newline", "--type", "text/plain"], capture_output=True, timeout=2, check=False).stdout.decode(errors="replace")
             except subprocess.TimeoutExpired:
                 pass
-        useful = sent or len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) or "librivox recording" in clip.lower())
+        useful = sent or len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) and TEXTS.search(clip) or "librivox recording" in clip.lower())
         books = [read_json(f, {}) | {"folder": f.parent.name} for f in sorted(ROOT.glob("*/book.json"), key=lambda f: -f.stat().st_mtime)[:8]]
         return {"sections": sections, "books": [{k: b.get(k) for k in ("folder", "title", "author")} for b in books],
                 "clipboard": clip.strip() if useful else "",
@@ -1544,8 +1548,14 @@ class Studio:
             self.recorder.channels, self.recorder.threshold = info["channels"], info["threshold"]
         return {"microphone": mic, "microphones": microphones()}
 
+    def listening(self):
+        """The recorder, which was put away if nobody saw the page for a while."""
+        if not self.recorder or self.recorder.lost:
+            self.connect({})
+        return self.recorder
+
     def listen(self, _):
-        self.recorder.listen()
+        self.listening().listen()
         return {"quiet": Recorder.QUIET, "spoken": Recorder.SPOKEN}
 
     def judge(self, _):
@@ -1559,8 +1569,7 @@ class Studio:
 
     def record(self, ask):
         self.place(ask)
-        if self.recorder.lost:
-            self.connect({})
+        self.listening()
         if self.section.info.get("microphone") and not self.checked():
             raise RuntimeError(f"The microphone is now {self.recorder.mic['label']}, not the one this section began with. "
                                "Plug that one in and open the section again, or do a sound check with this one")
@@ -1568,11 +1577,12 @@ class Studio:
         return self.now()
 
     def stop(self, _):
-        self.recorder.stop()
+        if self.recorder:
+            self.recorder.stop()
         return self.now()
 
     def retake(self, _):
-        return {"place": self.recorder.retake(), **self.now()}
+        return {"place": self.listening().retake(), **self.now()}
 
     def place(self, ask):
         if self.section and "place" in ask and self.recorder and self.recorder.mode != "playing":
@@ -1581,7 +1591,8 @@ class Studio:
 
     def restart(self, _):
         """Start the section over. What was recorded stays in the file."""
-        self.recorder.stop()
+        if self.recorder:
+            self.recorder.stop()
         self.section.takes.clear()
         self.section.place = 0
         self.section.save()
@@ -1624,18 +1635,19 @@ class Studio:
         return {}
 
     def sight(self, ask):
-        """The page went out of sight, or is back."""
+        """A page went out of sight, or is back."""
         if ask["hidden"]:
-            self.hidden = self.hidden or time.monotonic()
+            self.pages[ask["page"]] = self.pages.get(ask["page"]) or time.monotonic()
             return {}
-        self.hidden = None
+        self.pages[ask["page"]] = None
         return self.connect({}) if self.section and not self.recorder else {}
 
     def forgotten(self):
         """Whether to stop. Zen keeps the page of a closed window as a tab in its other windows,
         so a page can be there without anyone to see it."""
         now = time.monotonic()
-        away = now - (self.hidden or now)
+        pages = list(self.pages.values())
+        away = now - max(pages) if pages and all(pages) else 0      # one in sight is enough
         if now - self.seen > 20 or away > FORGOTTEN:
             return True
         # Whoever reads on, with another window in front, is not cut off.
@@ -1734,6 +1746,8 @@ def serve():
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.close_connection = True
+            page = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("page", [""])[0]
+            studio.pages.setdefault(page, None)
             try:
                 while True:
                     studio.seen = time.monotonic()
@@ -1742,6 +1756,8 @@ def serve():
                     time.sleep(0.1)
             except (BrokenPipeError, ConnectionResetError):
                 pass
+            finally:
+                studio.pages.pop(page, None)
 
         def do_POST(self):
             path = self.allowed()
