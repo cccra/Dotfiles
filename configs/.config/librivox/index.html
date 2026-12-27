@@ -113,6 +113,7 @@ summary::after { content: "›"; display: inline-block; margin-left: .5em; trans
 /* how loud it is, around the button */
 .round::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--good); opacity: 0; transform: scale(calc(1 + var(--loud, 0) * .42)); transition: transform .1s linear; }
 .recording .round::before { opacity: .7; } .hot .round::before { border-color: var(--bad); }
+#r-more { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; } #r-more:hover, #r-more[aria-expanded=true] { background: var(--card); color: var(--text); }
 .fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
 
 /* What opens over the text */
@@ -228,7 +229,7 @@ kbd { font: 12px/1 "Noto Sans", system-ui, sans-serif; color: var(--quiet); }
   <div id="bar" class="deck"><div id="far"><i></i></div>
     <span><span id="time">0:00</span><span id="left" class="fades"></span></span>
     <div id="middle"><button id="r-record" class="round" aria-label="Record"></button><span id="state" role="status"></span></div>
-    <div class="row fades"><button id="r-retake">Retake</button><button id="r-done">Finish</button><button id="r-more" aria-label="More" aria-expanded="false">More</button></div></div>
+    <div class="row fades"><button id="r-retake">Retake</button><button id="r-done">Finish</button><button id="r-more" aria-label="More" title="More" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg></button></div></div>
   <div id="line" hidden><canvas id="l-wave"></canvas>
     <div class="deck"><span id="l-say" class="quiet"></span>
       <button id="l-record" class="round" aria-label="Record the line"></button>
