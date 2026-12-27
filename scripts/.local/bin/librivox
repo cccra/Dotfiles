@@ -148,9 +148,14 @@ def threshold_for(noise, speech):
 
 
 def guess_threshold(levels):
-    if not len(levels):
+    # A microphone that is off or muted gives perfect silence, which says nothing about the room.
+    sound = levels[levels > -90]
+    if not len(sound):
         return -45.0
-    return float(threshold_for(np.percentile(levels, 5), np.percentile(levels, 90)))
+    noise, speech = np.percentile(sound, 5), np.percentile(sound, 90)
+    if len(sound) < len(levels) and speech - noise < 15:
+        noise = -90                     # the pauses were silent too, so all that is left is speech
+    return float(threshold_for(noise, speech))
 
 
 class Following:
@@ -2903,6 +2908,11 @@ def serve():
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
+
+        def handle(self):
+            # The page may be gone before its last answer.
+            with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+                super().handle()
 
         def allowed(self):
             # Other websites can reach this address too, but don't know the key.
