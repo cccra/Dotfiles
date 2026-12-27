@@ -328,8 +328,8 @@ local function keep_fitting()
 end
 
 -- The panels and notifications are drawn on one surface, so they share an edge: that of
--- something with this shorter side, in pixels.
-local panel_side = 320
+-- something with this shorter side, in pixels. Panels are larger, and a notification smaller.
+local panel_side = 220
 
 -- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
 -- pixels: a share of something that thin would not be seen.
@@ -472,10 +472,11 @@ local function share_opacities()
 end
 
 -- The width of the edges used to be in pixels, saved as "lens_edge". It becomes the percentage
--- that looks the same on a window of 1000 pixels.
+-- that looks the same on a window that fills the laptop's screen, 690 pixels high, in the
+-- steps of the slider.
 local function share_edge()
   if not saved.lens_edge then return end
-  local share = saved.lens_edge / 10
+  local share = math.floor(saved.lens_edge / 690 * 100 / 0.2 + 0.5) / 5
   saved.lens_edge = nil
   if share ~= defaults.lens_width then saved.lens_width = share end
   save()

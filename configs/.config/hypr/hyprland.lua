@@ -147,7 +147,7 @@ require("tweaks").setup({
   blur_passes      = 2,
   glass            = true,   -- if its plugin is installed: see Glass in the README
   lens_bend        = 4,    -- how much its edges bend: above 1, they mirror what is behind
-  lens_width       = 2.4,  -- how far in they do, in % of the shorter side of a window
+  lens_width       = 3.4,  -- how far in they do, in % of the shorter side of a window
   lens_rainbow     = 0,    -- how far apart the colours go there, up to 1
   animations       = true,
   animation_speed  = 1,    -- 2 is twice as fast
