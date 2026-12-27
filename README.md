@@ -443,9 +443,9 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    click on it in the forum opens the first post in the reader, through a `librivox:` link.
    For a weekly or fortnightly poem, use the first post: it has the poem in it, which you can
    trim before you read, and the file is named with your initials.
-2. **The section**: pick the chapter. The section number picks it where the post makes clear
-   which goes with which, as with sonnets. The titles of the sections are in the Magic Window of
-   the project: paste its rows as well, if the page asks for them. The words to read before and after it, the file name and the
+2. **The section**: pick the chapter. The Magic Window of the project says which
+   parts make up a section, such as "Sonnets 11-20", and which are unclaimed. When the page asks
+   for it, paste its rows, and the section number then picks the parts. The words to read before and after it, the file name and the
    silences come from the post, or else are the usual ones. Check them against the post.
 3. **The sound check**: three quiet seconds and a few lines of reading. It says how far to turn the
    gain, and how noisy the room is.

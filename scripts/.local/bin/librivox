@@ -544,6 +544,8 @@ def chapters(blocks):
     parts = [piece for part in parts for piece in numbered(part)]
     for part in parts:
         part["words"] = sum(len(block["text"].split()) for block in part["blocks"])
+        if "number" not in part and (named := re.search(r"\b(?:chapter|letter|canto|book|part|stave|section)\s+(\w+)", part["title"], re.I)):
+            part["number"] = value(named[1].upper())
         part["title"] = part["title"] or "Before the first heading"
     return [part for part in parts if part["words"] > 0]
 
@@ -687,13 +689,13 @@ def find_poem(post):
 
 
 def section_rows(text):
-    """The sections in the Magic Window, as {number: [title, reader and so on]}, from its rows
-    with tabs between."""
+    """The sections in the Magic Window, as {number: [title, reader, notes, link, status]}, from
+    its rows with tabs between."""
     rows = {}
     for line in text.split("\n"):
         cells = [cell.strip() for cell in line.split("\t")]
         if len(cells) >= 3 and re.fullmatch(r"\d{1,4}", cells[0]) and cells[1]:
-            rows[str(int(cells[0]))] = [cell for cell in cells[1:] if cell]
+            rows[str(int(cells[0]))] = cells[1:]
     return rows
 
 
