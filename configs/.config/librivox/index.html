@@ -54,7 +54,7 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 #words > .title { font-weight: 700; }
 #words > .frame { font-style: italic; }
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(14px, calc(50% - 16.8 * var(--size))); top: 34%; height: calc(var(--size) * 1.5); width: 4px; border-radius: 2px; background: var(--lit); }
-#bar { display: flex; gap: 14px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+#bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--bg); }
 #time { font: 600 20px/1 "JetBrainsMono Nerd Font", monospace; font-variant-numeric: tabular-nums; min-width: 4.6em; }
 #dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--quiet); flex: none; }
 .recording #dot { background: var(--bad); border-color: var(--bad); } .playing #dot { background: var(--lit); border-color: var(--lit); }
@@ -427,7 +427,7 @@ function fill() {
   const put = text => told(text || "").replace(/\{(\w+)\}/g, (all, name) => words[name] ?? all)
     .replace(/\[(section |chapter )?number\]/gi, number).replace(/\[(your |reader'?s? )?name\]/gi, words.reader)
     .replace(/\byour name\b/gi, words.reader).replace(/#+/g, number).replace(/\[?\b(section|chapter) title\b\]?/gi, words.section)
-    .replace(/librivox DOT org/g, "librivox.org").replace(/ +([.,])/g, "$1");
+    .replace(/\[+your name\]+/g, "[your name]").replace(/librivox DOT org/g, "librivox.org").replace(/ +([.,])/g, "$1");
   const two = number.padStart(2, "0");
   const surname = nameOf(words.author.split(" ").pop() || "");
   if (boxed()) {
@@ -564,7 +564,8 @@ function update(it) {
   $("meter").classList.toggle("hot", now.peak > -1);
   if (now.peak > -1 && now.mode === "recording") $("state").textContent = "Too loud, it clips";
 }
-const events = new EventSource(`/now?key=${key}`);
+const page = Math.random().toString(36).slice(2);
+const events = new EventSource(`/now?key=${key}&page=${page}`);
 let lost = "";
 events.onmessage = event => {
   const it = JSON.parse(event.data);
@@ -574,9 +575,9 @@ events.onmessage = event => {
 };
 events.onerror = () => { now.mode = "idle"; };
 // Out of sight for a while, the microphone is let go. It listens again when you are back.
-const sight = () => call("sight", { hidden: document.hidden }).catch(error => console.info(error.message));
+const sight = () => call("sight", { page, hidden: document.hidden }).catch(error => console.info(error.message));
 addEventListener("visibilitychange", sight);
-if (document.hidden) sight();
+events.onopen = sight;
 
 const record = async () => {
   if (now.mode === "idle") { anchor = { place, spoken: 0 }; update(await call("record", { place })); }
@@ -693,6 +694,7 @@ on("d-close", async () => { $("d-audio").pause(); $("done").hidden = true; });
 on("d-home", home);
 
 (async () => {
+  await sight();
   const it = await call("current");
   if (it.info) { settings = it.settings; entered(it); } else await home();
 })().catch(error => console.info(error.message));
