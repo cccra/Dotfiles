@@ -124,10 +124,12 @@ kbd { font: 600 12px/1 "Noto Sans", system-ui, sans-serif; background: var(--ton
 #words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .5em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
 .colors .c0 { color: var(--c0); } .colors .c1 { color: var(--c1); } .colors .c2 { color: var(--c2); } .colors .c3 { color: var(--c3); }
 .colors .c4 { color: var(--c4); } .colors .c5 { color: var(--c5); } .colors .c6 { color: var(--c6); }
-/* Who speaks around here. Each has a place that is wide enough for all who come to it, so nothing
-   moves when one makes room for another. */
-#cast { display: none; flex-wrap: wrap; justify-content: center; padding: 20px 120px 0; font-size: 14px; font-weight: 600; }
-#cast > span { display: grid; justify-items: center; } #cast > span > span { grid-area: 1 / 1; padding: 0 12px; opacity: 0; transition: opacity 1.2s; white-space: nowrap; } #cast .here { opacity: 1; }
+/* Who speaks around here, always in the same order and evenly spaced. Who goes fades out, then
+   the others glide together or apart, then who comes fades in. */
+#cast { display: none; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 20px 120px 0; font-size: 14px; font-weight: 600; box-sizing: border-box; }
+#cast > span { display: grid; grid-template-columns: 0fr; opacity: 0; transition: opacity .5s, grid-template-columns .8s ease .5s; }
+#cast > .here { grid-template-columns: 1fr; opacity: 1; transition: opacity .6s 1.3s, grid-template-columns .8s ease .5s; } #cast.still > span { transition: none; }
+#cast > span > span { min-width: 0; overflow: hidden; white-space: nowrap; } #cast > span > span > span { display: inline-block; padding: 0 12px; }
 .colors #cast { display: flex; } #r-cast { display: none; } .colors #r-cast { display: block; }
 #r-all { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 4px 20px 16px 58px; font-weight: 600; font-size: 14px; }
 
@@ -715,14 +717,15 @@ function entered(it) {
 let lines = [], cast = [], keys = [], notes = {}, picked = null;
 function dressed(it) {
   lines = it.lines; cast = it.cast; keys = it.keys; notes = it.notes;
-  // A place in the key for as many as speak in one passage, from the middle out.
-  const every = keys.flatMap(k => k.names), places = [...new Set(every.map(c => c.place))].sort((a, b) => a - b);
-  $("cast").replaceChildren(...places.map(place => {
-    const box = make("span", undefined, { style: `order: ${place % 2 ? -place : place}` });
-    for (const name of new Set(every.filter(c => c.place === place).map(c => c.name))) box.append(make("span", name, { className: "c" + every.find(c => c.name === name).color }));
-    box.dataset.place = place;
+  // All who are ever in the key, in the one order that it always has.
+  const inKey = new Set(keys.flatMap(k => k.names));
+  $("cast").replaceChildren(...cast.filter(c => inKey.has(c.name)).map(c => {
+    const box = make("span"), name = make("span");
+    name.append(make("span", c.name, { className: "c" + c.color })); box.append(name);
+    box.dataset.name = c.name;
     return box;
   }));
+  castWidth = 0; roomForKey();
   around = null; present();
   $("r-all").replaceChildren(...cast.map(c => make("span", c.name, { className: "c" + c.color })));
   $("r-colored").hidden = !lines.length;
@@ -734,11 +737,27 @@ function present() {
   const key = keys.findLast(k => k.from <= place) || keys[0];
   if (key === around) return;
   around = key;
-  for (const box of $("cast").children) for (const it of box.children) {
-    const here = key?.names.some(c => c.name === it.textContent && c.place === Number(box.dataset.place));
-    it.classList.toggle("here", !!here); it.ariaHidden = !here;
+  showKey(key);
+}
+function showKey(key) {
+  for (const box of $("cast").children) {
+    const here = !!key?.names.includes(box.dataset.name);
+    box.classList.toggle("here", here); box.ariaHidden = !here;
   }
 }
+// As high as the highest key, so that the text stays where it is when the key changes.
+let castWidth = 0;
+function roomForKey() {
+  const box = $("cast"), width = box.clientWidth;
+  if (!width || width === castWidth) return;
+  castWidth = width;
+  box.classList.add("still"); box.style.minHeight = "";
+  let high = 0;
+  for (const key of keys) { showKey(key); high = Math.max(high, box.offsetHeight); }
+  showKey(around); box.style.minHeight = high + "px";
+  void box.offsetWidth; box.classList.remove("still");
+}
+new ResizeObserver(roomForKey).observe($("cast"));
 const letter = "[\\p{L}\\p{M}]", plain = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]");
 function dress() {
   const said = Object.keys(notes).sort((a, b) => b.length - a.length);
