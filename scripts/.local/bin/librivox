@@ -11,6 +11,7 @@ librivox export WAV [MP3]
 Recordings are in ~/aud/librivox. The README has more. Needs ffmpeg, libpulse and python-numpy.
 """
 
+import contextlib
 import difflib
 import html
 import json
@@ -58,9 +59,11 @@ LONG_TAIL = 10          # after more than half an hour
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
 PREROLL = 2.5           # seconds that are played before a retake
+AROUND = 300            # frames that the page shows on either side of a line
 PUT_AWAY = 1            # seconds out of sight after which the microphone is let go
 RELOAD = 5              # and without any page, which is time to load it again
 FORGOTTEN = 1800        # seconds out of sight after which the recorder stops
+COLORS = 7              # for the characters of a book. The page has as many
 PEAK = -1.5             # dBFS that the loudest sample may reach
 TEST_PAGE = "https://wiki.librivox.org/index.php/1-Minute_Test"
 
@@ -148,6 +151,87 @@ def guess_threshold(levels):
     if not len(levels):
         return -45.0
     return float(threshold_for(np.percentile(levels, 5), np.percentile(levels, 90)))
+
+
+def find_words(blocks, start, end, runs, times, places):
+    """The first and the last of the `runs` of speech in which the words from `start` to `end` were
+    read. The text scrolls only about as fast as it is read, so the place that it was at
+    (`places`, at the frames `times`) is a hint. What fits is where the pauses are at the ends of
+    sentences, and the time between them is right for the number of letters."""
+    # The ends of clauses: words before it, letters before it, and how much of a pause it asks for.
+    marks, letters, count = [(0, 0, 2.0)], 0, 0
+    for block in blocks:
+        words = re.findall(r"\S+\s*", block["text"])
+        for n, word in enumerate(words):
+            bare = word.strip()
+            letters += len(bare) + 1
+            count += 1
+            wanted = (2.0 if n == len(words) - 1 else 1.2 if "\n" in word else 1.5 if re.search(r"[.!?…][\"'”’)\]]*$", bare) and not re.match(r"(Mr|Mrs|Dr|St|Ms)\.$", bare)
+                      else 0.5 if re.search(r"[,;:—–)][\"'”’]*$|--$", bare) else 0)
+            if wanted or count in (start, end):
+                marks.append((count, letters, wanted))
+    # The place is only written down while somebody reads, and moves only then.
+    order = np.argsort(places, kind="stable")
+    near = np.interp([m[0] for m in marks], places[order], times[order])
+    spoken = np.concatenate(([0], np.cumsum([b - a for a, b in runs])))
+    reached = letters_at(marks, places.max())
+    pace = spoken[-1] / max(reached, 1)         # frames for a letter
+    a = next(n for n, m in enumerate(marks) if m[0] == start)
+    b = next(n for n, m in enumerate(marks) if m[0] == end)
+    low, high = max(0, a - 25), min(len(marks) - 1, b + 15)
+    # The pause before each run. The one after the last is the end.
+    gaps = np.array([runs[0][0] + 50, *(runs[n + 1][0] - runs[n][1] for n in range(len(runs) - 1)), 100])
+    at = np.array([runs[0][0], *((runs[n][1] + runs[n + 1][0]) / 2 for n in range(len(runs) - 1)), runs[-1][1]])
+    window = np.flatnonzero((at > near[low] - 750) & (at < near[high] + 750))
+    if not len(window):
+        window = np.arange(len(at))
+    best, came = {}, {}
+    # Pauses that are passed over cost too, if they are long.
+    passed = np.concatenate(([0], np.cumsum(np.clip(gaps - 15, 0, 60) / 25)))
+    for n in range(low, high + 1):
+        _, chars, wanted = marks[n]
+        gap = gaps[window]
+        fits = np.abs(np.clip(gap, 0, 45) / 30 - np.minimum(wanted, 1.5)) * 0.8 + ((at[window] - near[n]) / 400) ** 2
+        scores, froms = np.full(len(window), np.inf), np.full((len(window), 2), -1)
+        if n - low < 6:
+            scores = fits + (n - low)
+        for m in range(max(low, n - 6), n):
+            asked = max((chars - marks[m][1]) * pace, 5)
+            took = spoken[window][:, None] - spoken[window][None, :]
+            cost = (took - asked) ** 2 / (asked * 12 + 150) + passed[window][:, None] - passed[window + 1][None, :]
+            cost = np.where(took > 0, cost, np.inf) + best[m][None, :] + sum(marks[k][2] for k in range(m + 1, n)) * 0.8
+            to = np.argmin(cost, axis=1)
+            total = cost[np.arange(len(window)), to] + fits
+            better = total < scores
+            scores[better] = total[better]
+            froms[better] = np.stack([np.full(len(window), m), to], axis=1)[better]
+        best[n], came[n] = scores, froms
+
+    def back(n, w):
+        path = {}
+        while n >= low and w >= 0:
+            path[n] = w
+            n, w = came[n][w]
+        return path
+
+    # The path that is best behind the line, and goes through both of its ends.
+    found = None
+    for n in range(high, b - 1, -1):
+        for w in np.argsort(best[n])[:20]:
+            if np.isfinite(best[n][w]):
+                path = back(n, w)
+                score = best[n][w] + (high - n) * 1.2
+                if a in path and b in path and (not found or score < found[0]):
+                    found = score, window[path[a]], window[path[b]] - 1
+    if not found:
+        close = lambda n: int(np.argmin(np.abs(at - near[n])))
+        found = 0, close(a), close(b) - 1
+    first = min(max(int(found[1]), 0), len(runs) - 1)
+    return first, min(max(int(found[2]), first), len(runs) - 1)
+
+
+def letters_at(marks, place):
+    return float(np.interp(place, [m[0] for m in marks], [m[1] for m in marks]))
 
 
 # ── The finished recording ──
@@ -827,6 +911,403 @@ def tidied(parts):
     return "\n\n".join(re.sub(r"^(\W?)([B-HJ-Z]|A(?= (?:S|T|N|ND|LL|FTER|LTHOUGH|BOUT|BOVE|LONG)\b)|I(?= (?:T|N|F|S)\b)) (?=[A-Z]+\b)", r"\1\2", text) for text in texts)
 
 
+# ── Words that are hard to say ──
+WORDS = PAGE.with_name("common-words.txt")
+LOOKED_UP = STATE.with_name("librivox-words.json")      # what the dictionary said
+WIKTIONARY = "https://en.wiktionary.org/w/api.php?"
+SOUNDS = "https://commons.wikimedia.org/wiki/Special:FilePath/"
+WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+# Common enough, but not said as they are written.
+TRAPS = set("""
+    aisle almond archipelago awry balk bough breeches brooch buoy buoyant cache caveat choir chasm colonel comptroller
+    conduit conscience corps coxswain cupboard dais debris draught draughty ennui ensign epitome facade forecastle gauge
+    ghoul granary grimace grisly gunwale hearth heinous hiccough hyperbole impious indict isthmus joust knoll lichen
+    lieutenant lingerie mauve melee mien mischievous mortgage niche orgy phlegm placard plait posthumous quay quoth
+    rendezvous respite ricochet sabre salve scourge scythe segue sepulchre sepulcher sinewy solder sovereign subpoena
+    succinct suave subtle tortoise trough victuals villain viscount waistcoat weir wizened wrath wreathe wrought yacht yeoman
+""".split())
+# Names that everybody knows how to say.
+KNOWN = set("""
+    adam africa african albert alexander alfred alice america american andrew ann anna anne arthur asia atlantic australia
+    ben benjamin berlin bible bill billy bob boston britain british california canada catherine charles charlie chicago china
+    chinese christ christian christmas daniel david dick dutch easter edward egypt egyptian eliza elizabeth ellen emily emma
+    england english europe european florence france francis frank fred frederick french george german germany god grace greece
+    greek harry helen henry holland hugh india indian ireland irish isaac israel italian italy jack jacob james jane japan
+    japanese jesus jew jewish jim joe john johnny jones joseph kate latin lewis london louis lucy margaret maria martha martin
+    mary matthew michael mike miss moses mr mrs ms nancy napoleon ned nicholas oliver oxford pacific paris paul peter philip
+    ralph richard robert robin roger roman rome rose russia russian sally sam samuel sarah scotland scottish simon smith spain
+    spanish stephen susan ted thomas tom tommy victoria virginia walter washington william york
+    monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october
+    november december dr st esq etc ll ve re don didn doesn isn wasn couldn wouldn shouldn hadn hasn haven aren weren ain
+    librivox org o'clock ma'am
+""".split())
+ENDINGS = (("'s", ("",)), ("s'", ("s", "")), ("s", ("",)), ("es", ("",)), ("ies", ("y",)), ("ied", ("y",)), ("ed", ("", "e")),
+           ("ing", ("", "e")), ("er", ("", "e")), ("est", ("", "e")), ("ier", ("y",)), ("iest", ("y",)), ("ly", ("", "le")),
+           ("ily", ("y",)), ("iness", ("y",)), ("ness", ("",)), ("less", ("",)), ("ful", ("",)), ("ish", ("", "e")), ("y", ("", "e")))
+
+
+def stems(word):
+    """What a word can be a form of."""
+    for ending, others in ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= 2:
+            stem = word[:-len(ending)]
+            yield from (stem + other for other in others)
+            if len(stem) > 2 and stem[-1] == stem[-2]:
+                yield stem[:-1]
+
+
+def easy(word, common, deep=2):
+    if word in common:
+        return True
+    if deep and any(easy(stem, common, deep - 1) for stem in stems(word)):
+        return True
+    if deep and re.match(r"(un|re|in|im|dis|non|out|over|under|fore|mid)..", word):
+        start = re.match(r"un(?!der)|re|in|im|dis|non|out|over|under|fore|mid", word)
+        if start and len(word) - start.end() > 3 and easy(word[start.end():], common, 1):
+            return True
+    # Two words in one, such as moonlight.
+    return deep == 2 and any(word[:n] in common and easy(word[n:], common, 1) for n in range(3, len(word) - 2))
+
+
+def hard_words(blocks):
+    """The words of a text to look up before it is read, in the order in which they come, with the
+    place of the first in the text."""
+    try:
+        common = {line for line in WORDS.read_text().split("\n") if line and line[0] != "#"} | KNOWN
+    except OSError:
+        return []
+    seen, small, place = {}, set(), 0
+    for block in blocks:
+        text = block["text"]
+        shouted = block["kind"] == "h" or text.isupper()
+        for found in WORD.finditer(text):
+            word = re.sub(r"(?:'(?:s|ll|re|ve|d|m)?|n't)$", "", found[0].replace("’", "'"))
+            low = word.lower()
+            if word[:1].islower():
+                small.add(low)
+            if len(word) < 3 or re.fullmatch(r"[IVXLC]+", word):
+                continue
+            entry = seen.get(low)
+            if not entry:
+                if low not in TRAPS and easy(low, common):
+                    continue
+                start, end = max(0, found.start() - 45), found.end() + 45
+                around = " ".join(text[start:end].split())
+                entry = seen[low] = {"word": word, "count": 0, "place": place + len(text[:found.start()].split()),
+                                     "around": ("…" if start else "") + around + ("…" if end < len(text) else "")}
+            entry["count"] += 1
+            if not shouted and not word.isupper():
+                entry["word"] = word if entry["count"] == 1 or entry["word"].isupper() else entry["word"]
+        place += len(text.split())
+    words = []
+    for low, entry in seen.items():
+        name = low not in small and entry["word"][0].isupper()
+        words.append({**entry, "word": entry["word"] if name else low, "name": name})
+    return words
+
+
+def wiktionary(names):
+    """What Wiktionary has on these words: its text on each, by the word."""
+    ask = {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "format": "json", "formatversion": 2, "titles": "|".join(names)}
+    request = urllib.request.Request(WIKTIONARY + urllib.parse.urlencode(ask), headers={"User-Agent": "librivox-reader/1.0"})
+    with urllib.request.urlopen(request, timeout=20) as answer:
+        pages = json.load(answer)["query"].get("pages", [])
+    return {page["title"]: page["revisions"][0]["slots"]["main"]["content"] for page in pages if page.get("revisions")}
+
+
+def spoken(page):
+    """How the English word on a page of Wiktionary is said: the ways, a sound, and the word that
+    it is only a form of."""
+    english = re.search(r"^==\s*English\s*==\s*$(.*?)(?=^==[^=]|\Z)", page, re.M | re.S)
+    if not english:
+        return {}
+    ways, sound = [], ""
+    for name, inside in re.findall(r"\{\{(IPA|audio)\|en\|([^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*)\}\}", english[1]):
+        given = [part.strip() for part in inside.split("|")]
+        if name == "audio":
+            # An American or British voice, before that of someone who is learning it.
+            if not sound or re.match(r"en-(us|uk)", given[0], re.I) and not re.match(r"en-(us|uk)", sound, re.I):
+                sound = given[0]
+        else:
+            ways += [part for part in given if re.fullmatch(r"/[^/]+/", part) and part not in ways]
+    form = re.search(r"\{\{(?:plural of|inflection of|infl of|alternative spelling of|alt sp(?:elling)? of|alternative form of|alt form|alternative case form of|"
+                     r"archaic spelling of|obsolete spelling of|obsolete form of|archaic form of|standard spelling of|past participle of|present participle of|en-past of|"
+                     r"en-ing form of|en-third-person singular of|en-comparative of|en-superlative of)\|(?:en\|)?([^|{}]+)", english[1])
+    return {"ways": ways[:3], "sound": sound, "form": form[1].strip() if form else ""}
+
+
+# IPA as an English speaker would spell it.
+VOWELS = {"iː": "ee", "i": "ee", "ɪ": "i", "eɪ": "ay", "ɛ": "e", "e": "e", "æ": "a", "a": "a", "ɑː": "ah", "ɑ": "ah", "ɒ": "o", "ɔː": "aw", "ɔ": "aw",
+          "oʊ": "oh", "əʊ": "oh", "o": "oh", "oː": "aw", "ʊ": "uu", "uː": "oo", "u": "oo", "ʌ": "uh", "ə": "uh", "ɚ": "ur", "ɝ": "ur", "ɝː": "ur", "ɜː": "ur", "ɜ": "ur",
+          "aɪ": "eye", "aʊ": "ow", "ɔɪ": "oy", "ɪə": "eer", "ɛə": "air", "eə": "air", "ɛː": "air", "ʊə": "oor", "ɑːɹ": "ar", "ɑɹ": "ar", "ɔːɹ": "or", "ɔɹ": "or",
+          "ɪɹ": "eer", "ɪəɹ": "eer", "ɛɹ": "air", "ɛəɹ": "air", "ʊɹ": "oor", "ʊəɹ": "oor", "əɹ": "ur", "ɜːɹ": "ur", "ɜɹ": "ur", "oɹ": "or", "aɪɹ": "ire", "aɪəɹ": "ire", "aʊɹ": "our", "aʊəɹ": "our"}
+CONSONANTS = {"tʃ": "ch", "dʒ": "j", "ʃ": "sh", "ʒ": "zh", "θ": "th", "ð": "th", "ŋ": "ng", "ŋɡ": "ngg", "ɹ": "r", "r": "r", "j": "y", "ɡ": "g", "g": "g", "x": "kh", "ʍ": "wh",
+              "hw": "wh", "ɫ": "l", "ɾ": "t", "ʔ": "", "l̩": "ul", "n̩": "un", "m̩": "um", **{c: c for c in "bdfhklmnpstvwz"}}
+IPA = re.compile("|".join(sorted([*VOWELS, *CONSONANTS, "[ˈˌ.]"], key=len, reverse=True)))
+
+
+def respelled(way):
+    """/ˈvɪt.əlz/ as VIT-uhlz."""
+    text = re.sub(r"[()/‿͡]|(?<=[ˈˌ])\.", "", way).replace("\u0361", "")
+    parts, at = [], 0
+    while at < len(text):
+        found = IPA.match(text, at)
+        if not found:
+            if text[at] in " -":
+                parts.append(" ")
+                at += 1
+                continue
+            return ""           # a sound that English does not have
+        parts.append(found[0])
+        at = found.end()
+    # A syllable begins where the dictionary says, or else with the last consonant before a vowel.
+    syllables, loud = [[]], [False]
+    for n, part in enumerate(parts):
+        if part in "ˈˌ. ":
+            if syllables[-1]:
+                syllables.append([])
+                loud.append(False)
+            loud[-1] = part == "ˈ" or loud[-1]
+            if part == " ":
+                syllables[-1].append(" ")
+            continue
+        vowel = part in VOWELS or part.endswith("̩")
+        if vowel and any(p in VOWELS or p.endswith("̩") for p in syllables[-1]):
+            begin = [syllables[-1].pop()] if syllables[-1][-1] in CONSONANTS and syllables[-1][-1] not in ("ŋ", "ɫ") else []
+            syllables.append(begin)
+            loud.append(False)
+        syllables[-1].append(part)
+    said = ["".join(VOWELS.get(p, CONSONANTS.get(p, p)) for p in syllable) for syllable in syllables]
+    said = [part.upper() if strong or len(said) == 1 else part for part, strong in zip(said, loud)]
+    return "-".join(said).replace("- ", " ").strip()
+
+
+def look_up(words):
+    """How these words are said. What was found is kept, so each is asked for once."""
+    known = read_json(LOOKED_UP, {})
+    missing = [word for word in dict.fromkeys(words) if word not in known]
+    pages = {}
+
+    def ask(names):
+        names = [name for name in dict.fromkeys(names) if name not in pages and "|" not in name]
+        for n in range(0, len(names), 40):
+            pages.update(dict.fromkeys(names[n:n + 40], ""))
+            pages.update(wiktionary(names[n:n + 40]))
+
+    ask([*missing, *(word.lower() for word in missing), *(word[0].upper() + word[1:].lower() for word in missing)])
+    found = {}
+    for word in missing:
+        tried = [spoken(pages.get(name, "")) for name in (word, word.lower(), word[0].upper() + word[1:].lower())]
+        found[word] = next((way for way in tried if way.get("ways") or way.get("sound")), next((way for way in tried if way), {}))
+    ask([way["form"] for way in found.values() if way.get("form") and not way["ways"]])
+    # A form without an entry of its own is said like the word that it comes from.
+    ask([stem for word, way in found.items() if not way for stem in list(stems(word))[:4]])
+    for word, way in found.items():
+        if way.get("ways") or way.get("sound"):
+            way["form"] = ""
+            continue
+        for other in [way["form"]] if way.get("form") else list(stems(word))[:4]:
+            base = spoken(pages.get(other, ""))
+            if base.get("ways") or base.get("sound"):
+                found[word] = {**base, "form": other}
+                break
+    for word, way in found.items():
+        known[word] = {"ways": [{"ipa": ipa, "said": respelled(ipa)} for ipa in way.get("ways", [])], "sound": way.get("sound", ""), "form": way.get("form", "")}
+    if found:
+        write_json(LOOKED_UP, known)
+    return {word: known[word] for word in words if word in known}
+
+
+def word_sound(word):
+    """Somebody saying it, from Wikimedia Commons."""
+    name = read_json(LOOKED_UP, {}).get(word, {}).get("sound")
+    if not name:
+        return None
+    request = urllib.request.Request(SOUNDS + urllib.parse.quote(name.replace(" ", "_")), headers={"User-Agent": "librivox-reader/1.0"})
+    with urllib.request.urlopen(request, timeout=20) as answer:
+        return answer.read(5_000_000), answer.headers.get("Content-Type", "audio/ogg")
+
+
+# ── Who is speaking ──
+SAID = (r"(?:said|says|say|asked|asks|cried|cries|replied|replies|answered|exclaimed|whispered|shouted|muttered|murmured|returned|continued|added|began|observed|"
+        r"remarked|repeated|demanded|called|growled|roared|screamed|shrieked|sobbed|sighed|gasped|groaned|moaned|laughed|chuckled|snapped|snarled|hissed|croaked|"
+        r"ejaculated|inquired|enquired|interrupted|interposed|declared|explained|suggested|protested|pleaded|begged|admitted|agreed|announced|assented|bellowed|"
+        r"breathed|commanded|commented|concluded|echoed|faltered|grumbled|insisted|mumbled|objected|ordered|panted|persisted|pursued|quavered|rejoined|resumed|"
+        r"retorted|stammered|stuttered|thundered|urged|ventured|wailed|warned|yelled|quoth|went on|broke in|put in|spoke)")
+TITLE = r"(?:Mr|Mrs|Ms|Miss|Dr|Doctor|Sir|Lady|Lord|Captain|Colonel|Major|Professor|Father|Brother|Sister|Uncle|Aunt|King|Queen|Prince|Princess|Inspector|Sergeant|Judge|Madame|Monsieur)\b\.?"
+WHO = (rf"(?:(?:{TITLE}\s+)?(?:(?:de|von|van|du|la|of)\s+)?[A-Z][\w’'-]*(?:\s+(?:(?:de|von|van|du|la)\s+)?[A-Z][\w’'-]*){{0,3}}"
+       r"|[A-Z][\w-]*['’]s?\s+[a-z]+"
+       r"|\b(?:he|she|I|they|He|She|They)\b"
+       r"|\b(?:[Tt]he|[Hh]is|[Hh]er|[Mm]y|[Oo]ur|[Aa]n?|[Oo]ne of the|[Tt]he other)\s+(?:[A-Za-z][\w’'-]*\s*){1,4})")
+NO_NAME = set("""then and but so when as if in at on for with to from by after before now there here what why how yes no oh ah well it its this that these those once
+    again suddenly still yet or nor not all another i'll don't let just only even perhaps while where who which god heaven""".split())
+STOP = re.compile(r"\s+(?:in|with|to|at|as|and|from|by|on|who|when|while|after|before|over|of a|for|then|again|at last|had|was|softly|still|under|through|turning|"
+                  r"looking|but|that|into|upon|\w+ly|\w+ing)\b.*", re.S)
+SHE = re.compile(r"\b(?:Mrs|Ms|Miss|Lady|Queen|Princess|Aunt|Sister|Madame|woman|girl|wife|mother|sister|daughter|aunt|lady|queen|maid|widow|hostess|nurse|grandmother|niece)\b")
+HE = re.compile(r"\b(?:Mr|Sir|Lord|Captain|Colonel|Major|Father|Brother|Uncle|King|Prince|Monsieur|man|boy|husband|father|brother|son|uncle|gentleman|king|"
+                r"captain|priest|host|butler|sailor|grandfather|nephew|fellow|officer|soldier)\b")
+
+
+DOES = re.compile(rf"\b((?:{TITLE}\s+)?[A-Z][\w-]+(?:\s+[A-Z][\w-]+)?)\s+(?:\w+ly\s+)?(?:\w\w+ed|was|had|sat|stood|came|went|took|rose|ran|shook|felt|knew|thought|saw|heard|made|gave|spoke)\b")
+
+
+def speeches(blocks):
+    """The stretches of the text that are between quotation marks: block, start, end, and whether
+    one goes on from the paragraph before."""
+    whole = "\n".join(block["text"] for block in blocks)
+    if whole.count("“") > 1:
+        marks = "“", "”"
+    elif whole.count('"') > 1:
+        marks = '"', '"'
+    elif len(re.findall(r"(?:^|[\s(—-])‘(?=\w)", whole)) > 1 and len(re.findall(r"[,.!?—]’", whole)) > 1:
+        marks = "‘", "’"
+    else:
+        return []
+    found, going = [], False
+    for number, block in enumerate(blocks):
+        text, at = block["text"], 0
+        if block["kind"] in ("h", "frame"):
+            going = False
+            continue
+        while (start := text.find(marks[0], at)) >= 0:
+            if marks[0] == "‘" and start and text[start - 1].isalnum():
+                at = start + 1
+                continue
+            end = text.find(marks[1], start + 1)
+            while marks[1] == "’" and 0 <= end < len(text) - 1 and text[end + 1].isalnum():
+                end = text.find("’", end + 1)
+            # Without an end it goes on in the next paragraph, which begins with a mark too.
+            stop = end + 1 if end >= 0 else len(text)
+            said = text[start + 1:end if end >= 0 else len(text)].rstrip()
+            before = text[:start].strip()
+            # Words that are only quoted, such as a name, have no punctuation before the mark.
+            if not before or end < 0 or said[-1:] in ",.!?—-:;…*" or re.search(r"[,:]$", before):
+                found.append({"block": number, "start": start, "end": stop, "on": going and not before})
+            going = end < 0
+            at = stop
+        if marks[0] not in text:
+            going = False
+    return found
+
+
+def named(who, narrative=False):
+    """The name in what was found beside a speech, or the pronoun."""
+    who = " ".join(who.split())
+    if who.lower() in ("he", "she", "they"):
+        return who.lower()
+    if who == "I":
+        return "I"
+    if re.match(r"(?:the|his|her|my|our|an?|one)\b", who, re.I):
+        who = STOP.sub("", who).strip(" ,'’-")
+        words = who.split()
+        if len(words) < 2 or re.fullmatch(r"(?:same|first|second|last|voice|next)", words[-1]) and len(words) < 3:
+            return ""
+        return ("The " + " ".join(words[1:]).lower()) if words[0].lower() in ("the", "a", "an") else who[0].upper() + who[1:].lower()
+    if owned := re.fullmatch(r"[A-Z][\w-]*['’]s? ([a-z]+)", who):
+        return "" if re.search(r"^voice$|ly$", owned[1]) else "The " + owned[1]         # Scrooge's nephew
+    who = re.sub(r"[’']s?$", "", who)
+    return "" if who.split()[0].lower() in NO_NAME else who
+
+
+def bare(name):
+    return re.sub(rf"^{TITLE}\s*", "", name)
+
+
+def one_name(names):
+    """Which names are of the same character: Scrooge, Mr. Scrooge and Ebenezer Scrooge."""
+    same = {}
+    for name in names:
+        words = bare(name).split() or [name]
+        fits = [other for other in names if other != name and set(words) < set(bare(other).split()) and not other.startswith("The ")
+                and not (re.match(TITLE, name) and re.match(TITLE, other) and name.split()[0].strip(".") != other.split()[0].strip("."))]
+        if not name.startswith(("The ", "His ", "Her ", "My ")) and len(fits) == 1 and not (SHE.search(name) and HE.search(fits[0]) or HE.search(name) and SHE.search(fits[0])):
+            same[name] = fits[0]
+        elif bare(name) != name and bare(name) in names and not any(o != name and bare(o) == bare(name) and o != bare(name) for o in names):
+            same[bare(name)] = name
+    for name in same:
+        seen = {name}
+        while same[name] in same and same[name] not in seen:
+            seen.add(same[name])
+            same[name] = same[same[name]]
+    return {name: other for name, other in same.items() if name != other}
+
+
+def who_speaks(blocks, chosen=None, other=None):
+    """The speeches of a text with a guess of who says each. `chosen` has those that were put
+    right, by the number of the speech, and `other` has names that stand for another."""
+    chosen, other = chosen or {}, other or {}
+    lines = speeches(blocks)
+    parts = {}
+    for number, line in enumerate(lines):
+        parts.setdefault(line["block"], []).append(number)
+    beside = {}         # block: the names that stand beside its speeches
+    for block, numbers in parts.items():
+        text, at, bits = blocks[block]["text"], 0, []
+        for number in numbers:
+            bits += [text[at:lines[number]["start"]], "\x01"]
+            at = lines[number]["end"]
+        told = "".join(bits) + text[at:]
+        who = ""
+        for pattern in (rf"\x01[\s,—-]*{SAID}\s+({WHO})", rf"\x01[\s,—-]*({WHO})(?:\s+\w+ly)?\s+{SAID}\b",
+                        rf"({WHO})(?:\s+\w+ly)?\s+{SAID}\b[^.!?\x01]*[,:—]?\s*\x01"):
+            for found in re.finditer(pattern, told):
+                who = who or named(found[1])
+        if not who:
+            # Someone does something, and then speaks, or the other way round.
+            for found in re.finditer(rf"(?:^|[.!?]\s+)({WHO})[^.!?\x01]*[.,:]\s*\x01|\x01\s+({WHO})\s", told):
+                name = named(found[1] or found[2])
+                who = who or (name if name in ("he", "she", "I") or name[:1].isupper() and not name.startswith(("The ", "His ", "Her ", "My ")) else "")
+        beside[block] = who, told
+    names = list(dict.fromkeys(who for who, _ in beside.values() if who and who not in ("he", "she", "they")))
+    same = one_name(names)
+    proper = {same.get(name, name) for name in names if not name.startswith(("The ", "His ", "Her ", "My ")) and name != "I"}
+    # Others who do something in the story can be the "she" who speaks.
+    for item in blocks:
+        for name in DOES.findall(item["text"]):
+            if name.split()[0].lower() not in NO_NAME | {"he", "she", "they", "i", "we", "you"} and name not in same:
+                proper.add(name)
+    lately, last, before = [], None, None
+    spoke = -9
+    for block, item in enumerate(blocks):
+        if block not in parts:
+            lately += [same.get(name, name) for name in named_in(item["text"], proper, same)]
+            continue
+        who, told = beside[block]
+        numbers = parts[block]
+        near = lately[-6:] + [same.get(name, name) for name in named_in(told.split("\x01")[0], proper, same)]
+        guess = same.get(who, who)
+        if who in ("he", "she", "they"):
+            wrong = HE if who == "she" else SHE
+            inside = near[len(lately[-6:]):]
+            fits = [name for name in inside[::-1] + [before if block - spoke <= 2 else None] + near[::-1] + [last]
+                    if name and name != "I" and not wrong.search(name)]
+            guess = next((name for name in fits if name != last or name in inside), fits[0] if fits else "")
+        elif not who:
+            if lines[numbers[0]]["on"] and last:
+                guess = last
+            elif block - spoke <= 2 and before and not told.replace("\x01", "").strip():
+                guess = before              # two people who take turns
+            else:
+                guess = ""
+        put = [chosen[str(number)] for number in numbers if str(number) in chosen]
+        for number in numbers:
+            lines[number]["who"] = chosen.get(str(number), other.get(guess, guess))
+        speaker = put[0] if put else other.get(guess, guess)
+        lately += [same.get(name, name) for name in named_in(told, proper, same)]
+        if speaker != last:
+            before, last = last if block - spoke <= 2 else None, speaker or None
+        spoke = block
+    return [{key: value for key, value in line.items() if key != "on"} for line in lines]
+
+
+def named_in(text, proper, same):
+    """The characters that a stretch of the narration names, in order."""
+    known = proper | set(same)
+    if not known:
+        return []
+    return re.findall(r"\b(?:" + "|".join(re.escape(name) for name in sorted(known, key=len, reverse=True)) + r")(?!\w)", text)
+
+
 # ── The first post of a LibriVox project ──
 
 def read_post(post):
@@ -1022,7 +1503,7 @@ class Recorder(threading.Thread):
         self.level, self.peak, self.speaking, self.lost = -120.0, -120.0, 0.0, ""
         self.channels = None        # which to use, once the sound has been checked
         self.threshold = -45.0
-        self.mode = "idle"          # or recording, playing before a retake, listening for the check
+        self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
         self.heard = []             # what the check has listened to
         self.section = None
         self.player = None
@@ -1084,13 +1565,27 @@ class Recorder(threading.Thread):
             was = self.mode
             self.hush()
             position = self.section.back(again=was == "playing")
-            self.mode = "playing"
-            before = self.section.last(PREROLL)
-            player = self.player = subprocess.Popen(
-                ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
-                 "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        threading.Thread(target=self._play, args=(player, before), daemon=True).start()
+            self.play(self.section.last(PREROLL), "playing")
         return position
+
+    def again(self):
+        """Record one line over: play what is before it, and then record."""
+        with self.lock:
+            self.hush()
+            self.play(self.section.before_line(PREROLL), "playing")
+
+    def hear(self):
+        """Play the line that is to be replaced, or the new one between its neighbours."""
+        with self.lock:
+            self.stop()
+            self.play(self.section.line(), "hearing")
+
+    def play(self, audio, mode):
+        self.mode = mode
+        self.player = subprocess.Popen(
+            ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
+             "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        threading.Thread(target=self._play, args=(self.player, audio), daemon=True).start()
 
     def _play(self, player, audio):
         try:
@@ -1100,10 +1595,14 @@ class Recorder(threading.Thread):
             pass
         player.wait()
         with self.lock:
-            if self.player is player and self.mode == "playing":
-                self.player = None
+            if self.player is not player:
+                return
+            self.player = None
+            if self.mode == "playing":
                 self.section.begin()
                 self.mode = "recording"
+            elif self.mode == "hearing":
+                self.mode = "idle"
 
     def hush(self):
         if self.player:
@@ -1187,6 +1686,7 @@ class Section:
         self.path = self.folder / "recorded.f32"
         self.levels = []
         self.place = self.info.get("place", 0)
+        self.redo = None            # the line that is being recorded over
         if self.path.exists():
             self.size = self.path.stat().st_size // 4 // FRAME * FRAME
             os.truncate(self.path, self.size * 4)
@@ -1210,19 +1710,24 @@ class Section:
 
     def save(self, open=False):
         self.file.flush()
-        self.info.update(open=open, place=self.place, seconds=round(self.seconds, 1), changed=time.time())
+        # A new line counts only once it is kept.
+        self.info.update(open=open and not self.redo, place=self.redo["back"] if self.redo else self.place, seconds=round(self.seconds, 1), changed=time.time())
         write_json(self.folder / "section.json", self.info)
         self.saved = time.monotonic()
 
     def begin(self):
-        self.takes.append([self.size, self.size])
+        if self.redo:
+            self.redo["take"] = [self.size, self.size]
+            self.place = self.redo["from"]
+        else:
+            self.takes.append([self.size, self.size])
         self.save(open=True)
 
     def add(self, mono, level):
         self.file.write(mono.astype(np.float32).tobytes())
         self.levels.append(level)
         self.size += len(mono)
-        self.takes[-1][1] = self.size
+        (self.redo["take"] if self.redo else self.takes[-1])[1] = self.size
         if not self.places or self.size - self.places[-1][0] >= RATE // 2:
             self.places.append([self.size, round(self.place, 1)])
         if time.monotonic() - self.saved > 10:
@@ -1269,6 +1774,125 @@ class Section:
             if want <= 0:
                 break
         return join(parts)
+
+    # ── One line over ──
+    # A stretch of the recording is given in frames, counted along the takes.
+    def cut(self, start, end):
+        """The takes of a stretch."""
+        parts, at = [], 0
+        start, end = start * FRAME, end * FRAME
+        for first, last in self.takes:
+            a, b = max(start - at, 0), min(end - at, last - first)
+            if a < b:
+                parts.append([first + a, first + b])
+            at += last - first
+        return parts
+
+    def sound(self, takes):
+        self.file.flush()
+        whole = np.memmap(self.path, np.float32, "r") if self.size else np.zeros(0, np.float32)
+        return join([np.array(whole[start:end]) for start, end in takes])
+
+    def heard(self):
+        """The level of each frame of what counts."""
+        levels = np.array(self.levels)
+        return np.concatenate([levels[s // FRAME:e // FRAME] for s, e in self.takes] or [np.zeros(0)])
+
+    def reach(self):
+        """How far into the text the recording goes."""
+        if not self.takes:
+            return 0
+        return next((place for sample, place in reversed(self.places) if sample <= self.takes[-1][1]), 0)
+
+    def choose(self, start, end):
+        """Find the words from `start` to `end` in the recording, to record them over. The page can
+        move the ends of what was found."""
+        self.drop()
+        levels = self.heard()
+        runs = speech_runs(levels, self.threshold, hold=0.14)
+        if not runs:
+            raise RuntimeError("Nothing has been recorded yet")
+        # When the text was at which place, as the page had it.
+        times, places, at = [0.0], [0.0], 0
+        for first, last in self.takes:
+            for sample, place in self.places:
+                if first < sample <= last:
+                    times.append((at + sample - first) / FRAME)
+                    places.append(place)
+            at += last - first
+        first, last = find_words(self.info["blocks"], start, end, runs, np.array(times), np.array(places))
+        self.redo = {"from": start, "to": end, "back": self.place, "runs": runs, "first": first, "last": last, "take": None}
+
+    def shift(self, edge, by=0, at=None):
+        """Move the start or the end of the line to another pause, or to the one nearest to `at`,
+        in frames from the start of what the page shows."""
+        redo = self.redo
+        if at is not None:
+            at += max(0, self.stretch()[0] - AROUND)
+            side = 0 if edge == "first" else 1
+            by = min(range(len(redo["runs"])), key=lambda n: abs(redo["runs"][n][side] - at)) - redo[edge]
+        if edge == "first":
+            redo["first"] = min(max(redo["first"] + by, 0), redo["last"])
+        else:
+            redo["last"] = max(min(redo["last"] + by, len(redo["runs"]) - 1), redo["first"])
+
+    def stretch(self, runs=None, first=None, last=None, length=None):
+        """The frames of some speech, with a little around it for soft starts and ends."""
+        redo = self.redo
+        runs = redo["runs"] if runs is None else runs
+        first = redo["first"] if first is None else first
+        last = redo["last"] if last is None else last
+        length = sum(e - s for s, e in self.takes) // FRAME if length is None else length
+        before = runs[first - 1][1] if first else 0
+        after = runs[last + 1][0] if last + 1 < len(runs) else length
+        return (max(runs[first][0] - 5, (before + runs[first][0]) // 2 if first else 0),
+                min(runs[last][1] + 10, (runs[last][1] + after) // 2 if last + 1 < len(runs) else length))
+
+    def new_line(self):
+        """What was recorded for the line, without the silence around it."""
+        start, end = self.redo["take"] or (0, 0)
+        runs = speech_runs(np.array(self.levels[start // FRAME:end // FRAME]), self.threshold)
+        if not runs:
+            return None
+        a, b = self.stretch(runs, 0, len(runs) - 1, (end - start) // FRAME)
+        return [start + a * FRAME, start + b * FRAME]
+
+    def before_line(self, seconds):
+        start, _ = self.stretch()
+        return self.sound(self.cut(max(0, start - int(seconds * 50)), start))
+
+    def line(self):
+        start, end = self.stretch()
+        if not self.redo["take"]:
+            return self.sound(self.cut(start, end))
+        new = self.new_line()
+        return self.sound([*self.cut(max(0, start - 100), start), *([new] if new else []), *self.cut(end, end + 100)])
+
+    def keep(self):
+        """The new line in the place of the old one."""
+        new = self.new_line()
+        if not new:
+            raise RuntimeError("There is no speech in the new line. Record it again, or keep the old one")
+        start, end = self.stretch()
+        self.takes[:] = [*self.cut(0, start), new, *self.cut(end, 1 << 40)]
+        self.drop()
+
+    def drop(self):
+        """Back to where the reading was."""
+        if self.redo:
+            self.place, self.redo = self.redo["back"], None
+            self.save()
+
+    def redoing(self):
+        """What the page shows of it."""
+        redo = self.redo
+        if not redo:
+            return None
+        start, end = self.stretch()
+        first, last = max(0, start - AROUND), end + AROUND
+        levels = self.heard()[first:last]
+        return {"from": redo["from"], "to": redo["to"], "start": start - first, "end": end - first, "seconds": round((end - start) / 50, 1),
+                "levels": [round(float(level)) for level in levels], "threshold": round(self.threshold)}
 
     def tone(self):
         path = self.folder / "room.f32"
@@ -1319,6 +1943,7 @@ class Section:
         return self.report()
 
     def close(self):
+        self.drop()
         self.save()
         self.file.close()
 
@@ -1528,7 +2153,76 @@ class Studio:
         return {"info": {k: v for k, v in self.section.info.items() if k not in ("takes", "places")},
                 "settings": self.settings, "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
                 "microphone": self.recorder.mic if self.recorder else None, "microphones": microphones(),
-                "checked": self.checked(), "editor": editor(), **self.made()}
+                "checked": self.checked(), "editor": editor(), "line": self.section.redoing(), **self.dressed(), **self.made()}
+
+    def shared(self):
+        """What the sections of a book have in common: how names are said, and the characters."""
+        folder = self.section.folder
+        return (folder.parent if (folder.parent / "book.json").exists() else folder) / "reading.json"
+
+    def dressed(self):
+        """Who says what in the text, with a colour for each, and how words are said."""
+        shared, info = read_json(self.shared(), {}), self.section.info
+        lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
+        cast, taken = shared.get("cast", {}), {}
+        names = [name for name, _ in Counter(line["who"] for line in lines if line["who"]).most_common()]
+        for name in names:
+            if name in cast:
+                taken[name] = cast[name]
+        for name in names:
+            if name not in taken:
+                used = Counter(taken.values())
+                taken[name] = min(range(COLORS), key=lambda color: (used[color], color))
+        if taken.items() - cast.items():
+            write_json(self.shared(), {**shared, "cast": {**cast, **taken}})
+        return {"lines": lines, "cast": [{"name": name, "color": taken[name]} for name in names], "notes": shared.get("notes", {})}
+
+    def speaker(self, ask):
+        """Put right who says a line, or all the lines of a character."""
+        info, shared = self.section.info, read_json(self.shared(), {})
+        lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
+        line, name = lines[int(ask["line"])], " ".join(ask["who"].split())[:60]
+        chosen, was = info.setdefault("speakers", {}), line["who"]
+        if ask.get("all") and was:
+            other = {old: name if new == was else new for old, new in shared.get("other", {}).items()}
+            other.pop(name, None)
+            shared["other"] = {**other, was: name}
+            write_json(self.shared(), shared)
+            for number, who in chosen.items():
+                if who == was:
+                    chosen[number] = name
+        else:
+            # The parts of a paragraph have one speaker.
+            for number, other in enumerate(lines):
+                if other["block"] == line["block"] and other["who"] == was:
+                    chosen[str(number)] = name
+        self.section.save(open=bool(self.recorder and self.recorder.mode == "recording"))
+        return self.dressed()
+
+    def words(self, _):
+        """The hard words. The page asks how they are said apart, since that needs the internet."""
+        self.section.info["looked"] = True          # the list comes up by itself once
+        return {"words": hard_words(self.section.info["blocks"]), "notes": read_json(self.shared(), {}).get("notes", {})}
+
+    def sounds(self, ask):
+        try:
+            return {"found": look_up([str(word) for word in ask["words"]][:400])}
+        except (OSError, ValueError, KeyError):
+            return {"found": {}, "failed": True}
+
+    def note(self, ask):
+        """How the reader says a word, which the text then shows above it."""
+        shared = read_json(self.shared(), {})
+        notes = shared.setdefault("notes", {})
+        notes.pop(ask["word"], None)
+        if ask["note"].strip():
+            notes[ask["word"]] = " ".join(ask["note"].split())[:60]
+        write_json(self.shared(), shared)
+        return {"notes": notes}
+
+    def colors(self, ask):
+        self.set(colors=bool(ask["on"]))
+        return {}
 
     def checked(self):
         """Whether the sound of this microphone was checked for this section."""
@@ -1574,6 +2268,7 @@ class Studio:
         return result
 
     def record(self, ask):
+        self.section.drop()
         self.place(ask)
         self.listening()
         if self.section.info.get("microphone") and not self.checked():
@@ -1588,17 +2283,50 @@ class Studio:
         return self.now()
 
     def retake(self, _):
+        self.section.drop()
         return {"place": self.listening().retake(), **self.now()}
 
     def place(self, ask):
-        if self.section and "place" in ask and self.recorder and self.recorder.mode != "playing":
+        if self.section and "place" in ask and self.recorder and self.recorder.mode != "playing" and (not self.section.redo or self.recorder.mode == "recording"):
             self.section.place = float(ask["place"])
         return {}
+
+    def redo(self, ask):
+        """Record a line in the middle over."""
+        does, recorder = ask["do"], self.listening()
+        if does == "choose":
+            recorder.stop()
+            self.section.choose(int(ask["from"]), int(ask["to"]))
+            recorder.hear()
+        elif not self.section.redo:
+            raise RuntimeError("Choose the line again")
+        elif does == "shift":
+            self.section.shift(ask["edge"], int(ask.get("by", 0)), ask.get("at"))
+            recorder.hear()
+        elif does == "hear":
+            recorder.hear()
+        elif does == "record":
+            if self.section.info.get("microphone") and not self.checked():
+                raise RuntimeError(f"The microphone is now {recorder.mic['label']}, not the one this section began with")
+            recorder.again()
+        elif does == "stop":
+            was = recorder.mode
+            recorder.stop()
+            if was == "recording":
+                recorder.hear()
+        elif does == "keep":
+            recorder.stop()
+            self.section.keep()
+        elif does == "drop":
+            recorder.stop()
+            self.section.drop()
+        return {"line": self.section.redoing(), "place": self.section.place, **self.now()}
 
     def restart(self, _):
         """Start the section over. What was recorded stays in the file."""
         if self.recorder:
             self.recorder.stop()
+        self.section.drop()
         self.section.takes.clear()
         self.section.place = 0
         self.section.save()
@@ -1607,6 +2335,7 @@ class Studio:
     def finish(self, ask):
         if self.recorder:
             self.recorder.stop()
+        self.section.drop()
         how = ask.get("cleaning") or self.section.info.get("cleaning") or self.settings.get("cleaning", "light")
         voice = ask.get("voice") or self.section.info.get("voice") or self.settings.get("voice", "natural")
         if how not in CLEANING or voice not in VOICES:
@@ -1682,14 +2411,18 @@ class Studio:
     def now(self):
         recorder, section = self.recorder, self.section
         if not recorder or not section:
-            return {"mode": "idle", "seconds": section.seconds if section else 0}
+            return {"mode": "idle", "seconds": section.seconds if section else 0, "reach": section.reach() if section else 0}
         return {"mode": recorder.mode, "level": round(recorder.level, 1), "peak": round(recorder.peak, 1),
-                "threshold": round(recorder.threshold, 1), "seconds": round(section.seconds, 1), "lost": recorder.lost,
+                "threshold": round(recorder.threshold, 1), "seconds": round(section.seconds, 1), "lost": recorder.lost, "reach": section.reach(),
+                # The step in recording a line over: chosen, or heard once there is a new one.
+                "redo": section.redo and ("heard" if section.redo["take"] else "chosen"),
                 "speaking": time.monotonic() - recorder.speaking < 0.45}
 
 
 CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
-         "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave")
+         "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave",
+         "redo", "speaker", "words", "sounds", "note", "colors")
+SLOW = ("sounds",)          # these wait for the internet, and keep nothing else waiting
 
 
 def serve():
@@ -1733,7 +2466,20 @@ def serve():
                 self.audio(studio.section.mp3.read_bytes())
             elif path == "/before" and studio.section and studio.section.before.exists():
                 self.audio(studio.section.before.read_bytes())
+            elif path == "/say":
+                self.say()
             elif path:
+                self.answer("Not found", "text/plain", 404)
+
+        def say(self):
+            word = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("word", [""])[0]
+            try:
+                sound = word_sound(word)
+            except OSError:
+                sound = None
+            if sound:
+                self.answer(*sound)
+            else:
                 self.answer("Not found", "text/plain", 404)
 
         def audio(self, data):
@@ -1777,7 +2523,7 @@ def serve():
                 self.answer({"error": "Not found"}, status=404)
                 return
             try:
-                with studio.lock:
+                with contextlib.nullcontext() if call in SLOW else studio.lock:
                     self.answer(getattr(studio, call)(json.loads(body or b"{}")))
             except (RuntimeError, OSError) as error:
                 self.answer({"error": str(error)}, status=400)
