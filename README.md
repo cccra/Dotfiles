@@ -105,6 +105,10 @@ level briefly on the focused monitor (`windows/OsdCard.qml`). At the end of the 
 too, and the slider stretches against the end and springs back. The keys go through
 `.config/hypr/level-key.sh`.
 
+Do not disturb (Super + Alt + Z, or a right click on the bell) keeps new notifications off the
+screen. They wait in the history. The key says in the same place whether it is now on or off,
+so it can be used while the bar is hidden or a window is fullscreen.
+
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |
 | Clock               | Calendar panel        |                                         |
@@ -678,7 +682,7 @@ opens Thunderbird's tasks in the same way, with the class `thunderbird-tasks`.
 
 - **Super** opens something, goes to it, or does an everyday action.
 - **Super + Shift** takes the window to a place, or opens the small panel for an app's letter.
-- **Super + Alt** changes how the desktop looks.
+- **Super + Alt** changes a setting of the desktop, such as its theme or do not disturb.
 
 Super + F1 shows them all. Type there to search what they do or their keys, such as `gaps` or
 `shift x`: the matches stay lit and the rest fades. They are set in `.config/hypr/hyprland.lua`.
@@ -712,6 +716,7 @@ Super + F1 shows them all. Type there to search what they do or their keys, such
 | Super + Alt + B               | Move the bar to the top or left                |
 | Super + Alt + T               | Light or dark theme                            |
 | Super + Alt + N               | Night light                                    |
+| Super + Alt + Z               | Do not disturb                                 |
 | Super + Alt + W               | Wallpapers                                     |
 | Super + Alt + A               | UI tweaks                                      |
 | Super + P / , / .             | Play-pause / previous / next track             |
