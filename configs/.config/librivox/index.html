@@ -724,13 +724,18 @@ async function hard() {
   let missing = 0;
   for (const [word, { how }] of rows) {
     const way = found[word];
-    if (!way?.ways.length && !way?.sound) {
+    if (!way?.senses.length) {
       missing++;
       how.append(make("a", "Search", { href: "https://www.google.com/search?q=" + encodeURIComponent(`pronounce ${word}`), target: "_blank", rel: "noreferrer", style: "color: var(--mark)" }));
       continue;
     }
-    if (way.sound) how.append(make("button", "▶", { ariaLabel: `Hear ${word}`, onclick: () => new Audio(`/say?key=${key}&word=${encodeURIComponent(word)}`).play().catch(() => complain(`The sound of ${word} could not be played`)) }));
-    for (const w of way.ways) how.append(make("span", w.said || w.ipa, { title: w.ipa }));
+    way.senses.forEach((sense, n) => {
+      if (n) how.append(make("span", "or", { className: "quiet" }));
+      if (sense.sound) how.append(make("button", "▶", { ariaLabel: `Hear ${word}`, onclick: () => new Audio(`/say?key=${key}&word=${encodeURIComponent(word)}&sense=${n}`).play().catch(() => complain(`The sound of ${word} could not be played`)) }));
+      sense.ways.forEach((w, i) => how.append(make("span", (w.said || w.ipa) + (i + 1 < sense.ways.length ? "," : ""), { title: w.ipa })));
+      // Which of the words that are written so it is.
+      if (way.senses.length > 1 && sense.meaning) how.append(make("span", `(${sense.meaning})`, { className: "quiet" }));
+    });
     if (way.form) how.append(make("span", `from ${way.form}`, { className: "quiet" }));
   }
   $("h-note").textContent = failed ? "Wiktionary could not be reached, so only the words are here." : "From Wiktionary. The loud syllable is in capitals."
@@ -866,7 +871,7 @@ addEventListener("keydown", event => {
     if (press && !(event.key === "Backspace" && now.redo !== "heard")) { event.preventDefault(); if (!event.repeat && !$(press).hidden) $(press).click(); }
     return;
   }
-  if (!$("check").hidden || !$("done").hidden) { if (event.key === "Escape") { $("d-audio").pause(); if (!testing) $("check").hidden = true; $("done").hidden = true; } return; }
+  if (!$("check").hidden || !$("done").hidden) { if (event.key === "Escape") { $("d-audio").pause(); if ($("done").hidden) $("c-close").click(); $("done").hidden = true; } return; }
   const does = {
     " ": () => event.repeat || record().catch(() => {}), Backspace: () => event.repeat || retake().catch(() => {}),
     ArrowUp: () => move(-line()), ArrowDown: () => move(line()), PageUp: () => move(-line() * 6), PageDown: () => move(line() * 6),

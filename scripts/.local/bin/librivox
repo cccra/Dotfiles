@@ -1016,30 +1016,44 @@ def wiktionary(names):
 
 
 def spoken(page):
-    """How the English word on a page of Wiktionary is said: the ways, a sound, and the word that
-    it is only a form of."""
+    """How the English word on a page of Wiktionary is said: the ways and a sound for each word that
+    is written so, and the word that it is only a form of."""
     english = re.search(r"^==\s*English\s*==\s*$(.*?)(?=^==[^=]|\Z)", page, re.M | re.S)
     if not english:
         return {}
-    ways, sound = [], ""
-    for name, inside in re.findall(r"\{\{(IPA|audio)\|en\|([^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*)\}\}", english[1]):
-        given = [part.strip() for part in inside.split("|")]
-        if name == "audio":
-            # An American or British voice, before that of someone who is learning it.
-            if not sound or re.match(r"en-(us|uk)", given[0], re.I) and not re.match(r"en-(us|uk)", sound, re.I):
-                sound = given[0]
-        else:
-            ways += [part for part in given if re.fullmatch(r"/[^/]+/", part) and part not in ways]
+    # Words that are only written the same, such as the two sloughs, have parts of their own.
+    senses, seen = [], set()
+    for part in re.split(r"^===\s*(?:Etymology|Pronunciation) \d+\s*===\s*$", english[1], flags=re.M):
+        ways, sound = [], ""
+        for name, inside in re.findall(r"\{\{(IPA|audio)\|en\|([^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*)\}\}", part):
+            given = [bit.strip() for bit in inside.split("|")]
+            if name == "audio":
+                # An American or British voice, before that of someone who is learning it.
+                if not sound or re.match(r"en-(us|uk)", given[0], re.I) and not re.match(r"en-(us|uk)", sound, re.I):
+                    sound = given[0]
+                continue
+            for bit in given:
+                said = respelled(bit)
+                # What begins with a hyphen is only the end of the word.
+                if re.fullmatch(r"/[^/-][^/]*/", bit) and (said or bit) not in seen:
+                    seen.add(said or bit)
+                    ways.append({"ipa": bit, "said": said})
+        ways = [way for way in ways if way["said"]] or ways
+        meaning = re.search(r"^#\s*([^#*:\s].*)$", part, re.M)
+        meaning = meaning[1] if meaning else ""
+        meaning = re.sub(r"\{\{[^{}]*\}\}|'{2,}|<[^>]*>", "", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]|]*)\]\]", r"\1", meaning)).strip(" .:;,")
+        if ways or sound and not senses:
+            senses.append({"ways": ways[:3], "sound": sound, "meaning": meaning if len(meaning) < 60 else meaning[:60].rsplit(" ", 1)[0] + "…"})
     form = re.search(r"\{\{(?:plural of|inflection of|infl of|alternative spelling of|alt sp(?:elling)? of|alternative form of|alt form|alternative case form of|"
                      r"archaic spelling of|obsolete spelling of|obsolete form of|archaic form of|standard spelling of|past participle of|present participle of|en-past of|"
                      r"en-ing form of|en-third-person singular of|en-comparative of|en-superlative of)\|(?:en\|)?([^|{}]+)", english[1])
-    return {"ways": ways[:3], "sound": sound, "form": form[1].strip() if form else ""}
+    return {"senses": senses[:3], "form": form[1].strip() if form else ""}
 
 
 # IPA as an English speaker would spell it.
-VOWELS = {"iː": "ee", "i": "ee", "ɪ": "i", "eɪ": "ay", "ɛ": "e", "e": "e", "æ": "a", "a": "a", "ɑː": "ah", "ɑ": "ah", "ɒ": "o", "ɔː": "aw", "ɔ": "aw",
+VOWELS = {"iː": "ee", "i": "ee", "ɪ": "i", "eɪ": "ay", "ɛ": "e", "e": "e", "æ": "a", "a": "a", "ɑː": "ah", "ɑ": "ah", "ɐ": "uh", "ɒ": "o", "ɔː": "aw", "ɔ": "aw",
           "oʊ": "oh", "əʊ": "oh", "o": "oh", "oː": "aw", "ʊ": "uu", "uː": "oo", "u": "oo", "ʌ": "uh", "ə": "uh", "ɚ": "ur", "ɝ": "ur", "ɝː": "ur", "ɜː": "ur", "ɜ": "ur",
-          "aɪ": "eye", "aʊ": "ow", "ɔɪ": "oy", "ɪə": "eer", "ɛə": "air", "eə": "air", "ɛː": "air", "ʊə": "oor", "ɑːɹ": "ar", "ɑɹ": "ar", "ɔːɹ": "or", "ɔɹ": "or",
+          "aɪ": "eye", "aʊ": "ou", "ɔɪ": "oy", "ɪə": "eer", "ɛə": "air", "eə": "air", "ɛː": "air", "ʊə": "oor", "ɑːɹ": "ar", "ɑɹ": "ar", "ɔːɹ": "or", "ɔɹ": "or",
           "ɪɹ": "eer", "ɪəɹ": "eer", "ɛɹ": "air", "ɛəɹ": "air", "ʊɹ": "oor", "ʊəɹ": "oor", "əɹ": "ur", "ɜːɹ": "ur", "ɜɹ": "ur", "oɹ": "or", "aɪɹ": "ire", "aɪəɹ": "ire", "aʊɹ": "our", "aʊəɹ": "our"}
 CONSONANTS = {"tʃ": "ch", "dʒ": "j", "ʃ": "sh", "ʒ": "zh", "θ": "th", "ð": "th", "ŋ": "ng", "ŋɡ": "ngg", "ɹ": "r", "r": "r", "j": "y", "ɡ": "g", "g": "g", "x": "kh", "ʍ": "wh",
               "hw": "wh", "ɫ": "l", "ɾ": "t", "ʔ": "", "l̩": "ul", "n̩": "un", "m̩": "um", **{c: c for c in "bdfhklmnpstvwz"}}
@@ -1058,7 +1072,16 @@ def respelled(way):
                 at += 1
                 continue
             return ""           # a sound that English does not have
-        parts.append(found[0])
+        sound = found[0]
+        if sound in ("ɪə", "ʊə"):
+            # One vowel in fierce, but two at the end of a word such as hideous.
+            told = "".join(parts).rpartition("ˈ")[2]
+            if any(p in VOWELS for p in told):
+                sound = {"ɪə": "i", "ʊə": "u"}[sound]
+                parts += [sound, "ə"]
+                at = found.end()
+                continue
+        parts.append(sound)
         at = found.end()
     # A syllable begins where the dictionary says, or else with the last consonant before a vowel.
     syllables, loud = [[]], [False]
@@ -1098,29 +1121,29 @@ def look_up(words):
     found = {}
     for word in missing:
         tried = [spoken(pages.get(name, "")) for name in (word, word.lower(), word[0].upper() + word[1:].lower())]
-        found[word] = next((way for way in tried if way.get("ways") or way.get("sound")), next((way for way in tried if way), {}))
-    ask([way["form"] for way in found.values() if way.get("form") and not way["ways"]])
+        found[word] = next((way for way in tried if way.get("senses")), next((way for way in tried if way), {}))
+    ask([way["form"] for way in found.values() if way.get("form") and not way["senses"]])
     # A form without an entry of its own is said like the word that it comes from.
     ask([stem for word, way in found.items() if not way for stem in list(stems(word))[:4]])
     for word, way in found.items():
-        if way.get("ways") or way.get("sound"):
+        if way.get("senses"):
             way["form"] = ""
             continue
         for other in [way["form"]] if way.get("form") else list(stems(word))[:4]:
             base = spoken(pages.get(other, ""))
-            if base.get("ways") or base.get("sound"):
+            if base.get("senses"):
                 found[word] = {**base, "form": other}
                 break
     for word, way in found.items():
-        known[word] = {"ways": [{"ipa": ipa, "said": respelled(ipa)} for ipa in way.get("ways", [])], "sound": way.get("sound", ""), "form": way.get("form", "")}
+        known[word] = {"senses": way.get("senses", []), "form": way.get("form", "")}
     if found:
         write_json(LOOKED_UP, known)
     return {word: known[word] for word in words if word in known}
 
 
-def word_sound(word):
+def word_sound(word, sense=0):
     """Somebody saying it, from Wikimedia Commons."""
-    name = read_json(LOOKED_UP, {}).get(word, {}).get("sound")
+    name = next((s["sound"] for n, s in enumerate(read_json(LOOKED_UP, {}).get(word, {}).get("senses", [])) if n == sense), "")
     if not name:
         return None
     request = urllib.request.Request(SOUNDS + urllib.parse.quote(name.replace(" ", "_")), headers={"User-Agent": "librivox-reader/1.0"})
@@ -2472,10 +2495,10 @@ def serve():
                 self.answer("Not found", "text/plain", 404)
 
         def say(self):
-            word = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("word", [""])[0]
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             try:
-                sound = word_sound(word)
-            except OSError:
+                sound = word_sound(query.get("word", [""])[0], int(query.get("sense", ["0"])[0]))
+            except (OSError, ValueError):
                 sound = None
             if sound:
                 self.answer(*sound)
