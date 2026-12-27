@@ -38,6 +38,13 @@ ShellRoot {
         }
     }
     IpcHandler {
+        target: "levels"
+        // volume or brightness, and 1 or -1: a key asked it to go up or down from where it can't
+        function push(name: string, direction: int): void {
+            (name === "volume" ? Audio : Brightness).pushed(direction);
+        }
+    }
+    IpcHandler {
         target: "toggles"
         // nightlight or bluetooth
         function flip(name: string): void {

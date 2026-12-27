@@ -101,7 +101,9 @@ the screen brings it out there, until the pointer leaves.
 The bell opens the notification history, which lasts until logout: click an entry to
 open it, or its cross to remove it. That brings the program's window forward, on whichever
 workspace it is (`services/Attention.qml`). Changing the volume or brightness shows the new
-level briefly on the focused monitor (`windows/OsdCard.qml`).
+level briefly on the focused monitor (`windows/OsdCard.qml`). At the end of the range it shows
+too, and the slider stretches against the end and springs back. The keys go through
+`.config/hypr/level-key.sh`.
 
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |

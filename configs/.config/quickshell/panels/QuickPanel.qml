@@ -30,6 +30,7 @@ Panel {
 
     // ── Levels ──
     Slider {
+        id: volume
         width: parent.width
         icon: Audio.muted || !Audio.speaker ? "󰝟" : "󰕾"
         iconActs: true
@@ -48,10 +49,20 @@ Panel {
         onIconClicked: Audio.toggleMicMute()
     }
     Slider {
+        id: brightness
         width: parent.width
         icon: "󰃠"
         value: Brightness.value
         onMoved: value => Brightness.set(value)
+    }
+    // A key was pressed at the end of the range.
+    Connections {
+        target: Audio
+        function onPushed(direction: int) { volume.push(direction); }
+    }
+    Connections {
+        target: Brightness
+        function onPushed(direction: int) { brightness.push(direction); }
     }
 
     // ── Tiles ──

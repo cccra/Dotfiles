@@ -55,6 +55,15 @@ BarChip {
         onRightClicked: Commands.mixer()
     }
 
+    Connections {
+        target: Brightness
+        function onPushed(direction: int) { brightness.push(direction); }
+    }
+    Connections {
+        target: Audio
+        function onPushed(direction: int) { volume.push(direction); }
+    }
+
     BarItem {
         id: battery
         icon: Battery.icon
