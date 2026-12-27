@@ -439,7 +439,9 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
 1. **The text**: paste the first post of the project on the LibriVox forum, a link to the text,
    or the words themselves. What is on the clipboard is filled in already. The forum shows its
    posts only to members, so a link to a post does not work.
-   For a weekly or fortnightly poem, paste the first post: it has the poem in it, which you can
+   To skip the copying, drag "Record this" from the page to the bookmarks of the browser, once: a
+   click on it in the forum opens the first post in the reader, through a `librivox:` link.
+   For a weekly or fortnightly poem, use the first post: it has the poem in it, which you can
    trim before you read, and the file is named with your initials.
 2. **The section**: pick the chapter. The words to read before and after it, the file name and the
    silences come from the post, or else are the usual ones. Check them against the post.

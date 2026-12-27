@@ -3,6 +3,7 @@
 recorder behind it, which writes the MP3 that LibriVox asks for.
 
 librivox                 open the reader, in a browser window of its own
+librivox post LINK       open it with a post, from the bookmark that the page has for the forum
 librivox check FILE...   hold recordings against LibriVox's rules
 librivox export WAV [MP3]
                          make the MP3 from a recording that was edited elsewhere
@@ -34,6 +35,7 @@ PAGE = CONFIG / "librivox/index.html"
 PALETTE = CONFIG / "theme/palette.sh"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "librivox.json"
 RUNNING = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "librivox.json"
+POSTED = RUNNING.with_name("librivox-post.txt")     # a post that the browser sent, until the page has it
 ROOT = Path(os.environ.get("LIBRIVOX_DIR") or HOME / "aud/librivox")
 
 # ── What LibriVox asks for ──
@@ -564,6 +566,7 @@ def read_post(post):
     shows all of this to be checked."""
     found = {}
     post = re.sub(r"[\[<(][^\[\]<>()\n]*initials[^\[\]<>()\n]*[\]>)]", "readerinitials", post, flags=re.I)
+    post = re.sub(r"(?<=_)(your|reader'?s?) initials[^_\n]*(?=_)", "readerinitials", post, flags=re.I).replace("½", "0.5")
     links = re.findall(r"https?://[^\s<>\"')\]]+", post)
     texts = [url for url in links if re.search(r"gutenberg\.(org|ca|net\.au)|wikisource|archive\.org|hathitrust|google\.\w+/books|fadedpage", url)]
     if texts:
@@ -588,6 +591,8 @@ def read_post(post):
             found["outro"] = outro[0]
             if len(outro) > 1:
                 found["last"] = outro[1]
+    if mc := re.search(r"\bMC to select\W+([\w.-]+)", post, re.I):
+        found["mc"] = mc[1]
     second = r"(\d+(?:\.\d+)?)(?:\s*(?:to|-|–)\s*(\d+(?:\.\d+)?))?\s*(?:sec\w*)"
     if lead := re.search(second + r"[^.\n]{0,40}(?:beginning|start)", post, re.I):
         low, high = float(lead[1]), float(lead[2] or lead[1])
@@ -597,7 +602,9 @@ def read_post(post):
     return found
 
 
-POEM = re.compile(r"(weekly|fortnightly)\W+(poem|poetry)|end of (this |the )?poem|readerinitials", re.I)
+# Not "Weekly & Fortnightly Poetry", which some coordinators sign all their posts with.
+POEM = re.compile(r"\bend of (this |the )?poem|\bread the poem\b|\[(weekly|fortnightly)[^\]\n]*\]|"
+                  r"\b(the|this) (weekly|fortnightly) (poem|poetry)|readerinitials", re.I)
 NOT_VERSE = re.compile(r"https?://|www\.|librivox|kbps|kHz|\bmp3\b|128kb|\brecord|upload|\bfile|silence|public domain|"
                        r"\bID3|\bvolume\b|\bPM\b|\bpost(ed)?\b|^\W*(say|note|reader|title|artist|album|genre|source|quote|code|re|by)\b.{0,3}:|"
                        r"^\s*[-•*●]\s", re.I)
@@ -625,11 +632,48 @@ def find_poem(post):
     title = poem_titles(post)[0].lower()
     if len(found) > 1 and len(found[0]) <= 2 and title and title in found[0][0].lower():
         found = found[1:]
-    return "\n\n".join("\n".join(lines) for lines in found) if best else ""
+    return unwrapped("\n\n".join("\n".join(lines) for lines in found)) if best else ""
+
+
+def unwrapped(poem):
+    """The poem with the ends of lines that were too long for the page of a book put back."""
+    lines = poem.split("\n")
+    starts = [line.strip() for line in lines if line.strip()]
+    if sum(line[0].islower() for line in starts) > len(starts) / 4:
+        return poem         # small letters start its lines anyway
+    out = []
+    for line in lines:
+        if out and line[:1].islower() and len(line.split()) <= 3 and len(out[-1]) > 40 and out[-1][-1].isalpha():
+            out[-1] += " " + line
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def poem_parts(post):
+    """The words before the poem, the poem and those after it, where the post tells them apart by
+    "Begin your reading with", "Then read the poem:" and "At the end of your reading"."""
+    parts = re.search(r"^[^\n]*\bread the poem\b[^\n]*\n(.+?)^\W*(?:at the|END) (?:end )?of (?:your |the )?(?:reading|recording|poem)\b(.*)", post, re.I | re.S | re.M)
+    if not parts:
+        return {}
+    found = {"text": unwrapped(parts[1].strip())}
+    before = post[:parts.start()]
+    if begin := list(re.finditer(r"^[^\n]*\b(?:begin|start)\b[^\n]*\n", before, re.I | re.M)):
+        # In square brackets on a line of its own is what can be added.
+        lines = [line.strip() for line in before[begin[0].end():].split("\n")]
+        lines = [line for line in lines if line and not re.match(r"\W*leave\b|\[.*\]$", line, re.I) and not re.search(r"\bsilence\b", line, re.I)]
+        if lines and re.search("librivox", " ".join(lines), re.I) and len(lines) < 6:
+            found["intro"] = "\n".join(lines).strip('"“”')
+    if last := re.search(r"^\W*(End of .+)$", parts[2], re.M):
+        found["outro"] = last[1].strip(' "“”')
+    return found
 
 
 def poem_titles(post):
-    """The title and the author, from "[WEEKLY POETRY] Title by Author - xx"."""
+    """The title and the author, from "recordings of Title by Author." or "[WEEKLY POETRY] Title
+    by Author - xx"."""
+    if m := re.search(r"\brecordings of (.+?),? by ([^\n]+?)\.?\s*$", post, re.M):
+        return m[1].strip(' "“”'), m[2].strip()
     for line in post.split("\n"):
         if m := re.search(r"(?:poem|poetry)\W*[\])]\W*(.+?),?\s+by\s+(.+?)(?:\s*[-–/]\s*\w{1,12})?\s*$", line, re.I):
             return m[1].strip(' "“”'), m[2].strip()
@@ -1019,17 +1063,28 @@ class Studio:
                 sections.append({"folder": str(file.parent.relative_to(ROOT)), "book": info.get("title", ""), "name": info["name"],
                                  "chapter": info.get("chapter", ""), "seconds": info.get("seconds", 0),
                                  "done": (file.parent.parent / f"{info['name']}.mp3").exists(), "passed": info.get("passed")})
-        clip = ""
-        if shutil.which("wl-paste"):
+        clip, sent = self.posted(), True
+        if not clip and shutil.which("wl-paste"):
+            sent = False
             try:
                 clip = subprocess.run(["wl-paste", "--no-newline", "--type", "text/plain"], capture_output=True, timeout=2, check=False).stdout.decode(errors="replace")
             except subprocess.TimeoutExpired:
                 pass
-        useful = len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) or "librivox recording" in clip.lower())
+        useful = sent or len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) or "librivox recording" in clip.lower())
         books = [read_json(f, {}) | {"folder": f.parent.name} for f in sorted(ROOT.glob("*/book.json"), key=lambda f: -f.stat().st_mtime)[:8]]
         return {"sections": sections, "books": [{k: b.get(k) for k in ("folder", "title", "author")} for b in books],
-                "clipboard": clip.strip() if useful else "", "settings": self.settings,
+                "clipboard": clip.strip() if useful else "",
+                # A book is fetched only when that is asked for, since any website could send a link.
+                "ready": sent and bool(POEM.search(clip)), "settings": self.settings,
                 "microphone": pick_microphone(self.settings.get("microphone")), "microphones": microphones(), "root": str(ROOT)}
+
+    def posted(self):
+        try:
+            text = POSTED.read_text()
+            POSTED.unlink()
+            return text
+        except OSError:
+            return ""
 
     def book(self, ask):
         """The book for a link, the first post of a project or the words themselves."""
@@ -1051,7 +1106,7 @@ class Studio:
                 # The link is to where the poem is from, which may be a whole book.
                 found.pop("url", None)
                 title, author = poem_titles(given)
-                return {"title": title, "author": author, **found, "poem": True, "text": find_poem(given), "chapters": [],
+                return {"title": title, "author": author, "text": "", **found, **(poem_parts(given.replace("\r", "")) or {"text": find_poem(given)}), "poem": True, "chapters": [],
                         "standard": {"intro": POEM_INTRO, "outro": POEM_OUTRO}}
             if "url" not in found:
                 raise RuntimeError("There is no link to the text in that post. Paste the link by itself")
@@ -1089,7 +1144,7 @@ class Studio:
             write_json(folder / "book.json", ask["book"])
         place = folder / name
         info = read_json(place / "section.json", {})
-        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "raw")}, name=name)
+        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "raw", "mc")}, name=name)
         write_json(place / "section.json", info)
         self.set(initials=ask.get("initials") or self.settings.get("initials", ""), reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
         return self.open({"folder": str(place.relative_to(ROOT))})
@@ -1111,11 +1166,11 @@ class Studio:
 
     def current(self, _):
         """The section that is open, for a page that is loaded again or a second window."""
-        if not self.section:
+        if not self.section or (POSTED.exists() and self.now()["mode"] == "idle"):
             return {}
         done = self.section.mp3.exists() and self.now()["mode"] == "idle"
         return {"info": {k: v for k, v in self.section.info.items() if k not in ("takes", "places")},
-                "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
+                "settings": self.settings, "place": self.section.place, "report": self.section.report() if done else None, **self.now(),
                 "microphone": self.recorder.mic if self.recorder else None, "microphones": microphones(),
                 "checked": self.checked(), "editor": editor(), **self.made()}
 
@@ -1198,7 +1253,7 @@ class Studio:
     def made(self):
         info = self.section.info
         return {"mp3": str(self.section.mp3), "did": info.get("did", []), "cleaning": info.get("cleaning", "light"),
-                "voice": info.get("voice", "natural"), "raw": bool(info.get("raw")), "before": self.section.before.exists()}
+                "voice": info.get("voice", "natural"), "raw": bool(info.get("raw")), "mc": info.get("mc") or ("tests--tests" if info.get("raw") else ""), "before": self.section.before.exists()}
 
     def edit(self, _):
         program = editor()
@@ -1363,6 +1418,28 @@ def answers(address):
         return False
 
 
+def take_links():
+    """Have the browser open librivox: links with this script, for the bookmark."""
+    entry = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "applications/librivox-post.desktop"
+    quoted = re.sub(r'(["`$\\])', r"\\\1", os.path.abspath(__file__)).replace("%", "%%")
+    text = ("[Desktop Entry]\nType=Application\nName=LibriVox reader\nNoDisplay=true\n"
+            f'Exec="{quoted}" post %u\nMimeType=x-scheme-handler/librivox;\n')
+    if entry.exists() and entry.read_text() == text or not shutil.which("xdg-mime"):
+        return
+    entry.parent.mkdir(parents=True, exist_ok=True)
+    entry.write_text(text)
+    subprocess.run(["xdg-mime", "default", entry.name, "x-scheme-handler/librivox"], check=False, stderr=subprocess.DEVNULL)
+
+
+def post(link):
+    """Open the reader with a post that the bookmark sent."""
+    text = urllib.parse.unquote(link.removeprefix("librivox:")).strip()[:60_000]
+    if text:
+        POSTED.touch(mode=0o600)
+        POSTED.write_text(text)
+    start()
+
+
 def start():
     """Open the page of the server that runs, or start one."""
     address = read_json(RUNNING, {}).get("address")
@@ -1393,7 +1470,10 @@ def print_check(path):
 def main():
     command, *rest = sys.argv[1:] or ["open"]
     if command == "open":
+        take_links()
         start()
+    elif command == "post" and rest:
+        post(rest[0])
     elif command == "serve":
         serve()
     elif command == "check" and rest:

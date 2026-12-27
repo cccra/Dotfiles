@@ -73,7 +73,7 @@ label > input, label > select, label > textarea { margin-top: 3px; color: var(--
 .report small { grid-column: 3; color: var(--quiet); }
 .choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .choice button { border: 0; border-radius: 0; background: none; } .choice button[aria-pressed=true] { background: var(--lit); color: var(--ink); }
-audio { width: 100%; margin: 6px 0; }
+#mark { color: var(--mark); font-weight: 600; } audio { width: 100%; margin: 6px 0; }
 @media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #words > * { transition: none; } }
 </style>
@@ -86,6 +86,7 @@ audio { width: 100%; margin: 6px 0; }
   <label>The first post of the project or the poem on the LibriVox forum, a link to the text, or the words themselves
     <textarea id="given" rows="4" placeholder="Paste it here"></textarea></label>
   <div class="row" style="margin-top:10px"><button class="main" id="get">Get the text</button><button id="test">Record the one-minute test</button></div>
+  <p class="quiet" style="margin-top:14px">To skip the copying, drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser, once. On a project or poem in the forum, click it, and its first post opens here.</p>
   <div id="recent"></div>
   <div id="books"></div>
 </div></main>
@@ -135,6 +136,7 @@ audio { width: 100%; margin: 6px 0; }
   </div>
   <p class="good" id="d-fine"></p>
   <div class="report" id="d-report"></div>
+  <p id="d-next" class="quiet"></p>
   <div class="row"><button class="main" id="d-show">Show the file</button><button id="d-edit"></button><button id="d-edited">Use my edits</button><button id="d-close">Back to the text</button><button id="d-home">Another section</button></div>
 </div></div>
 
@@ -172,6 +174,22 @@ function show(name) {
   for (const id of ["check", "done"]) $(id).hidden = true;
 }
 
+// ── The bookmark ──
+// It runs in the forum's page, where you are logged in: it takes what is selected, or else the
+// first post, with the links to texts that are behind its words.
+function sendPost() {
+  const box = document.querySelector(".postbody .content");
+  let text = String(getSelection());
+  if (text.length < 80) {
+    if (!box) return alert("Open a project or a poem in the LibriVox forum first");
+    text = [document.querySelector(".topic-title")?.innerText || "", box.innerText,
+      ...[...box.querySelectorAll("a[href]")].map(a => a.href).filter(url => /gutenberg|wikisource|archive\.org|fadedpage|hathitrust/.test(url))].join("\n\n");
+  }
+  location.href = "librivox:" + encodeURIComponent(text.slice(0, 20000));
+}
+$("mark").href = "javascript:" + encodeURIComponent(`(${sendPost})()`);
+$("mark").onclick = event => { event.preventDefault(); complain("Drag it to the bookmarks bar, and click it there on a page of the forum"); };
+
 // ── The list ──
 let settings = {};
 async function home() {
@@ -184,6 +202,7 @@ async function home() {
     : `Only the laptop's own microphone is here (${mic.label}). Plug yours in before you start.`;
   $("mic").className = mic?.outside ? "quiet" : "bad";
   if (here.clipboard) $("given").value = here.clipboard;
+  if (here.ready) return prepare(await call("book", { given: here.clipboard }));
   $("recent").replaceChildren(...list("Go on with", here.sections, s => [`${s.book || "Test"} · ${s.chapter || s.name}`,
     s.done ? (s.passed ? "Ready to upload" : "Needs another look") : clock(s.seconds) + " so far"], s => open(s.folder)));
   $("books").replaceChildren(...list("Another section of", here.books, b => [b.title || b.folder, b.author || ""],
@@ -293,7 +312,7 @@ on("go", async () => {
   else blocks = blocks.map(b => ({ ...b, text: b.text.replace(/YOUR ?NAME/i, reader) }));
   entered(await call("make", {
     name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: chosen[0].title, blocks,
-    lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test,
+    lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test, mc: book.mc,
     ...(book.poem ? { poem: true, reader, initials: $("p-initials").value.trim() } : book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
   }));
 });
@@ -483,6 +502,10 @@ function finished(it) {
   $("d-report").replaceChildren(...it.report.filter(l => !l.ok).flatMap(l => [
     make("span", l.ok ? "✓" : l.ok === null ? "!" : "✗", { className: l.ok ? "good" : l.ok === null ? "" : "bad" }),
     make("span", l.name), make("span", l.value), ...(l.help ? [make("small", l.help)] : [])]));
+  // The forum asks for the length beside the link.
+  const link = make("a", "Upload it", { href: "https://librivox.org/login/uploader", target: "_blank", rel: "noreferrer", style: "color: var(--mark)" });
+  $("d-next").replaceChildren(link, `${it.mc ? `, with ${it.mc} as the MC,` : ""} and post the link you get in the project's thread, with the length: ${it.report.find(l => l.name === "Length")?.value}.`);
+  $("d-next").hidden = !fine;
   which = "audio"; hear();
   $("done").hidden = false;
 }
@@ -509,8 +532,7 @@ on("d-home", home);
 
 (async () => {
   const it = await call("current");
-  settings = (await call("home")).settings;
-  if (it.info) entered(it); else await home();
+  if (it.info) { settings = it.settings; entered(it); } else await home();
 })().catch(error => console.info(error.message));
 </script>
 </html>
