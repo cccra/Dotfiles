@@ -35,7 +35,7 @@ Used by the bar and its panels: `glib2 libnotify playerctl brightnessctl wireplu
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop fd file
 libsecret khal vdirsyncer python-icalendar`
 
-[Recording for LibriVox](#recording-for-librivox): `ffmpeg libpulse python-numpy`, and `tenacity`
+[Recording for LibriVox](#recording-for-librivox): `ffmpeg glib2 libpulse python-numpy`, and `tenacity`
 to edit by hand
 
 The [pages of a specification](#specification) in the launcher: `github-cli poppler zathura
@@ -474,9 +474,9 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
 `.config/librivox/index.html`).
 
 1. **The text**: paste the first post of the project on the LibriVox forum, a link to the text,
-   or the words themselves. What is on the clipboard is filled in already. The forum shows its
+   or the words themselves. To go on with the last recording, click it below. What is on the clipboard is filled in already. The forum shows its
    posts only to members, so a link to a post does not work.
-   To skip the copying, drag "Record this" from the page to the bookmarks of the browser, once: a
+   To skip the copying, drag "Record this" from "Getting started", which has the one-minute test too, to the bookmarks of the browser, once: a
    click on it in the forum opens the first post in the reader, through a `librivox:` link.
    For a weekly or fortnightly poem, use the first post: it has the poem in it, which you can
    trim before you read, and the file is named with your initials.
@@ -534,7 +534,12 @@ readers, is left as it was recorded, because LibriVox asks for that.
 A book has a folder in `~/aud/librivox`, with an MP3 and a WAV for each section. Poems
 are together in `poems`, short stories in `stories`, and tests in `tests`. The folder
 beside them with the same name has everything that was recorded, retakes too, at 10 MB a minute.
-Delete it once the section is accepted.
+
+**All recordings**, on the first page, has them by book, and there you begin another section of one.
+The bin beside a recording, or "Delete recording" in the three dots of the reader, moves it to the
+trash after a question: that folder, and the MP3, the WAV and any project of an editor with the same
+name. How words are said and who speaks are shared by the sections of a book, so they stay. A book
+without recordings can be deleted there too.
 
 On a Zoom H6, choose Menu → USB → Audio Interface → Multi Track, which has 24 bits where Stereo
 Mix has 16. Leave its Lo Cut and its compressor off, and aim for peaks of about −12 dB. The
