@@ -13,8 +13,16 @@ BarChip {
     // The first line that matches the class of a window counts, and the last one matches
     // everything. `hyprctl clients` prints the classes, and nerdfonts.com has the icons.
     // Between the slashes, ^ is the start of the class, $ its end and | stands for "or".
+    // A terminal program opened by a key, the bar or the launcher has the class kitty-<program>.
     readonly property var icons: [
-        [/^(kitty|alacritty|foot|ghostty|st-256color)$/i, "󰆍"],
+        [/^kitty-lf$/i, "󰉋"],
+        [/^kitty-impala$/i, "󰤨"],
+        [/^kitty-wiremix$/i, "󰕾"],
+        [/^kitty-bluetoothctl$/i, "󰂯"],
+        [/^kitty-htop$/i, "󰍛"],
+        [/^kitty-n?vim$/i, ""],
+        [/^kitty-i?khal$/i, "󰃭"],
+        [/^(kitty.*|alacritty|foot|ghostty|st-256color)$/i, "󰆍"],
         [/^zen/i, "󰗝"],
         [/^(firefox|librewolf)/i, "󰈹"],
         [/chromium|chrome|brave/i, "󰊯"],

@@ -125,7 +125,10 @@ so it can be used while the bar is hidden or a window is fullscreen.
 | ⏻                   | Power menu            |                                         |
 
 Workspace icons are Nerd Font glyphs chosen by window class in the `icons` list of
-`.config/quickshell/bar/Workspaces.qml`; add a line there for a new app.
+`.config/quickshell/bar/Workspaces.qml`; add a line there for a new app. A terminal program
+opened by a key, the bar or the launcher has the class `kitty-<program>`, such as `kitty-lf`,
+and shows the terminal icon unless it has a line. A key binding sets the class with
+`inTerminal` in `.config/hypr/hyprland.lua`.
 
 [`.config/quickshell/README.md`](configs/.config/quickshell/README.md) is a guide to changing
 any of this: what is where, how to read QML, and how to add a chip or a panel.
@@ -565,12 +568,12 @@ A message that sets its own colours keeps them in light; in dark, Thunderbird ad
 them, which the switch in the message header turns off. The colours of the window for
 writing a message are not sent.
 
-Claude Desktop is painted by a Claude Code mod, `.claude/skills/desktop-theme`, on its
-Code pages. The app allows a mod's colours only there: Chat follows light and dark in the
-app's own colours. A Code session on this computer reads both sets when it starts, and
 Claude Code in a terminal has a theme of its own, which `theme` writes to
 `~/.claude/themes/desktop.json`. Select it once: `/theme` → Desktop.
 
+Claude Desktop is painted by a Claude Code mod, `.claude/skills/desktop-theme`, on its
+Code pages. The app allows a mod's colours only there: Chat follows light and dark in the
+app's own colours. A Code session on this computer reads both sets when it starts, and
 the app keeps them. After editing the palette, start a new session. `make-colors.js` in
 the mod is a copy from Claude Code's `plugin-authoring` skill: copy it again if an update
 leaves some colours unpainted.

@@ -134,7 +134,10 @@ Singleton {
         if (isAction(app)) app.run();
         else if (Daily.page && app === Commands.appOf(Daily.page)) Daily.open();
         else Quickshell.execDetached({
-            command: app.runInTerminal ? ["kitty", ...app.command] : [...app.command],
+            // The class of the terminal has the program's name, by which the bar picks its icon.
+            command: app.runInTerminal
+                ? ["kitty", "--app-id", "kitty-" + app.command[0].split("/").pop(), ...app.command]
+                : [...app.command],
             workingDirectory: app.workingDirectory || Utils.home
         });
         const id = idOf(app);

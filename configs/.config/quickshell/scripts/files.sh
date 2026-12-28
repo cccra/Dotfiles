@@ -23,10 +23,11 @@ case $mode in
 			sed "s|\t\./|\t$HOME/|" | sort -rn | head -n 200 ;;
 	open)
 		case $(file --brief --mime-type --dereference -- "$1") in
-			inode/directory) exec kitty -1 -e lf -- "$1" ;;
+			inode/directory) exec kitty -1 --app-id kitty-lf -e lf -- "$1" ;;
 			text/html | image/*) exec xdg-open "$1" ;;
 			text/* | application/json | application/toml | application/javascript | application/x-shellscript | inode/x-empty)
-				exec kitty -1 -e "${EDITOR:-nvim}" -- "$1" ;;
+				editor=${EDITOR:-nvim}
+				exec kitty -1 --app-id "kitty-${editor##*/}" -e "$editor" -- "$1" ;;
 			*) exec xdg-open "$1" ;;
 		esac ;;
 	*) sed -n '2,7s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
