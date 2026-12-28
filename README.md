@@ -410,6 +410,7 @@ review = true                 # offers a review of it
 name = "Plan of the day"
 url = "https://example.com/today"
 daily = true                  # asks to open it, once each weekday
+app = "Plan of the day"       # opens it in this app, by its name in the launcher
 
 [[folders]]                   # opened in a terminal
 name = "Acme website"
@@ -427,12 +428,14 @@ off so that colours are true. Close the window, or choose "End the review", and 
 back to how it was. `services/Review.qml` does this.
 
 **A page to start the day with** is the link with `daily`. The first time each weekday that you
-log in, open the laptop or come back to it, a notification offers it, and a click opens it in a
-browser window of its own. The notification stays until you click or close it. After that it is in
-the history of the bell, where a click still opens the page, and the launcher has it at any time.
-The window is one of Zen's blank windows, which hold only their own page, and so are those of a
-review and of the LibriVox reader. With Zen's compact mode on, the sidebar and address bar stay
-hidden until the pointer goes to the edge.
+log in, open the laptop or come back to it, a notification offers it, and a click opens it in
+its `app`, or in a browser window of its own if it has none that is installed. The notification
+stays until you click or close it. After that it is in the history of the bell, where a click
+still opens the page, and the launcher has it at any time. The launcher shows the app under its
+own name and icon, and finds it by the name and `words` of the link too. The bar shows a
+checklist for its window. The browser window is one of Zen's blank windows, which hold only
+their own page, and so are those of a review and of the LibriVox reader. With Zen's compact mode
+on, the sidebar and address bar stay hidden until the pointer goes to the edge.
 The day starts at five in the morning. `services/Daily.qml` does this, with `gdbus`, which is part
 of `glib2`, to hear the laptop wake up.
 
@@ -642,7 +645,19 @@ launcher, which finds them with `!p`. The panel opens on the work lists each tim
   to filter by it.
 - Type and press <kbd>Return</kbd> to add a task to the list shown, or to Next from a
   context or project. It gets that context or project as a tag, as well as the tags in
-  use as filters and any words that start with @.
+  use as filters and any words that start with @. <kbd>Ctrl</kbd> + <kbd>Return</kbd>, or
+  the pencil in the field, opens it first, to fill in the rest.
+- <kbd>Ctrl</kbd> + <kbd>F</kbd>, or the magnifier in the field, searches the titles, numbers,
+  tags and notes in every work list, or in the personal one from there. <kbd>Return</kbd> shows
+  the first task found whole, <kbd>Ctrl</kbd> + <kbd>Return</kbd> opens it to change it, and
+  <kbd>Esc</kbd> ends the search.
+- New tasks are numbered: T332 for work, P003 in the personal list. A number stays with its
+  task in any list.
+- Right-click a task, or click it and then its pencil, to change its title, list, tags,
+  priority, date, time and notes, or to delete it. <kbd>Ctrl</kbd> + <kbd>Return</kbd> saves,
+  and <kbd>Esc</kbd> goes back. Changes that are not saved stay there when the panel closes.
+- <kbd>Ctrl</kbd> + click chooses several tasks, and <kbd>Ctrl</kbd> + <kbd>A</kbd> all those
+  shown. The buttons at the top then change or complete them together.
 - Click a circle to complete a task, and again to undo that until the panel closes.
   Nothing moves while the panel is open: ticked tasks stay where they are, and new ones
   come last. The next time it opens, the tasks are in order again.
@@ -651,7 +666,16 @@ launcher, which finds them with `!p`. The panel opens on the work lists each tim
 vdirsyncer keeps the lists in `~/.local/share/tasks`, with the same password and timer as
 the calendars. The `tasks` script, which needs `python-icalendar`, reads and changes them:
 `tasks` prints the open ones for work, `tasks personal` prints the others, and
-`tasks add personal "Buy milk" @Out` adds one. To set it up, after the calendars:
+`tasks add personal "Buy milk" @Out` adds one. `tasks help` lists the rest. If a task gets a
+number that was given to another one elsewhere before the sync, `tasks sync` gives it the
+next. If a task was changed both here and on the server between syncs, the server's version
+stays.
+
+The daily stand-up page, installed as an app from Claude desktop with full access, runs the
+script too. It syncs when it opens and shows the work tasks with their numbers. Changes made to
+the page in a browser or on a phone wait until the app is open.
+
+To set up the tasks, after the calendars:
 
 ```sh
 vdirsyncer discover nextcloud_tasks && tasks sync

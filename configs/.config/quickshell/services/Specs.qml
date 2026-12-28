@@ -16,7 +16,7 @@ Singleton {
     readonly property string name: _read.name || ""
     readonly property bool published: !!_read.repo
     readonly property string edition: _read.edition || ""
-    readonly property var links: _read.links || []         // [{ name, url, words, review, daily }]
+    readonly property var links: _read.links || []         // [{ name, url, words, review, daily, app }]
     readonly property var folders: _read.folders || []     // [{ name, path }]
     readonly property bool updating: updateProcess.running
     property string error: ""            // of the last update

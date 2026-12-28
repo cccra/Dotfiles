@@ -42,7 +42,11 @@ BarChip {
     readonly property string claudeMark: "M56.1 32.7A2.4 2.4 0 0 1 55.2 37.4L38.3 34.4L51.4 45.5A2 2 0 0 1 48.9 48.5L38.5 39.7L44.6 49.7A2.6 2.6 0 0 1 40.2 52.4L32.2 39.4L29.8 56A2.2 2.2 0 0 1 25.5 55.4L28 38.1L16.9 52.9A2.1 2.1 0 0 1 13.5 50.3L24.1 36.1L9.6 45.2A2.4 2.4 0 0 1 7.1 41.1L22.3 31.6L1.8 30.7A1.9 1.9 0 0 1 2 26.9L22.9 27.9L5.5 16.3A2.8 2.8 0 0 1 8.5 11.7L22.7 21L13.8 4.7A2.9 2.9 0 0 1 19 1.9L28.9 20.3L31.5 3.1A2.5 2.5 0 0 1 36.5 3.9L34 20L45.1 8A3 3 0 0 1 49.5 12.1L36.7 26L55.1 22.6A2.4 2.4 0 0 1 55.9 27.4L41.2 30.1Z"
 
     function iconFor(window: HyprlandToplevel): string {
-        const name = window.wayland ? window.wayland.appId : window.lastIpcObject.class || "";
+        return _iconOf(window.wayland ? window.wayland.appId : window.lastIpcObject.class || "");
+    }
+    function _iconOf(name: string): string {
+        // The page to start the day with, as an app.
+        if (name && name === Commands.appOf(Daily.page)?.id) return "󰝖";
         return icons.find(([pattern]) => pattern.test(name))[1];
     }
 

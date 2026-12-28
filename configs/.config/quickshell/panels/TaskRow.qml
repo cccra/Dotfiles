@@ -8,29 +8,19 @@ Rectangle {
 
     required property string modelData   // the id of the task, or the name of the list, which has no slash
     property bool expanded: false        // the whole title, and the notes
+    property bool chosen: false          // one of those to change together
     property var sharedTags: []          // those that every task shown has, which are left out
     signal clicked()
+    signal chooseAsked()                 // Ctrl + click
+    signal editAsked()                   // a right click, or the pencil
 
     readonly property bool isHeading: !modelData.includes("/")
-    readonly property var task: Tasks.byId[modelData] || { id: "", title: "", notes: "", tags: [], due: "" }
+    readonly property var task: Tasks.byId[modelData] || { id: "", title: "", notes: "", tags: [], due: "", priority: 10 }
     readonly property bool done: modelData in Tasks.ticked
 
     readonly property string tagText: task.tags.filter(tag => !sharedTags.includes(tag)).join("  ·  ")
-    // Such as "Tomorrow 14:00", "Friday" or "24 Dec 2027".
-    readonly property string dueText: {
-        if (!task.due) return "";
-        const day = new Date(task.due.slice(0, 10) + "T00:00");
-        const today = new Date(Tasks.today + "T00:00");
-        const days = Math.round((day - today) / 86400000);
-        const sameYear = day.getFullYear() === today.getFullYear();
-        const name = days === 0 ? "Today"
-            : days === 1 ? "Tomorrow"
-            : days === -1 ? "Yesterday"
-            : days > 1 && days < 7 ? Qt.formatDate(day, "dddd")
-            : Qt.formatDate(day, sameYear ? "ddd d MMM" : "d MMM yyyy");
-        const time = task.due.slice(11);
-        return time ? name + " " + time : name;
-    }
+    readonly property string dueText: Tasks.dueText(task.due)
+    readonly property string priority: Tasks.priorityName(task.priority)
 
     // ── Ticking it off ──
     // The circle fills with a small pop, and then a line goes through the title. This is only
@@ -68,7 +58,7 @@ Rectangle {
 
     height: isHeading ? 30 : column.implicitHeight + 14
     radius: Theme.radiusInner
-    color: !isHeading && (expanded || mouse.containsMouse) ? Theme.surface : "transparent"
+    color: chosen ? Theme.accentSoft : !isHeading && (expanded || mouse.containsMouse) ? Theme.surface : "transparent"
 
     Txt {
         visible: root.isHeading
@@ -84,7 +74,12 @@ Rectangle {
     ClickArea {
         id: mouse
         visible: !root.isHeading
-        onClicked: root.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: event => {
+            if (event.button === Qt.RightButton) root.editAsked();
+            else if (event.modifiers & Qt.ControlModifier) root.chooseAsked();
+            else root.clicked();
+        }
     }
     IconBtn {
         id: circle
@@ -109,13 +104,22 @@ Rectangle {
             color: Theme.accent
         }
     }
+    IconBtn {
+        id: pencil
+        visible: root.expanded && !root.done && !root.isHeading
+        anchors.right: parent.right
+        anchors.rightMargin: 2
+        y: 3
+        icon: "󰏫"
+        onClicked: root.editAsked()
+    }
     Column {
         id: column
         visible: !root.isHeading
         anchors.left: circle.right
         anchors.leftMargin: 6
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.cardPad
+        anchors.right: pencil.visible ? pencil.left : parent.right
+        anchors.rightMargin: pencil.visible ? 4 : Theme.cardPad
         y: 7
         spacing: 3
 
@@ -126,9 +130,16 @@ Rectangle {
             struck: root._struck
         }
         Row {
-            visible: root.dueText !== "" || root.tagText !== ""
+            visible: root.dueText !== "" || root.tagText !== "" || flag.visible
             width: parent.width
             spacing: 8
+            Txt {
+                id: flag
+                visible: root.priority !== "none"
+                text: "󰈻 " + Utils.capitalized(root.priority)
+                font.pixelSize: Theme.fontSmall
+                color: root.priority === "high" && !root.done ? Theme.red : Theme.dim
+            }
             Txt {
                 id: due
                 visible: root.dueText !== ""
@@ -139,6 +150,7 @@ Rectangle {
             Txt {
                 visible: root.tagText !== ""
                 width: parent.width - (due.visible ? due.width + parent.spacing : 0)
+                                    - (flag.visible ? flag.width + parent.spacing : 0)
                 text: root.tagText
                 textFormat: Text.PlainText
                 font.pixelSize: Theme.fontSmall

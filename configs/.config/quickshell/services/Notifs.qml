@@ -105,7 +105,7 @@ Singleton {
         _enter({ source: notification });
     }
     // One of the shell's own, which stays on the screen until it is clicked or closed. A click
-    // opens the link in a browser window, also after a restart of the shell.
+    // opens the link in its app or a browser window, also after a restart of the shell.
     function offer(app: string, summary: string, body: string, link: string) {
         _load();
         _enter({ app, summary, body, link });

@@ -6,7 +6,7 @@ import Quickshell.Wayland
 
 // Asks to open a page to start the day with, once each weekday: at login, or when the computer
 // wakes up or is used again after a while. It is the link with `daily` in the settings of the
-// specification (Specs.qml), and opens in a window of its own.
+// specification (Specs.qml), and opens in its app or in a browser window of its own.
 //
 // The notification stays on the screen until it is clicked or closed, as it can come while the
 // screen is locked. Closed, it can still be clicked in the history, and does not return that day.
@@ -32,7 +32,7 @@ Singleton {
     function open() {
         _forget();
         _done(_dayOf(new Date()));
-        Commands.browserWindow(page.url);
+        Commands.page(page.url);
     }
 
     function _forget() {
