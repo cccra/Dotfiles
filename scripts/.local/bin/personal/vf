@@ -1,7 +1,5 @@
 #!/bin/sh
+# Find a file by name in Neovim, hidden ones too, without those in ~/.config/nvim/ignore.
+#   vf [FOLDER]   in the folder, or the one it is run from
 
-if [ "$1" = "" ] ; then
-	nvim -c ":lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}})"
-else
-	nvim -c ":lua vim.cmd('PackerLoad telescope.nvim') ; require('telescope.builtin').find_files({find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', '.config/nvim/lua/plugins/telescope/ignore'}, cwd = '$1'})"
-fi
+VF_DIR=${1:-.} exec nvim -c "lua require('telescope.builtin').find_files({cwd = vim.env.VF_DIR, find_command = {'rg', '--files', '--hidden', '--no-ignore', '--ignore-file', vim.fn.stdpath('config') .. '/ignore'}})"
