@@ -58,7 +58,9 @@ TAIL = 5                # and after the last
 LONG_TAIL = 10          # after more than half an hour
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
-PREROLL = 2.5           # seconds that are played before a retake
+RECAP = 8               # about how many seconds are played before a retake, to get back into the voice
+COUNT = 3               # and at least so many, for the page to count down in
+LATE = 0.1              # seconds until what is played is heard
 AROUND = 300            # frames that the page shows on either side of a line
 PUT_AWAY = 1            # seconds out of sight after which the microphone is let go
 RELOAD = 5              # and without any page, which is time to load it again
@@ -1681,6 +1683,7 @@ class Recorder(threading.Thread):
         self.level, self.peak, self.speaking, self.lost = -120.0, -120.0, 0.0, ""
         self.channels = None        # which to use, once the sound has been checked
         self.threshold = -45.0
+        self.lead = 0, 0, 0.0       # what is played before a retake: from and to which frame, and since when
         self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
         self.heard = []             # what the check has listened to
         self.section = None
@@ -1743,14 +1746,34 @@ class Recorder(threading.Thread):
             was = self.mode
             self.hush()
             position = self.section.back(again=was == "playing")
-            self.play(self.section.last(PREROLL), "playing")
+            self.lead_in()
         return position
 
     def again(self):
         """Record one line over: play what is before it, and then record."""
         with self.lock:
             self.hush()
-            self.play(self.section.before_line(PREROLL), "playing")
+            self.lead_in()
+
+    def lead_in(self):
+        """Play the last sentences up to where the reading goes on, which then records."""
+        start, end = self.section.recap()
+        audio = self.section.sound(self.section.cut(start, end))
+        wait = max(COUNT * RATE - len(audio), 0)
+        self.lead = start - wait // FRAME, end, time.monotonic()
+        self.play(np.concatenate((np.zeros(wait, np.float32), audio)), "playing")
+
+    def told(self):
+        """How far that is: the place in the text that is heard, the one to read on from, and the
+        seconds until then."""
+        start, end, begun = self.lead
+        at = min(start + max(0, time.monotonic() - begun - LATE) * 50, end)
+        there = self.section.place if not self.section.redo else self.section.redo["from"]
+        try:
+            here = self.section.following().word(max(at, 0))
+        except RuntimeError:
+            here = there
+        return {"place": round(min(here, there), 2), "start": there, "left": round((end - at) / 50, 2)}
 
     def hear(self):
         """Play the line that is to be replaced, or the new one between its neighbours."""
@@ -1764,23 +1787,28 @@ class Recorder(threading.Thread):
             ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
              "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
         audio = np.clip(audio * self.section.gain(), -1, 1).astype(np.float32)
-        threading.Thread(target=self._play, args=(self.player, audio), daemon=True).start()
+        threading.Thread(target=self._play, args=(self.player, audio, mode), daemon=True).start()
 
-    def _play(self, player, audio):
+    def _play(self, player, audio, mode):
         try:
             player.stdin.write(audio.tobytes())
         except (BrokenPipeError, ValueError):
             pass
-        hang_up(player)
+        if mode == "playing" and self.player is player:
+            # The player can take seconds to say that it is done, and you would wait for it. The
+            # last third of a second is still on its way when it has taken everything.
+            time.sleep(max(self.lead[2] + LATE + len(audio) / RATE - time.monotonic(), 0.35))
+        else:
+            hang_up(player)
         with self.lock:
-            if self.player is not player:
-                return
-            self.player = None
-            if self.mode == "playing":
-                self.section.begin()
-                self.mode = "recording"
-            elif self.mode == "hearing":
-                self.mode = "idle"
+            if self.player is player:
+                self.player = None
+                if mode == "playing":
+                    self.section.begin()
+                    self.mode = "recording"
+                else:
+                    self.mode = "idle"
+        hang_up(player)
 
     def hush(self):
         if self.player:
@@ -1855,7 +1883,6 @@ class Recorder(threading.Thread):
 
 class Review:
     """Listening back. It needs no microphone, and plays from one place to the end of what counts."""
-    LATE = 0.1          # seconds until what is played is heard
     TELLING = 0.7       # and until somebody says that it was wrong
 
     def __init__(self, section, frame):
@@ -1868,7 +1895,7 @@ class Review:
 
     def at(self):
         """The frame that is heard."""
-        ahead = max(0, time.monotonic() - self.begun - self.LATE) * 50 if self.process else 0
+        ahead = max(0, time.monotonic() - self.begun - LATE) * 50 if self.process else 0
         return min(self.frame + ahead, self.section.length)
 
     def play(self):
@@ -1993,8 +2020,11 @@ class Section:
                 break
             drop -= end - start
             self.takes.pop()
-        at = self.takes[-1][1] if self.takes else 0
-        self.place = max([p for p in self.places if p[0] <= at] or [[0, 0]], key=lambda p: p[0])[1] if self.takes else 0
+        try:
+            # Not where the text was, which is never quite where the voice is.
+            self.place = round(self.following().word(self.length))
+        except RuntimeError:
+            self.place = 0
         self.save()
         return self.place
 
@@ -2005,17 +2035,24 @@ class Section:
         whole = np.memmap(self.path, np.float32, "r")
         return join([np.array(whole[start:end]) for start, end in self.takes])
 
-    def last(self, seconds):
-        """The end of what counts, without the retakes."""
-        self.file.flush()
-        want, parts = int(seconds * RATE), []
-        whole = np.memmap(self.path, np.float32, "r") if self.size else np.zeros(0, np.float32)
-        for start, end in reversed(self.takes):
-            parts.insert(0, np.array(whole[max(start, end - want):end]))
-            want -= len(parts[0])
-            if want <= 0:
-                break
-        return join(parts)
+    def recap(self):
+        """The frames to play before the reading goes on, or before the line that is read again.
+        They begin after a pause, for half a sentence is hard to find in the text."""
+        end = self.stretch()[0] if self.redo else self.length
+        if not end:
+            return 0, 0
+        try:
+            runs = self.following().runs
+        except RuntimeError:
+            runs = []
+        begins = [(start, start - runs[n - 1][1] if n else 100) for n, (start, _) in enumerate(runs) if start < end]
+        near = [b for b in begins if RECAP * 0.6 <= (end - b[0]) / 50 <= RECAP * 1.5]
+        if near:
+            # A longer pause is worth going a little further for.
+            start = min(near, key=lambda b: abs((end - b[0]) / 50 - RECAP) - min(b[1], 40) / 10)[0]
+        else:
+            start = max(end - RECAP * 50, begins[0][0] if begins else 0)
+        return max(start - 5, 0), end
 
     # ── One line over ──
     # A stretch of the recording is given in frames, counted along the takes.
@@ -2156,10 +2193,6 @@ class Section:
             return None
         a, b = self.stretch(runs, 0, len(runs) - 1, (end - start) // FRAME)
         return [start + a * FRAME, start + b * FRAME]
-
-    def before_line(self, seconds):
-        start, _ = self.stretch()
-        return self.sound(self.cut(max(0, start - int(seconds * 50)), start))
 
     def line(self):
         start, end = self.stretch()
@@ -2883,7 +2916,8 @@ class Studio:
                "redo": section.redo and ("heard" if section.redo["take"] else "chosen")}
         if recorder:
             now.update(mode=recorder.mode, level=round(recorder.level, 1), peak=round(recorder.peak, 1),
-                       threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45)
+                       threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45,
+                       lead=recorder.told() if recorder.mode == "playing" else None)
         return now
 
 
