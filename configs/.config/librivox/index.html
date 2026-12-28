@@ -118,9 +118,9 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #words { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
 #words > * { width: min(30em, calc(100% - 96px)); margin: 0 auto 1.1em; white-space: pre-line; opacity: .5; transition: opacity .4s; font: var(--size)/1.7 var(--book); cursor: pointer; }
 .colors #words > * { opacity: .8; } #words > .now, .colors #words > .now { opacity: 1; }
-#words > .title { font-weight: 600; } #words > .frame { font-style: italic; }
+#words > .title { font-weight: 600; } #words > .break { text-align: center; letter-spacing: .6em; } #words > .frame { font-style: italic; }
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .15); height: calc(var(--size) * 1.4); width: 6px; border-radius: 3px; background: var(--lit); }
-.recording #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
+.recording:not(.waiting) #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
 /* Before a retake: what was read is played, and what you read next waits until it is your turn */
 .yet { transition: opacity .25s; } #words.waits .yet { opacity: .3; }
 #turn { position: absolute; z-index: 2; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 148px; height: 56px; padding: 0 26px; border-radius: 28px;
@@ -278,13 +278,16 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
     <label id="p-collection" class="field wide"><span>The first post of the collection it is for, to take the file name and the words around the story from</span>
       <textarea id="p-given" rows="1"></textarea></label></div>
   <div id="p-more-rows" class="rows">
-    <details id="p-rest"><summary class="item"><span class="grow">Details<small>Title, name, what you say before and after, silence, file name</small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
+    <details id="p-rest"><summary class="item"><span class="grow">Details<small>Title, name, what you say before and after, silence, pauses, file name</small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
       <div><div id="p-known" class="fields"></div><div class="fields" id="p-details">
         <label class="field wide"><span>You begin with</span><textarea id="p-intro" rows="1"></textarea></label>
         <label class="field wide"><span>You end with</span><textarea id="p-outro" rows="1"></textarea></label>
         <label class="field wide"><span>File name</span><input id="p-name" spellcheck="false"></label>
         <label class="field"><span>Seconds of silence before</span><input id="p-lead" inputmode="decimal"></label>
-        <label class="field"><span>Seconds of silence after</span><input id="p-tail" inputmode="decimal" placeholder="5, or 10 after half an hour"></label></div></div></details>
+        <label class="field"><span>Seconds of silence after</span><input id="p-tail" inputmode="decimal" placeholder="5, or 10 after half an hour"></label>
+        <label class="field"><span>Pause after a title</span><input id="p-title-pause" inputmode="decimal" placeholder="2.5 seconds"></label>
+        <label class="field"><span>Pause between parts</span><input id="p-part-pause" inputmode="decimal" placeholder="2.5 seconds"></label>
+        <label class="field"><span id="p-verses"></span><input id="p-verse-pause" inputmode="decimal" placeholder="No timer"></label></div></div></details>
     <details id="p-post"><summary class="item"><span class="grow">The first post</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><p style="white-space:pre-wrap"></p></details>
   </div>
   <div class="row end dock"><button class="main" id="go">Start reading</button></div>
@@ -520,7 +523,7 @@ let book, first = 0, last = 0;
 function prepare(from) {
   book = from;
   $("p-rest").hidden = false;
-  for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
+  for (const id of ["parts", "p-intro", "p-outro", "p-lead", "p-tail", "p-title-pause", "p-part-pause", "p-verse-pause", "p-title", "p-author", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!book.test;
   for (const id of ["parts", "p-find", "p-number"]) ($(id).closest("label") || $(id)).hidden = !!(book.test || boxed());
   // With one part there is nothing to choose, and with a few nothing to search.
   const few = book.chapters.length;
@@ -545,6 +548,8 @@ function prepare(from) {
   $("p-reader").value = (book.test ? settings.forum : settings.reader) || "";
   $("p-lead").value = book.lead || 0.75;
   $("p-tail").value = book.tail || "";
+  $("p-verses").textContent = book.poem ? "Pause between verses" : "Pause between paragraphs";
+  for (const kind of ["title", "part", "verse"]) $(`p-${kind}-pause`).value = book.pauses?.[kind] || "";
   // What is known already is with the details, and only the rest is asked for.
   for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials", "p-given"])
     $(id !== "p-number" && id !== "p-given" && !book.test && $(id).value ? "p-known" : "p-asked").append($(id).closest("label"));
@@ -607,6 +612,7 @@ $("p-given").oninput = async () => {
   Object.assign(book, await call("post", { given: $("p-given").value }));
   if (book.lead) $("p-lead").value = book.lead;
   if (book.tail) $("p-tail").value = book.tail;
+  for (const kind in book.pauses) $(`p-${kind}-pause`).value = book.pauses[kind];
   fill();
 };
 // The part that goes with the section number, where that is clear.
@@ -713,6 +719,7 @@ on("go", async () => {
   entered(await call("make", {
     name: $("p-name").value, title: $("p-title").value, author: $("p-author").value, chapter: (!book.test && !boxed() && titled(Number($("p-number").value))) || chosen[0].title, blocks,
     lead: parseFloat($("p-lead").value) || null, tail: parseFloat($("p-tail").value) || null, raw: !!book.test, mc: book.mc,
+    pauses: Object.fromEntries(["title", "part", "verse"].map(kind => [kind, parseFloat($(`p-${kind}-pause`).value) || null])),
     ...(boxed() ? { poem: !!book.poem, story: !!book.story, reader, initials: $("p-initials").value.trim() } : book.test ? { forum: reader } : { reader, book: { ...book, title: $("p-title").value, author: $("p-author").value } }),
   }));
 });
@@ -724,7 +731,7 @@ let words = [], place = 0, now = {}, pace = 150, size = 30, anchor = null, had =
 async function open(folder) { entered(await call("open", { folder })); }
 function entered(it) {
   pace = settings.pace || pace; size = settings.size || size;
-  $("words").replaceChildren(...it.info.blocks.map(b => make("p", b.text, { className: { h: "title", frame: "frame" }[b.kind] || "" })));
+  $("words").replaceChildren(...it.info.blocks.map(b => make("p", b.text, { className: /[\p{L}\p{N}]/u.test(b.text) ? { h: "title", frame: "frame" }[b.kind] || "" : "break" })));
   picked = null; dressed(it); colored(!!settings.colors);
   words = []; let from = 0;
   for (const block of $("words").children) {
@@ -815,26 +822,34 @@ function dress() {
   });
 }
 // ── Your turn ──
-// Before a retake the text goes along with what is played, and says when you read on, and where.
-let yet = null, turned;
-function turn() {
-  const lead = now.mode === "playing" ? now.lead : null, box = $("turn");
-  if (lead) {
-    if (yet !== lead.start) { yet = lead.start; dress(); }
-    place = lead.place;
-    const count = Math.max(1, Math.ceil(lead.left)), soon = count <= 3;
+// Before a retake the text goes along with what is played, and in a pause that belongs in the
+// text it waits. Both say when you read on, and where.
+let yet = null, turned, ended = false;
+function cue() {
+  const lead = now.mode === "playing" ? now.lead : null, rest = now.mode === "recording" ? now.rest : null, box = $("turn");
+  const left = lead ? lead.left : rest ? rest.left : 0, wait = !!lead || left > 0;
+  if (wait) {
+    const from = lead ? lead.start : rest.at;
+    if (yet !== from) { yet = from; dress(); }
+    place = lead ? lead.place : rest.at;
+    const count = Math.max(1, Math.ceil(left)), soon = !lead || count <= 3;
     shown(soon ? String(count) : "Listen", soon ? "soon" : "", soon ? null : "listen");
   } else if (yet !== null) {
     place = yet; yet = null;
-    if (now.mode === "recording") { shown("Speak", "yours", "mic"); turned = setTimeout(() => box.classList.remove("there"), 1800); }
-    else box.classList.remove("there");
-  }
-  $("words").classList.toggle("waits", !!lead);
+    // Who speaks already need not be told to.
+    if (now.mode !== "recording" || !rest && now.speaking) box.classList.remove("there");
+    else if (rest?.last) shown("Done", "", "finish");
+    else { shown("Speak", "yours", "mic"); turned = setTimeout(() => box.classList.remove("there"), 1800); }
+  } else if (ended && !rest?.last) box.classList.remove("there");
+  ended = !!rest?.last && !wait;
+  $("words").classList.toggle("waits", wait); document.body.classList.toggle("waiting", wait || ended);
 }
 function shown(says, how, sign) {
   const box = $("turn");
   if (box.textContent === says && box.classList.contains("there")) return;
   clearTimeout(turned);
+  // It comes in its own colour, not in that of the last time.
+  if (!box.classList.contains("there")) { box.style.transition = "none"; box.className = how; void box.offsetWidth; box.style.transition = ""; }
   box.replaceChildren(...sign ? [icon(sign)] : [], says); box.className = `there ${how}`;
   if (how && !matchMedia("(prefers-reduced-motion: reduce)").matches) box.animate([{ scale: 1.18 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
 }
@@ -1224,7 +1239,7 @@ const spoken = { recording: "Pause", playing: "Pause", hearing: "Playing", liste
 function update(it) {
   now = { ...now, ...it };
   for (const mode of ["idle", "recording", "playing", "hearing", "listening"]) document.body.classList.toggle(mode, now.mode === mode);
-  turn();
+  cue();
   $("time").textContent = clock(now.seconds || 0);
   $("left").textContent = left();
   if (over) stepped();

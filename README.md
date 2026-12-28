@@ -497,6 +497,11 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    from there. The text follows what is played, and what you read next is dimmed. The last three seconds
    are counted down, and then "Speak" and a red mark say that it is your turn. Press it again while
    it plays to go back further.
+   **Pauses that belong in the text** are counted down in the same way: before you begin, after the
+   title, between parts and scenes, before the last words, and the silence at the end. It counts from
+   when you stop speaking, and lets go as soon as you speak. How long they are comes from the first post,
+   where it says so, and can be changed under Details. Otherwise it is 2.5 seconds after a title and between
+   parts, as audiobook narrators do, and there is no timer between paragraphs or verses unless you set one.
    To record **one line in the middle** over, pause, click it and choose "Record this line again".
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
    <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
