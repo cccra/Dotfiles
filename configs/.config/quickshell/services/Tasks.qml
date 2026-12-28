@@ -188,16 +188,18 @@ Singleton {
 
     // ── Changes run one at a time, and are read back after the last ──
     property var _queue: []              // of arguments for the script
-    readonly property bool _changing: changeProcess.running || _queue.length > 0
+    property bool _changing: false       // until they are all done
 
     function _change(args: var) {
         error = "";
+        _changing = true;
         _queue = [..._queue, args];
         _next();
     }
     function _next() {
         if (changeProcess.running) return;
         if (!_queue.length) {
+            _changing = false;
             refresh();
             syncSoon.restart();
             return;
@@ -216,17 +218,18 @@ Singleton {
     }
 
     // ── Reading ──
+    property bool _outdated: false       // what is being read now, so it is read again
     function refresh() {
         if (_changing) return;           // it follows the changes
-        listProcess.running = false;
-        listProcess.running = true;
+        if (listProcess.running) _outdated = true;
+        else listProcess.running = true;
     }
     Process {
         id: listProcess
         command: [root.script, "list"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (root._changing) return;
+                if (root._changing || root._outdated) return;
                 let tasks;
                 try {
                     tasks = JSON.parse(text);
@@ -236,6 +239,11 @@ Singleton {
                 root._take(tasks);
                 root.loaded = true;
             }
+        }
+        onExited: {                      // after what it printed
+            if (!root._outdated) return;
+            root._outdated = false;
+            Qt.callLater(root.refresh);
         }
     }
     // For the count on the bar. vdirsyncer.timer brings in changes made elsewhere.
