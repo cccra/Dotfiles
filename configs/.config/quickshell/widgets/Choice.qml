@@ -8,6 +8,7 @@ Item {
     property string title: ""
     property alias options: tags.options         // [{ name, label }]
     property string current: ""                  // the name of the one in use
+    property var used: [current]                 // or of all those in use, where there can be more
     property alias onCard: tags.onCard
     property bool usable: true                   // faded while it is not
     signal chosen(name: string)
@@ -25,7 +26,7 @@ Item {
         id: tags
         x: 84
         width: parent.width - x
-        used: [root.current]
+        used: root.used
         onChosen: name => root.chosen(name)
     }
 }

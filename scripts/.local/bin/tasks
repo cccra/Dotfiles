@@ -4,27 +4,48 @@
 tasks                          print the open tasks, except the personal ones
 tasks personal                 print the personal ones
 tasks list                     all of them as JSON, for Quickshell
+tasks list all                 the completed ones too, for the stand-up page; "done" is the day
 tasks add LIST TITLE [TAG...]  add a task
-tasks done ID                  complete one; ID is LIST/FILE, as in the JSON
+tasks new JSON                 add one with any of the fields below; it needs a list and a title.
+                               Prints its ID
+tasks edit JSON ID...          change tasks; ID is LIST/FILE, as in the JSON
+tasks done ID                  complete one
 tasks undo ID                  open it again
-tasks sync                     run vdirsyncer now
+tasks delete ID...             delete tasks; Nextcloud keeps them in its bin for a while
+tasks sync                     run vdirsyncer now, and print "OLD NEW" for each file it renumbered
 tasks app                      go to Planify, or start it
+
+The JSON for new and edit is an object with any of these. What is left out stays as it is:
+  list, title, notes
+  due         "2027-01-31", "2027-01-31T14:30" in local time, or "" for none
+  priority    1 is the highest, 9 the lowest, and 0 is none
+  tag, untag  lists of tags to add and to take off
+
+A new task gets the next number: [T332] for work, and [P003] in the personal list. It is in the
+title and in the UID, gtd-T332, which is where Claude's to-do skill looks for the last one. A
+number stays with its task, whatever its list or title becomes.
 """
 
 import fcntl
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
-import uuid
-from datetime import datetime, timezone
+from contextlib import contextmanager
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from icalendar import Calendar, Todo
 
 ROOT = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "tasks"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "tasks"
+ADDED = STATE / "added"          # LIST/FILE: a copy of each new task, until a sync has gone well
+EMPTIED = STATE / "emptied"      # a file for each list whose last task was moved or deleted here
 PAIR = "nextcloud_tasks"
+PERSONAL = "personal"
+NUMBER = re.compile(r"^\s*\[[TP]\d+\]\s*")
 APP = "io.github.alainm23.planify"       # both its command and its window class
 
 
@@ -40,12 +61,12 @@ def write(path, cal):
         raise
 
 
-def when(prop):
+def when(prop, form="%Y-%m-%dT%H:%M"):
     """A date as YYYY-MM-DD, or a time as YYYY-MM-DDTHH:MM in the local time zone."""
     if prop is None:
         return ""
     if isinstance(prop.dt, datetime):
-        return prop.dt.astimezone().strftime("%Y-%m-%dT%H:%M")
+        return prop.dt.astimezone().strftime(form)
     return prop.dt.isoformat()
 
 
@@ -55,14 +76,18 @@ def tags(todo):
     return [str(tag) for line in lines for tag in line.cats if str(tag)]
 
 
-def open_tasks():
+def read_tasks(done=False):
+    """The open tasks, and the completed ones too if asked."""
     for path in sorted(ROOT.glob("*/*.ics")):
         try:
             data = path.read_bytes()
-            if b"\nSTATUS:COMPLETED" in data or b"\nSTATUS:CANCELLED" in data:
+            closed = b"\nSTATUS:COMPLETED" in data or b"\nSTATUS:CANCELLED" in data
+            if closed and not done:
                 continue
             for todo in Calendar.from_ical(data).walk("VTODO"):
+                ended = when(todo.get("COMPLETED") or todo.get("LAST-MODIFIED"))[:10] if closed else ""
                 yield {
+                    **({"done": ended} if done else {}),
                     "id": f"{path.parent.name}/{path.name}",
                     "list": path.parent.name,
                     "title": str(todo.get("SUMMARY", "")),
@@ -76,56 +101,226 @@ def open_tasks():
             print(f"{path}: {e}", file=sys.stderr)
 
 
-def add(name, title, *labels):
+@contextmanager
+def locked(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def folder_of(name):
     folder = ROOT / name
-    if not folder.is_dir():
+    if folder.parent != ROOT or name.startswith(".") or not folder.is_dir():
         sys.exit(f"No list called {name}")
-    if not title.strip():
-        sys.exit("A task needs a title")
+    return folder
+
+
+def copies(name):
+    """The files with this name, in whichever lists."""
+    return [folder / name for folder in ROOT.iterdir() if (folder / name).is_file()]
+
+
+def locate(task):
+    """The file of a task, also when it has moved to another list since its ID was read."""
+    parts = Path(task).parts
+    if len(parts) == 2 and ".." not in parts:
+        path = ROOT / task
+        found = [path] if path.is_file() else copies(parts[1])
+        if len(found) == 1:
+            return found[0]
+    raise ValueError("That task has been deleted")
+
+
+# ── Writing ──
+def put(todo, field, value):
+    todo.pop(field, None)
+    if value:
+        todo.add(field, value)
+
+
+def touch(todo):
     now = datetime.now(timezone.utc)
+    for field in ("LAST-MODIFIED", "DTSTAMP"):
+        put(todo, field, now)
+    todo["SEQUENCE"] = int(todo.get("SEQUENCE", 0)) + 1
+
+
+def fill(todo, fields):
+    """Put the fields of the JSON in a task."""
+    if "title" in fields:
+        title = NUMBER.sub("", " ".join(fields["title"].split()))
+        if not title:
+            raise ValueError("A task needs a title")
+        number = NUMBER.match(str(todo.get("SUMMARY", "")))
+        put(todo, "SUMMARY", (number[0] if number else "") + title)
+    if "notes" in fields:
+        put(todo, "DESCRIPTION", fields["notes"].strip())
+    if "priority" in fields:
+        put(todo, "PRIORITY", int(fields["priority"]))
+    if "due" in fields:
+        if "RRULE" in todo:
+            raise ValueError("It repeats: change its date in Nextcloud")
+        text = fields["due"]
+        due = datetime.fromisoformat(text).astimezone(timezone.utc) if "T" in text \
+            else date.fromisoformat(text) if text else None
+        put(todo, "DUE", due)
+        # A start has to be of the same kind as the date it is due, and before it.
+        start = when(todo.get("DTSTART"))
+        if due and (("T" in start) != ("T" in text) or start > text):
+            todo.pop("DTSTART", None)
+        todo.pop("DURATION", None)
+    if fields.get("tag") or fields.get("untag"):
+        gone = fields.get("untag", [])
+        put(todo, "CATEGORIES", list(dict.fromkeys(
+            [tag for tag in tags(todo) if tag not in gone] + fields.get("tag", []))))
+
+
+def drop(path):
+    path.unlink()
+    if not any(path.parent.glob("*.ics")):
+        EMPTIED.mkdir(parents=True, exist_ok=True)
+        (EMPTIED / path.parent.name).touch()
+
+
+def save(path, cal, folder=None):
+    """Write a task, and move it if another folder is given."""
+    target = (folder or path.parent) / path.name
+    if target != path and target.exists():
+        raise ValueError(f"It is already in {target.parent.name}")
+    write(target, cal)
+    if target != path:
+        drop(path)
+    for copy in ADDED.glob("*/" + path.name):
+        copy.unlink()
+        keep_copy(target, cal)
+
+
+def keep_copy(path, cal):
+    folder = ADDED / path.parent.name
+    folder.mkdir(parents=True, exist_ok=True)
+    write(folder / path.name, cal)
+
+
+# ── Numbers ──
+def file_new(folder, cal):
+    """Give a task the next number, and write it."""
+    letter = "P" if folder.name == PERSONAL else "T"
+    todo = cal.walk("VTODO")[0]
+    with locked(STATE / "numbers.lock"):
+        last = 0
+        for path in ROOT.glob("*/*.ics"):
+            found = [re.fullmatch(rf"gtd-{letter}(\d+)\.ics", path.name),
+                     re.search(rf"^SUMMARY:\[{letter}(\d+)\]", path.read_text(errors="replace"), re.M)]
+            last = max(last, *(int(match[1]) for match in found if match), 0)
+        number = f"{letter}{last + 1:03d}"
+        put(todo, "UID", f"gtd-{number}")
+        put(todo, "SUMMARY", f"[{number}] " + NUMBER.sub("", str(todo["SUMMARY"])))
+        path = folder / f"gtd-{number}.ics"
+        keep_copy(path, cal)
+        write(path, cal)
+    return path
+
+
+def settle(new):
+    """Look after a sync whether one of these new tasks had the number of one made elsewhere meanwhile. In the
+    same list, that one has replaced it. Give it another number, and say whether any needed one."""
+    def made(cal):
+        return when(cal.walk("VTODO")[0].get("CREATED"), "%Y-%m-%dT%H:%M:%S")
+
+    again = False
+    for copy in new:
+        if not copy.is_file():
+            continue             # it was moved or deleted meanwhile
+        cal = Calendar.from_ical(copy.read_bytes())
+        found = copies(copy.name)
+        mine = [path for path in found if made(Calendar.from_ical(path.read_bytes())) == made(cal)]
+        if len(found) > len(mine):
+            folder = mine[0].parent if mine else ROOT / copy.parent.name
+            print(copy.stem, file_new(folder, cal).stem)
+            for path in mine:
+                drop(path)
+            again = True
+        copy.unlink()
+    return again
+
+
+# ── What can be asked for ──
+def add(fields):
+    folder = folder_of(fields.get("list", ""))
     todo = Todo()
-    todo.add("UID", str(uuid.uuid4()))
-    todo.add("SUMMARY", title.strip())
     todo.add("STATUS", "NEEDS-ACTION")
-    for field in ("DTSTAMP", "CREATED", "LAST-MODIFIED"):
-        todo.add(field, now)
-    if labels:
-        todo.add("CATEGORIES", list(labels))
+    todo.add("CREATED", datetime.now(timezone.utc))
+    fill(todo, {"title": "", **fields})
+    touch(todo)
+    todo.pop("SEQUENCE")
     cal = Calendar()
     cal.add("PRODID", "-//dotfiles//tasks//EN")
     cal.add("VERSION", "2.0")
     cal.add_component(todo)
-    write(folder / f"{todo['UID']}.ics", cal)
+    return file_new(folder, cal)
+
+
+def edit(task, fields):
+    path = locate(task)
+    folder = folder_of(fields["list"]) if "list" in fields else None
+    cal = Calendar.from_ical(path.read_bytes())
+    for todo in cal.walk("VTODO"):
+        fill(todo, fields)
+        touch(todo)
+    save(path, cal, folder)
 
 
 def mark(task, done):
-    path = ROOT / task
-    if path.parent.parent != ROOT or ".." in path.parts or not path.is_file():
-        sys.exit("That task has moved or been deleted")
+    path = locate(task)
     cal = Calendar.from_ical(path.read_bytes())
-    now = datetime.now(timezone.utc)
     for todo in cal.walk("VTODO"):
         if "RRULE" in todo:
-            sys.exit("It repeats: complete it in Nextcloud, which sets the next date")
-        for field in ("STATUS", "COMPLETED", "PERCENT-COMPLETE", "LAST-MODIFIED", "DTSTAMP"):
-            todo.pop(field, None)
-        todo.add("STATUS", "COMPLETED" if done else "NEEDS-ACTION")
-        if done:
-            todo.add("COMPLETED", now)
-            todo.add("PERCENT-COMPLETE", 100)
-        todo.add("LAST-MODIFIED", now)
-        todo.add("DTSTAMP", now)
-        todo["SEQUENCE"] = int(todo.get("SEQUENCE", 0)) + 1
-    write(path, cal)
+            raise ValueError("It repeats: complete it in Nextcloud, which sets the next date")
+        put(todo, "STATUS", "COMPLETED" if done else "NEEDS-ACTION")
+        put(todo, "COMPLETED", datetime.now(timezone.utc) if done else None)
+        put(todo, "PERCENT-COMPLETE", 100 if done else None)
+        touch(todo)
+    save(path, cal)
+
+
+def delete(task):
+    path = locate(task)
+    drop(path)
+    for copy in ADDED.glob("*/" + path.name):
+        copy.unlink()
+
+
+def each(change, tasks):
+    """Change them all, also when one of them fails."""
+    errors = []
+    for task in tasks:
+        try:
+            change(task)
+        except (OSError, ValueError) as e:
+            errors.append(str(e))
+    if errors:
+        sys.exit("\n".join(dict.fromkeys(errors)))
+
+
+def vdirsyncer(*args):
+    run = subprocess.run(["vdirsyncer", "sync", *args], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(run.stderr.strip() or "vdirsyncer failed")
 
 
 def sync():
-    ROOT.mkdir(parents=True, exist_ok=True)
-    with open(ROOT / ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        run = subprocess.run(["vdirsyncer", "sync", PAIR], capture_output=True, text=True)
-    if run.returncode:
-        sys.exit(run.stderr.strip() or "vdirsyncer failed")
+    with locked(ROOT / ".lock"):
+        for _ in range(5):
+            # vdirsyncer takes an empty list for a mistake, unless it is told otherwise.
+            for note in EMPTIED.glob("*"):
+                if not any((ROOT / note.name).glob("*.ics")):
+                    vdirsyncer("--force-delete", f"{PAIR}/{note.name}")
+                note.unlink()
+            new = sorted(ADDED.glob("*/*.ics"))
+            vdirsyncer(PAIR)
+            if not settle(new):
+                break
 
 
 def app():
@@ -137,8 +332,8 @@ def app():
 
 def show(personal=False):
     name = None
-    for task in open_tasks():
-        if (task["list"] == "personal") != personal:
+    for task in read_tasks():
+        if (task["list"] == PERSONAL) != personal:
             continue
         if task["list"] != name:
             name = task["list"]
@@ -153,13 +348,22 @@ def main(args):
         case ["personal"]:
             show(personal=True)
         case ["list"]:
-            print(json.dumps(list(open_tasks())))
+            print(json.dumps(list(read_tasks())))
+        case ["list", "all"]:
+            print(json.dumps(list(read_tasks(done=True))))
         case ["add", name, title, *labels]:
-            add(name, title, *labels)
+            each(add, [{"list": name, "title": title, "tag": labels}])
+        case ["new", fields]:
+            each(lambda task: print(add(task).relative_to(ROOT)), [json.loads(fields)])
+        case ["edit", fields, *tasks] if tasks:
+            fields = json.loads(fields)
+            each(lambda task: edit(task, fields), tasks)
         case ["done", task]:
-            mark(task, True)
+            each(lambda task: mark(task, True), [task])
         case ["undo", task]:
-            mark(task, False)
+            each(lambda task: mark(task, False), [task])
+        case ["delete", *tasks] if tasks:
+            each(delete, tasks)
         case ["sync"]:
             sync()
         case ["app"]:
