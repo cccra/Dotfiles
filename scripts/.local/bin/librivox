@@ -56,6 +56,8 @@ NAME = re.compile(r"[a-z0-9][a-z0-9_.-]*\.mp3")
 LEAD = 0.75             # seconds before the first word
 TAIL = 5                # and after the last
 LONG_TAIL = 10          # after more than half an hour
+# Few posts say how long the pauses inside a section are. These are what narrators keep to.
+PAUSES = {"title": 2.5, "part": 2.5, "verse": None}     # after a title, between parts, between paragraphs
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
 RECAP = 8               # about how many seconds are played before a retake, to get back into the voice
@@ -582,6 +584,9 @@ class Text(HTMLParser):
             # The first letter of a chapter can be a picture.
             if re.fullmatch(r"[A-Z“\"‘']{1,2}", attrs.get("alt") or ""):
                 self.text.append(attrs["alt"])
+        if tag == "hr" and not self.skipping():
+            self.flush()
+            self.blocks.append({"kind": "s", "text": BREAK})
         if tag in self.VOID:
             return
         skip = tag in self.SKIP or self.SKIP_CLASS.search(attrs.get("class") or "") or self.SKIP_ID.match(attrs.get("id") or "")
@@ -616,9 +621,29 @@ class Text(HTMLParser):
         lines = [re.sub(r"\s+", " ", line).strip() for line in "".join(self.text).split("\n")]
         self.text = []
         text = "\n".join(line for line in lines if line)
-        # Page numbers in brackets and rows of stars are not read.
-        if re.search(r"\w", text) and not re.fullmatch(r"[\[{(]([ivxlc]+|\d+)[\]})]", text, re.I):
+        # Page numbers in brackets are not read.
+        if STARS.fullmatch(text):
+            self.blocks.append({"kind": "s", "text": BREAK})
+        elif re.search(r"\w", text) and not re.fullmatch(r"[\[{(]([ivxlc]+|\d+)[\]})]", text, re.I):
             self.blocks.append({"kind": "n" if self.kind == "p" and value(text) else self.kind, "text": text})
+
+
+# A row of stars or a line between two scenes, which is not read, but is a pause.
+STARS = re.compile(r"(?:[*•·⁂❦#~—–_-]\s*){3,}|⁂|❦")
+BREAK = "***"
+
+
+def apart(blocks):
+    """The blocks with only those breaks that are between two texts."""
+    kept = []
+    for block in blocks:
+        if block["kind"] != "s" or (kept and kept[-1]["kind"] not in ("s", "h")):
+            kept.append(block)
+        if block["kind"] == "h" and len(kept) > 1 and kept[-2]["kind"] == "s":
+            del kept[-2]
+    while kept and kept[-1]["kind"] == "s":
+        kept.pop()
+    return kept
 
 
 def text_blocks(data, kind, place=""):
@@ -658,6 +683,8 @@ def plain_blocks(text):
     blocks = []
     for part in re.split(r"\n\s*\n", text):
         lines = [line for line in part.split("\n") if line.strip()]
+        if STARS.fullmatch(part.strip()):
+            blocks.append({"kind": "s", "text": BREAK})
         if not re.search(r"\w", part):
             continue
         if value(part):
@@ -692,7 +719,8 @@ def chapters(blocks):
             part["title"] = f"{above} · {part['title']}"
     parts = [piece for part in parts for piece in numbered(part)]
     for part in parts:
-        part["words"] = sum(len(block["text"].split()) for block in part["blocks"])
+        part["blocks"] = apart(part["blocks"])
+        part["words"] = sum(len(block["text"].split()) for block in part["blocks"] if block["kind"] != "s")
         if "number" not in part and (named := re.search(r"\b(?:chapter|letter|canto|book|part|stave|section)\s+(\w+)", part["title"], re.I)):
             part["number"] = value(named[1].upper())
         part["title"] = part["title"] or "Before the first heading"
@@ -1533,6 +1561,29 @@ def read_post(post):
         found["lead"] = (low + high) / 2 if low >= 0.2 else high
     if tail := re.search(second + r"[^.\n]{0,40}\bend\b", post, re.I):
         found["tail"] = float(tail[2] or tail[1])
+    if pauses := read_pauses(post):
+        found["pauses"] = pauses
+    return found
+
+
+NUMBERS = {word: n for n, word in enumerate("one two three four five six seven eight nine ten".split(), 1)}
+
+
+def read_pauses(post):
+    """How long to pause inside the recording, where a post says so: "leave 2 seconds between
+    chapters" or "after the title, pause for 3 seconds"."""
+    found = {}
+    parts = r"(?:chapter|section|part|scene|act|poem|sonnet|stor(?:y|ie)|letter|fable|essay|entr(?:y|ie)|item|piece|tale|piece)s?\b"
+    where = {"verse": r"between[^.\n]{0,30}?\b(?:stanza|verse|paragraph)s?\b",
+             "title": r"after[^.\n]{0,40}?\b(?:title|heading|announce\w*|intro\w*|disclaimer)s?\b",
+             "part": rf"(?:between[^.\n]{{0,30}}?\b{parts}|before (?:each|every|the next|a new|starting)[^.\n]{{0,20}}?\b{parts})"}
+    amount = rf"(\d+(?:\.\d+)?|{'|'.join(NUMBERS)})(?:\s*(?:to|or|-|–)\s*(\d+(?:\.\d+)?|{'|'.join(NUMBERS)}))?[\s-]*sec\w*"
+    for line in re.split(r"[\n;]|\.\s|\.$", post):
+        times = [[float(NUMBERS.get(n.lower(), 0) or n) for n in m.groups() if n] for m in re.finditer(amount, line, re.I)]
+        places = [name for name, words in where.items() if re.search(words, line, re.I)]
+        # A line with several of both can't be told apart by this.
+        if len(times) == 1 and len(places) == 1 and 0.5 <= (seconds := sum(times[0]) / len(times[0])) <= 15:
+            found.setdefault(places[0], seconds)
     return found
 
 
@@ -1715,7 +1766,7 @@ class Recorder(threading.Thread):
                 if self.mode == "listening":
                     self.heard.append(block.copy())
                 elif self.mode == "recording":
-                    self.section.add(mono, self.level)
+                    self.section.add(mono, self.level, self.level > self.threshold)
         with self.lock:
             if self.mode == "recording":
                 self.section.save()
@@ -1759,7 +1810,8 @@ class Recorder(threading.Thread):
         """Play the last sentences up to where the reading goes on, which then records."""
         start, end = self.section.recap()
         audio = self.section.sound(self.section.cut(start, end))
-        wait = max(COUNT * RATE - len(audio), 0)
+        rest = self.section.resting()
+        wait = max(int((COUNT - (rest["left"] if rest else 0)) * RATE) - len(audio), 0)
         self.lead = start - wait // FRAME, end, time.monotonic()
         self.play(np.concatenate((np.zeros(wait, np.float32), audio)), "playing")
 
@@ -1773,7 +1825,8 @@ class Recorder(threading.Thread):
             here = self.section.following().word(max(at, 0))
         except RuntimeError:
             here = there
-        return {"place": round(min(here, there), 2), "start": there, "left": round((end - at) / 50, 2)}
+        rest = self.section.resting()
+        return {"place": round(min(here, there), 2), "start": there, "left": round((end - at) / 50 + (rest["left"] if rest else 0), 2)}
 
     def hear(self):
         """Play the line that is to be replaced, or the new one between its neighbours."""
@@ -1790,8 +1843,15 @@ class Recorder(threading.Thread):
         threading.Thread(target=self._play, args=(self.player, audio, mode), daemon=True).start()
 
     def _play(self, player, audio, mode):
+        begun, tenth = time.monotonic(), RATE // 10
         try:
-            player.stdin.write(audio.tobytes())
+            for at in range(0, len(audio), tenth):
+                player.stdin.write(audio[at:at + tenth].tobytes())
+                # It takes in no more than it needs, so this tells when headphones were slow to wake up.
+                late = time.monotonic() - begun - max(at + tenth - 0.4 * RATE, 0) / RATE
+                if mode == "playing" and late > 0.2 and self.player is player:
+                    start, end, heard = self.lead
+                    self.lead, begun = (start, end, heard + late), begun + late
         except (BrokenPipeError, ValueError):
             pass
         if mode == "playing" and self.player is player:
@@ -1956,6 +2016,10 @@ class Section:
         self.place = self.info.get("place", 0)
         self.redo = None            # the line that is being recorded over
         self.followed = None
+        self.rests = self.pauses()
+        self.rest = None            # the pause that is kept now
+        self.quiet = self.voiced = 0            # frames without a voice, and how sure it is that there is one
+        self.sought = 0             # how far it was looked up which pause this silence is
         if self.path.exists():
             self.size = self.path.stat().st_size // 4 // FRAME * FRAME
             os.truncate(self.path, self.size * 4)
@@ -1984,15 +2048,69 @@ class Section:
         write_json(self.folder / "section.json", self.info)
         self.saved = time.monotonic()
 
+    def pauses(self):
+        """Where the text asks for a pause: after which word, the word to go on from, and for how long."""
+        info, found, at = self.info, [], 0
+        long = {**PAUSES, **{k: v for k, v in (info.get("pauses") or {}).items() if v is not None}}
+        before = None
+        for block in info.get("blocks", []):
+            words = block["text"]
+            kind = ("s" if not re.search(r"\w", words) else "h" if block["kind"] != "frame" and (value(words) or HEADING.fullmatch(words.strip().rstrip(".")))
+                    else block["kind"])
+            pair = "s" if kind == "s" or before == "s" else (before, kind)
+            seconds = (None if before is None or pair in (("frame", "frame"), ("frame", "h"), ("h", "h")) else long["part"] if pair == "s" or kind in ("h", "frame")
+                       else long["title"] if before in ("h", "frame") else long["verse"])
+            if kind == "s" and found and found[-1]["to"] == at:
+                found[-1]["to"] += len(words.split())
+            elif seconds and before != "s":
+                found.append({"from": at, "to": at + (len(words.split()) if kind == "s" else 0), "long": seconds})
+            at += len(words.split())
+            before = kind
+        end = info.get("tail") or (4 if info.get("raw") else 0)
+        return [{"from": 0, "to": 0, "long": info.get("lead") or LEAD}, *found, {"from": at, "to": at, "long": end, "last": True}]
+
+    def resting(self):
+        """The pause that belongs where the reading has stopped, with the seconds that are left of it.
+        The place of the text is not exact enough for that, so what was read says which it is."""
+        if self.redo or not (self.takes or self.rest):
+            return None
+        # Most pauses between sentences are over by then. One that goes on is that of the text, if one is close.
+        if not self.rest and self.sought < 1 and self.quiet >= 35:
+            self.sought = 1
+            near = [rest for rest in self.rests[1:] if rest["from"] - 20 <= self.place <= rest["to"] + 20]
+            try:
+                at = self.following().word(self.length - self.quiet) if near else 0
+            except RuntimeError:
+                near = []
+            if self.quiet >= 35:        # it did not go on in the meantime
+                self.rest = next((rest for rest in near if rest["from"] - 1.5 <= at <= rest["to"] + 1.5), None)
+        if not self.rest and self.sought < 2 and self.quiet >= 60:
+            self.sought = 2
+            far = lambda rest: max(rest["from"] - self.place, self.place - rest["to"], 0)
+            rest = min(self.rests[1:], key=far)
+            self.rest = rest if far(rest) <= 8 else None
+        rest = self.rest
+        if not rest:
+            return None
+        long = rest["long"] or (LONG_TAIL if self.seconds > 1800 else TAIL)
+        return {"at": rest["to"], "left": round(max(long - self.quiet / 50, 0), 2), "last": rest.get("last", False)}
+
     def begin(self):
         if self.redo:
             self.redo["take"] = [self.size, self.size]
             self.place = self.redo["from"]
         else:
+            if not self.takes and self.place < 1:
+                self.rest, self.quiet = self.rests[0], 0
             self.takes.append([self.size, self.size])
         self.save(open=True)
 
-    def add(self, mono, level):
+    def add(self, mono, level, loud):
+        # A click or a breath is not a voice yet.
+        self.voiced = min(self.voiced + 1, 12) if loud else max(self.voiced - 1, 0)
+        self.quiet = 0 if loud and self.voiced >= (8 if self.rest else 4) else self.quiet + 1
+        if not self.quiet:
+            self.rest, self.sought = None, 0
         self.file.write(mono.astype(np.float32).tobytes())
         self.levels.append(level)
         self.size += len(mono)
@@ -2025,6 +2143,11 @@ class Section:
             self.place = round(self.following().word(self.length))
         except RuntimeError:
             self.place = 0
+        # Reading on after a pause in the text begins with that pause.
+        self.quiet, self.voiced, self.sought = 8 if self.takes else 0, 0, 0
+        self.rest = next((rest for rest in self.rests[1:-1] if rest["from"] <= self.place <= rest["to"]), None) if self.takes else self.rests[0]
+        if self.rest:
+            self.place = self.rest["to"]
         self.save()
         return self.place
 
@@ -2442,7 +2565,7 @@ class Studio:
     def post(self, ask):
         """What the first post of a collection asks for, to go with a story that is open."""
         found = read_post(ask["given"])
-        return {k: found[k] for k in ("intro", "outro", "pattern", "lead", "tail", "mc") if k in found}
+        return {k: found[k] for k in ("intro", "outro", "pattern", "lead", "tail", "pauses", "mc") if k in found}
 
     def test(self, _):
         """The words of LibriVox's one-minute test, from its wiki."""
@@ -2464,7 +2587,7 @@ class Studio:
             write_json(folder / "book.json", ask["book"])
         place = folder / name
         info = read_json(place / "section.json", {})
-        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "raw", "mc")}, name=name)
+        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "pauses", "raw", "mc")}, name=name)
         write_json(place / "section.json", info)
         self.set(initials=ask.get("initials") or self.settings.get("initials", ""), reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
         return self.open({"folder": str(place.relative_to(ROOT))})
@@ -2917,7 +3040,8 @@ class Studio:
         if recorder:
             now.update(mode=recorder.mode, level=round(recorder.level, 1), peak=round(recorder.peak, 1),
                        threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45,
-                       lead=recorder.told() if recorder.mode == "playing" else None)
+                       lead=recorder.told() if recorder.mode == "playing" else None,
+                       rest=section.resting() if recorder.mode == "recording" else None)
         return now
 
 
