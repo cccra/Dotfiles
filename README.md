@@ -687,8 +687,16 @@ opens Thunderbird's tasks in the same way, with the class `thunderbird-tasks`.
 - **Super + Shift** takes the window to a place, or opens the small panel for an app's letter.
 - **Super + Alt** changes a setting of the desktop, such as its theme or do not disturb.
 
-Super + F1 shows them all. Type there to search what they do or their keys, such as `gaps` or
-`shift x`: the matches stay lit and the rest fades. They are set in `.config/hypr/hyprland.lua`.
+**Hold Super** for half a second, and hints at the bottom of the screen show what each key does
+with it. Hold Shift or Alt too, and they narrow to the keys that go with those. The next key does
+what it says, and the hints go. They stay away while you use keys that you know, or the pointer.
+In the resize mode they show its keys until you leave it.
+
+Super + F1 has all of them. Type there to search what they do or their keys, such as `gaps` or
+`shift x`: the matches stay lit and the rest fades.
+
+They are set in `.config/hypr/hyprland.lua`, and a bind with a `description` shows in both. How
+long to hold Super is `after` there, and `.config/hypr/hints.lua` follows the keys.
 
 | Keys                          | Action                                         |
 | ----------------------------- | ---------------------------------------------- |
@@ -730,7 +738,8 @@ Super + F1 shows them all. Type there to search what they do or their keys, such
 | Super + Shift + W             | Wi-Fi (impala)                                 |
 | Super + BackSpace             | Power menu                                     |
 | Super + Shift + R             | Reload Hyprland                                |
-| Super + F1                    | All key bindings                               |
+| Super, held                   | Hints: what each key does with it              |
+| Super + F1                    | All key bindings, to search                    |
 
 Hyprland is configured in Lua, so `hyprctl dispatch` takes a Lua expression,
 for example `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`.
