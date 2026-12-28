@@ -47,7 +47,11 @@ hl.env("GDK_SCALE", "0.5")
 -- Set programs that you use
 local terminal = "kitty"            -- its own process: float and size rules follow the spawned process
 local sharedTerminal = "kitty -1"   -- a window in the background kitty started below, which opens at once
-local fileManager = sharedTerminal .. " -e lf"
+-- A program in one of these terminals. Its class, such as kitty-lf, gives it an icon of its own on the bar.
+local function inTerminal(kitty, program)
+    return kitty .. " --app-id kitty-" .. program .. " -e " .. program
+end
+local fileManager = inTerminal(sharedTerminal, "lf")
 local menu = 'qs ipc call panels toggle launcher || fuzzel'   -- fuzzel if Quickshell is not running
 local browser = "zen-browser"
 local claude = "claude-desktop --password-store=gnome-libsecret"
@@ -215,7 +219,7 @@ hl.config({
         force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
         enable_swallow = true,
-        swallow_regex = "kitty",
+        swallow_regex = "kitty.*",   -- the whole class: also kitty-lf and the like
         mouse_move_enables_dpms = true, -- wake the display when the mouse/touchpad moves
         key_press_enables_dpms = true, -- optional: wake it on any key press too
     },
@@ -374,8 +378,8 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("logseq"), { description = "Apps: Log
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("spotify"), { description = "Apps: Spotify" })
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(claude), { description = "Apps: Claude" })
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(browser .. " --new-window https://lichess.org"), { description = "Apps: Lichess" })
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(terminal .. " -e impala", { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(terminal .. " -e wiremix", { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(inTerminal(terminal, "impala"), { float = true, size = "400 500" }), { description = "Apps: Wi-Fi" })
+hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd(inTerminal(terminal, "wiremix"), { float = true, size = "600 400" }), { description = "Apps: Audio mixer" })
 hl.bind(
     mainMod .. " + F11",
     hl.dsp.exec_cmd(

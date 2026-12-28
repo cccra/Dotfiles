@@ -125,7 +125,10 @@ so it can be used while the bar is hidden or a window is fullscreen.
 | ⏻                   | Power menu            |                                         |
 
 Workspace icons are Nerd Font glyphs chosen by window class in the `icons` list of
-`.config/quickshell/bar/Workspaces.qml`; add a line there for a new app.
+`.config/quickshell/bar/Workspaces.qml`; add a line there for a new app. A terminal program
+opened by a key, the bar or the launcher has the class `kitty-<program>`, such as `kitty-lf`,
+and shows the terminal icon unless it has a line. A key binding sets the class with
+`inTerminal` in `.config/hypr/hyprland.lua`.
 
 [`.config/quickshell/README.md`](configs/.config/quickshell/README.md) is a guide to changing
 any of this: what is where, how to read QML, and how to add a chip or a panel.
