@@ -63,8 +63,6 @@ select { appearance: none; cursor: pointer; padding-right: 26px; } option { back
 .rows .item[aria-current=true] { background: var(--lit); color: var(--ink); } .item[aria-current=true] :is(.i, small, .quiet) { color: var(--ink); }
 summary { list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; } summary > .i:last-child { transition: transform .2s; } [open] > summary > .i:last-child { transform: rotate(180deg); }
 .rows details > :not(summary) { padding: 8px 20px 24px; }
-/* what is seldom needed, behind its name */
-.else { margin-top: 48px; } .else > summary { min-height: 56px; margin: 0 -20px; width: auto; border-radius: 20px; }
 /* a switch */
 .switch { appearance: none; flex: none; width: 48px; height: 28px; border-radius: 14px; border: 2px solid var(--quiet); background: var(--bg); position: relative; padding: 0; cursor: pointer; transition: background .2s; }
 .switch::before { content: ""; position: absolute; left: 5px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--quiet); transition: transform .2s, background .2s; }
@@ -83,6 +81,9 @@ input[type=range]:focus-visible { outline: 2px solid var(--mark); border-radius:
 .much { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 2px 18px; padding: 10px 20px; } .much .i { color: var(--quiet); } .much input { grid-column: 2 / -1; } .much b { font-weight: 400; color: var(--quiet); text-align: right; font-variant-numeric: tabular-nums; }
 .menu { position: absolute; z-index: 3; width: min(340px, calc(100% - 24px)); background: var(--bg); border: 1px solid var(--line); border-radius: 24px; padding: 8px; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); max-height: calc(100% - 16px); overflow: auto; overscroll-behavior: contain; }
 .menu > :is(button, .item), .menu summary { min-height: 56px; } .menu > * + * { margin-top: 6px; } .menu hr { border: 0; margin: 14px 0 0; }
+/* a question over everything */
+dialog { width: min(440px, calc(100% - 32px)); padding: 28px; border: 0; border-radius: 28px; background: var(--bg); color: var(--text); box-shadow: 0 8px 30px rgba(0, 0, 0, .25); } dialog::backdrop { background: rgba(0, 0, 0, .4); }
+dialog h1 { font-size: 26px; margin-bottom: 16px; } dialog .row { margin-top: 28px; }
 kbd { font: 600 12px/1 "Noto Sans", system-ui, sans-serif; background: var(--tone); border-radius: 6px; padding: 5px 8px; white-space: nowrap; }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 14px 16px; align-items: center; padding: 6px 20px 14px 58px; font-size: 14px; } .keys kbd { justify-self: end; }
 
@@ -90,13 +91,14 @@ kbd { font: 600 12px/1 "Noto Sans", system-ui, sans-serif; background: var(--ton
 .scroll { flex: 1; overflow: auto; }
 .sheet { width: min(688px, 100%); margin: 0 auto; padding: clamp(28px, 12vh, 112px) 24px 72px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .end { justify-content: flex-end; } .grow { flex: 1 1 200px; }
-button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background: var(--bg); } .cover > .back { position: fixed; } .sheet:where(.back + *) { padding-top: max(72px, 12vh); }
+button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background: var(--bg); } .cover > .back { position: fixed; } #to-begin { margin: 12px 12px 0 0; position: absolute; right: 0; z-index: 2; } .sheet:where(.back + *) { padding-top: max(72px, 12vh); }
 .dock { position: sticky; bottom: 0; background: var(--bg); padding: 18px 0 22px; margin-top: 28px; z-index: 1; }
 #mic { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; }
 #given { max-height: 34vh; overflow: auto; }
-/* a story: what else there is to do with it comes as you point at it */
-#s-list .item { padding-right: 12px; } #s-list .row { flex-wrap: nowrap; gap: 8px; } #s-list .title { font-weight: 400; text-align: left; white-space: normal; background: none; padding: 0; min-height: 44px; justify-content: flex-start; } #s-list .title::after { display: none; }
-#s-list .item:hover { background: var(--tone); } @media (hover: hover) { #s-list .item:not(:hover, :focus-within) .row { opacity: 0; } }
+/* a story or a recording: a click on it opens it, and what else there is to do with a story comes as you point at it */
+.picks .item { padding-right: 12px; } .picks .row { flex-wrap: nowrap; gap: 8px; } .picks .title { font-weight: 400; text-align: left; white-space: normal; background: none; padding: 0; min-height: 44px; justify-content: flex-start; } .picks .title::after { display: none; }
+.picks .item:hover { background: var(--tone); } @media (hover: hover) { #s-list .item:not(:hover, :focus-within) .row { opacity: 0; } }
+#v-groups h2 { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: 32px 0 8px; } #v-groups h2 button { margin-right: -14px; }
 #s-top { display: flex; gap: 12px; align-items: center; margin: 28px 0 12px; } #s-top .field { flex: 1; } #s-count { margin: 0 0 14px 20px; }
 .parts { max-height: 44vh; overflow: auto; border-radius: var(--round); margin: 16px 0 24px; } .parts .item { min-height: 56px; }
 #p-words, #p-intro, #p-outro { font: 18px/1.55 var(--book); } #p-words { max-height: 46vh; overflow: auto; }
@@ -196,7 +198,8 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 </style>
 
 <!-- Material Symbols, by Google, under the Apache License 2.0 -->
-<svg hidden><symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM450-150v-106q-96-11-166.5-77.5T202-498q-2-12.85 6.59-21.93 8.6-9.07 21.5-9.07 12.91 0 21.41 9t10.5 22q12 81 74.71 132.5Q399.42-314 479.65-314q81.35 0 143.85-51.5T698-498q2-13 10.68-22 8.67-9 21.5-9 12.82 0 21.32 9.07 8.5 9.08 6.5 21.93-11 97-81 164t-167 78v106q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37Z"/></symbol>
+<svg hidden><symbol id="i-delete" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570ZM418.5-274.63q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm166 0q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM261-750v570-570Z"/></symbol>
+<symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM450-150v-106q-96-11-166.5-77.5T202-498q-2-12.85 6.59-21.93 8.6-9.07 21.5-9.07 12.91 0 21.41 9t10.5 22q12 81 74.71 132.5Q399.42-314 479.65-314q81.35 0 143.85-51.5T698-498q2-13 10.68-22 8.67-9 21.5-9 12.82 0 21.32 9.07 8.5 9.08 6.5 21.93-11 97-81 164t-167 78v106q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37Z"/></symbol>
 <symbol id="i-pause" viewBox="0 -960 960 960"><path d="M615-200q-24.75 0-42.37-17.63Q555-235.25 555-260v-440q0-24.75 17.63-42.38Q590.25-760 615-760h55q24.75 0 42.38 17.62Q730-724.75 730-700v440q0 24.75-17.62 42.37Q694.75-200 670-200h-55Zm-325 0q-24.75 0-42.37-17.63Q230-235.25 230-260v-440q0-24.75 17.63-42.38Q265.25-760 290-760h55q24.75 0 42.38 17.62Q405-724.75 405-700v440q0 24.75-17.62 42.37Q369.75-200 345-200h-55Z"/></symbol>
 <symbol id="i-play" viewBox="0 -960 960 960"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"/></symbol>
 <symbol id="i-retake" viewBox="0 -960 960 960"><path d="M289-200q-13 0-21.5-8.5T259-230q0-13 8.5-21.5T289-260h280q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l93 93q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-593q-5-5-7-10t-2-11q0-6 2-11t7-10l144-144q9-9 21-9t21 9q9 9 9 21t-9 21l-93 93h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H289Z"/></symbol>
@@ -229,22 +232,30 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 <symbol id="i-size" viewBox="0 -960 960 960"><path d="M570-700H410q-20.83 0-35.42-14.62Q360-729.24 360-750.12q0-20.88 14.58-35.38Q389.17-800 410-800h420q20.83 0 35.42 14.62Q880-770.76 880-749.88q0 20.88-14.58 35.38Q850.83-700 830-700H670v490q0 20.83-14.62 35.42Q640.76-160 619.88-160q-20.88 0-35.38-14.58Q570-189.17 570-210v-490ZM210-500h-80q-20.83 0-35.42-14.62Q80-529.24 80-550.12 80-571 94.58-585.5 109.17-600 130-600h260q20.83 0 35.42 14.62Q440-570.76 440-549.88q0 20.88-14.58 35.38Q410.83-500 390-500h-80v290q0 20.83-14.62 35.42Q280.76-160 259.88-160q-20.88 0-35.38-14.58Q210-189.17 210-210v-290Z"/></symbol></svg>
 <div id="error" role="alert" hidden><span></span><button>Close</button></div>
 
-<main id="home" class="scroll" hidden><div class="sheet">
+<main id="home" class="scroll" hidden><button id="to-begin" class="text">Getting started</button><div class="sheet">
   <h1>What will you read?</h1>
   <p id="mic" class="bad" hidden></p>
   <label class="field" style="margin-top:28px"><span>Paste a link to the text, a forum post, the words or a list of stories</span><textarea id="given" rows="2"></textarea></label>
   <div class="row end" style="margin-top:20px"><button class="main" id="get">Get the text</button></div>
   <h2 id="h-on">Go on with</h2>
   <div class="rows"><div id="recent"></div>
+    <button class="item" id="to-recordings" hidden><span class="grow">All recordings<small>Open or delete one, or record another section of a book</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
     <button class="item" id="to-stories" hidden><span class="grow">Stories to read<small>The list that you pasted</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
-  <details class="else"><summary class="item"><span class="grow">Everything else<small id="h-what"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
-    <div id="books"></div>
-    <h2>For LibriVox</h2>
-    <div class="rows">
-      <button class="item" id="test"><span class="grow">Record the one-minute test<small>LibriVox asks for it before your first section</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <details><summary class="item"><span class="grow">Add a bookmark for the forum<small>To open a post here without copying it</small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
-        <div>Drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser, once. On a project or poem in the forum, click it, and its first post opens here.</div></details>
-    </div></details>
+</div></main>
+
+<main id="recordings" class="scroll" hidden><button id="v-back" class="back text labelled" title="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span class="label">Back</span></button><div class="sheet">
+  <h1>Recordings</h1>
+  <label class="field find" style="margin-top:28px"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="v-find" type="search" placeholder="Search recordings" aria-label="Search recordings"></label>
+  <div id="v-groups"></div>
+</div></main>
+
+<main id="begin" class="scroll" hidden><button id="b-back" class="back text labelled" title="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span class="label">Back</span></button><div class="sheet">
+  <h1>Getting started</h1>
+  <p class="quiet" style="margin-bottom:28px">You need each of these only once.</p>
+  <div class="rows">
+    <button class="item" id="test"><span class="grow">Record the one-minute test<small>LibriVox asks for it before your first section</small></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <details><summary class="item"><span class="grow">Add a bookmark for the forum<small>To open a post here without copying it</small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
+      <div>Drag <a id="mark" href="#">Record this</a> to the bookmarks of your browser. On a project or poem in the forum, click it, and its first post opens here.</div></details></div>
 </div></main>
 
 <main id="stories" class="scroll" hidden><button id="s-back" class="back text labelled" title="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span class="label">Back</span></button><div class="sheet">
@@ -257,7 +268,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
     <label class="field"><span>From</span><select id="s-from"><option value="">Anywhere</option><option value="gutenberg">Project Gutenberg</option><option value="archive">Scans</option></select><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></label>
     <label class="item wide" style="padding:0 4px!important"><span class="grow">Show only those you hid</span><input type="checkbox" class="switch" role="switch" id="s-hidden"></label></div>
   <p id="s-count" class="quiet small"></p>
-  <div class="rows" id="s-list"></div>
+  <div class="rows picks" id="s-list"></div>
 </div></main>
 
 <main id="prepare" class="scroll" hidden><button id="back" class="back text labelled" title="Back"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span class="label">Back</span></button><div class="sheet" style="padding-bottom:0">
@@ -314,6 +325,8 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
       <button id="r-check"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Sound check</button>
       <details><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg><span class="grow">Keyboard shortcuts</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
         <div class="keys"><span>Record or pause</span><kbd>Space</kbd><span>Retake from the last pause</span><kbd>Backspace</kbd><span>Listen back</span><kbd>L</kbd><span>Move the text</span><kbd>↑ ↓</kbd><span>Pace</span><kbd>← →</kbd><span>Text size</span><kbd>− +</kbd></div></details>
+      <hr>
+      <button id="r-delete"><svg class="i" aria-hidden="true"><use href="#i-delete"/></svg>Delete recording</button>
     </div></div>
   <div id="bar" class="deck"><div id="far"><i></i></div>
     <span><span id="time">0:00</span><span id="left" class="fades"></span></span>
@@ -363,7 +376,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
   <audio id="d-audio" hidden></audio>
   <div class="player"><button id="d-play" class="bare" aria-label="Play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button><input id="d-at" type="range" min="0" max="1000" value="0" aria-label="Place in the recording"><span id="d-clock"></span></div>
   <p id="d-next"></p>
-  <div class="row" style="margin:32px 0 48px"><button class="main" id="d-show"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Show the file</button><button id="d-listen"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen with the text</button><button id="d-home">Another section</button></div>
+  <div class="row" style="margin:32px 0 48px"><button class="main" id="d-show"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Show the file</button><button id="d-listen"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen with the text</button><button id="d-home"></button></div>
   <div class="rows"><details id="d-tools"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span class="grow">Change the sound<small id="d-did"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
     <div class="set"><span>Listen to</span><span><span class="choice" id="d-which"><button data-v="audio">Cleaned</button><button data-v="before">As recorded</button></span></span></div>
     <div class="set"><span>Clean up</span><span><span class="choice" id="d-cleaning"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="strong">Strong</button></span></span></div>
@@ -371,6 +384,9 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
     <div class="set" id="d-hand"><span>By hand</span><span class="row"><button id="d-edit"></button><button id="d-edited">Use my edits</button></span></div></div></details>
     <details id="d-facts"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-finish"/></svg><span class="grow">What was checked<small>Format, volume, silence, length</small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div id="d-fine"></div></details></div>
 </div></div>
+
+<dialog id="sure" aria-labelledby="q-head"><h1 id="q-head"></h1><p id="q-what"></p><p id="q-goes" class="quiet"></p>
+  <div class="row end"><button id="q-no" autofocus>Cancel</button><button id="q-yes" class="main">Delete</button></div></dialog>
 
 <script>
 const key = new URLSearchParams(location.search).get("key");
@@ -406,7 +422,7 @@ function on(id, does) {
 }
 function show(name) {
   snap = true;
-  for (const id of ["home", "stories", "prepare", "read"]) $(id).hidden = id !== name;
+  for (const id of ["home", "recordings", "begin", "stories", "prepare", "read"]) $(id).hidden = id !== name;
   for (const id of ["check", "done", "hard", "people", "menu", "more"]) $(id).hidden = true;
 }
 
@@ -428,9 +444,14 @@ function sendPost() {
 $("mark").href = "javascript:" + encodeURIComponent(`(${sendPost})()`);
 $("mark").onclick = event => { event.preventDefault(); complain("Drag it to the bookmarks bar, and click it there on a page of the forum"); };
 
-// ── The list ──
+// ── The first page ──
 let settings = {};
+// The list that a text or a recording was opened from, which is where the way back goes.
+let via = null;
+const within = () => !$("prepare").hidden || !$("read").hidden;
+async function leave() { $("d-audio").pause(); await (via && within() ? via : home)(true); }      // to where it was
 async function home() {
+  via = null;
   $("d-audio").pause();
   await call("leave");
   const here = await call("home");
@@ -442,14 +463,10 @@ async function home() {
   $("given").value = here.clipboard || ""; given();
   $("to-stories").hidden = !here.stories;
   if (here.ready) return prepare(await call("book", { given: here.clipboard }));
-  // The one that you were at is here, and what is older with everything else.
-  const part = s => [[...new Set([s.book || "Test", (s.chapter || s.name).replace("Before the first heading", s.book)])].join(" · "),
-    s.done ? (s.passed ? "Ready to upload" : "Needs another look") : clock(s.seconds) + " so far"];
-  $("recent").replaceChildren(...rows(here.sections.slice(0, 1), part, s => open(s.folder)));
-  $("h-on").hidden = !here.sections.length && !here.stories;
-  $("books").replaceChildren(...list("Another section of", here.books, b => [b.title || b.folder, b.author || ""],
-    async b => prepare(await call("book", { folder: b.folder }))), ...list("Earlier recordings", here.sections.slice(1), part, s => open(s.folder)));
-  $("h-what").textContent = [here.books.length && "Another section of a book", here.sections.length > 1 && "earlier recordings", "the one-minute test", "the bookmark for the forum"].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase());
+  // The one that you were at is here, and the others have a page of their own.
+  $("recent").replaceChildren(...rows(here.latest ? [here.latest] : [], s => [[...new Set([s.book || "Test", part(s)])].join(" · "), state(s)], s => open(s.folder)));
+  $("to-recordings").hidden = !here.latest && !here.books;
+  $("h-on").hidden = !here.latest && !here.books && !here.stories;
   show("home");
   tall("given"); $("given").focus();
 }
@@ -467,7 +484,24 @@ function rows(items, words, does) {
   });
 }
 function card(all) { const box = make("div", undefined, { className: "rows" }); box.append(...all); return box; }
-const list = (title, items, words, does) => items.length ? [make("h2", title), card(rows(items, words, does))] : [];
+const part = s => (s.chapter || s.name).replace("Before the first heading", s.book);
+const state = s => s.done ? (s.passed ? "Ready to upload" : "Needs another look") : s.seconds ? clock(s.seconds) + " so far" : "Not begun";
+// A row that a click opens, with something else to do with it at its end.
+function pickable(title, small, does, ...others) {
+  const row = make("div", undefined, { className: "item" }), button = make("button", undefined, { className: "title grow" }), told = make("span", title), aside = make("span", undefined, { className: "row" });
+  told.append(make("small", small)); button.append(told);
+  button.onclick = async () => {
+    button.disabled = true;
+    try { complain(""); await does(); } catch (error) { console.info(error.message); } finally { button.disabled = false; }
+  };
+  aside.append(...others); row.append(button, aside);
+  return row;
+}
+function small(name, title, does) {
+  const button = make("button", undefined, { className: "bare", title, ariaLabel: title, onclick: () => does().catch(error => console.info(error.message)) });
+  button.append(icon(name));
+  return button;
+}
 on("get", async () => {
   if (!$("given").value.trim()) return complain("Paste something first");
   const got = await call("book", { given: $("given").value });
@@ -478,11 +512,69 @@ on("test", async () => {
   prepare({ test: true, title: "LibriVox test", author: "", chapters: [{ title: "The one-minute test", words: 0, blocks }] });
 });
 
+on("to-begin", async () => show("begin"));
+on("b-back", home);
+
+// ── All recordings, by book ──
+let groups = [], scrolled = 0;
+async function recordings(again) {
+  groups = (await call("recordings")).groups;
+  via = null; if (!again) { $("v-find").value = ""; scrolled = 0; }
+  $("v-find").closest("label").hidden = !$("v-find").value && groups.reduce((sum, g) => sum + g.sections.length, 0) < 9;
+  const at = scrolled;
+  found(); show("recordings"); $("recordings").scrollTop = at;
+}
+$("recordings").onscroll = () => { if (!$("recordings").hidden) scrolled = $("recordings").scrollTop; };
+const day = seconds => { const at = new Date(seconds * 1000); return at.toLocaleDateString("en-GB", { day: "numeric", month: "long", ...(at.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
+const another = async folder => { const got = await call("book", { folder }); via = recordings; prepare(got); };
+function found() {
+  const wanted = $("v-find").value.toLowerCase().split(/\s+/).filter(Boolean), has = (...text) => wanted.every(w => text.join(" ").toLowerCase().includes(w));
+  $("v-groups").replaceChildren(...groups.flatMap(g => {
+    const some = g.sections.filter(s => has(g.title, s.book, s.author, part(s), s.name));
+    if (!some.length && (g.sections.length || !has(g.title))) return [];
+    const head = make("h2"), list = make("div", undefined, { className: "rows picks" });
+    head.append(make("span", g.title));
+    if (g.book && g.sections.length) {
+      const more = make("button", undefined, { className: "text", onclick: () => another(g.folder).catch(error => console.info(error.message)) });
+      more.append(icon("add"), "Another section"); head.append(more);
+    }
+    list.append(...some.map(s => pickable(part(s), [g.together && s.author, state(s), day(s.changed)].filter(Boolean).join(" · "),
+      async () => { await open(s.folder); via = recordings; }, small("delete", "Delete this recording", () => remove(s.folder)))),
+      ...(g.sections.length ? [] : [pickable("Record a section", "There are no recordings of this book", () => another(g.folder), small("delete", "Delete this book", () => remove(g.folder, true)))]));
+    return [head, list];
+  }));
+  if (!$("v-groups").children.length) $("v-groups").append(make("p", groups.length ? "Nothing has these words." : "There are no recordings.", { className: "quiet", style: "margin-top:28px" }));
+}
+$("v-find").oninput = found;
+on("to-recordings", () => recordings());
+on("v-back", home);
+
+// ── Deleting ──
+// It goes to the trash, after a question that says what goes. Without a folder it is the open one.
+let doomed = null;
+async function remove(folder, book) {
+  if (!$("read").hidden && now.mode !== "idle") update(await call("stop"));
+  const it = await call("delete", { folder });
+  doomed = it.folder;
+  const size = it.size > 1e9 ? `${(it.size / 1e9).toFixed(1)} GB` : it.size > 1e6 ? `${Math.round(it.size / 1e6)} MB` : "", kinds = it.kinds.join(", the ");
+  $("q-head").textContent = book ? "Delete this book?" : "Delete this recording?";
+  $("q-what").textContent = book ? it.book : [part(it), it.seconds ? clock(it.seconds) : ""].filter(Boolean).join(" · ");
+  $("q-goes").textContent = book ? "Its text and your notes on words and characters go to the trash."
+    : `${it.seconds ? "What you recorded of it" : "It"} goes to the trash${it.seconds ? `, with ${kinds && `the ${kinds}, `}your place and your marks` : ""}${size ? `: ${size} in all` : ""}.`;
+  $("sure").showModal();
+}
+on("q-no", async () => $("sure").close());
+on("q-yes", async () => {
+  try { await call("delete", { folder: doomed, sure: true }); } finally { $("sure").close(); }
+  if (within()) await leave(); else await recordings(true);
+});
+$("sure").onclick = event => { if (event.target === $("sure")) $("sure").close(); };      // beside it
+
 // ── Stories to choose from ──
 let all = [], hidden = false;
 const minutes = words => Math.max(1, Math.round(words / 150));
 function stories(from) {
-  all = from; hidden = $("s-hidden").checked = false;
+  via = null; all = from; hidden = $("s-hidden").checked = false;
   pick(); show("stories"); $("s-find").focus();
 }
 function pick() {
@@ -491,27 +583,17 @@ function pick() {
     && wanted.every(w => `${s.title} ${s.author}`.toLowerCase().includes(w))).sort((a, b) => (a.words || Infinity) - (b.words || Infinity) || 0);
   $("s-count").textContent = `${some.length} of ${all.filter(s => !!s.hidden === hidden).length}, the shortest first`;
   $("s-list").replaceChildren(...some.map(s => {
-    const row = make("div", undefined, { className: "item" }), button = make("button", undefined, { className: "title grow" });
-    const told = make("span", s.title);
-    told.append(make("small", [s.author, s.words ? `about ${minutes(s.words)} min` : "", /gutenberg/.test(s.link) ? "" : "a scan", s.state].filter(Boolean).join(" · ")));
-    button.append(told);
-    button.onclick = async () => {
-      button.disabled = true;
-      try { complain(""); prepare(await call("book", { given: s.link, story: s })); } catch (error) { console.info(error.message); } finally { button.disabled = false; }
-    };
     const look = make("a", "Recorded before?", { title: "Look for it in the catalog of LibriVox", target: "_blank", rel: "noreferrer",
       href: "https://librivox.org/search?" + new URLSearchParams({ title: s.title.replace(/, part \d+$/, ""), author: "", reader: "", keywords: "", genre_id: 0, status: "all", project_type: "either", recorded_language: "", sort_order: "alpha", search_page: 1, search_form: "advanced" }) });
     look.append(icon("away"));
-    const away = make("button", undefined, { className: "bare", title: hidden ? "Put it back in the list" : "Hide it from the list", ariaLabel: hidden ? "Put back" : "Hide" });
-    away.append(icon(hidden ? "show" : "hide"));
-    away.onclick = async () => { await call("hide", { title: s.title, author: s.author, hidden: !hidden }); s.hidden = !hidden; pick(); };
-    const aside = make("span", undefined, { className: "row" });
-    aside.append(look, away); row.append(button, aside);
-    return row;
+    return pickable(s.title, [s.author, s.words ? `about ${minutes(s.words)} min` : "", /gutenberg/.test(s.link) ? "" : "a scan", s.state].filter(Boolean).join(" · "),
+      async () => { const got = await call("book", { given: s.link, story: s }); via = shelf; prepare(got); },
+      look, small(hidden ? "show" : "hide", hidden ? "Put it back in the list" : "Hide it from the list", async () => { await call("hide", { title: s.title, author: s.author, hidden: !hidden }); s.hidden = !hidden; pick(); }));
   }));
 }
 for (const id of ["s-find", "s-long", "s-from"]) $(id).oninput = pick;
-on("to-stories", async () => stories((await call("stories")).stories));
+async function shelf() { await call("leave"); stories((await call("stories")).stories); }
+on("to-stories", shelf);
 on("s-back", home);
 $("s-hidden").onchange = () => { hidden = $("s-hidden").checked; pick(); };
 on("s-filter", async () => { const box = $("s-filters"); box.hidden = !box.hidden; $("s-filter").setAttribute("aria-expanded", !box.hidden); });
@@ -704,7 +786,7 @@ $("p-rest").ontoggle = () => tall("p-intro", "p-outro");
 for (const id of ["p-intro", "p-outro"]) $(id).oninput = () => tall(id);
 for (const id of ["p-title", "p-author", "p-number", "p-reader", "p-initials"]) $(id).oninput = fill;
 $("p-number").oninput = () => { fitting(); fill(); };
-on("back", home);
+on("back", leave);
 on("go", async () => {
   const chosen = boxed() ? [{ title: $("p-title").value, blocks: $("p-words").value.split(/\n\s*\n/).filter(t => t.trim()).map(text => ({ kind: "p", text: text.trim() })) }]
     : book.chapters.slice(first, last + 1);
@@ -1296,13 +1378,15 @@ const retake = async () => {
 };
 on("r-record", record);
 on("r-retake", retake);
+on("r-delete", async () => { more(false); await remove(); });
 on("r-check", async () => { more(false); check(); });
 
 // ── The way back ──
 // One step, from what is on top: a menu, a page over the text, a line that is done over, or
 // listening. Back, Escape and the browser's own way back all take it.
 function back() {
-  if (!$("menu").hidden) closed();
+  if ($("sure").open) $("sure").close();
+  else if (!$("menu").hidden) closed();
   else if (!$("more").hidden) more(false);
   else if (!$("done").hidden) { $("d-audio").pause(); $("done").hidden = true; }
   else if (!$("hard").hidden) $("hard").hidden = true;
@@ -1314,11 +1398,11 @@ function back() {
   return true;
 }
 for (const id of ["h-close", "w-close", "d-close", "c-back"]) on(id, async () => { back(); });
-on("r-leave", async () => { closed(); more(false); if (!back()) await home(); });
+on("r-leave", async () => { closed(); more(false); if (!back()) await leave(); });
 // The browser has an entry for each step that there is to take back, so that its Back takes one.
 // Firefox passes over an entry in which nothing was clicked or typed, so each is left only after that.
 // Of the keys, only Enter and those that write something count: not Escape, nor the arrows.
-const deep = () => $("home").hidden ? 1 + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
+const deep = () => $("home").hidden ? 1 + (via && within() ? 1 : 0) + ($("sure").open ? 1 : 0) + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
 let toward = null, until = 0, seen = 0, entry = history.state?.n ?? 0, touched = false;
 for (const kind of ["click", "keyup"]) addEventListener(kind, event => {
   if (!event.isTrusted) return;                                               // a click by the page itself
@@ -1329,7 +1413,7 @@ function trail(time) {
   if (time < until && toward === null) return;                                // the browser is on its way
   if (toward !== null) {
     if (deepest <= toward || time > until) { toward = null; until = 0; }
-    else { if (deepest < seen) { seen = deepest; until = time + 1500; back() || home(); } return; }
+    else { if (deepest < seen) { seen = deepest; until = time + 1500; back() || leave(); } return; }
   }
   if (deepest < at) { until = time + 1000; history.go(deepest - at); }
   if (deepest > at && touched) { history.pushState({ n: entry = at + 1 }, ""); touched = false; }
@@ -1340,7 +1424,7 @@ addEventListener("popstate", event => {
   if (steps <= 0 || at >= deep() || now.mode === "recording") return;      // the entries are put right
   if (!$("menu").hidden || !$("more").hidden) return back();
   seen = deep(); toward = Math.max(0, seen - steps); until = performance.now() + 1500;
-  if (!back()) home();
+  if (!back()) leave();
 });
 on("r-done", async () => {
   if (!now.seconds) return complain("Nothing has been recorded yet");
@@ -1348,7 +1432,7 @@ on("r-done", async () => {
   finished(await call("finish"));
 });
 addEventListener("keydown", event => {
-  if ($("read").hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+  if ($("read").hidden || $("sure").open || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === "Escape") { if (back()) event.preventDefault(); return; }
   if (["check", "done", "hard", "people"].some(id => !$(id).hidden)) return;
   if (event.target.matches?.("input, select, textarea, summary") && !(event.key === " " && event.target.type === "range")) return;
@@ -1418,7 +1502,7 @@ on("c-start", async () => {
 on("c-close", async () => { if (!testing) { $("check").hidden = true; await unseen(); } });
 
 // ── The finished recording ──
-let which = "audio", program = "";
+let which = "audio", program = "", section = null;      // the folder of the book, if it is one
 function press(id, value) { for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === value); }
 function finished(it) {
   update({ mode: "idle", seconds: it.seconds });
@@ -1426,6 +1510,7 @@ function finished(it) {
   const fine = it.report.every(l => l.ok !== false);
   $("d-head").textContent = fine ? "Ready for LibriVox" : "Not right yet";
   $("d-tools").hidden = it.raw;
+  section = it.book; $("d-home").textContent = section ? "Another section" : "Read something else";
   $("d-did").textContent = it.did.length ? it.did.join(", ").replace(/^./, c => c.toUpperCase()) + "." : "Only the volume was set, and the ends were cut.";
   press("d-cleaning", it.cleaning); press("d-voice", it.voice);
   $("d-edit").textContent = `Edit in ${program.startsWith("audacity") ? "Audacity" : "Tenacity"}`;
@@ -1472,7 +1557,11 @@ for (const id of ["cleaning", "voice"]) {
 on("d-show", () => call("show"));
 on("d-edit", async () => { await call("edit"); $("d-did").textContent = "Export over the same WAV when you are done, and then choose “Use my edits”."; });
 on("d-edited", async () => finished(await call("edited")));
-on("d-home", home);
+on("d-home", async () => {
+  if (!section) return leave();
+  $("d-audio").pause(); await call("leave");
+  prepare(await call("book", { folder: section }));
+});
 
 (async () => {
   await sight();

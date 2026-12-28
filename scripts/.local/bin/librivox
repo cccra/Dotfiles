@@ -91,6 +91,15 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text).strip("_")[:60] or "book"
 
 
+def to_trash(paths):
+    """Nothing is deleted for good here: the trash of the desktop has it, with where it was."""
+    for program in (["gio", "trash", "--"], ["trash-put", "--"]):
+        if (left := [str(path) for path in paths if os.path.lexists(path)]) and shutil.which(program[0]):
+            subprocess.run([*program, *left], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if left := [path for path in paths if os.path.lexists(path)]:
+        raise RuntimeError(f"{left[0].name} could not be moved to the trash. It is still in {left[0].parent}")
+
+
 def dbfs(level):
     return 20 * np.log10(np.maximum(level, 1e-6))
 
@@ -2412,6 +2421,7 @@ def editor():
 
 # ── The page ──
 
+TOGETHER = {"poems": "Poems", "stories": "Short stories", "tests": "Tests"}      # the folders that are not of one book
 SHARED = ("other", "people", "cast")      # what a book has about its characters
 
 
@@ -2431,14 +2441,63 @@ class Studio:
         self.settings.update(values)
         write_json(STATE, self.settings)
 
+    def recorded(self):
+        """What there is to say of each recording, the latest first."""
+        for file in sorted(ROOT.glob("*/*/section.json"), key=lambda f: -f.stat().st_mtime):
+            if info := read_json(file, {}):
+                yield {"folder": str(file.parent.relative_to(ROOT)), "book": info.get("title", ""), "author": info.get("author", ""), "name": info["name"],
+                       "chapter": info.get("chapter", ""), "seconds": info.get("seconds", 0), "changed": file.stat().st_mtime,
+                       "done": (file.parent.parent / f"{info['name']}.mp3").exists(), "passed": info.get("passed")}
+
+    def recordings(self, _):
+        """All of them by book, and the books of which there are none."""
+        self.leave({})
+        groups = {}
+        for one in self.recorded():
+            folder = one["folder"].split("/")[0]
+            group = groups.setdefault(folder, {"folder": folder, "title": TOGETHER.get(folder) or one["book"] or folder, "book": (ROOT / folder / "book.json").exists(),
+                                               "together": folder in TOGETHER, "changed": one["changed"], "sections": []})
+            group["sections"].append(one)
+        for group in groups.values():
+            if group["book"]:       # in the order of the book, which the file names have
+                group["sections"].sort(key=lambda one: [int(bit) if bit.isdigit() else bit for bit in re.split(r"(\d+)", one["name"])])
+        for file in ROOT.glob("*/book.json"):
+            if file.parent.name not in groups:
+                groups[file.parent.name] = {"folder": file.parent.name, "title": read_json(file, {}).get("title") or file.parent.name, "book": True,
+                                            "together": False, "changed": file.stat().st_mtime, "sections": []}
+        return {"groups": sorted(groups.values(), key=lambda group: -group["changed"])}
+
+    def belongs(self, folder):
+        """The files of a recording, or of a book without any."""
+        place = self.inside(folder)
+        if (place / "section.json").exists() and place.parent.parent == ROOT.resolve():
+            name = read_json(place / "section.json", {}).get("name") or place.name
+            # Those of an editor have the same name too. What the sections of a book share does not go with one.
+            beside = [file for file in place.parent.iterdir() if file.stem == name and file.is_file() and file.name not in ("book.json", "reading.json")]
+            return [*sorted(beside), place]             # it stays in the list until everything else is gone
+        if (place / "book.json").exists() and not any(place.glob("*/section.json")):
+            return [file for file in (place / "reading.json", place / "book.json") if file.exists()]
+        raise RuntimeError("That recording is not here any more")
+
+    def delete(self, ask):
+        """Move a recording to the trash with all that belongs to it, or say first what that is."""
+        folder = ask.get("folder") or str(self.section.folder.resolve().relative_to(ROOT.resolve()))
+        files = self.belongs(folder)
+        if not ask.get("sure"):
+            inside = [file for path in files for file in (path.rglob("*") if path.is_dir() else [path]) if file.is_file()]
+            info = read_json(self.inside(folder) / "section.json", None) or read_json(self.inside(folder) / "book.json", {})
+            return {"folder": folder, "book": info.get("title", ""), "chapter": info.get("chapter", ""), "name": info.get("name", ""), "seconds": info.get("seconds", 0),
+                    "size": sum(file.stat().st_size for file in inside), "kinds": sorted({path.suffix[1:].upper() for path in files if path.is_file()} & {"MP3", "WAV"})}
+        place = self.inside(folder)
+        if self.section and self.section.folder.resolve() == place:
+            self.leave({})                              # which writes to it for the last time
+        to_trash(files)
+        self.changes = [it for it in self.changes if not it["file"].resolve().is_relative_to(place)]
+        with contextlib.suppress(OSError):
+            files[-1].parent.rmdir()                    # only if nothing is left in it
+        return {}
+
     def home(self, _):
-        sections = []
-        for file in sorted(ROOT.glob("*/*/section.json"), key=lambda f: -f.stat().st_mtime)[:12]:
-            info = read_json(file, {})
-            if info:
-                sections.append({"folder": str(file.parent.relative_to(ROOT)), "book": info.get("title", ""), "name": info["name"],
-                                 "chapter": info.get("chapter", ""), "seconds": info.get("seconds", 0),
-                                 "done": (file.parent.parent / f"{info['name']}.mp3").exists(), "passed": info.get("passed")})
         clip, sent = self.posted(), True
         if not clip and shutil.which("wl-paste"):
             sent = False
@@ -2447,8 +2506,7 @@ class Studio:
             except subprocess.TimeoutExpired:
                 pass
         useful = sent or len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) and TEXTS.search(clip) or "librivox recording" in clip.lower())
-        books = [read_json(f, {}) | {"folder": f.parent.name} for f in sorted(ROOT.glob("*/book.json"), key=lambda f: -f.stat().st_mtime)[:8]]
-        return {"sections": sections, "books": [{k: b.get(k) for k in ("folder", "title", "author")} for b in books],
+        return {"latest": next(self.recorded(), None), "books": any(ROOT.glob("*/book.json")),
                 "clipboard": clip.strip() if useful else "",
                 # A book is fetched only when that is asked for, since any website could send a link.
                 "stories": len(read_json(STORIES, [])), "ready": sent and bool(POEM.search(clip)), "settings": self.settings,
@@ -2965,6 +3023,7 @@ class Studio:
     def made(self):
         info = self.section.info
         return {"mp3": str(self.section.mp3), "did": info.get("did", []), "cleaning": info.get("cleaning", "light"),
+                "book": self.section.folder.parent.name if (self.section.folder.parent / "book.json").exists() else None,
                 "voice": info.get("voice", "natural"), "raw": bool(info.get("raw")), "mc": info.get("mc") or ("tests--tests" if info.get("raw") else ""), "before": self.section.before.exists()}
 
     def edit(self, _):
@@ -3045,7 +3104,7 @@ class Studio:
         return now
 
 
-CALLS = ("home", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
+CALLS = ("home", "recordings", "delete", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
          "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave",
          "redo", "review", "speaker", "character", "words", "sounds", "note", "colors")
 SLOW = ("sounds",)          # these wait for the internet, and keep nothing else waiting
