@@ -19,6 +19,23 @@ ListView {
     // Cards differ in height, and the list only knows that of those that it has made.
     cacheBuffer: 20000
 
+    // Cards call this when their height changes. While cards fade in or slide, the list
+    // misses that and would keep room for the old height, so lay it out again: at once, and
+    // when they have come to rest, as those that slide keep to where they were sent.
+    function fit() {
+        Qt.callLater(_layOut);
+        atRest.restart();
+    }
+    Timer {
+        id: atRest
+        interval: root.slideTime + 50
+        onTriggered: root._layOut()
+    }
+    // forceLayout() does nothing unless cards came or went, but a change to this margin does.
+    function _layOut() {
+        displayMarginEnd = displayMarginEnd ? 0 : 1;
+    }
+
     add: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.time(250) }
     }

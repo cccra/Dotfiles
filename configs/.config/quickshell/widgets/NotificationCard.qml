@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 
 // One notification, in the history panel or as a toast. Text is shown plain:
-// any program can send one.
+// any program can send one. It goes in a CardList.
 Rectangle {
     id: root
 
@@ -24,6 +24,7 @@ Rectangle {
     }
 
     implicitHeight: Math.max(column.implicitHeight, picture.visible ? picture.height : 0) + 2 * Theme.cardPad
+    onHeightChanged: ListView.view?.fit()
     radius: Theme.radiusInner
     color: hovered ? Theme.surfaceHi : Theme.surface
     Behavior on color { ColorAnimation { duration: Theme.time(120) } }
@@ -97,6 +98,7 @@ Rectangle {
         }
 
         // ── Text ──
+        // The column takes a new height in at once, so that the list has it before it moves cards.
         Txt {
             id: title
             width: parent.width
@@ -104,6 +106,7 @@ Rectangle {
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: Math.max(1, Math.floor(root.lines / 3))
+            onHeightChanged: column.forceLayout()
             font.bold: true
             color: root.entry.critical ? Theme.red : Theme.fg
         }
@@ -115,6 +118,7 @@ Rectangle {
             wrapMode: Text.Wrap
             maximumLineCount: Math.max(1, root.lines - title.lineCount)
             font.pixelSize: 11
+            onHeightChanged: column.forceLayout()
         }
 
         // ── Buttons, for what the program offers to do ──
