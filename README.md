@@ -410,6 +410,7 @@ review = true                 # offers a review of it
 name = "Plan of the day"
 url = "https://example.com/today"
 daily = true                  # asks to open it, once each weekday
+app = "Plan of the day"       # opens it in this app, by its name in the launcher
 
 [[folders]]                   # opened in a terminal
 name = "Acme website"
@@ -427,12 +428,14 @@ off so that colours are true. Close the window, or choose "End the review", and 
 back to how it was. `services/Review.qml` does this.
 
 **A page to start the day with** is the link with `daily`. The first time each weekday that you
-log in, open the laptop or come back to it, a notification offers it, and a click opens it in a
-browser window of its own. The notification stays until you click or close it. After that it is in
-the history of the bell, where a click still opens the page, and the launcher has it at any time.
-The window is one of Zen's blank windows, which hold only their own page, and so are those of a
-review and of the LibriVox reader. With Zen's compact mode on, the sidebar and address bar stay
-hidden until the pointer goes to the edge.
+log in, open the laptop or come back to it, a notification offers it, and a click opens it in
+its `app`, or in a browser window of its own if it has none that is installed. The notification
+stays until you click or close it. After that it is in the history of the bell, where a click
+still opens the page, and the launcher has it at any time. The launcher shows the app under its
+own name and icon, and finds it by the name and `words` of the link too. The bar shows a
+checklist for its window. The browser window is one of Zen's blank windows, which hold only
+their own page, and so are those of a review and of the LibriVox reader. With Zen's compact mode
+on, the sidebar and address bar stay hidden until the pointer goes to the edge.
 The day starts at five in the morning. `services/Daily.qml` does this, with `gdbus`, which is part
 of `glib2`, to hear the laptop wake up.
 

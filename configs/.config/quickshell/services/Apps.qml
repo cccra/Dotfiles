@@ -25,7 +25,12 @@ Singleton {
     // words change.
     readonly property var entries: [..._apps, ..._actions]
     readonly property var _apps: DesktopEntries.applications.values.map(
-        app => _entry(app, [app.genericName, app.id, ...app.keywords]))
+        app => _entry(app, [app.genericName, app.id, ...app.keywords, ..._linkWords(app)]))
+    // An app that a link of the specification opens in is found by the link's words too.
+    function _linkWords(app: var): var {
+        const link = Specs.links.find(link => link.app === app.name);
+        return link ? [link.name, link.words || ""] : [];
+    }
     readonly property var _actions: Actions.available.map(action => _entry(action, [action.words]))
     function _entry(app: var, about: var): var {
         const name = _plain(app.name);
@@ -127,6 +132,7 @@ Singleton {
     function launch(app: var) {
         if (Finds.isFind(app)) return Finds.open(app);
         if (isAction(app)) app.run();
+        else if (Daily.page && app === Commands.appOf(Daily.page)) Daily.open();
         else Quickshell.execDetached({
             command: app.runInTerminal ? ["kitty", ...app.command] : [...app.command],
             workingDirectory: app.workingDirectory || Utils.home

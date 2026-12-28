@@ -36,8 +36,7 @@ Scope {
     readonly property bool clickable: _default !== null || link !== ""
     function click() {
         if (_default) return _run(_default);
-        Attention.expect([Commands.browser]);
-        Commands.browserWindow(link);
+        Commands.page(link);
     }
     // The program may want to come forward for it.
     function _run(action: var) {

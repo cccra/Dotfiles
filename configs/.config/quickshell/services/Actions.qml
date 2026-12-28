@@ -226,9 +226,10 @@ Singleton {
     ]
 
     // ── What goes with the specification ──
+    // A link whose app is installed is in the launcher as that app.
     Variants {
         id: _links
-        model: Specs.links
+        model: Specs.links.filter(link => !Commands.appOf(link))
         Action {
             required property var modelData
             key: "link:" + modelData.name
