@@ -98,7 +98,7 @@ Scope {
     CloseOnLeave {
         panel: root.openPanel
         pointed: root.pointerOnCard || root.pointerOnChip
-        pointerOnBar: root.pointerOnBar
+        pointerNear: root.pointerOnBar || toasts.hovered
         resizing: root.front !== null && root.front.resizing
         // The launcher stays wherever the pointer goes, unless the pointer opened it. Any
         // panel stays while something is typed in it.
@@ -277,7 +277,7 @@ Scope {
                 }
                 grown: {
                     const chips = root.cards.filter(card => card.joined).map(card => card.chip);
-                    if (toasts.joined && toasts.from && !toasts.belowPanel) chips.push(bar.bell);
+                    if (toasts.joined && toasts.from) chips.push(bar.bell);
                     return chips;
                 }
             }
@@ -304,7 +304,11 @@ Scope {
             id: osd
             shown: Osd.shown && Osd.screen === root.screen
             anchors.horizontalCenter: parent.horizontalCenter
-            y: (BarMode.vertical || !root.barShown ? 0 : Theme.barZone) + 14
+            // Below notifications that are there, beside a panel.
+            readonly property real usual: (BarMode.vertical || !root.barShown ? 0 : Theme.barZone) + 14
+            readonly property bool taken: toasts.body.visible && toasts.body.y < usual + height
+                && toasts.body.x < x + width && toasts.body.x + toasts.body.width > x
+            y: taken ? Math.max(usual, toasts.body.y + toasts.body.height + 14) : usual
         }
         Tooltip {
             id: tooltip

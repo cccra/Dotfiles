@@ -18,6 +18,8 @@ QtObject {
     // From a chip to its card. The border around a card is level with the edges of the
     // windows, and the card starts inside it.
     readonly property int join: Theme.barZone + Gaps.near + Theme.borderWidth - Theme.barGap - Theme.barSize
+    // From one card to another beside it: their borders are as far apart as those of windows.
+    readonly property int apart: 2 * (Tweaks.now.gaps_in + Theme.borderWidth)
 
     // The place of a chip, for a Drawer to grow out of.
     function ofChip(chip: Item): var {
