@@ -476,8 +476,10 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    gain, and how noisy the room is.
 4. **Reading**: <kbd>Space</kbd> records and pauses. The text moves at your pace while you speak,
    waits while you don't, and learns your pace when you scroll it. After a slip,
-   <kbd>Backspace</kbd> goes back to the last pause, plays the seconds before it and records on
-   from there. Press it again while it plays to go back further.
+   <kbd>Backspace</kbd> goes back to the last pause, plays about 8 seconds up to it and records on
+   from there. The text follows what is played, and what you read next is dimmed. The last three seconds
+   are counted down, and then "Speak" and a red mark say that it is your turn. Press it again while
+   it plays to go back further.
    To record **one line in the middle** over, pause, click it and choose "Record this line again".
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
    <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
