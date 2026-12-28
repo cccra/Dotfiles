@@ -16,7 +16,9 @@ Singleton {
 
     property var open: []                // [{ id, list, title, notes, tags, due, priority, created }]
     property var ticked: ({})            // id -> task completed while the panel is open, so it can be undone
-    property var arrived: []             // the ids of those that came while the panel is open
+    property var added: []               // the ids of those made here while the panel is open, the last one first
+    property var arrived: []             // and of those that came from elsewhere meanwhile
+    signal landed(id: string)            // one that was made here is among the tasks now
     property bool loaded: false
     property string error: ""            // of the last change or sync
     readonly property bool syncing: syncProcess.running
@@ -28,11 +30,13 @@ Singleton {
 
     // Open and ticked tasks, in order: due first, then by priority, then the newest. Many
     // were made in the same minute, and the id keeps those in one order. While the panel is
-    // open each stays where it is, so that a click never lands on another one.
+    // open each stays where it is, so that a click never lands on another one: one that is made
+    // here goes before them all, and one from elsewhere after them.
     readonly property var all: {
         const tasks = [...open.filter(task => !ticked[task.id]), ...Object.values(ticked)];
         const last = Object.keys(_places).length;
-        const place = task => _places[_fileOf(task.id)] ?? last;
+        const place = task => _places[_fileOf(task.id)]
+            ?? (added.includes(task.id) ? added.indexOf(task.id) - added.length : last);
         return tasks.sort((a, b) => place(a) - place(b)
                                     || (a.due || "9").localeCompare(b.due || "9")
                                     || a.priority - b.priority
@@ -114,7 +118,7 @@ Singleton {
 
     // ── What the panel does ──
     function add(list: string, title: string, tags: var) {
-        _change(["add", list, title, ...tags]);
+        create({ list: list, title: title, tag: tags });
     }
     // Add one with more to it: { list, title, notes, tag, due, priority }.
     function create(fields: var) {
@@ -143,6 +147,10 @@ Singleton {
     function remove(tasks: var) {
         const files = tasks.map(task => _fileOf(task.id));
         open = open.filter(task => !files.includes(_fileOf(task.id)));
+        // A new task can get the number of the last one, and so its file.
+        const places = Object.assign({}, _places);
+        for (const file of files) delete places[file];
+        _places = places;
         _change(["delete", ...tasks.map(task => task.id)]);
     }
     // Complete a task, or undo that.
@@ -167,10 +175,10 @@ Singleton {
         // Let go of the ticked tasks, now that they can no longer be seen.
         open = open.filter(task => !ticked[task.id]);
         ticked = {};
+        added = [];
         arrived = [];
         _places = {};
     }
-    // The ones without a place yet come after the others.
     function _keepPlaces() {
         const places = {};
         all.forEach((task, place) => places[_fileOf(task.id)] = place);
@@ -183,7 +191,9 @@ Singleton {
             return;
         }
         const ids = tasks.map(task => task.id);
-        if (loaded) arrived = [...arrived, ...ids.filter(id => !(_fileOf(id) in _places))];
+        const fresh = ids.filter(id => !(_fileOf(id) in _places));
+        const mine = added.find(id => fresh.includes(id));
+        if (loaded) arrived = [...arrived, ...fresh.filter(id => !added.includes(id))];
         // One that is gone was completed, here or elsewhere, and stays as a ticked one. One
         // that is in another list now was moved.
         const files = ids.map(_fileOf);
@@ -193,6 +203,7 @@ Singleton {
         for (const task of gone) now[task.id] = task;
         ticked = now;
         _keepPlaces();
+        if (mine) landed(mine);
     }
 
     // ── Changes run one at a time, and are read back after the last ──
@@ -219,9 +230,11 @@ Singleton {
     }
     Process {
         id: changeProcess
+        stdout: StdioCollector { id: changeOutput }      // the id of a new task
         stderr: StdioCollector { id: changeError }
         onExited: code => {
             if (code) root.error = changeError.text.trim();      // what is read back is what holds
+            else if (command[1] === "new" && root._watched) root.added = [changeOutput.text.trim(), ...root.added];
             Qt.callLater(root._next);
         }
     }

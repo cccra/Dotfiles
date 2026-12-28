@@ -649,24 +649,27 @@ launcher, which finds them with `!p`. The panel opens on the work lists each tim
   others are projects. A context or project has its tasks from every list, grouped by list.
 - <kbd>Tab</kbd> goes to the next list, context or project. Click a tag below the field
   to filter by it.
+- <kbd>Ctrl</kbd> + <kbd>F</kbd>, or the magnifier at the top, searches the titles, numbers,
+  tags and notes in every list at once, whatever was shown. Work and personal tasks stay apart:
+  a switch shows how many each has, and <kbd>Tab</kbd> goes from one to the other.
+  <kbd>Return</kbd> selects the first task found, and <kbd>Esc</kbd> goes back to what was shown.
 - Type and press <kbd>Return</kbd> to add a task to the list shown, or to Next from a
   context or project. It gets that context or project as a tag, as well as the tags in
-  use as filters and any words that start with @. <kbd>Ctrl</kbd> + <kbd>Return</kbd>, or
-  the pencil in the field, opens it first, to fill in the rest.
-- <kbd>Ctrl</kbd> + <kbd>F</kbd>, or the magnifier in the field, searches the titles, numbers,
-  tags and notes in every work list, or in the personal one from there. <kbd>Return</kbd> shows
-  the first task found whole, <kbd>Ctrl</kbd> + <kbd>Return</kbd> opens it to change it, and
-  <kbd>Esc</kbd> ends the search.
+  use as filters and any words that start with @. It appears at the top, right below the
+  field, and is selected, so <kbd>Ctrl</kbd> + <kbd>Return</kbd> or its pencil adds the
+  details. <kbd>Ctrl</kbd> + <kbd>Return</kbd> while typing opens them before it is added.
 - New tasks are numbered: T332 for work, P003 in the personal list. A number stays with its
   task in any list.
-- Right-click a task, or click it and then its pencil, to change its title, list, tags,
-  priority, date, time and notes, or to delete it. <kbd>Ctrl</kbd> + <kbd>Return</kbd> saves,
+- Click a task to select it, which shows its whole title and notes. The pencil on it, or on the
+  task under the pointer, changes its title, list, tags, priority, date, time and notes, or
+  deletes it. So do a right click and, for the selected task, <kbd>Ctrl</kbd> +
+  <kbd>Return</kbd>. In there <kbd>Ctrl</kbd> + <kbd>Return</kbd> saves,
   and <kbd>Esc</kbd> goes back. Changes that are not saved stay there when the panel closes.
 - <kbd>Ctrl</kbd> + click chooses several tasks, and <kbd>Ctrl</kbd> + <kbd>A</kbd> all those
   shown. The buttons at the top then change or complete them together.
 - Click a circle to complete a task, and again to undo that until the panel closes.
-  Nothing moves while the panel is open: ticked tasks stay where they are, and new ones
-  come last. The next time it opens, the tasks are in order again.
+  Nothing else moves while the panel is open: ticked tasks stay where they are, and ones that
+  come in from elsewhere are last. The next time it opens, the tasks are in order again.
   A task that repeats has to be completed in Thunderbird or Nextcloud.
 
 vdirsyncer keeps the lists in `~/.local/share/tasks`, with the same password and timer as
