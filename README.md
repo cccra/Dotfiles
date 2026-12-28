@@ -644,6 +644,10 @@ launcher, which finds them with `!p`. The panel opens on the work lists each tim
   context or project. It gets that context or project as a tag, as well as the tags in
   use as filters and any words that start with @. <kbd>Ctrl</kbd> + <kbd>Return</kbd>, or
   the pencil in the field, opens it first, to fill in the rest.
+- <kbd>Ctrl</kbd> + <kbd>F</kbd>, or the magnifier in the field, searches the titles, numbers,
+  tags and notes in every work list, or in the personal one from there. <kbd>Return</kbd> shows
+  the first task found whole, <kbd>Ctrl</kbd> + <kbd>Return</kbd> opens it to change it, and
+  <kbd>Esc</kbd> ends the search.
 - New tasks are numbered: T332 for work, P003 in the personal list. A number stays with its
   task in any list.
 - Right-click a task, or click it and then its pencil, to change its title, list, tags,

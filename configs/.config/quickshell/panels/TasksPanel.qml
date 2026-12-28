@@ -18,6 +18,9 @@ import qs.widgets
 // A right click on a task, or its pencil, opens it in TaskEditor.qml, to change anything about
 // it or move it to another list. Ctrl + click chooses several to change together, and Ctrl + A
 // all those shown. Ctrl + Return opens what is typed as a new task there.
+//
+// Ctrl + F, or the magnifier in the field, searches every list for what is typed, or the personal
+// one from there. Return shows the first that is found whole, and Ctrl + Return opens it to edit.
 Panel {
     id: root
 
@@ -27,6 +30,7 @@ Panel {
     property string kind: "list"
     property var picked: ({ list: "next", context: "", project: "", personal: Tasks.personalList })    // the last one shown of each kind
     readonly property bool byTag: kind === "context" || kind === "project"      // and otherwise a list
+    property bool searching: false       // the field is for finding tasks, in any list
     property var filters: []             // only tasks with all of these tags
     property string expanded: ""         // the id of the task shown whole
     property var chosen: []              // the ids of those to change together
@@ -40,16 +44,16 @@ Panel {
     readonly property string current: choices.includes(picked[kind]) ? picked[kind] : choices[0] || ""
 
     readonly property var _pool: kind === "personal" ? Tasks.personal : Tasks.work
-    readonly property var tasksHere: _pool.filter(task => belongs(task, current))
+    readonly property var tasksHere: _pool.filter(task => searching ? Tasks.matches(task, field.text) : belongs(task, current))
     readonly property var tasks: tasksHere.filter(task => filters.every(tag => task.tags.includes(tag)))
     // The tags that every task shown has, and that a new one gets.
-    readonly property var sharedTags: !byTag || !current ? filters : [current, ...filters]
+    readonly property var sharedTags: searching || !byTag || !current ? filters : [current, ...filters]
 
     // The lines of the list: the id of each task, so that a line stays as it is while its
     // task is read again, and the name of a list as a heading. Tasks that came while the
     // panel is open have a heading of their own at the end, so that the others stay in place.
     readonly property var lines: {
-        if (!byTag) return tasks.map(task => task.id);
+        if (searching ? kind === "personal" : !byTag) return tasks.map(task => task.id);
         const lines = [];
         for (const name of Tasks.lists) {
             const ids = tasks.filter(task => task.list === name && !Tasks.arrived.includes(task.id)).map(task => task.id);
@@ -76,6 +80,8 @@ Panel {
 
     // ── Going elsewhere ──
     function show(newKind: string, name: string) {
+        if (searching) field.clear();
+        searching = false;
         kind = newKind;
         picked = Object.assign({}, picked, { [newKind]: name });
         filters = [];
@@ -86,6 +92,16 @@ Panel {
     // The one after this one, or before it when `by` is -1, and round again.
     function neighbour(names: var, name: string, by: int): string {
         return names[(names.indexOf(name) + by + names.length) % names.length] || "";
+    }
+    // Start with what is typed already, or stop.
+    function flipSearch() {
+        if (searching) return show(kind, current);
+        filters = [];
+        expanded = "";
+        chosen = [];
+        searching = true;
+        list.positionViewAtBeginning();
+        field.takeKeyboard();
     }
     function toggleFilter(tag: string) {
         chosen = [];
@@ -144,6 +160,7 @@ Panel {
         expanded = "";
         chosen = [];
         if (kind === "personal") show("list", picked.list);
+        else if (searching) show(kind, current);
         list.positionViewAtBeginning();
         showAsked();
         Tasks.refresh();
@@ -166,15 +183,28 @@ Panel {
         switch (event.key) {
         case Qt.Key_Escape:
             if (chosen.length) chosen = [];
+            else if (searching) flipSearch();
             else Panels.close();
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            if (event.modifiers & Qt.ControlModifier) editNew();
-            else addTask();
+            if (searching) {
+                const first = lines.find(line => line.includes("/"));       // the others are headings
+                if (!first) break;
+                if (event.modifiers & Qt.ControlModifier) editTask(first);
+                else expanded = first;
+            } else if (event.modifiers & Qt.ControlModifier) {
+                editNew();
+            } else {
+                addTask();
+            }
+            break;
+        case Qt.Key_F:
+            if (!(event.modifiers & Qt.ControlModifier)) return;
+            flipSearch();
             break;
         case Qt.Key_A:
-            if (!(event.modifiers & Qt.ControlModifier) || field.text) return;
+            if (!(event.modifiers & Qt.ControlModifier) || field.text && !searching) return;
             chosen = tasks.filter(task => !(task.id in Tasks.ticked)).map(task => task.id);
             break;
         case Qt.Key_Tab:
@@ -233,13 +263,14 @@ Panel {
         }
         PanelHeader {
             visible: root.chosen.length === 0
-            title: Utils.capitalized(root.current) + "  " + root.countOf(root.current)
+            title: root.searching ? "Found  " + root.tasks.length
+                : Utils.capitalized(root.current) + "  " + root.countOf(root.current)
             Repeater {
                 model: root.kinds
                 IconBtn {
                     required property string modelData
                     icon: root.kindIcons[modelData]
-                    highlight: root.kind === modelData
+                    highlight: root.kind === modelData && !root.searching
                     onClicked: root.show(modelData, root.picked[modelData])
                 }
             }
@@ -258,7 +289,7 @@ Panel {
 
         // ── Lists, or contexts, or projects. The personal list has none. ──
         SwitchBar {
-            visible: root.kind === "list"
+            visible: root.kind === "list" && !root.searching
             width: parent.width
             fitted: true
             options: Tasks.lists.map(name => ({ name: name, label: Utils.capitalized(name) }))
@@ -266,7 +297,7 @@ Panel {
             onChosen: name => root.show("list", name)
         }
         Tags {
-            visible: root.byTag && options.length > 0
+            visible: root.byTag && !root.searching && options.length > 0
             width: parent.width
             options: root.byTag ? root.choices.map(name => ({ name: name, label: root.counted(name) })) : []
             used: [root.current]
@@ -276,10 +307,22 @@ Panel {
         TextField {
             id: field
             width: parent.width
-            icon: "󰐕"
-            placeholder: "Add to " + [Utils.capitalized(root.target), ...root.sharedTags].join(", ")
+            icon: root.searching ? "󰍉" : "󰐕"
+            placeholder: root.searching ? "Search the " + (root.kind === "personal" ? "personal" : "work") + " tasks"
+                : "Add to " + [Utils.capitalized(root.target), ...root.sharedTags].join(", ")
             onKeyPressed: event => root.handleKey(event)
+            onTextChanged: {
+                if (!root.searching) return;
+                root.chosen = [];
+                root.expanded = "";
+                list.positionViewAtBeginning();
+            }
             IconBtn {
+                icon: root.searching ? "󰅖" : "󰍉"
+                onClicked: root.flipSearch()
+            }
+            IconBtn {
+                visible: !root.searching
                 icon: "󰏫"                // all there is to a new task
                 onClicked: root.editNew()
             }
@@ -290,7 +333,7 @@ Panel {
             visible: options.length > 0
             width: parent.width
             options: Tasks.tagsOf(root.tasksHere, root.filters)
-                .filter(tag => tag !== root.current)
+                .filter(tag => root.searching || tag !== root.current)
                 .map(tag => ({ name: tag, label: tag }))
             used: root.filters
             onChosen: name => root.toggleFilter(name)
@@ -298,7 +341,7 @@ Panel {
 
         EmptyNote {
             visible: root.tasks.length === 0
-            text: Tasks.loaded ? "Nothing here" : "Loading…"
+            text: !Tasks.loaded ? "Loading…" : root.searching ? "Nothing found" : "Nothing here"
         }
 
         ListView {

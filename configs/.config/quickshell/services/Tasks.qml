@@ -80,6 +80,15 @@ Singleton {
     function priorityName(priority: int): string {
         return priority < 5 ? "high" : priority === 5 ? "medium" : priority < 10 ? "low" : "none";
     }
+    // Whether the title, with its number, the tags or the notes have all of these words. Case
+    // and accents make no difference.
+    function matches(task: var, words: string): bool {
+        const text = _plain([task.title, ...task.tags, task.notes].join(" "));
+        return _plain(words).split(/\s+/).every(word => text.includes(word));
+    }
+    function _plain(text: string): string {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
     // The number that a title starts with, such as "[T218] ", or "".
     function numberOf(title: string): string {
         return (title.match(/^\s*\[[TP]\d+\]\s*/) || [""])[0];
