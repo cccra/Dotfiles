@@ -377,6 +377,9 @@ Tasks and events open in their panels. A folder opens in lf, text in Neovim, and
 their own app. Hidden files, `node_modules` and what git ignores are left out, and so is any
 search for files without a word of three letters. `fd` finds them.
 
+To leave out more, list it in `~/.fdignore`, one pattern per line as in a `.gitignore`. `vf`, which
+finds a file in Neovim, leaves out the same.
+
 The tags and the web search are at the top of `services/Finds.qml`.
 
 #### Claude
