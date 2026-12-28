@@ -4,7 +4,8 @@ import qs.services
 
 // A card that grows out of a bar chip, drawn as one outline with it: the chip
 // stays as a tab, and the card opens out from its far side with curved joins.
-// With `from` null the card grows out of the screen edge. The border runs around the
+// With `from` null the card grows out of the screen edge. While it is not `tied` the card is
+// on its own, without a tab, and can be anywhere. The border runs around the
 // outside of both, so neither loses room to it. PanelCard and Toasts are drawers.
 //
 // Geometry is in bar terms: `start` and `end` run along the bar, and `near` and `far`
@@ -20,13 +21,16 @@ Item {
     property real bodyStart: 0           // the card
     property real bodyEnd: 0
     property real depth: 0               // how far the card reaches past the join
+    property bool tied: true             // to the chip
+    property real lift: 0                // how much further from the bar the card is than when tied
     property int growTime: 450           // ms to open, about
     property int join: 8                 // length of the neck between chip and card
     readonly property int curve: 8       // of the corners between them
     default property alias content: holder.data
 
     readonly property alias body: clipper        // the part of the screen that the card takes now
-    readonly property real bodyFar: (from ? _chip.far + join : 0) + _depth
+    readonly property real bodyNear: _chip ? _chip.far + join + _lift : 0
+    readonly property real bodyFar: bodyNear + _depth
 
     // ── Motion: springs open slightly past its size, closes briskly ──
     // It can turn round on the way: it slows down, and goes back from where it is.
@@ -61,7 +65,7 @@ Item {
     // Whether the outline is on the screen, so that the chip can give up its background.
     // The chip is in another window, which may draw sooner than this one: wait
     // until two frames have been shown with the outline in them.
-    readonly property bool joined: progress > 0.15 && _frames >= 2
+    readonly property bool joined: progress > 0.15 && _frames >= 2 && _tie === 1
     property int _frames: 0
     onProgressChanged: if (progress <= 0.15) _frames = 0
     Connections {
@@ -82,11 +86,32 @@ Item {
     property real _start: bodyStart
     property real _end: bodyEnd
     property real _depth: depth
+    property real _lift: lift
     Behavior on _start { enabled: root.progress > 0; Glide {} }
     Behavior on _end { enabled: root.progress > 0; Glide {} }
     Behavior on _depth { enabled: root.progress > 0; Glide {} }
+    Behavior on _lift { enabled: root.progress > 0; Glide {} }
     readonly property bool resizing: Math.abs(_depth - depth) > 1
         || Math.abs((_end - _start) - (bodyEnd - bodyStart)) > 1
+
+    // The tab draws into the card as that lets go of its chip, and comes out again once the
+    // card is back in its place.
+    readonly property bool _back: Math.abs(_start - bodyStart) < 1 && Math.abs(_end - bodyEnd) < 1
+        && Math.abs(_lift - lift) < 1
+    property bool _held: tied
+    onTiedChanged: {
+        if (tied) Qt.callLater(_hold);       // once the card knows where to go back to
+        else _held = false;
+    }
+    on_BackChanged: _hold()
+    function _hold() {
+        _held = tied && (_held || _back || progress === 0);
+    }
+    property real _tie: _held ? 1 : 0    // how far it is out
+    Behavior on _tie {
+        enabled: root.progress > 0
+        NumberAnimation { duration: Theme.time(100); easing.type: Easing.OutCubic }
+    }
 
     // The chip's own movements are followed exactly. A change to another chip while open
     // slides across to it.
@@ -133,13 +158,14 @@ Item {
                 near: 0,
                 far: far + out,
                 neck: Utils.clamp(far, 0, curve),
-                turn: Utils.clamp(far / 2, 0, corner + out)
+                turn: Utils.clamp(far / 2, 0, corner + out),
+                tie: 0
             };
         }
         const far = lerp(chip.far, chip.far + join + _depth) + out;
         const turn = lerp(Theme.chipRadius, corner) + out;
         const neck = Utils.clamp((far - chip.far) / 2, 0, join);
-        return {
+        const joined = {
             chipStart: chip.start - out,
             chipEnd: chip.end + out,
             chipNear: chip.near - out,
@@ -149,8 +175,31 @@ Item {
             near: Math.max(chip.near, Math.min(chip.far + neck - out, far - turn)),
             far: far,
             neck: neck,
-            turn: turn
+            turn: turn,
+            tie: 1
         };
+        if (_tie === 1) return joined;
+
+        // On its own it opens out where it is.
+        const squeeze = (_end - _start) * 0.05 * (1 - p);
+        const alone = {
+            start: _start + squeeze - out,
+            end: _end - squeeze + out,
+            near: bodyNear - out,
+            far: bodyNear + p * _depth + out,
+            neck: 0,
+            tip: 0,
+            turn: Utils.clamp(p * _depth / 2, 0, corner) + out,
+            tie: 0
+        };
+        // There is no tab once the card has slid out from under the chip.
+        if (_tie === 0 || chip.start < _start || chip.end > _end) return alone;
+        alone.chipStart = joined.chipStart;
+        alone.chipEnd = joined.chipEnd;
+        alone.chipNear = alone.near;
+        const between = {};
+        for (const key in joined) between[key] = alone[key] + (joined[key] - alone[key]) * _tie;
+        return between;
     }
 
     // The outline as an SVG path. One side is worked out as points along (u) and away
@@ -173,12 +222,14 @@ Item {
         // The bends of a side: [from, corner, to] each. `out` is -1 on the start side, 1 on the end side.
         const side = (chip, card, out) => {
             const bends = [];
-            if (_chip) {
+            if (_chip && e.tie === 0) {
+                bends.push([[card - out * e.turn, e.near], [card, e.near], [card, e.near + e.turn]]);
+            } else if (_chip) {
                 const top = e.tip * Math.min(1, (_chip.far - _chip.near) / 12);
                 const spread = Math.abs(card - chip);
                 const shoulder = Math.max(0, Math.min(e.turn, e.far - e.turn - e.near));
                 const rise = Math.min(e.neck, curve);
-                const reach = e.neck > 0 ? curve : 0;
+                const reach = e.neck > 0 ? curve * e.tie : 0;
                 const a = reach ? Math.min(reach, spread * reach / (reach + shoulder)) : 0;
                 const b = Math.min(shoulder, spread - a);
                 bends.push([[chip - out * top, e.chipNear], [chip, e.chipNear], [chip, e.chipNear + top]]);
@@ -204,6 +255,7 @@ Item {
     Shape {
         anchors.fill: parent
         visible: root.progress > 0
+        opacity: root._chip ? Math.max(root._tie, Math.min(1, root.progress * 3)) : 1     // alone it fades in
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             // From the chip's colour to the card's.
@@ -233,9 +285,8 @@ Item {
 
         Item {
             id: holder
-            readonly property real near: root._chip ? root._chip.far + root.join : 0
-            x: (root.vertical ? near : root._start) - clipper.x
-            y: (root.vertical ? root._start : root.fromBottom ? root.height - root.depth : near) - clipper.y
+            x: (root.vertical ? root.bodyNear : root._start) - clipper.x
+            y: (root.vertical ? root._start : root.fromBottom ? root.height - root.depth : root.bodyNear) - clipper.y
             width: root.vertical ? root.depth : root.bodyEnd - root.bodyStart
             height: root.vertical ? root.bodyEnd - root.bodyStart : root.depth
         }
