@@ -21,7 +21,7 @@ Item {
     readonly property alias held: mouse.pressed          // the pointer has hold of it
 
     // Asked to go up (1) or down (-1) from where it can't.
-    function push(direction: int) { give.push(direction); }
+    function push(direction: int, held: bool) { give.push(direction, held); }
     readonly property alias pushed: give.amount       // how far that has it stretched, from -1 to 1
 
     readonly property color _fill: muted ? Theme.dim : Theme.fill
@@ -138,7 +138,7 @@ Item {
                 if (!root.wheel) return;
                 const steps = notches.take(event);
                 if (!steps) return;
-                if (steps > 0 ? root.value >= 1 : root.value <= 0) root.push(steps);
+                if (steps > 0 ? root.value >= 1 : root.value <= 0) root.push(steps, true);
                 else root.moved(Utils.clamp(root.value + steps * root.notch, 0, 1));
             }
         }

@@ -61,7 +61,7 @@ BarStrip {
     }
 
     // Asked to go up (1) or down (-1) from where it can't.
-    function push(direction: int) { give.push(direction); }
+    function push(direction: int, held: bool) { give.push(direction, held); }
 
     // ── The slider ──
     // It swells out behind the icon first, then stretches away from it.
