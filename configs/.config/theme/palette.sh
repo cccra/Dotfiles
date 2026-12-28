@@ -1044,6 +1044,18 @@ whatsie)
 	done
 	echo "::selection { background-color: $fill; color: $ink; }"
 	;;
+libreoffice)
+	# For libreoffice.py, which draws the icons: their lines, what is behind them, and
+	# the few colours that mean something.
+	cat <<-END
+		ink $fg
+		paper $window
+		amber $accent
+		green $green
+		blue $second
+		red $red
+	END
+	;;
 wallpaper)
 	# For `recolour`: the neutral colours on one line, and the others on the next.
 	echo "$bg $surface $surface_hi $surface_top $dim $chrome $fg"
@@ -1062,7 +1074,7 @@ wallpaper)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | claude-code | whatsie | wallpaper]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | claude-code | whatsie | libreoffice | wallpaper]" >&2
 	exit 1
 	;;
 esac

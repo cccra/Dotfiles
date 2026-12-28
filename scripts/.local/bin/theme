@@ -142,10 +142,11 @@ finish() {
 	echo "$number" > "$out/finished"
 }
 
-# LibreOffice takes GTK's colours by itself, but not the version of its icons that fits them.
+# LibreOffice takes GTK's colours by itself, but its icons have to be drawn in them.
 libreoffice() { # set
 	stop_if_replaced
 	[ -d "$HOME/.config/libreoffice" ] || return 0
+	for s in light dark; do write $s libreoffice "$out/libreoffice/$s.conf"; done
 	timeout 30 python3 "$HOME/.config/theme/libreoffice.py" "$1" >/dev/null 2>&1
 	return 0
 }

@@ -581,10 +581,12 @@ GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
 
-LibreOffice takes the colours from GTK, and `theme` gives it the icons that fit them, through
-`.config/theme/libreoffice.py`: the light or dark version of the set chosen in Tools → Options →
-Appearance. Its own themes have to stay off for that, so `theme` turns them off. The page stays
-white if you have chosen that there.
+LibreOffice takes the colours of its windows from GTK. Its icons are LibreOffice's own Sifr set,
+drawn again in the palette by `.config/theme/libreoffice.py`: a light and a dark set, both named
+Palette in Tools → Options → Appearance. `theme` switches between them, and turns LibreOffice's
+own themes off, as they would cover the colours. The first time, and after editing the palette,
+run `theme apply` with LibreOffice closed. The page stays white if you have chosen that in the
+same options.
 
 Thunderbird is themed the same way, in its own default profile: restart it after the
 first `theme` and after editing the palette. It follows the desktop with its own
