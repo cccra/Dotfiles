@@ -31,7 +31,7 @@ into the repo, then review them with `git diff`.
 Core: `hyprland hyprlock hyprsunset hyprpolkitagent quickshell kitty
 fuzzel stow ttf-jetbrains-mono-nerd adw-gtk-theme`
 
-Used by the bar and its panels: `libnotify playerctl brightnessctl wireplumber wiremix
+Used by the bar and its panels: `glib2 libnotify playerctl brightnessctl wireplumber wiremix
 impala bluez-utils power-profiles-daemon grim slurp wl-clipboard jq htop fd file
 libsecret khal vdirsyncer python-icalendar`
 
@@ -373,8 +373,8 @@ lists the tags that leave one kind, and all of it:
 | `!w` | The web, with DuckDuckGo                                                          |
 
 A tag can stand anywhere, as in `invoice !f`, and the start of the name does too, as in `!files`.
-Tasks and events open in their panels. A folder opens in lf, text in Neovim, and other files in
-their own app. Hidden files, `node_modules` and what git ignores are left out, and so is any
+Tasks and events open in their panels. A folder opens in lf, and a file in
+[the program it belongs to](#opening-files). Hidden files, `node_modules` and what git ignores are left out, and so is any
 search for files without a word of three letters. `fd` finds them.
 
 To leave out more, list it in `~/.fdignore`, one pattern per line as in a `.gitignore`. `vf`, which
@@ -392,6 +392,23 @@ the app asks to confirm the folder. "Claude sessions waiting for you" opens the 
 
 fuzzel draws the menus of the scripts that use
 `dmenu`, and is the launcher when Quickshell is not running.
+
+### Opening files
+
+A file opens in the program it belongs to, from lf and from the launcher alike. Text and code open
+in Neovim. Word files, spreadsheets, CSV tables, PDFs, web pages and the rest open in the program
+that the desktop has for their type, such as LibreOffice, and a notification says so when there is
+none. In lf, pictures open in nsxiv, where marking them selects them in lf, and sound plays in the
+terminal.
+
+| Key in lf | Opens the selected files in                       |
+| --------- | ------------------------------------------------- |
+| l or →    | The program they belong to                        |
+| o         | The desktop's program for them, whatever they are |
+| O         | Neovim, such as for the source of a web page      |
+
+`xdg-mime default org.pwmt.zathura.desktop application/pdf` changes the program for a type. Which
+files count as text is in `.local/bin/openfile`.
 
 ### Specification
 
