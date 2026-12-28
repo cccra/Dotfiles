@@ -97,6 +97,7 @@ finish() {
 	number=$(latest)
 	set=$(current)
 	[ "$number" = "$(cat "$out/finished" 2>/dev/null)" ] && return
+	libreoffice "$set"
 	write "$set" qt6ct      "$out/qt6ct.conf"
 	# qt6ct applies its settings again when something changes in this folder.
 	touch "$HOME/.config/qt6ct/.reload" && rm -f "$HOME/.config/qt6ct/.reload"
@@ -139,6 +140,14 @@ finish() {
 
 	write "$set" whatsie "$out/whatsie.css"      # last, as it takes the longest
 	echo "$number" > "$out/finished"
+}
+
+# LibreOffice takes GTK's colours by itself, but not the version of its icons that fits them.
+libreoffice() { # set
+	stop_if_replaced
+	[ -d "$HOME/.config/libreoffice" ] || return 0
+	timeout 30 python3 "$HOME/.config/theme/libreoffice.py" "$1" >/dev/null 2>&1
+	return 0
 }
 
 # spicetify copies the colours into Spotify, where the theme's theme.js loads them.

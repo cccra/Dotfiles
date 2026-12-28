@@ -573,12 +573,18 @@ Super + Alt + T and the switch in quick settings. Both sets of colours are in
 include:
 
 - **While running**: Quickshell, Hyprland, kitty, zathura, Neovim, Claude Code, Spotify, GTK
-  and Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
+  and Qt apps, LibreOffice, Zen, Thunderbird, and any app or website that follows the desktop's
+  colour scheme.
 - **When next opened**: fuzzel.
 
 GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
 `userChrome.css`, `userContent.css` and `user.js` into the default profile, which
 Zen reads when it starts. The lock screen is dark in both.
+
+LibreOffice takes the colours from GTK, and `theme` gives it the icons that fit them, through
+`.config/theme/libreoffice.py`: the light or dark version of the set chosen in Tools → Options →
+Appearance. Its own themes have to stay off for that, so `theme` turns them off. The page stays
+white if you have chosen that there.
 
 Thunderbird is themed the same way, in its own default profile: restart it after the
 first `theme` and after editing the palette. It follows the desktop with its own
