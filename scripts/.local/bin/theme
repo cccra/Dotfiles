@@ -7,7 +7,8 @@
 #   theme apply          write the current one again, after editing the palette
 #
 # Colours are written to ~/.local/state/theme, which each app's config includes.
-# Zen's and Thunderbird's go into their profiles. Apps that can reload are told to.
+# Zen's and Thunderbird's go into their profiles, and Claude Code's into
+# ~/.claude/themes. Apps that can reload are told to.
 #
 # What is on the screen changes at once, in `switch`. The rest takes seconds, in `finish`,
 # which stops when there is another switch in the meantime.
@@ -59,6 +60,7 @@ switch() {
 	hyprctl eval 'theme_changed()' >/dev/null 2>&1
 	write "$set" kitty      "$out/kitty.conf"
 	pkill -USR1 -x kitty
+	[ -d "$HOME/.claude" ] && write "$set" claude-code "$HOME/.claude/themes/desktop.json"
 	write "$set" zathura    "$out/zathurarc"
 	zathura_windows
 	# The first time, `finish` does this once there is a theme to load.

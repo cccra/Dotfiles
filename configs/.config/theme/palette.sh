@@ -848,6 +848,24 @@ dark-reader)
 		}
 	END
 	;;
+claude-code)
+	# Claude Code in a terminal: its ANSI theme, with the areas behind text in the
+	# palette's surfaces. The ANSI greys are text colours, too close to $fg in light.
+	cat <<-END
+		{
+		  "name": "Desktop",
+		  "base": "dark-ansi",
+		  "overrides": {
+		    "userMessageBackground": "$surface_hi",
+		    "userMessageBackgroundHover": "$surface_top",
+		    "bashMessageBackgroundColor": "$surface_hi",
+		    "memoryBackgroundColor": "$surface_hi",
+		    "composerSidebarBackground": "$surface",
+		    "selectionBg": "$surface_top"
+		  }
+		}
+	END
+	;;
 claude)
 	# Claude Desktop, for the mod in ~/.claude/skills/desktop-theme, which makes the
 	# app's hundred colours from these. Both sets: the app picks by the desktop's
@@ -1044,7 +1062,7 @@ wallpaper)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | whatsie | wallpaper]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | claude-code | whatsie | wallpaper]" >&2
 	exit 1
 	;;
 esac

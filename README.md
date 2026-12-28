@@ -544,8 +544,8 @@ Super + Alt + T and the switch in quick settings. Both sets of colours are in
 `theme` writes each app's colours to `~/.local/state/theme`, which the configs
 include:
 
-- **While running**: Quickshell, Hyprland, kitty, zathura, Neovim, Spotify, GTK and
-  Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
+- **While running**: Quickshell, Hyprland, kitty, zathura, Neovim, Claude Code, Spotify, GTK
+  and Qt apps, Zen, Thunderbird, and any app or website that follows the desktop's colour scheme.
 - **When next opened**: fuzzel.
 
 GTK 3 apps take the colours through `adw-gtk-theme`. For Zen, `theme` writes
@@ -562,6 +562,9 @@ writing a message are not sent.
 Claude Desktop is painted by a Claude Code mod, `.claude/skills/desktop-theme`, on its
 Code pages. The app allows a mod's colours only there: Chat follows light and dark in the
 app's own colours. A Code session on this computer reads both sets when it starts, and
+Claude Code in a terminal has a theme of its own, which `theme` writes to
+`~/.claude/themes/desktop.json`. Select it once: `/theme` → Desktop.
+
 the app keeps them. After editing the palette, start a new session. `make-colors.js` in
 the mod is a copy from Claude Code's `plugin-authoring` skill: copy it again if an update
 leaves some colours unpainted.
