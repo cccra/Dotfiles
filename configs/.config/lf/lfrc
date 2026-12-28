@@ -12,20 +12,33 @@ set period 1
 set hiddenfiles ".*:*.aux:*.log:*.bbl:*.bcf:*.blg:*.run.xml:*.srt:*.vtt:lost+found:snap"
 
 # cmds/functions
+# Each selected file by its own kind, so that a mixed selection opens right too.
 cmd open ${{
-	case $(file --mime-type "$f" -bL) in
-        image/vnd.djvu|application/pdf|application/octet-stream) setsid zathura $fx >/dev/null 2>&1 & ;;
-        text/*) $EDITOR $fx;;
-        image/x-xcf) setsid -f gimp $f >/dev/null 2>&1 ;;
-        image/svg+xml) display -- $f ;;
-        image/*) rotdir $f | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\|ico\)\(_large\)*$" | nsxiv -aio 2>/dev/null | lf-select ;;
-        audio/*) mpv --audio-display=no $f ;;
-        video/*) setsid mpv $f -quiet >/dev/null 2>&1 & ;;
-        image/*) rotdir $f | setsid nsxiv -aiod 2>/dev/null | lf-select & ;;
-		application/pdf|application/vnd*|application/epub*) setsid -f zathura $fx >/dev/null 2>&1 ;;
-		application/pgp-encrypted) $EDITOR $fx ;;
-        *) for f in $fx; do setsid -f $OPENER $f >/dev/null 2>&1; done;;
+	set -f
+	nl='
+'
+	texts='' images='' sounds='' videos='' others=''
+	for path in $fx; do
+		case $(openfile kind "$path") in
+			text) texts=$texts$path$nl ;;
+			image) images=$images$path$nl ;;
+			audio) sounds=$sounds$path$nl ;;
+			video) videos=$videos$path$nl ;;
+			*) others=$others$path$nl ;;
+		esac
+	done
+
+	[ -z "$others" ] || setsid -f openfile app $others >/dev/null 2>&1
+	[ -z "$videos" ] || setsid -f mpv -quiet $videos >/dev/null 2>&1
+	case $images in
+		'') ;;
+		*.[sS][vV][gG]$nl) display -- $images ;;
+		*$nl*$nl) printf %s "$images" | nsxiv -aio 2>/dev/null | lf-select ;;
+		# One picture comes with the rest of its folder.
+		*) rotdir $images | grep -i "\.\(png\|jpg\|jpeg\|gif\|webp\|tif\|ico\)\(_large\)*$" | nsxiv -aio 2>/dev/null | lf-select ;;
 	esac
+	[ -z "$sounds" ] || mpv --audio-display=no $sounds
+	[ -z "$texts" ] || $EDITOR $texts
 }}
 
 cmd mkdir $mkdir -p "$(echo $* | tr ' ' '\ ')"
@@ -149,8 +162,8 @@ map <c-h> set hidden!
 map <enter> shell
 map x $$f
 map X !$f
-map o &mimeopen $f
-map O $mimeopen --ask $f
+map o &openfile app $fx
+map O $$EDITOR $fx
 map e $ext $fx
 map <esc> clear
 map T $setsid -f $TERMINAL >/dev/null 2>&1

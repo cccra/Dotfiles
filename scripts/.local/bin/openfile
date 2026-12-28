@@ -1,0 +1,36 @@
+#!/bin/sh
+# Tell what kind of file something is, and open files in their own program. lf and the launcher ask here.
+#   openfile kind PATH      folder, text (for the editor), image, audio, video, or app (the rest)
+#   openfile app PATH...    open each in the program that the desktop has for its type
+
+mode=$1
+shift
+
+case $mode in
+	kind)
+		# Their content is text, but they have programs that show them better. The name tells them
+		# apart, as code and notes can look like a table or a web page from the inside.
+		if [ ! -d "$1" ]; then
+			case $(printf %s "${1##*/}" | tr '[:upper:]' '[:lower:]') in
+				*.csv | *.tsv | *.html | *.htm | *.xhtml) echo app; exit ;;
+			esac
+		fi
+		case $(file --brief --mime-type --dereference -- "$1") in
+			inode/directory) echo folder ;;
+			text/rtf) echo app ;;
+			text/* | application/json | application/x-ndjson | application/toml | application/javascript | \
+				application/x-shellscript | application/pgp-encrypted | inode/x-empty) echo text ;;
+			image/x-xcf | image/vnd.djvu) echo app ;;
+			image/*) echo image ;;
+			audio/*) echo audio ;;
+			video/*) echo video ;;
+			*) echo app ;;
+		esac ;;
+	app)
+		# gio also looks at the name, for a document that `file` takes for plain data, and says what failed.
+		for path; do
+			error=$(gio open "$path" 2>&1 >/dev/null) ||
+				notify-send "Could not open ${path##*/}" "${error##*: }"
+		done ;;
+	*) sed -n '2,4s/^# \{0,1\}//p' "$0" >&2; exit 1 ;;
+esac
