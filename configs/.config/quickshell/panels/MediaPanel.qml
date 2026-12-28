@@ -48,8 +48,8 @@ Panel {
         case Qt.Key_M: if (once) Audio.toggleMute(); break;
         case Qt.Key_Left: seekTo(position - 5); break;
         case Qt.Key_Right: seekTo(position + 5); break;
-        case Qt.Key_Up: Audio.changeVolume(0.05); break;
-        case Qt.Key_Down: Audio.changeVolume(-0.05); break;
+        case Qt.Key_Up: Audio.changeVolume(0.05, event.isAutoRepeat); break;
+        case Qt.Key_Down: Audio.changeVolume(-0.05, event.isAutoRepeat); break;
         default: return;
         }
         event.accepted = true;

@@ -26,9 +26,9 @@ Rectangle {
         target: Osd
         enabled: root.shown
         // While the pill still fades in, the slider waits, so that the first press is seen too.
-        function onPushed(direction: int) {
+        function onPushed(direction: int, held: bool) {
             arriving.direction = direction;
-            if (root.opacity === 1) slider.push(direction);
+            if (root.opacity === 1) slider.push(direction, held);
             else if (!arriving.running) arriving.start();
         }
     }
@@ -36,7 +36,7 @@ Rectangle {
         id: arriving
         property int direction: 0
         interval: Theme.time(180)
-        onTriggered: slider.push(direction)
+        onTriggered: slider.push(direction, false)
     }
     Behavior on opacity { NumberAnimation { duration: Theme.time(180) } }
     Behavior on scale { Spring { duration: Theme.time(350); easing.bezierCurve: Theme.springFast } }

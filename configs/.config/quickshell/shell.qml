@@ -39,9 +39,10 @@ ShellRoot {
     }
     IpcHandler {
         target: "levels"
-        // volume or brightness, and 1 or -1: a key asked it to go up or down from where it can't
-        function push(name: string, direction: int): void {
-            (name === "volume" ? Audio : Brightness).pushed(direction);
+        // volume or brightness, and 1 or -1: a key asked it to go up or down from where it can't,
+        // and whether that is the same press, still held
+        function push(name: string, direction: int, held: bool): void {
+            (name === "volume" ? Audio : Brightness).pushed(direction, held);
         }
     }
     IpcHandler {

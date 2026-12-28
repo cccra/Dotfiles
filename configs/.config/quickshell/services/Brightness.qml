@@ -14,8 +14,9 @@ Singleton {
 
     readonly property int _lowest: 2     // and at the lowest that the keys go to
 
-    // It was asked to go up (1) or down (-1) from where it can't.
-    signal pushed(direction: int)
+    // It was asked to go up (1) or down (-1) from where it can't. `held` is
+    // whether that goes on from the last time, as while a key is held or a wheel turns.
+    signal pushed(direction: int, held: bool)
 
     // Dragging a slider asks for many changes, so brightnessctl runs once in 60 ms.
     // It stays above 0, where the screen would be black.
@@ -30,9 +31,9 @@ Singleton {
     }
 
     // Turn it up by a number of steps, or down when that is below 0.
-    function step(steps: int) {
+    function step(steps: int, held: bool) {
         if (steps > 0 ? value >= 1 : value * _highest <= _lowest) {
-            pushed(Math.sign(steps));
+            pushed(Math.sign(steps), held);
             return;
         }
         const percent = 5 * Math.abs(steps);

@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 
 // When to show the readout for the volume and the brightness: briefly, on the focused
-// monitor, whenever either changes or is asked to go past its end. It stays away while quick settings or a slider on
-// the bar shows the same level. windows/OsdCard.qml draws it.
+// monitor, whenever either changes or is asked to go past its end. It stays away while quick
+// settings or a slider on the bar shows the same level. windows/OsdCard.qml draws it.
 Singleton {
     id: root
 
@@ -23,10 +23,10 @@ Singleton {
     onSlidingChanged: if (sliding === kind) shown = false
 
     // The level that shows was asked to go up (1) or down (-1) from where it can't.
-    signal pushed(direction: int)
-    function _push(what: string, direction: int) {
+    signal pushed(direction: int, held: bool)
+    function _push(what: string, direction: int, held: bool) {
         show(what);
-        if (shown && kind === what) pushed(direction);
+        if (shown && kind === what) pushed(direction, held);
     }
 
     function show(what: string) {
@@ -53,12 +53,12 @@ Singleton {
         function onVolumeChanged() { root._volumeChanged(); }
         function onMutedChanged() { root._volumeChanged(); }
         function onSpeakerChanged() { root._settle(); }
-        function onPushed(direction: int) { root._push("volume", direction); }
+        function onPushed(direction: int, held: bool) { root._push("volume", direction, held); }
     }
     Connections {
         target: Brightness
         function onValueChanged() { root.show("brightness"); }
-        function onPushed(direction: int) { root._push("brightness", direction); }
+        function onPushed(direction: int, held: bool) { root._push("brightness", direction, held); }
     }
 
     // The levels also "change" as they are first read, and when the sound moves to

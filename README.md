@@ -102,8 +102,8 @@ The bell opens the notification history, which lasts until logout: click an entr
 open it, or its cross to remove it. That brings the program's window forward, on whichever
 workspace it is (`services/Attention.qml`). Changing the volume or brightness shows the new
 level briefly on the focused monitor (`windows/OsdCard.qml`). At the end of the range it shows
-too, and the slider stretches against the end and springs back. The keys go through
-`.config/hypr/level-key.sh`.
+too, and the slider stretches against the end and springs back, once for each press, however
+long the key is held. The keys go through `.config/hypr/level-key.sh`.
 
 Do not disturb (Super + Alt + Z, or a right click on the bell) keeps new notifications off the
 screen. They wait in the history. The key says in the same place whether it is now on or off,

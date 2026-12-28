@@ -58,11 +58,11 @@ Panel {
     // A key was pressed at the end of the range.
     Connections {
         target: Audio
-        function onPushed(direction: int) { volume.push(direction); }
+        function onPushed(direction: int, held: bool) { volume.push(direction, held); }
     }
     Connections {
         target: Brightness
-        function onPushed(direction: int) { brightness.push(direction); }
+        function onPushed(direction: int, held: bool) { brightness.push(direction, held); }
     }
 
     // ── Tiles ──

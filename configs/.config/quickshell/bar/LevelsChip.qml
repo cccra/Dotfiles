@@ -37,7 +37,7 @@ BarChip {
         icon: Utils.iconFor(Brightness.value, ["󰃞", "󰃟", "󰃝", "󰃠"])
         value: Brightness.value
         onMoved: value => Brightness.set(value)
-        onScrolled: steps => Brightness.step(steps)
+        onScrolled: steps => Brightness.step(steps, true)
         onClicked: root.togglePanel("quick")
     }
     BarSlider {
@@ -49,7 +49,7 @@ BarChip {
         value: Audio.volume
         muted: Audio.muted
         onMoved: value => Audio.setVolume(value)
-        onScrolled: steps => Audio.changeVolume(steps * 0.02)
+        onScrolled: steps => Audio.changeVolume(steps * 0.02, true)
         onClicked: root.togglePanel("quick")
         onMiddleClicked: Audio.toggleMute()
         onRightClicked: Commands.mixer()
@@ -57,11 +57,11 @@ BarChip {
 
     Connections {
         target: Brightness
-        function onPushed(direction: int) { brightness.push(direction); }
+        function onPushed(direction: int, held: bool) { brightness.push(direction, held); }
     }
     Connections {
         target: Audio
-        function onPushed(direction: int) { volume.push(direction); }
+        function onPushed(direction: int, held: bool) { volume.push(direction, held); }
     }
 
     BarItem {
