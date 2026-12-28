@@ -565,12 +565,12 @@ A message that sets its own colours keeps them in light; in dark, Thunderbird ad
 them, which the switch in the message header turns off. The colours of the window for
 writing a message are not sent.
 
-Claude Desktop is painted by a Claude Code mod, `.claude/skills/desktop-theme`, on its
-Code pages. The app allows a mod's colours only there: Chat follows light and dark in the
-app's own colours. A Code session on this computer reads both sets when it starts, and
 Claude Code in a terminal has a theme of its own, which `theme` writes to
 `~/.claude/themes/desktop.json`. Select it once: `/theme` → Desktop.
 
+Claude Desktop is painted by a Claude Code mod, `.claude/skills/desktop-theme`, on its
+Code pages. The app allows a mod's colours only there: Chat follows light and dark in the
+app's own colours. A Code session on this computer reads both sets when it starts, and
 the app keeps them. After editing the palette, start a new session. `make-colors.js` in
 the mod is a copy from Claude Code's `plugin-authoring` skill: copy it again if an update
 leaves some colours unpainted.
