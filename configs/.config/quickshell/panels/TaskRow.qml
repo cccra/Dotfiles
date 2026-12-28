@@ -12,7 +12,7 @@ Rectangle {
     property var sharedTags: []          // those that every task shown has, which are left out
     signal clicked()
     signal chooseAsked()                 // Ctrl + click
-    signal editAsked()                   // a right click, or the pencil
+    signal editAsked()                   // a right click, or the pencil, which is there for the task in use
 
     readonly property bool isHeading: !modelData.includes("/")
     readonly property var task: Tasks.byId[modelData] || { id: "", title: "", notes: "", tags: [], due: "", priority: 10 }
@@ -58,7 +58,10 @@ Rectangle {
 
     height: isHeading ? 30 : column.implicitHeight + 14
     radius: Theme.radiusInner
-    color: chosen ? Theme.accentSoft : !isHeading && (expanded || mouse.containsMouse) ? Theme.surface : "transparent"
+    color: chosen ? Theme.accentSoft : !isHeading && (expanded || over.hovered) ? Theme.surface : "transparent"
+
+    // Over all of it, also where its buttons are.
+    HoverHandler { id: over }
 
     Txt {
         visible: root.isHeading
@@ -72,7 +75,6 @@ Rectangle {
     }
 
     ClickArea {
-        id: mouse
         visible: !root.isHeading
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: event => {
@@ -106,7 +108,7 @@ Rectangle {
     }
     IconBtn {
         id: pencil
-        visible: root.expanded && !root.done && !root.isHeading
+        visible: !root.isHeading && !root.done && (over.hovered || root.expanded || root.chosen)
         anchors.right: parent.right
         anchors.rightMargin: 2
         y: 3
@@ -118,8 +120,8 @@ Rectangle {
         visible: !root.isHeading
         anchors.left: circle.right
         anchors.leftMargin: 6
-        anchors.right: pencil.visible ? pencil.left : parent.right
-        anchors.rightMargin: pencil.visible ? 4 : Theme.cardPad
+        anchors.right: pencil.left       // also while that is not there, so that the text never moves
+        anchors.rightMargin: 4
         y: 7
         spacing: 3
 

@@ -10,17 +10,21 @@ import qs.widgets
 // the rest.
 //
 // Type to add a task to what is shown. Words that start with @ become its tags, and so do
-// the tags in use as filters. Tab goes to the next list, context or project, and
-// Ctrl + Tab goes to the next button. Click the circle to complete a task, or again to
-// undo that while the panel is open. Nothing moves until the panel is opened again, and new
-// tasks come last until then. Click the task for its whole title and notes.
+// the tags in use as filters. It goes to the top of the list, right below the field, and is
+// selected there, so that its pencil or Ctrl + Return adds the details. Ctrl + Return on what is
+// still being typed opens that in the editor first.
 //
-// A right click on a task, or its pencil, opens it in TaskEditor.qml, to change anything about
-// it or move it to another list. Ctrl + click chooses several to change together, and Ctrl + A
-// all those shown. Ctrl + Return opens what is typed as a new task there.
+// Click a task to select it, which shows its whole title and notes. The task under the pointer and
+// the selected one have a pencil, which opens TaskEditor.qml, to change anything about it or move
+// it to another list. So does a right click. Ctrl + click chooses several to change together, and
+// Ctrl + A all those shown. Click the circle to complete a task, or again to undo that while the
+// panel is open. Nothing else moves until the panel is opened again.
 //
-// Ctrl + F, or the magnifier in the field, searches every list for what is typed, or the personal
-// one from there. Return shows the first that is found whole, and Ctrl + Return opens it to edit.
+// Tab goes to the next list, context or project, and Ctrl + Tab goes to the next button.
+//
+// Ctrl + F, or the magnifier at the top, searches every list at once, whatever was shown. Work and
+// personal tasks stay apart there too: Tab goes from one to the other. Return selects the first
+// that is found.
 Panel {
     id: root
 
@@ -30,9 +34,10 @@ Panel {
     property string kind: "list"
     property var picked: ({ list: "next", context: "", project: "", personal: Tasks.personalList })    // the last one shown of each kind
     readonly property bool byTag: kind === "context" || kind === "project"      // and otherwise a list
-    property bool searching: false       // the field is for finding tasks, in any list
+    property bool searching: false       // through every list, instead of showing one
+    property bool searchPersonal: false  // the personal tasks, and otherwise those for work
     property var filters: []             // only tasks with all of these tags
-    property string expanded: ""         // the id of the task shown whole
+    property string expanded: ""         // the id of the selected task, which is shown whole
     property var chosen: []              // the ids of those to change together
     readonly property var chosenTasks: chosen.map(id => Tasks.byId[id]).filter(task => task && !(task.id in Tasks.ticked))
 
@@ -44,23 +49,30 @@ Panel {
     readonly property string current: choices.includes(picked[kind]) ? picked[kind] : choices[0] || ""
 
     readonly property var _pool: kind === "personal" ? Tasks.personal : Tasks.work
-    readonly property var tasksHere: _pool.filter(task => searching ? Tasks.matches(task, field.text) : belongs(task, current))
+    readonly property var foundWork: searching ? Tasks.work.filter(task => Tasks.matches(task, searchField.text)) : []
+    readonly property var foundPersonal: searching ? Tasks.personal.filter(task => Tasks.matches(task, searchField.text)) : []
+    readonly property var tasksHere: !searching ? _pool.filter(task => belongs(task, current))
+        : searchPersonal ? foundPersonal : foundWork
     readonly property var tasks: tasksHere.filter(task => filters.every(tag => task.tags.includes(tag)))
     // The tags that every task shown has, and that a new one gets.
     readonly property var sharedTags: searching || !byTag || !current ? filters : [current, ...filters]
 
     // The lines of the list: the id of each task, so that a line stays as it is while its
-    // task is read again, and the name of a list as a heading. Tasks that came while the
-    // panel is open have a heading of their own at the end, so that the others stay in place.
+    // task is read again, and the name of a list as a heading. Tasks that were added or came
+    // while the panel is open have headings of their own, at the top and at the end, so that the
+    // others stay in place.
     readonly property var lines: {
-        if (searching ? kind === "personal" : !byTag) return tasks.map(task => task.id);
+        if (searching ? searchPersonal : !byTag) return tasks.map(task => task.id);
         const lines = [];
-        for (const name of Tasks.lists) {
-            const ids = tasks.filter(task => task.list === name && !Tasks.arrived.includes(task.id)).map(task => task.id);
-            if (ids.length) lines.push(name, ...ids);
-        }
-        const arrived = tasks.filter(task => Tasks.arrived.includes(task.id)).map(task => task.id);
-        if (arrived.length) lines.push("new", ...arrived);
+        const put = (heading, these) => {
+            if (these.length) lines.push(heading, ...these.map(task => task.id));
+        };
+        const isAdded = task => !searching && Tasks.added.includes(task.id);
+        const isArrived = task => Tasks.arrived.includes(task.id);
+        put("just added", tasks.filter(isAdded));
+        for (const name of Tasks.lists)
+            put(name, tasks.filter(task => task.list === name && !isAdded(task) && !isArrived(task)));
+        put("new", tasks.filter(isArrived));
         return lines;
     }
 
@@ -69,7 +81,11 @@ Panel {
         return byTag ? task.tags.includes(name) : task.list === name;
     }
     function countOf(name: string): int {
-        return _pool.filter(task => belongs(task, name) && !(task.id in Tasks.ticked)).length;
+        return openIn(_pool.filter(task => belongs(task, name)));
+    }
+    // How many of these are still to do.
+    function openIn(tasks: var): int {
+        return tasks.filter(task => !(task.id in Tasks.ticked)).length;
     }
     // The name with that number, which takes as much room when tasks are ticked, so that the
     // names do not move to other lines.
@@ -80,28 +96,38 @@ Panel {
 
     // ── Going elsewhere ──
     function show(newKind: string, name: string) {
-        if (searching) field.clear();
+        const wasSearching = searching;
         searching = false;
+        searchField.clear();
         kind = newKind;
         picked = Object.assign({}, picked, { [newKind]: name });
         filters = [];
+        _startOver();
+        if (wasSearching) takeKeyboard();
+    }
+    // Nothing selected or chosen, from the first line.
+    function _startOver() {
         expanded = "";
         chosen = [];
+        scroll.stop();
         list.positionViewAtBeginning();
     }
     // The one after this one, or before it when `by` is -1, and round again.
     function neighbour(names: var, name: string, by: int): string {
         return names[(names.indexOf(name) + by + names.length) % names.length] || "";
     }
-    // Start with what is typed already, or stop.
+    // Search among the tasks for work or the personal ones, or stop, which goes back to what was
+    // shown before.
     function flipSearch() {
         if (searching) return show(kind, current);
-        filters = [];
-        expanded = "";
-        chosen = [];
         searching = true;
-        list.positionViewAtBeginning();
-        field.takeKeyboard();
+        searchAmong(kind === "personal");
+        takeKeyboard();
+    }
+    function searchAmong(personal: bool) {
+        searchPersonal = personal;
+        filters = [];
+        _startOver();
     }
     function toggleFilter(tag: string) {
         chosen = [];
@@ -124,6 +150,23 @@ Panel {
         Tasks.add(target, title, tags);
         field.clear();
     }
+    // Select a new task, at the top. One that was made for another list is shown there, unless
+    // something else is going on by now.
+    function showAdded(id: string) {
+        if (!shown || searching) return;
+        if (!lines.includes(id)) {
+            if (editor.open || field.text) return;
+            _goTo(id);
+        }
+        expanded = id;
+        scroll.stop();
+        list.positionViewAtBeginning();
+    }
+    Connections {
+        target: Tasks
+        // Later, when it has its line.
+        function onLanded(id) { Qt.callLater(root.showAdded, id); }
+    }
 
     // ── Changing ──
     function flipChosen(id: string) {
@@ -135,6 +178,7 @@ Panel {
         if (id in Tasks.ticked || !Tasks.byId[id]) return;
         editor.edit(chosen.includes(id) ? chosenTasks : [Tasks.byId[id]]);
     }
+    // With all there is to a new task, for what is typed.
     function editNew() {
         editor.create(target, ...typedTask());
         field.clear();
@@ -145,7 +189,11 @@ Panel {
     }
 
     // ── Opening and keys ──
-    typed: field.text !== "" || editor.open || chosen.length > 0
+    typed: field.text !== "" || searchField.text !== "" || editor.open || chosen.length > 0
+    readonly property TextField typing: searching ? searchField : field
+    function takeKeyboard() {
+        typing.takeKeyboard();
+    }
     onShownChanged: {
         if (!shown) return;
         // Changes that are not saved yet are still there.
@@ -157,28 +205,34 @@ Panel {
         }
         editor.open = false;
         field.clear();
-        expanded = "";
-        chosen = [];
         if (kind === "personal") show("list", picked.list);
         else if (searching) show(kind, current);
-        list.positionViewAtBeginning();
+        _startOver();
         showAsked();
         Tasks.refresh();
         Tasks.sync();
         // Later, as the window gives focus to its own item when it opens.
-        Qt.callLater(field.takeKeyboard);
+        Qt.callLater(takeKeyboard);
     }
     // A task that was found in the launcher.
     function showAsked() {
         const task = Tasks.byId[Tasks.asked];
         Tasks.asked = "";
         if (!task) return;
-        show(task.list === Tasks.personalList ? "personal" : "list", task.list);
+        _goTo(task.id);
         expanded = task.id;
         list.positionViewAtIndex(lines.indexOf(task.id), ListView.Contain);
     }
+    // Show the list that it is in.
+    function _goTo(id: string) {
+        const name = Tasks.byId[id].list;
+        show(name === Tasks.personalList ? "personal" : "list", name);
+    }
     // With the pointer on the bar, keys arrive at the panel instead of the field.
-    Keys.forwardTo: [editor.open ? editor.typing : field.input]
+    Keys.forwardTo: [editor.open ? editor.typing : typing.input]
+    function firstTask(): string {
+        return lines.find(line => line.includes("/")) || "";        // the others are headings
+    }
     function handleKey(event: var) {
         switch (event.key) {
         case Qt.Key_Escape:
@@ -188,15 +242,15 @@ Panel {
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            if (searching) {
-                const first = lines.find(line => line.includes("/"));       // the others are headings
-                if (!first) break;
-                if (event.modifiers & Qt.ControlModifier) editTask(first);
-                else expanded = first;
-            } else if (event.modifiers & Qt.ControlModifier) {
-                editNew();
-            } else {
+            if (event.modifiers & Qt.ControlModifier) {
+                if (!searching && field.text.trim()) editNew();
+                else if (lines.includes(expanded)) editTask(expanded);
+                else if (!searching) editNew();
+                else if (tasks.length) editTask(firstTask());
+            } else if (!searching) {
                 addTask();
+            } else if (tasks.length) {
+                expanded = firstTask();
             }
             break;
         case Qt.Key_F:
@@ -213,6 +267,8 @@ Panel {
             if (event.modifiers & Qt.ControlModifier) {
                 const next = neighbour(kinds, kind, by);
                 show(next, picked[next]);
+            } else if (searching) {
+                searchAmong(!searchPersonal);
             } else {
                 show(kind, neighbour(choices, current, by));
             }
@@ -234,7 +290,7 @@ Panel {
         onClosed: {
             root.chosen = [];
             root.showAsked();
-            field.takeKeyboard();
+            root.takeKeyboard();
         }
     }
 
@@ -263,8 +319,7 @@ Panel {
         }
         PanelHeader {
             visible: root.chosen.length === 0
-            title: root.searching ? "Found  " + root.tasks.length
-                : Utils.capitalized(root.current) + "  " + root.countOf(root.current)
+            title: root.searching ? "Search" : Utils.capitalized(root.current) + "  " + root.countOf(root.current)
             Repeater {
                 model: root.kinds
                 IconBtn {
@@ -273,6 +328,11 @@ Panel {
                     highlight: root.kind === modelData && !root.searching
                     onClicked: root.show(modelData, root.picked[modelData])
                 }
+            }
+            IconBtn {
+                icon: "󰍉"
+                highlight: root.searching
+                onClicked: root.flipSearch()
             }
             IconBtn {
                 icon: "󰏌"                    // the whole app
@@ -285,6 +345,25 @@ Panel {
                 syncing: Tasks.syncing
                 onClicked: Tasks.sync()
             }
+        }
+
+        // ── Searching: in every list, for work or personal ──
+        TextField {
+            id: searchField
+            visible: root.searching
+            width: parent.width
+            icon: "󰍉"
+            placeholder: "Search every " + (root.searchPersonal ? "personal" : "work") + " task"
+            onKeyPressed: event => root.handleKey(event)
+            onTextChanged: root._startOver()
+        }
+        SwitchBar {
+            visible: root.searching
+            width: parent.width
+            options: [{ name: "work", label: "Work  " + root.openIn(root.foundWork) },
+                      { name: "personal", label: "Personal  " + root.openIn(root.foundPersonal) }]
+            current: root.searchPersonal ? "personal" : "work"
+            onChosen: name => root.searchAmong(name === "personal")
         }
 
         // ── Lists, or contexts, or projects. The personal list has none. ──
@@ -306,26 +385,11 @@ Panel {
 
         TextField {
             id: field
+            visible: !root.searching
             width: parent.width
-            icon: root.searching ? "󰍉" : "󰐕"
-            placeholder: root.searching ? "Search the " + (root.kind === "personal" ? "personal" : "work") + " tasks"
-                : "Add to " + [Utils.capitalized(root.target), ...root.sharedTags].join(", ")
+            icon: "󰐕"
+            placeholder: "Add to " + [Utils.capitalized(root.target), ...root.sharedTags].join(", ")
             onKeyPressed: event => root.handleKey(event)
-            onTextChanged: {
-                if (!root.searching) return;
-                root.chosen = [];
-                root.expanded = "";
-                list.positionViewAtBeginning();
-            }
-            IconBtn {
-                icon: root.searching ? "󰅖" : "󰍉"
-                onClicked: root.flipSearch()
-            }
-            IconBtn {
-                visible: !root.searching
-                icon: "󰏫"                // all there is to a new task
-                onClicked: root.editNew()
-            }
         }
 
         // ── Tags to filter by ──
@@ -363,7 +427,10 @@ Panel {
                 onChooseAsked: root.flipChosen(modelData)
                 onEditAsked: root.editTask(modelData)
             }
-            SmoothScroll { view: list }
+            SmoothScroll {
+                id: scroll
+                view: list
+            }
         }
 
         // Below the list, which it would otherwise push down.
