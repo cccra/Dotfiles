@@ -8,6 +8,7 @@ Rectangle {
 
     required property var entry          // a NotificationEntry
     property bool toast: false
+    property int lines: 1000             // of text at the most, title and all
     readonly property bool hovered: hover.hovered
     signal clicked()
     signal closed()                      // by the cross, or a right click
@@ -97,9 +98,12 @@ Rectangle {
 
         // ── Text ──
         Txt {
+            id: title
             width: parent.width
             text: root.entry.summary
             textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            maximumLineCount: Math.max(1, Math.floor(root.lines / 3))
             font.bold: true
             color: root.entry.critical ? Theme.red : Theme.fg
         }
@@ -109,7 +113,7 @@ Rectangle {
             text: root.entry.body
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
-            maximumLineCount: root.toast ? 5 : 3
+            maximumLineCount: Math.max(1, root.lines - title.lineCount)
             font.pixelSize: 11
         }
 

@@ -11,6 +11,8 @@ Drawer {
     required property Scope window       // the BarWindow it is in
 
     readonly property int most: 4        // shown at once
+    // Lines of text in each: they share what fits on the laptop's screen. The history has the rest.
+    readonly property int lines: Math.min(12, Math.floor(24 / Utils.clamp(Notifs.toasts.length, 1, most)))
     readonly property int cardWidth: 340
     readonly property int padding: 8
 
@@ -59,6 +61,7 @@ Drawer {
             width: list.width
             entry: modelData
             toast: true
+            lines: root.lines
             onHoveredChanged: entry.hovered = hovered
             onClicked: Notifs.open(entry)
             onClosed: {
