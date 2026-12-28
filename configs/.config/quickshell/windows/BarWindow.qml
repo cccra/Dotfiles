@@ -7,8 +7,8 @@ import qs.bar
 import qs.panels
 
 // The bar on one monitor, and everything that grows out of it: the open panel, new
-// notifications and tooltips. The launcher grows from the bottom of the screen, and the
-// volume and brightness readout floats on its own.
+// notifications and tooltips. The launcher grows from the bottom of the screen, where the hints
+// for keybindings show too, and the volume and brightness readout floats on its own.
 //
 // There are three windows, and none ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
@@ -119,7 +119,7 @@ Scope {
         // Hyprland blurs a window's whole area again whenever anything beneath it moves, so
         // ask for that only while something is on the stage.
         readonly property bool busy: root.openPanel !== "" || root.cards.some(card => card.progress > 0)
-            || toasts.open || toasts.progress > 0
+            || toasts.open || toasts.progress > 0 || hints.visible
         readonly property Region everything: Region { width: stage.width; height: stage.height }
         BackgroundEffect.blurRegion: busy ? everything : null
 
@@ -176,6 +176,14 @@ Scope {
         Toasts {
             id: toasts
             window: root
+        }
+        HintsCard {
+            id: hints
+            z: 3                         // clicks pass through it
+            shown: Hints.shown && Hints.screen === root.screen
+            room: stage.width - 32
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: stage.height - height - Gaps.bottom - 14
         }
 
         // ── Edges that the pointer can reach for ──

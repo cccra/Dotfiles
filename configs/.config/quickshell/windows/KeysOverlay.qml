@@ -1,11 +1,9 @@
 import QtQuick
-import Quickshell.Io
 import qs.services
 import qs.widgets
 
-// The keybindings, on the focused monitor. They are read from Hyprland each time it
-// opens: every bind in hyprland.lua with a description such as "Apps: Browser", under
-// the name before the colon. Each group has a colour of its own.
+// All the keybindings, on the focused monitor. HintsCard.qml shows the ones for the keys that
+// are held, and services/Keybinds.qml reads them.
 //
 // Type to search what they do, their groups and their keys: "gaps", "media" or "shift x".
 // Every line stays in its place, and those that do not match fade.
@@ -14,70 +12,10 @@ Overlay {
 
     readonly property int columnCount: 3
 
-    // How Hyprland calls the keys, and how they are shown.
-    readonly property var modifiers: [
-        { bit: 64, name: "Super" },
-        { bit: 4, name: "Ctrl" },
-        { bit: 8, name: "Alt" },
-        { bit: 1, name: "Shift" }
-    ]
-    readonly property var keyNames: ({
-        "return": "Enter",
-        "backspace": "Backspace",
-        "escape": "Esc",
-        "space": "Space",
-        "tab": "Tab",
-        "minus": "-",
-        "equal": "=",
-        "comma": ",",
-        "period": ".",
-        "bracketleft": "[",
-        "bracketright": "]",
-        "mouse:272": "Left drag",
-        "mouse:273": "Right drag",
-        "mouse_down": "Scroll",
-        "mouse_up": "Scroll"
-    })
-
     name: "keys"
-    onOpenChanged: if (open) bindsProcess.running = true
 
-    // ── Reading ──
-    // The groups of each column: [[{ name, color, shortcuts: [{ modifiers, keys, label }] }]]
-    property var columns: []
-
-    Process {
-        id: bindsProcess
-        command: ["hyprctl", "-j", "binds"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const binds = Utils.parseJson(text);
-                if (Array.isArray(binds)) root.columns = root._inColumns(root._inGroups(binds));
-            }
-        }
-    }
-    function _inGroups(binds: var): var {
-        const groups = [];
-        for (const bind of binds) {
-            const described = (bind.description || "").match(/^([^:]+): (.+)$/);
-            if (!described) continue;
-            const [, name, label] = described;
-            const held = modifiers.filter(modifier => bind.modmask & modifier.bit).map(modifier => modifier.name);
-            const key = keyNames[bind.key.toLowerCase()] || bind.key.replace(/^XF86/, "");
-
-            let group = groups.find(group => group.name === name);
-            if (!group) {
-                // In the order of hyprland.lua, which gives the colours.
-                group = { name: name, color: Theme.hues[groups.length % Theme.hues.length], shortcuts: [] };
-                groups.push(group);
-            }
-            // Keys that do the same share a line.
-            const same = group.shortcuts.find(other => other.label === label && other.modifiers.join() === held.join());
-            if (!same) group.shortcuts.push({ modifiers: held, keys: [key], label: label });
-            else if (!same.keys.includes(key)) same.keys.push(key);
-        }
-        return groups;
-    }
+    // The groups of each column, as in services/Keybinds.qml.
+    readonly property var columns: _inColumns(Keybinds.groups)
     // The longest group first, each into the shortest column so far.
     function _inColumns(groups: var): var {
         const columns = Array.from({ length: columnCount }, () => ({ lines: 0, groups: [] }));
@@ -95,11 +33,7 @@ Overlay {
         return query.toLowerCase().split(/[\s+]+/).filter(word => word);
     }
     function _isModifier(word: string): bool {
-        return modifiers.some(modifier => modifier.name.toLowerCase() === word);
-    }
-    // A single letter has to be the whole key, or D would find Period.
-    function _isKey(key: string, word: string): bool {
-        return word.length === 1 ? key.toLowerCase() === word : key.toLowerCase().includes(word);
+        return Keybinds.modifiers.some(modifier => modifier.name.toLowerCase() === word);
     }
     // Whether every word is in the line or in the name of its group. After a modifier, a
     // single letter is only a key.
@@ -107,94 +41,13 @@ Overlay {
         const forKeys = words.some(word => _isModifier(word));
         return words.every(word => {
             if (_isModifier(word)) return shortcut.modifiers.some(name => name.toLowerCase() === word);
-            if (shortcut.keys.some(key => _isKey(key, word))) return true;
+            if (shortcut.keys.some(key => Keybinds.isKey(key, word))) return true;
             if (forKeys && word.length === 1) return false;
             return shortcut.label.toLowerCase().includes(word) || groupName.toLowerCase().includes(word);
         });
     }
-    // The text as markup, with the words in it in bold and in the colour.
-    function _marked(text: string, words: var, color: color): string {
-        const lower = text.toLowerCase();
-        const marks = Array(text.length).fill(false);
-        for (const word of words)
-            for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1))
-                marks.fill(true, at, at + word.length);
-        return Array.from(text, (letter, at) => {
-            const start = marks[at] && !marks[at - 1] ? `<b><font color="${color}">` : "";
-            const end = marks[at] && !marks[at + 1] ? "</font></b>" : "";
-            return start + letter.replace("&", "&amp;").replace("<", "&lt;") + end;
-        }).join("");
-    }
 
     // ── The sheet ──
-    component Key: Rectangle {
-        id: key
-        property string text: ""
-        property color textColor: Theme.fg
-
-        width: Math.max(height, label.implicitWidth + 10)
-        height: 18
-        radius: 5
-        Txt {
-            id: label
-            anchors.centerIn: parent
-            text: key.text
-            font.pixelSize: Theme.fontSmall
-            color: key.textColor
-        }
-    }
-    // One line: the keys, and what they do.
-    component Shortcut: Row {
-        id: shortcut
-        required property var modelData
-        property color color: Theme.accent
-        property var words: []           // of the search
-        property bool matches: true
-        // Many keys are shown as the first and the last.
-        readonly property var keys: modelData.keys
-        readonly property bool isRange: keys.length > 4
-        readonly property var shownKeys: isRange ? [keys[0], "…", keys[keys.length - 1]] : keys
-
-        opacity: matches ? 1 : 0.2
-        Behavior on opacity { NumberAnimation { duration: Theme.time(120) } }
-
-        Item {
-            width: 172
-            height: 18
-            Row {
-                spacing: 3
-                Repeater {
-                    model: shortcut.modelData.modifiers
-                    Key {
-                        required property string modelData
-                        readonly property bool found: shortcut.matches && shortcut.words.includes(modelData.toLowerCase())
-                        text: modelData
-                        textColor: found ? Theme.overRed : Theme.fg
-                        color: found ? shortcut.color : Theme.surfaceHi
-                    }
-                }
-                Repeater {
-                    model: shortcut.shownKeys
-                    Key {
-                        required property string modelData
-                        readonly property bool dots: shortcut.isRange && modelData === "…"
-                        readonly property bool found: !dots && shortcut.matches && shortcut.words.some(word => root._isKey(modelData, word))
-                        text: modelData
-                        textColor: dots ? Theme.dim : found ? Theme.overRed : shortcut.color
-                        color: dots ? "transparent" : found ? shortcut.color : Qt.alpha(shortcut.color, 0.2)
-                    }
-                }
-            }
-        }
-        Txt {
-            width: 212
-            height: 18
-            textFormat: Text.StyledText
-            text: root._marked(shortcut.modelData.label, shortcut.matches ? shortcut.words : [], shortcut.color)
-            font.pixelSize: 11
-        }
-    }
-
     content: Rectangle {
         id: card
 
@@ -264,10 +117,16 @@ Overlay {
                                 }
                                 Repeater {
                                     model: group.modelData.shortcuts
-                                    Shortcut {
+                                    ShortcutLine {
+                                        required property var modelData
+                                        readonly property bool matches: root._matches(modelData, group.modelData.name, card.words)
+                                        shortcut: modelData
                                         color: group.modelData.color
-                                        words: card.words
-                                        matches: root._matches(modelData, group.modelData.name, card.words)
+                                        keysWidth: 162
+                                        labelWidth: 212
+                                        words: matches ? card.words : []
+                                        opacity: matches ? 1 : 0.2
+                                        Behavior on opacity { NumberAnimation { duration: Theme.time(120) } }
                                     }
                                 }
                             }

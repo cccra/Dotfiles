@@ -322,12 +322,14 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- With Shift, a place takes the window there, and an app's letter opens its small panel.
 -- With Alt, it changes a setting of the desktop, such as its theme or do not disturb.
 --
--- Super + F1 shows every bind that has a description, written "Group: what it does".
--- Binds with the same modifiers and description share a line there, keys in this order.
+-- Holding Super shows what the keys do with it, and Super + F1 has all of them, to search. Both
+-- show every bind that has a description, written "Group: what it does". Binds with the same
+-- modifiers and description share a line, keys in this order.
+require("hints").setup({ after = 500 })   -- ms
 
 -- ── System ──
 local screenshot = "~/.config/quickshell/scripts/screenshot.sh"
-hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("qs ipc call panels toggle keys"), { description = "System: Keybindings" })
+hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("qs ipc call panels toggle keys"), { description = "System: Search all keys" })
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd("qs ipc call panels toggle power"), { description = "System: Power menu" })
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(screenshot), { description = "System: Screenshot of a region" })
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd(screenshot .. " full"), { description = "System: Screenshot of the screen" })
@@ -551,7 +553,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Switch to a submap called `resize`.
-hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Resize mode: Start" })
+hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Windows: Resize mode" })
 
 -- Binds inside the callback are scoped to the submap; no reset keyword needed.
 hl.define_submap("resize", function()

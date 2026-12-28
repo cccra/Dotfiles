@@ -34,7 +34,7 @@ Each takes one line. Save after each, and look at the bar.
 | ----------- | ---------------------------------------------------------------------------- |
 | `bar/`      | The bar. `Bar.qml` places the chips, and each `…Chip.qml` is one group on it. |
 | `panels/`   | What opens from it. Each `…Panel.qml` is one, and the rest are parts of them. |
-| `windows/`  | The windows that hold all this, how panels grow, notifications as they arrive, the power menu and the list of keys. |
+| `windows/`  | The windows that hold all this, how panels grow, notifications as they arrive, the power menu, and the hints and the list of keys. |
 | `widgets/`  | Building blocks without a subject: text, buttons, sliders, rings.            |
 | `services/` | What the shell knows and does, without anything to see: colours, volume, battery, tasks. |
 | `scripts/`  | Shell scripts that the services run.                                         |
@@ -59,6 +59,7 @@ To change…
 | the folder of wallpapers                           | `folder` in `services/Wallpapers.qml`          |
 | the programs that open, such as the mixer          | `services/Commands.qml`                        |
 | the power mode on mains power                      | `services/MainsPower.qml`                      |
+| what the keys do, and the hints while Super is held | `hypr/hyprland.lua`; `services/Hints.qml` and `windows/HintsCard.qml` show them |
 | what the power menu offers                         | `session` in `services/Commands.qml`           |
 | what the launcher has besides apps                 | `services/Actions.qml`                         |
 | what else the launcher finds, and its tags such as `!f` | `services/Finds.qml`, and `search` in `services/Apps.qml` |
