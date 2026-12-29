@@ -30,7 +30,7 @@ import traceback
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, deque
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -67,6 +67,7 @@ FRAME = RATE // 50      # 20 ms: what levels are measured over
 RECAP = 8               # about how many seconds are played before a line is recorded over, to get back into the voice
 QUICK = 3               # and before a retake, which is often for a single word. Going back further plays as much as above
 COUNT = 3               # and at least so many, for the page to count down in
+EARLY = 40               # frames that are kept from before the cue, for a voice that comes in early
 LATE = 0.1              # seconds until what is played is heard
 AROUND = 300            # frames that the page shows on either side of a line
 PUT_AWAY = 1            # seconds out of sight after which the microphone is let go
@@ -2102,6 +2103,7 @@ class Recorder(threading.Thread):
         self.opens = 0
         self.stopped = -1000.0      # when the reading was last stopped
         self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
+        self.before = deque(maxlen=EARLY)       # the last sound from the microphone while something is played
         self.heard = []             # what the check has listened to
         self.section = None
         self.player = None
@@ -2133,6 +2135,8 @@ class Recorder(threading.Thread):
                     self.heard.append(block.copy())
                 elif self.mode == "recording":
                     self.section.add(mono, self.level, self.level > self.threshold)
+                elif self.mode == "playing":
+                    self.before.append((mono, self.level))
         with self.lock:
             if self.mode == "recording":
                 self.section.save()
@@ -2218,6 +2222,7 @@ class Recorder(threading.Thread):
 
     def play(self, audio, mode):
         self.mode = mode
+        self.before.clear()
         self.player = subprocess.Popen(
             ["pacat", "--playback", "--raw", "--format", "float32le", "--rate", str(RATE), "--channels", "1",
              "--latency-msec", "30", "--client-name", "librivox"], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -2246,7 +2251,7 @@ class Recorder(threading.Thread):
             if self.player is player:
                 self.player = None
                 if mode == "playing":
-                    self.section.begin()
+                    self.section.begin(self.before)
                     self.mode = "recording"
                 else:
                     self.mode = "idle"
@@ -2380,9 +2385,8 @@ class Review:
         return max(0, self.at() - (self.TELLING * 50 if self.playing else 0))
 
     def shown(self):
-        section, at, length = self.section, self.at(), max(self.section.length, 1)
-        return {"at": round(at / 50, 1), "long": round(length / 50, 1), "playing": self.playing, "place": round(section.following().word(at), 2),
-                "marks": [round(mark / length, 4) for mark in section.marks()]}
+        section, at = self.section, self.at()
+        return {"at": round(at / 50, 1), "playing": self.playing, "place": round(section.following().word(at), 2)}
 
 
 class Section:
@@ -2401,6 +2405,8 @@ class Section:
         self.ending = threading.Lock()
         self.rests = self.pauses()
         self.rest = None            # the pause that is kept now
+        self.gap = None             # how long the gap was where the audio was cut, in frames
+        self.cue = None             # where the voice was asked for, until it is known where it came in
         self.quiet = self.voiced = 0            # frames without a voice, and how sure it is that there is one
         self.sought = 0             # how far it was looked up which pause this silence is
         if self.path.exists():
@@ -2478,7 +2484,13 @@ class Section:
         long = rest["long"] or (LONG_TAIL if self.seconds > 1800 else TAIL)
         return {"at": rest["to"], "left": round(max(long - self.quiet / 50, 0), 2), "last": rest.get("last", False)}
 
-    def begin(self):
+    def begin(self, before=()):
+        """Record from here on. What the microphone heard just before that goes into the file too, for
+        nobody comes in exactly on the cue."""
+        end = self.stretch()[0] if self.redo else self.length
+        played = self.heard()[max(0, end - len(before)):end] if len(before) else ()
+        for mono, level in before:
+            self.write(mono, level)
         if self.redo:
             self.redo["take"] = [self.size, self.size]
             self.place = self.redo["from"]
@@ -2486,7 +2498,51 @@ class Section:
             if not self.takes and self.place < 1:
                 self.rest, self.quiet = self.rests[0], 0
             self.takes.append([self.size, self.size])
+        # A pause that belongs in the text is as long as it was counted.
+        self.cue = (self.size // FRAME, len(before), None if self.redo else self.gap, played) if len(before) and not self.rest else None
+        self.gap = None
         self.save(open=True)
+
+    def come_in(self):
+        """Begin the take where the voice came in, once that is heard, and as long after the last
+        words as it was before the cut. Somebody who is quick has begun before the cue. Somebody who
+        reads along may still be at the end of the last word then."""
+        cue, before, gap, played = self.cue
+        if len(self.levels) - cue < 25:
+            return
+        first, at = cue - before, before
+        levels = np.array(self.levels[first:])
+        runs = speech_runs(levels, self.threshold, hold=0.08, least=0.06)
+        gaps = [gap for gap in zip([0, *(end for _, end in runs)], [*(start for start, _ in runs), len(levels)]) if gap[1] - gap[0] >= 4]
+        # Nobody is half a second early, so a voice before that says the words that are played.
+        spoken, soon = played > self.threshold, max(at - 22, 0)
+        if spoken[:soon].sum() > 3:
+            along = np.sum(levels[:soon] > self.threshold) > 3
+        else:
+            along = spoken.any() and np.mean(levels[:len(played)][spoken] > self.threshold) > 0.8
+        if along:
+            # Who follows is late rather than early.
+            gaps = [gap for gap in gaps if gap[0] <= at + 12 and gap[1] >= at - 5]
+            found = min(gaps, key=lambda gap: max(gap[0] - at, 2 * (at - gap[1]), 0) - min(gap[1] - gap[0], 15) / 6, default=None)
+        else:
+            found = next((gap for gap in gaps if gap[1] >= at - 35), None)
+        if found:
+            a, b = found
+            if b == len(levels):        # nobody has said anything yet
+                return
+            # Soft sounds at the start of a word are below the threshold.
+            start = max(a, b - max(gap - min(8, gap // 2), 5)) if gap else max(a, b - 5 if b < at else at)
+        else:
+            # Without a breath between the words, so where it is softest.
+            near = max(at - 5, 0)
+            start = near + int(np.argmin(levels[near:at + 13] + abs(np.arange(near, at + 13) - at - 3)))
+        (self.redo["take"] if self.redo else self.takes[-1])[0] = (first + start) * FRAME
+        self.cue = None
+
+    def write(self, mono, level):
+        self.file.write(mono.astype(np.float32).tobytes())
+        self.levels.append(level)
+        self.size += len(mono)
 
     def add(self, mono, level, loud):
         # A click or a breath is not a voice yet.
@@ -2494,10 +2550,10 @@ class Section:
         self.quiet = 0 if loud and self.voiced >= (8 if self.rest else 4) else self.quiet + 1
         if not self.quiet:
             self.rest, self.sought = None, 0
-        self.file.write(mono.astype(np.float32).tobytes())
-        self.levels.append(level)
-        self.size += len(mono)
+        self.write(mono, level)
         (self.redo["take"] if self.redo else self.takes[-1])[1] = self.size
+        if self.cue:
+            self.come_in()
         if not self.places or self.size - self.places[-1][0] >= RATE // 2:
             self.places.append([self.size, round(self.place, 1)])
         if time.monotonic() - self.saved > 10:
@@ -2522,12 +2578,15 @@ class Section:
             while len(gaps) > 1 and gaps[-1][0] > exact[0] - first and not np.any((begins >= gaps[-1][0] - NEAR) & (begins <= gaps[-1][1] + NEAR)):
                 gaps.pop()
         # The gap before the last words, or after a cut before the ones that are left.
-        keep = first + gaps[-1][0] + min(8, (gaps[-1][1] - gaps[-1][0]) // 2) if gaps else 0
-        return self.shorten(keep)
+        if not gaps:
+            return self.shorten(0)
+        gap = gaps[-1][1] - gaps[-1][0]
+        return self.shorten(first + gaps[-1][0] + min(8, gap // 2), gap=gap)
 
-    def shorten(self, keep, place=None):
+    def shorten(self, keep, place=None, gap=None):
         """Leave out what comes after a moment. Returns the place in the text that was being read
         there, or is given."""
+        self.gap, self.cue = gap, None
         # What was said after the gap helps to hear where the gap is, but only the beginning of it is sure to be in the text.
         exact = self.exact(keep, 40)
         self.takes[:] = self.cut(0, keep)
@@ -2579,8 +2638,8 @@ class Section:
         for before, after in zip(reversed(follow.runs[:-1]), reversed(follow.runs[1:])):
             word = round(follow.word(after[0]))
             if word <= place:
-                return before[1] + min(8, (after[0] - before[1]) // 2), word
-        return 0, 0
+                return before[1] + min(8, (after[0] - before[1]) // 2), word, after[0] - before[1]
+        return 0, 0, None
 
     def go_on(self, place=None):
         """Make ready to read on: where the audio ends, or from a place that was chosen. The silence
@@ -3473,11 +3532,12 @@ class Studio:
         if does in ("choose", "told", "mark"):
             recorder.stop()
             if does == "choose":
+                self.unheard()
                 self.section.choose(int(ask["from"]), int(ask["to"]))
             elif does == "told":
-                # What was just heard.
-                frame = self.heard.told()
-                self.heard.pause()
+                frame = self.meant(ask)
+                if self.heard:
+                    self.heard.pause()
                 self.line_at(frame)
             else:
                 marks = self.section.marks()
@@ -3529,6 +3589,9 @@ class Studio:
             # From the start, if the reading stopped there.
             self.heard = Review(section, 0 if place >= section.end() - 3 else follow.frame(place))
             self.heard.play()
+        elif does == "mark":
+            section.info["marks"] = [mark for mark in section.info.get("marks", []) if section.moment(mark) is not None] + [section.sample(self.meant(ask))]
+            section.save()
         elif not self.heard:
             raise RuntimeError("Listen from the start again")
         elif does == "play":
@@ -3538,12 +3601,16 @@ class Studio:
         elif does == "seek":
             follow = section.following()
             self.heard.seek(follow.frame(ask["place"]) if "place" in ask else self.heard.at() + ask["by"] * 50)
-        elif does == "mark":
-            section.info["marks"] = [mark for mark in section.info.get("marks", []) if section.moment(mark) is not None] + [section.sample(self.heard.told())]
-            section.save()
         elif does == "stop":
             self.unheard()
         return {"place": section.place, **self.now()}
+
+    def meant(self, ask):
+        """The moment that somebody means: what was just heard, or where the text is."""
+        section = self.section
+        if self.heard and not self.heard.playing and abs(section.following().word(self.heard.at()) - ask["place"]) > 1:
+            self.unheard()      # they went elsewhere since
+        return self.heard.told() if self.heard else min(section.following().frame(ask["place"]), section.length - 1)
 
     def unheard(self):
         if self.heard:
@@ -3667,6 +3734,9 @@ class Studio:
                "review": heard.shown() if heard and not section.redo else None,
                # The step in recording a line over: chosen, or heard once there is a new one.
                "redo": section.redo and ("heard" if section.redo["take"] else "chosen")}
+        if not (recorder and recorder.mode == "recording"):
+            with contextlib.suppress(RuntimeError):
+                now["marks"] = [round(section.following().word(mark), 1) for mark in section.marks()]
         if recorder:
             now.update(mode=recorder.mode, level=round(recorder.level, 1), peak=round(recorder.peak, 1),
                        threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45,
