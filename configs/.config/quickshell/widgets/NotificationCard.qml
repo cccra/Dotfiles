@@ -13,6 +13,10 @@ Rectangle {
     signal clicked()
     signal closed()                      // by the cross, or a right click
 
+    // The entry stays for as long as a card shows it.
+    Component.onCompleted: entry.cards++
+    Component.onDestruction: if (entry) entry.cards--
+
     // How long ago it came, such as "5m".
     readonly property string age: {
         Notifs.now;                      // looked at only to work this out again as time passes
