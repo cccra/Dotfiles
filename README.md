@@ -270,7 +270,8 @@ hyprpm reload
 - It cannot blur as far as Hyprland can. From a size of about 10 with 2 passes, or 5 with 3,
   more makes no difference while it is on.
 - Its edges are a share of the shorter side of each window, and bend less on a small one. The
-  panels and notifications have one width between them, as they are drawn together.
+  panels and notifications have one width between them, as they are drawn together. It
+  stops growing at 11 pixels, for the sake of small notifications.
 - It takes more power while something moves behind it.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of

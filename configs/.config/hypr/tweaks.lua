@@ -330,6 +330,14 @@ end
 -- The panels and notifications are drawn on one surface, so they share an edge: that of
 -- something with this shorter side, in pixels. Panels are larger, and a notification smaller.
 local panel_side = 220
+-- A wider one than this gives a small notification a line across its middle.
+local panel_edge_most = 11
+
+-- The bending fades out towards the middle of a window, and never quite ends. With wide edges
+-- that leaves a crease where the two sides meet, so there it ends at three times their width:
+-- not at all up to 9%, and fully from 12%. Above 16% the sides would meet even so, which is
+-- why the slider ends there.
+local function bend_tail() return math.max(0, math.min(1, (12 - get("lens_width")) / 3)) end
 
 -- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
 -- pixels: a share of something that thin would not be seen.
@@ -364,8 +372,9 @@ local function apply_glass()
   local least = drawn("panel_opacity")
   if on.opacity then least = math.min(least, drawn("active_opacity"), drawn("inactive_opacity")) end
   -- The share is for windows, whose presets have no edge in pixels. That is for the panels.
-  local rest = lens(edge_of(panel_side), least, solid_text())
+  local rest = lens(math.min(edge_of(panel_side), panel_edge_most), least, solid_text())
   rest.edge_thickness = edge_of(1)
+  rest.refraction_spread = bend_tail()
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
