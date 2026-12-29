@@ -42,7 +42,7 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    **Going on**, after a pause or on another day, begins in the same way: the last audio plays, and you
    read on where it ends, also when you have scrolled elsewhere in between. After a short pause that is
    3 seconds, otherwise 8. To go on from another place, click it. In text that has audio, choose "Read from
-   here": it begins after the pause before that word, and asks first if more than a few seconds of audio would go.
+   here": that starts at once, after the pause before that word, and asks first if more than a few seconds of audio would go.
    Further on, it asks whether to leave out the words between.
    **What has audio** is faded, and a thin line runs beside it, left by the mark. What is still to be
    recorded is at full strength, without a line, and so is anything that you left out.
