@@ -269,10 +269,10 @@ hyprpm reload
   mirror what is behind.
 - It cannot blur as far as Hyprland can. From a size of about 10 with 2 passes, or 5 with 3,
   more makes no difference while it is on.
-- **Edge width** is how far the bending reaches from the sides of a window to its middle. At
-  100% all of the background bends. The panels and notifications have one width between them,
-  as they are drawn together. It stops growing at 30%, where the bending reaches the middle of
-  a small notification.
+- **Edge width** is how far the bending reaches from the sides of a window to its middle. It
+  ends at 90%, just before the sides meet. The panels and notifications have one width between
+  them, as they are drawn together. It stops growing at 29%, where the bending is as close to
+  the middle of a small notification.
 - It takes more power while something moves behind it.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of

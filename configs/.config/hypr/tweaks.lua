@@ -294,8 +294,8 @@ local function make_bends()
 end
 
 -- The bending fades out inwards, and ends at this many times what the plugin calls the width of
--- an edge (its refraction_spread is 0). What is set is how far that is on the way to the middle:
--- at 100% all of the background bends, and more would leave a crease where the sides meet.
+-- an edge (its refraction_spread is 0). What is set is how far that is on the way to the middle.
+-- At 100% the sides would meet there. The slider ends at 90%, so a strip always stays calm.
 local edge_reach = 3
 -- How wide the edge is of something with this shorter side, as the plugin has it.
 local function edge_of(side) return get("lens_reach") / 100 * side / 2 / edge_reach end
@@ -334,9 +334,9 @@ end
 -- The panels and notifications are drawn on one surface, so they share an edge: that of
 -- something with this shorter side, in pixels. Panels are larger, and a notification smaller.
 local panel_side = 220
--- The bending of this one just reaches the middle of a small notification. Wider ones leave a
--- line across it.
-local panel_edge_most = 11
+-- The bending of this one also ends 90% of the way to the middle of a small notification, which
+-- is 70 pixels high.
+local panel_edge_most = 10.5
 
 -- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
 -- pixels: a share of something that thin would not be seen.
