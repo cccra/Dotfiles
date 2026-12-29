@@ -5,7 +5,7 @@ import qs.widgets
 
 // The time, a month and what is planned. Scroll or use the arrows to change month, and
 // click its name to return to this one. Click a day to list its events, and again for
-// what is coming up. services/Calendar.qml reads the events.
+// what is coming up. Click an event to see all of it. services/Calendar.qml reads the events.
 Panel {
     id: root
 
@@ -23,18 +23,27 @@ Panel {
     onShownChanged: {
         if (!shown) return;
         choosing = false;
-        agenda.contentY = 0;
         showThisMonth();
-        if (Calendar.asked) showDay(Calendar.asked);
-        Calendar.asked = "";
+        agenda.startOver();
+        showAsked();
     }
-
-    function showDay(day: string) {
+    Connections {
+        target: Calendar
+        function onAskedChanged() { if (root.shown) root.showAsked(); }
+    }
+    // An event from the launcher or the bar, among the others of its day.
+    function showAsked() {
+        const key = Calendar.asked;
+        if (!key) return;
+        Calendar.asked = "";
+        choosing = false;
+        const day = key.split(" ")[0];
         const [itsYear, itsMonth] = day.split("-").map(Number);
         year = itsYear;
         month = itsMonth - 1;
         selected = day;
         readEvents();
+        agenda.expanded = key;
     }
     function showThisMonth() {
         year = today.getFullYear();
@@ -133,7 +142,10 @@ Panel {
         month: root.month
         today: root.today
         selected: root.selected
-        onChosen: day => root.selected = day === root.selected ? "" : day
+        onChosen: day => {
+            root.choosing = false;
+            root.selected = day === root.selected ? "" : day;
+        }
         onTurned: months => root.changeMonth(months)
     }
 

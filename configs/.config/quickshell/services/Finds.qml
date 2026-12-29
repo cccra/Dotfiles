@@ -61,9 +61,9 @@ Singleton {
         }));
     }
     readonly property var events: Calendar.coming.map((event, place) => ({
-        kind: "events", key: event.day + " " + event.title, name: event.title, icon: "󰃭",
+        kind: "events", key: event.key, name: event.title, icon: "󰃭",
         detail: [_day(event.day), event.start, event.location].filter(part => part).join("  ·  "),
-        words: [event.location, event.calendar].join(" "), day: event.day, depth: place, leads: true
+        words: [event.location, event.calendar].join(" "), depth: place, leads: true
     }))
     function _day(day: string): string {
         const [year, month, date] = day.split("-").map(Number);
@@ -102,7 +102,7 @@ Singleton {
             Tasks.asked = find.key;
             return Panels.toggleOn("tasks", Panels.screen);
         case "events":
-            Calendar.asked = find.day;
+            Calendar.asked = find.key;
             return Panels.toggleOn("calendar", Panels.screen);
         }
     }

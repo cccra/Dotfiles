@@ -33,7 +33,7 @@ so it can be used while the bar is hidden or a window is fullscreen.
 | Bar module          | Left click            | Other                                   |
 | ------------------- | --------------------- | --------------------------------------- |
 | Clock               | Calendar panel        |                                         |
-| Next event          | Calendar panel        | Right click: sync calendars now         |
+| Next event          | Its details           | Right click: sync calendars now         |
 | Media               | Media panel           | Right click: play/pause · scroll: skip  |
 | Workspaces          | Switch workspace      | Scroll: next/previous occupied          |
 | Stats (hover)       | System panel          | CPU, RAM, temperature, fan, disk        |
