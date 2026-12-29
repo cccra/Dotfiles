@@ -480,7 +480,7 @@ hl.config({
 
 local function note_workspace()
   local ws = hl.get_active_workspace()
-  if #swipe > 0 or not ws or ws.id < 1 or ws.id == here then return end
+  if #swipe > 0 or not ws or (ws.id or 0) < 1 or ws.id == here then return end
   here, before = ws.id, here
 end
 hl.on("workspace.active", note_workspace)
@@ -521,9 +521,10 @@ function swipe_to(id)
   local from = monitor.active_workspace and monitor.active_workspace.id or id
   local passed = {}
   for _, ws in ipairs(hl.get_workspaces()) do
-    if ws.id > 0 and ws.monitor and ws.monitor.name == monitor.name
-      and ws.id > math.min(from, id) and ws.id < math.max(from, id) then
-      table.insert(passed, ws.id)
+    local on_way = ws.id or 0   -- the scratchpad has no number
+    if on_way > 0 and ws.monitor and ws.monitor.name == monitor.name
+      and on_way > math.min(from, id) and on_way < math.max(from, id) then
+      table.insert(passed, on_way)
     end
   end
   table.sort(passed, function(a, b) if from < id then return a < b else return a > b end end)
