@@ -22,6 +22,7 @@ Item {
 
     // Asked to go up (1) or down (-1) from where it can't.
     function push(direction: int, held: bool) { give.push(direction, held); }
+    readonly property alias pushed: give.amount       // how far that has it stretched, from -1 to 1
 
     readonly property color _fill: muted ? Theme.dim : Theme.fill
     readonly property int _handle: thickness + 8         // its height

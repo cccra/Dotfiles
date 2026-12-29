@@ -4,7 +4,7 @@ import qs.widgets
 
 // The volume and brightness readout: a pill of its own near the top of the screen.
 // The scalloped badge turns with the level. At the end of the range, another press makes
-// the slider stretch. services/Osd.qml says when it shows.
+// the slider stretch, and the badge turns a little with it. services/Osd.qml says when it shows.
 Rectangle {
     id: root
 
@@ -47,8 +47,9 @@ Rectangle {
         width: 40
         height: 40
         color: Osd.muted ? Theme.surfaceHi : Theme.accentSoft
-        rotation: root._level * 200
-        Behavior on rotation { Spring {} }
+        property real turned: root._level * 200
+        Behavior on turned { Spring {} }
+        rotation: turned + 5 * slider.pushed
     }
     Txt {
         anchors.centerIn: badge
