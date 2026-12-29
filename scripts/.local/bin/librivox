@@ -2100,6 +2100,7 @@ class Recorder(threading.Thread):
         self.channels = None        # which to use, once the sound has been checked
         self.threshold = -45.0
         self.lead = 0, 0, 0.0       # what is played before a retake: from and to which frame, and since when
+        self.line = 0, 0, 0.0       # what is heard of a line: from and to which frame, and since when
         self.opens = 0
         self.stopped = -1000.0      # when the reading was last stopped
         self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
@@ -2214,11 +2215,25 @@ class Recorder(threading.Thread):
         rest = self.section.resting()
         return {"place": round(min(here, there), 2), "from": self.opens, "start": there, "left": round((end - at) / 50 + (rest["left"] if rest else 0), 2)}
 
-    def hear(self):
-        """Play the line that is to be replaced, or the new one between its neighbours."""
+    def hear(self, at=None):
+        """Play the line that is to be replaced, or the new one between its neighbours. Or from
+        another moment of what the page shows, and then at least to the end of that."""
         with self.lock:
             self.stop()
-            self.play(self.section.line(), "hearing")
+            parts, start, end = self.section.line()
+            audio = self.section.sound(parts)
+            if self.section.redo["take"]:
+                start, end = max(0, start - 100), end + 100
+            length = len(audio) // FRAME
+            end = min(end if at is None or at < end - 5 else length, length)
+            start = start if at is None else min(max(int(at), 0), max(end - 5, 0))
+            self.line = start, end, time.monotonic()
+            self.play(audio[start * FRAME:end * FRAME], "hearing")
+
+    def heard_at(self):
+        """The moment of it that is heard."""
+        start, end, begun = self.line
+        return round(min(start + max(0, time.monotonic() - begun - LATE) * 50, end), 1)
 
     def play(self, audio, mode):
         self.mode = mode
@@ -2856,11 +2871,13 @@ class Section:
         return [start + a * FRAME, start + b * FRAME]
 
     def line(self):
+        """The line with what is around it, and its first and last frame in that."""
         start, end = self.stretch()
-        if not self.redo["take"]:
-            return self.sound(self.cut(start, end))
-        new = self.new_line()
-        return self.sound([*self.cut(max(0, start - 100), start), *([new] if new else []), *self.cut(end, end + 100)])
+        first = max(0, start - AROUND)
+        new = self.new_line() if self.redo["take"] else None
+        middle = self.cut(start, end) if not self.redo["take"] else [new] if new else []
+        long = sum(b - a for a, b in middle) // FRAME
+        return [*self.cut(first, start), *middle, *self.cut(end, end + AROUND)], start - first, start - first + long
 
     def keep(self):
         """The new line in the place of the old one."""
@@ -2884,10 +2901,9 @@ class Section:
         redo = self.redo
         if not redo:
             return None
-        start, end = self.stretch()
-        first, last = max(0, start - AROUND), end + AROUND
-        levels = self.heard()[first:last]
-        return {"from": redo["from"], "to": redo["to"], "start": start - first, "end": end - first, "seconds": round((end - start) / 50, 1),
+        parts, start, end = self.line()
+        levels = [level for a, b in parts for level in self.levels[a // FRAME:b // FRAME]]
+        return {"from": redo["from"], "to": redo["to"], "start": start, "end": end, "seconds": round((end - start) / 50, 1),
                 "levels": [round(float(level)) for level in levels], "threshold": round(self.threshold)}
 
     def tone(self):
@@ -3552,7 +3568,9 @@ class Studio:
             self.section.shift(ask["edge"], int(ask.get("by", 0)), ask.get("at"))
             recorder.hear()
         elif does == "hear":
-            recorder.hear()
+            recorder.hear(ask.get("at"))
+        elif does == "pause":
+            recorder.stop()
         elif does == "record":
             if self.section.info.get("microphone") and not self.checked():
                 raise RuntimeError(f"The microphone is now {recorder.mic['label']}, not the one this section began with")
@@ -3741,7 +3759,8 @@ class Studio:
             now.update(mode=recorder.mode, level=round(recorder.level, 1), peak=round(recorder.peak, 1),
                        threshold=round(recorder.threshold, 1), lost=recorder.lost, speaking=time.monotonic() - recorder.speaking < 0.45,
                        lead=recorder.told() if recorder.mode == "playing" else None,
-                       rest=section.resting() if recorder.mode == "recording" else None)
+                       rest=section.resting() if recorder.mode == "recording" else None,
+                       at=recorder.heard_at() if recorder.mode == "hearing" else None)
         return now
 
 

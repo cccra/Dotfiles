@@ -181,7 +181,8 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
 .names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
 .names button.text { box-shadow: none; } .names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
 #m-every { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 16px; cursor: pointer; }
-#l-say { margin: 0; text-align: center; color: var(--quiet); } #l-wave { display: block; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; cursor: ew-resize; touch-action: none; }
+#l-say { margin: 0; text-align: center; color: var(--quiet); } #l-box { position: relative; width: min(calc(30 * var(--size)), calc(100% - 96px)); height: 56px; margin: 12px auto 8px; } #l-wave { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: none; }
+#l-head { position: absolute; left: 0; top: -4px; width: 2px; height: 64px; margin-left: -1px; border-radius: 1px; color: var(--text); background: currentColor; pointer-events: none; }
 
 /* Before and after */
 .cover { position: fixed; inset: 0; background: var(--bg); z-index: 5; overflow: auto; }
@@ -364,7 +365,7 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
     <span class="row"><span><span id="time">0:00</span><span id="left" class="fades"></span></span><button id="h-marked" class="fades" title="Record what you marked again, one after the other" hidden></button></span>
     <div class="middle"><button id="r-retake" class="side fades" title="Go back a few words and record on from there. Again goes back further"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Retake</button><div class="core"><button id="r-record" class="round" aria-label="Record"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="does"><span id="state" role="status"></span><kbd id="space">Space</kbd></span></div><button id="r-hear" class="side fades" title="Listen back, with the text following"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><button id="h-mark" class="side" title="Mark what you just heard, to record it again later" hidden><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Mark</button></div>
     <div class="row fades"><button id="r-done" class="labelled" title="Clean it up and make the file"><svg class="i" aria-hidden="true"><use href="#i-finish"/></svg><span class="label">Finish</span></button><button id="r-more" class="bare" aria-label="More" title="More" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></div>
-  <div id="line" hidden><canvas id="l-wave"></canvas><p id="l-say" aria-live="polite"></p>
+  <div id="line" hidden><div id="l-box"><canvas id="l-wave"></canvas><i id="l-head" hidden></i></div><p id="l-say" aria-live="polite"></p>
     <div class="deck"><span></span>
       <div class="middle"><button id="l-hear" class="side"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><div class="core"><button id="l-record" class="round" aria-label="Record the line"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="l-does" class="does"></span></div></div>
       <div class="row"><button id="l-later">Later</button><button id="l-drop"></button><button id="l-keep" class="main">Use it</button></div></div></div>
@@ -1351,6 +1352,8 @@ function decks() { $("cast").inert = !!over; $("bar").hidden = !!over; $("r-leav
 const redo = async ask => {
   $("menu").hidden = true; anchor = null;
   const it = await call("redo", ask), was = over;
+  head = null;
+  now = { ...now, ...it };
   lined(it.line);
   update(it);
   if (!it.line) { place = it.review ? it.review.place : was ? was.from : it.place; picked = null; dress(); }
@@ -1360,8 +1363,10 @@ function stepped() {
   const heard = now.redo === "heard", recording = now.mode === "recording", busy = recording || now.mode === "playing";
   $("l-say").textContent = recording ? "Read the marked line" : now.mode === "playing" ? "Listen, then read the marked line"
     : heard ? "This is how it sounds now" : "This part is replaced. Drag its ends if they are off.";
-  $("l-wave").hidden = heard || busy;
+  $("l-box").hidden = busy;
   $("l-keep").hidden = !heard || busy; $("l-hear").hidden = busy;
+  const sounds = now.mode === "hearing" ? "Pause" : "Listen";
+  if ($("l-hear").textContent !== sounds) $("l-hear").replaceChildren(icon(sounds === "Pause" ? "pause" : "listen"), sounds);
   // One that was marked can turn out to be fine, or be left for later.
   $("l-later").hidden = !fixing || busy;
   $("l-drop").textContent = fixing && !busy ? "It is fine" : "Keep the old one"; $("l-drop").hidden = !fixing && !heard && !busy;
@@ -1380,24 +1385,41 @@ function wave() {
     pen.fillStyle = inside ? lit : quiet; pen.globalAlpha = inside ? 1 : .3;
     pen.fillRect(n * step, (high - tall) / 2, Math.max(1, step * .8), tall);
   });
-  // The ends, to take hold of.
+  // The ends, to take hold of. What was recorded has its own.
+  if (now.redo === "heard") return;
   pen.fillStyle = lit; pen.globalAlpha = 1;
   for (const at of [over.start, over.end]) pen.fillRect(at * step - devicePixelRatio, 0, 2 * devicePixelRatio, high);
 }
 addEventListener("resize", () => over && wave());
 const shift = async (edge, more) => { try { await redo({ do: "shift", edge, ...more }); } catch (error) { console.info(error.message); } };
 on("m-redo", () => redo({ do: "choose", from: picked.from, to: picked.to }));
-// A press takes hold of the end that is nearest, and lets it go at the nearest pause.
-let held = null;
+// A press on one of the ends takes hold of it, and lets it go at the nearest pause. Elsewhere it
+// plays from there.
+let held = null, head = null, told = 0;
 const waved = event => Math.min(over.levels.length, Math.max(0, event.offsetX / $("l-wave").clientWidth * over.levels.length));
+const grip = event => {
+  if (now.redo === "heard") return null;
+  const at = waved(event), end = Math.abs(at - over.start) < Math.abs(at - over.end) ? "start" : "end";
+  return Math.abs(at - over[end]) * $("l-wave").clientWidth / over.levels.length < 14 ? end : null;
+};
+const sound = at => redo({ do: "hear", at }).catch(() => {});
 $("l-wave").onpointerdown = event => {
-  const at = waved(event);
-  held = Math.abs(at - over.start) < Math.abs(at - over.end) ? "start" : "end";
+  held = grip(event);
+  if (!held) return sound(waved(event));
   $("l-wave").setPointerCapture(event.pointerId); $("l-wave").onpointermove(event);
 };
-$("l-wave").onpointermove = event => { if (held) { over[held] = waved(event); wave(); } };
+$("l-wave").onpointermove = event => { if (held) { over[held] = waved(event); wave(); } else $("l-wave").style.cursor = grip(event) ? "ew-resize" : ""; };
 $("l-wave").onpointerup = event => { if (held) { const edge = held === "start" ? "first" : "last"; held = null; shift(edge, { at: Math.round(waved(event)) }); } };
-on("l-hear", () => redo({ do: "hear" }));
+// Where it is heard. After a pause it goes on from there, and at the end it begins again.
+function heading() {
+  if (now.mode === "hearing" && now.at !== null) head = Math.min(now.at + (performance.now() - told) / 20, over.levels.length);
+  $("l-head").hidden = head === null;
+  if (head !== null) $("l-head").style.transform = `translateX(${(head / over.levels.length * $("l-wave").clientWidth).toFixed(1)}px)`;
+}
+on("l-hear", async () => {
+  if (now.mode !== "hearing") return sound(head);
+  const at = head; await redo({ do: "pause" }); head = at;
+});
 on("l-record", () => redo({ do: now.mode === "recording" ? "stop" : "record" }));
 on("l-keep", async () => { await redo({ do: "keep", quiet: fixing }); await next(); });
 on("l-drop", async () => { await redo({ do: fixing && now.mode !== "recording" && now.mode !== "playing" ? "fine" : "drop" }); await next(); });
@@ -1543,6 +1565,7 @@ requestAnimationFrame(function step(time) {
       if (anchor) anchor.spoken += passed;
     }
     draw(passed);
+    if (over) heading();
     if (time - sent > 400 && now.mode === "recording") { sent = time; call("place", { place }).catch(() => {}); }
   }
   requestAnimationFrame(step);
@@ -1585,7 +1608,9 @@ function left() {
 }
 const spoken = { recording: "Pause", playing: "Pause", hearing: "Playing", listening: "Listening" };
 function update(it) {
-  now = { ...now, ...it };
+  const mode = now.mode;
+  now = { ...now, ...it }; told = performance.now();
+  if (mode === "hearing" && now.mode !== mode) head = null;
   for (const mode of ["idle", "recording", "playing", "hearing", "listening"]) document.body.classList.toggle(mode, now.mode === mode);
   cue();
   heard();
@@ -1728,7 +1753,11 @@ addEventListener("keydown", event => {
   const menu = ["menu", "more"].map($).find(it => !it.hidden), scroll = { ArrowUp: -60, ArrowDown: 60, PageUp: -300, PageDown: 300 }[event.key];
   if (menu && scroll) { event.preventDefault(); return menu.scrollBy({ top: scroll }); }
   if (over) {
-    if (!$("l-wave").hidden && /^Arrow(Left|Right)$/.test(event.key)) { event.preventDefault(); return shift(event.shiftKey ? "last" : "first", { by: event.key === "ArrowLeft" ? -1 : 1 }); }
+    if (!$("l-box").hidden && /^Arrow(Left|Right)$/.test(event.key)) {
+      event.preventDefault();
+      if (now.redo === "heard") return sound(Math.max(0, (head ?? over.start) + (event.key === "ArrowLeft" ? -100 : 100)));
+      return shift(event.shiftKey ? "last" : "first", { by: event.key === "ArrowLeft" ? -1 : 1 });
+    }
     const press = { " ": now.redo === "heard" && now.mode !== "recording" ? "l-hear" : "l-record", Enter: "l-keep", Backspace: "l-record" }[event.key];
     if (press && !(event.key === "Backspace" && now.redo !== "heard")) { event.preventDefault(); if (!event.repeat && !$(press).hidden) $(press).click(); }
     return;
