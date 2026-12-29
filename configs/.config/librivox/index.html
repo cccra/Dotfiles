@@ -142,10 +142,10 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 :is(.colors, #people) .c4 { color: var(--c4); } :is(.colors, #people) .c5 { color: var(--c5); } :is(.colors, #people) .c6 { color: var(--c6); }
 /* Who speaks around here, always in the same order and evenly spaced. Who goes fades out, then
    the others glide together or apart, then who comes fades in. */
-#cast { display: none; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 20px 120px 0; font-size: 14px; font-weight: 600; box-sizing: border-box; }
+#cast { display: none; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 16px 120px 0; font-size: 14px; font-weight: 600; box-sizing: border-box; }
 #cast > span { display: grid; grid-template-columns: 0fr; opacity: 0; transition: opacity .5s, grid-template-columns .8s ease .5s; }
 #cast > .here { grid-template-columns: 1fr; opacity: 1; transition: opacity .6s 1.3s, grid-template-columns .8s ease .5s; } #cast.still > span { transition: none; }
-#cast > span > span { min-width: 0; overflow: hidden; white-space: nowrap; } #cast > span > span > span { display: inline-block; padding: 0 12px; }
+#cast > span > span { min-width: 0; overflow: hidden; white-space: nowrap; } #cast button { min-height: 0; height: 28px; padding: 0 12px; border-radius: 14px; background: none; font: inherit; } #cast button:hover { background: var(--tone); }
 .colors #cast { display: flex; }
 
 /* Below the text: the time, one button, and the way on. The line over it is how far you are. */
@@ -1019,7 +1019,7 @@ function dressed(it) {
   const inKey = new Set(keys.flatMap(k => k.names));
   $("cast").replaceChildren(...cast.filter(c => inKey.has(c.name)).map(c => {
     const box = make("span"), name = make("span");
-    name.append(make("span", c.name, { className: "c" + c.color })); box.append(name);
+    name.append(make("button", c.name, { className: "c" + c.color, title: "Edit the characters", onclick: event => { event.target.blur(); characters(c.name).catch(error => console.info(error.message)); } })); box.append(name);
     box.dataset.name = c.name;
     return box;
   }));
@@ -1039,7 +1039,7 @@ function present() {
 function showKey(key) {
   for (const box of $("cast").children) {
     const here = !!key?.names.includes(box.dataset.name);
-    box.classList.toggle("here", here); box.ariaHidden = !here;
+    box.classList.toggle("here", here); box.inert = !here;
   }
 }
 // As high as the highest key, so that the text stays where it is when the key changes.
@@ -1274,7 +1274,16 @@ function people() {
   }));
   $("w-last").classList.toggle("none", !lastChange); $("w-what").textContent = lastChange || "";
 }
-on("r-cast", async () => { more(false); people(); $("people").scrollTop = 0; $("people").hidden = false; $("w-close").focus(); });
+// From the menu, or from a name above the text, which opens that one.
+async function characters(name) {
+  closed(); more(false);
+  if (review?.playing) await listen({ do: "pause" });
+  else if (now.mode !== "idle") update(await call("stop"));
+  people(); $("people").scrollTop = 0; $("people").hidden = false; $("w-close").focus();
+  const row = $("w-list").children[cast.findIndex(c => c.name === name)];
+  if (row) { row.open = true; row.scrollIntoView({ block: "nearest" }); }
+}
+on("r-cast", () => characters());
 $("w-add").firstChild.ontoggle = event => { if (event.target.open) $("w-new").focus(); };
 on("w-undo", () => changed({ do: "undo" }));
 on("w-put", async () => {
@@ -1293,7 +1302,7 @@ function lined(it) {
   if (over) { stepped(); wave(); }
 }
 // Which row is below the text: the usual one, that for listening back or that for one line.
-function decks() { $("bar").hidden = !!over || !!review; $("back-again").hidden = !!over || !review; $("r-leave").title = over || review ? "Back to where you were" : "Close this recording. It is kept"; }
+function decks() { $("cast").inert = !!over; $("bar").hidden = !!over || !!review; $("back-again").hidden = !!over || !review; $("r-leave").title = over || review ? "Back to where you were" : "Close this recording. It is kept"; }
 const redo = async ask => {
   $("menu").hidden = true; anchor = null;
   const it = await call("redo", ask);

@@ -61,7 +61,7 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    the top are only those who speak around the passage you are in, always in the same order. That
    changes as seldom as it can, mostly between scenes, and the three dots have the whole cast. Who speaks is a
    guess: click a line to put it right, for that paragraph or for all lines of the character.
-   **Edit the characters**, in the three dots, is where you rename, add and delete them for the whole book. Open one to
+   **Edit the characters**, in the three dots or with a click on a name at the top, is where you rename, add and delete them for the whole book. Open one to
    see all its lines, in every section that you have begun. A
    name that is taken joins the two, and every change can be undone until you close the recorder.
 5. **Finish** cleans the sound up, cuts the ends, sets the volume and writes an MP3 as LibriVox
