@@ -7,7 +7,7 @@ specs update [--quiet]   get the latest edition, unless it is here already
 specs open FILE [PAGE]   open a document, such as rulebook.pdf, at a page
 
 Which specification, and the links and folders that go with it, are in
-~/.config/specs/config.toml. The README has an example. Needs gh and poppler.
+~/.config/specs/config.toml. docs/launcher.md has an example. Needs gh and poppler.
 """
 
 import fcntl
