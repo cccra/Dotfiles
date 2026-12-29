@@ -127,12 +127,10 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #words > .title { font-weight: 600; } #words > .break { text-align: center; letter-spacing: .6em; } #words > .frame { font-style: italic; }
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .15); height: calc(var(--size) * 1.4); width: 6px; border-radius: 3px; background: var(--lit); }
 .recording:not(.waiting) #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
-/* Before a retake: what was read is played, and what you read next waits until it is your turn */
-.yet { transition: opacity .25s; } #words.waits .yet:not(.enter) { opacity: .3; }
-/* the line under what is played grows up to the word that you begin with */
-#words.waits .heard { background: linear-gradient(var(--lit), var(--lit)) 0 96% / calc(var(--far, 0) * 100%) 3px no-repeat; }
-#words:is(.waits, .yours) .enter { border-radius: .22em; background: var(--lit); box-shadow: 0 0 0 .14em var(--lit); color: var(--ink); transition: background .15s, box-shadow .15s, color .15s; }
-#words.yours .enter { background: var(--bad); box-shadow: 0 0 0 .14em var(--bad); color: var(--over); }
+/* Before a retake: what was read is faded, and what is played flows through it, up to the word that you begin with */
+#words > .mine, .colors #words > .mine { opacity: 1; } .past, .heard { transition: opacity .25s; } #words:is(.waits, .yours) .past { opacity: .35; }
+#words:is(.waits, .yours) .heard { --rest: color-mix(in srgb, currentColor 35%, transparent); -webkit-text-fill-color: transparent; background: linear-gradient(90deg, var(--mark) calc(var(--far, 0) * 100%), var(--rest) calc(var(--far, 0) * 100% + 6px)); -webkit-background-clip: text; background-clip: text; }
+#words.yours .heard { --far: 1 !important; }
 #turn { position: absolute; z-index: 2; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 148px; height: 56px; padding: 0 26px; border-radius: 28px;
   background: var(--tone); color: var(--text); font-size: 22px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, background .15s, color .15s; }
 #turn.there { opacity: 1; visibility: visible; } #turn.soon { background: var(--lit); color: var(--ink); font-size: 32px; font-variant-numeric: tabular-nums; } #turn.yours { background: var(--bad); color: var(--over); font-size: 26px; }
@@ -1070,12 +1068,12 @@ function dress() {
       marks.push({ start: each[Math.max(0, picked.from - w.from)].index, end: last.index + last[0].length, name: "picked" });
     }
     if (yet !== null && w) {
-      block.classList.toggle("yet", yet < w.from);
-      const each = [...text.matchAll(/\S+/g)], next = yet >= w.from && each[yet - w.from];
-      if (next) marks.push({ start: next.index, end: text.length, name: "yet" }, { start: next.index, end: next.index + next[0].length, name: "enter" });
+      const each = [...text.matchAll(/\S+/g)], end = w.from + w.count, starts = n => each[n - w.from]?.index ?? text.length;
+      block.classList.toggle("mine", yet >= w.from && yet < end);
+      if (Math.min(yet, opens) > w.from) marks.push({ start: 0, end: starts(Math.min(yet, opens)), name: "past" });
       // What is played before that, up to there.
       const first = Math.max(opens, w.from), last = Math.min(yet, w.from + w.count) - 1;
-      if (first <= last) marks.push({ start: each[first - w.from].index, end: each[last - w.from].index + each[last - w.from][0].length, name: "heard" });
+      if (first <= last) marks.push({ start: starts(first), end: each[last - w.from].index + each[last - w.from][0].length, name: "heard" });
     }
     if (find) for (const m of text.matchAll(find)) {
       const word = said.find(s => s.toLowerCase().replace("’", "'") === m[0].toLowerCase().replace("’", "'"));
