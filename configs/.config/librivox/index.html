@@ -11,10 +11,14 @@
   --bg: #fff; --text: #000; --card: #f3f3f3; --tone: #e4e4e4; --quiet: #666; --line: #ddd;
   --lit: #ffb64d; --ink: #000; --mark: #9a5700; --bad: #b3261e; --over: #fff; --good: #2e7d32;
   --size: 30px; --round: 14px;
-  /* the characters */
-  --c0: #1450ad; --c1: #b3201a; --c2: #0f5c25; --c3: #701f9c; --c4: #8f4a00; --c5: #005f70; --c6: #b01569;
+  /* The characters. Each has a contrast of at least 5 to 1, and any two can be told apart with
+     every kind of colour blindness. */
+  --c0: #376c8f; --c1: #935415; --c2: #601a5d; --c3: #135b42; --c4: #584fa3; --c5: #7f5a65; --c6: #243480; --c7: #5e4b0c;
   --book: "Literata", "Source Serif 4", "Noto Serif", Georgia, serif;
 }
+/* Dark Reader works out its own colours, and some of these would be alike then. */
+html:root { --darkreader-text--c0: #376c8f !important; --darkreader-text--c1: #935415 !important; --darkreader-text--c2: #601a5d !important; --darkreader-text--c3: #135b42 !important; --darkreader-text--c4: #584fa3 !important; --darkreader-text--c5: #7f5a65 !important; --darkreader-text--c6: #243480 !important; --darkreader-text--c7: #5e4b0c !important; }
+html:root[data-darkreader-scheme=dark] { --darkreader-text--c0: #86c3ec !important; --darkreader-text--c1: #b47640 !important; --darkreader-text--c2: #987c95 !important; --darkreader-text--c3: #50ad88 !important; --darkreader-text--c4: #9b98e1 !important; --darkreader-text--c5: #e18ea8 !important; --darkreader-text--c6: #6d82c6 !important; --darkreader-text--c7: #bb9f4f !important; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -134,6 +138,7 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 /* While the last audio plays, what is heard is in full strength */
 #words.waits > .had .heard, #words.waits > :not(.had) > .heard { opacity: 1 !important; } #words.waits > .had:has(.heard) { opacity: 1 !important; } #words.waits > .had:has(.heard) > :not(.heard) { opacity: .38; }
 #trail i { position: absolute; left: calc(max(18px, 50% - 16 * var(--size)) + 1.5px); top: 0; width: 3px; border-radius: 1.5px; background: var(--lit); opacity: .55; }
+.colors #words:not(.plain) > :not(.had) { opacity: 1; }
 #words > .mine, #words:not(.plain) > .mine, .colors #words > .mine { opacity: 1; } .past, .heard { transition: opacity .25s; } #words:is(.waits, .yours) .past { opacity: .35; }
 #words:is(.waits, .yours) .heard { --rest: color-mix(in srgb, currentColor 35%, transparent); -webkit-text-fill-color: transparent; background: linear-gradient(90deg, var(--mark) calc(var(--far, 0) * 100%), var(--rest) calc(var(--far, 0) * 100% + 6px)); -webkit-background-clip: text; background-clip: text; }
 #words.yours .heard { --far: 1 !important; }
@@ -145,7 +150,7 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #words .noted { position: relative; }
 #words .noted::before { content: attr(data-note); position: absolute; left: 0; bottom: calc(100% - .25em); font: .42em/1 "Noto Sans", system-ui, sans-serif; color: var(--mark); white-space: nowrap; }
 :is(.colors, #people) .c0 { color: var(--c0); } :is(.colors, #people) .c1 { color: var(--c1); } :is(.colors, #people) .c2 { color: var(--c2); } :is(.colors, #people) .c3 { color: var(--c3); }
-:is(.colors, #people) .c4 { color: var(--c4); } :is(.colors, #people) .c5 { color: var(--c5); } :is(.colors, #people) .c6 { color: var(--c6); }
+:is(.colors, #people) .c4 { color: var(--c4); } :is(.colors, #people) .c5 { color: var(--c5); } :is(.colors, #people) .c6 { color: var(--c6); } :is(.colors, #people) .c7 { color: var(--c7); }
 /* Who speaks around here, always in the same order and evenly spaced. Who goes fades out, then
    the others glide together or apart, then who comes fades in. */
 #cast { display: none; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 16px 120px 0; font-size: 14px; font-weight: 600; box-sizing: border-box; }
@@ -178,6 +183,8 @@ button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 
 .fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
 #more { right: 20px; bottom: 12px; }
 #m-who > div { padding: 4px 20px 12px; }
+.hues { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px -6px; } .hues button { width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 20px; background: none; }
+.hues button::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: currentColor; } .hues button[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }
 .names { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; } .names button { min-height: 32px; padding: 4px 12px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--quiet); }
 .names button.text { box-shadow: none; } .names button[aria-pressed=true] { background: var(--tone); box-shadow: inset 0 0 0 2px currentColor; }
 #m-every { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-top: 16px; cursor: pointer; }
@@ -1270,6 +1277,20 @@ const several = n => n === 1 ? "1 line" : `${n} lines`;
 async function changed(ask) {
   dressed(await call("character", ask)); measure(); people();
 }
+// Its colour can be another. Those are the ones that can be read, and told apart by everybody.
+const hues = ["Blue", "Orange", "Plum", "Green", "Violet", "Rose", "Indigo", "Olive"];
+function tinted() {
+  [...$("w-list").children].forEach((row, n) => {
+    row.querySelector("b").className = "c" + cast[n].color;
+    row.querySelectorAll(".hues button").forEach((it, color) => {
+      const others = cast.filter(c => c.color === color && c !== cast[n]).map(c => c.name);
+      it.setAttribute("aria-pressed", cast[n].color === color);
+      it.title = it.ariaLabel = hues[color] + (others.length ? `, also ${others.slice(0, 2).join(" and ")}${others.length > 2 ? " and more" : ""}` : "");
+    });
+  });
+  $("w-last").classList.toggle("none", !lastChange); $("w-what").textContent = lastChange || "";
+}
+const tint = async (name, color) => { dressed(await call("character", { do: "color", name, color })); measure(); tinted(); };
 function people() {
   $("w-list").replaceChildren(...cast.map(c => {
     const theirs = lines.filter(l => l.who === c.name), first = theirs[0];
@@ -1289,7 +1310,9 @@ function people() {
     name.onkeydown = event => { if (event.key === "Enter" && !save.disabled) rename(); };
     save.onclick = rename;
     const usual = make("div", undefined, { className: "row end" }), sure = make("div", undefined, { hidden: true });
-    usual.append(away, save); box.append(field, hint, usual, sure);
+    const colors = make("div", undefined, { className: "hues", role: "group", ariaLabel: "Color" });
+    colors.append(...hues.map((_, color) => make("button", undefined, { className: "c" + color, onclick: () => tint(c.name, color).catch(error => console.info(error.message)) })));
+    usual.append(away, save); box.append(colors, field, hint, usual, sure);
     // Who has lines leaves them to somebody.
     const gone = to => changed({ do: "delete", name: c.name, to }).catch(error => console.info(error.message));
     away.onclick = () => {
@@ -1318,7 +1341,7 @@ function people() {
     row.append(top, box);
     return row;
   }));
-  $("w-last").classList.toggle("none", !lastChange); $("w-what").textContent = lastChange || "";
+  tinted();
 }
 // From the menu, or from a name above the text, which opens that one.
 async function characters(name) {

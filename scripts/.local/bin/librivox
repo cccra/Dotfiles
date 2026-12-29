@@ -73,7 +73,7 @@ AROUND = 300            # frames that the page shows on either side of a line
 PUT_AWAY = 1            # seconds out of sight after which the microphone is let go
 RELOAD = 5              # and without any page, which is time to load it again
 FORGOTTEN = 1800        # seconds out of sight after which the recorder stops
-COLORS = 7              # for the characters of a book. The page has as many
+COLORS = 8              # for the characters of a book. The page has as many
 PEAK = -1.5             # dBFS that the loudest sample may reach
 TEST_PAGE = "https://wiki.librivox.org/index.php/1-Minute_Test"
 
@@ -1410,8 +1410,8 @@ SAID = (r"(?:said|says|say|asked|asks|cried|cries|replied|replies|answered|excla
         r"breathed|commanded|commented|concluded|echoed|faltered|grumbled|insisted|mumbled|objected|ordered|panted|persisted|pursued|quavered|rejoined|resumed|"
         r"retorted|stammered|stuttered|thundered|urged|ventured|wailed|warned|yelled|quoth|went on|broke in|put in|spoke)")
 TITLE = r"(?:Mr|Mrs|Ms|Miss|Dr|Doctor|Sir|Lady|Lord|Captain|Colonel|Major|Professor|Father|Brother|Sister|Uncle|Aunt|King|Queen|Prince|Princess|Inspector|Sergeant|Judge|Madame|Monsieur)\b\.?"
-WHO = (rf"(?:(?:{TITLE}\s+)?(?:(?:de|von|van|du|la|of)\s+)?[A-Z][\w’'-]*(?:\s+(?:(?:de|von|van|du|la)\s+)?[A-Z][\w’'-]*){{0,3}}"
-       r"|[A-Z][\w-]*['’]s?\s+[a-z]+"
+WHO = (r"(?:[A-Z][\w-]*['’]s?\s+[a-z]+"
+       rf"|(?:{TITLE}\s+)?(?:(?:de|von|van|du|la|of)\s+)?[A-Z][\w’'-]*(?:\s+(?:(?:de|von|van|du|la)\s+)?[A-Z][\w’'-]*){{0,3}}"
        r"|\b(?:he|she|I|they|He|She|They)\b"
        r"|\b(?:[Tt]he|[Hh]is|[Hh]er|[Mm]y|[Oo]ur|[Aa]n?|[Oo]ne of the|[Tt]he other)\s+(?:[A-Za-z][\w’'-]*\s*){1,4})")
 NO_NAME = set("""then and but so when as if in at on for with to from by after before now there here what why how yes no oh ah well it its this that these those once
@@ -1482,8 +1482,11 @@ def named(who, narrative=False):
         if len(words) < 2 or re.fullmatch(r"(?:same|first|second|last|voice|next)", words[-1]) and len(words) < 3:
             return ""
         return ("The " + " ".join(words[1:]).lower()) if words[0].lower() in ("the", "a", "an") else who[0].upper() + who[1:].lower()
-    if owned := re.fullmatch(r"[A-Z][\w-]*['’]s? ([a-z]+)", who):
-        return "" if re.search(r"^voice$|ly$", owned[1]) else "The " + owned[1]         # Scrooge's nephew
+    if owned := re.fullmatch(r"([A-Z][\w-]*['’]s?) ([a-z]+)", who):
+        # Scrooge's nephew, but not Scrooge's voice
+        if HE.search(owned[2]) or SHE.search(owned[2]) or re.fullmatch(r"friend|companion|partner|servant|clerk|visitor|guest|cousin|child", owned[2]):
+            return "The " + owned[2]
+        who = owned[1]
     who = re.sub(r"[’']s?$", "", who)
     return "" if who.split()[0].lower() in NO_NAME else who
 
@@ -1830,9 +1833,10 @@ def shorter(talk):
     return [*shorter(talk[:at]), *shorter(talk[at:])]
 
 
-def key_of(blocks, lines, kept):
+def key_of(blocks, lines, kept, picked=()):
     """The colours of the characters, and the key for each passage. Those who can be seen together
-    have different ones. `kept` has the colours from before. Gives the colours, the place in the
+    have different ones. `kept` has the colours from before,
+    and `picked` those that somebody chose, which stay whatever is beside them. Gives the colours, the place in the
     text and the names of each key, and the colour of each line, where it has one."""
     found, spoken = passages(blocks, lines)
     totals = Counter()
@@ -1852,8 +1856,8 @@ def key_of(blocks, lines, kept):
                 break
             beside[who, other] += 1
             beside[other, who] += 1
-    colors = {}
-    for name in sorted(totals, key=lambda name: (name not in kept, -totals[name], name)):
+    colors = {name: color for name, color in dict(picked).items() if name in totals}
+    for name in sorted(totals.keys() - colors.keys(), key=lambda name: (name not in kept, -totals[name], name)):
         used = Counter(colors.values())
         clash = {color: sum(beside[name, other] for other in colors if colors[other] == color) for color in range(COLORS)}
         colors[name] = min(range(COLORS), key=lambda color: (clash[color], color != kept.get(name), used[color], color))
@@ -1863,7 +1867,7 @@ def key_of(blocks, lines, kept):
     for passage in found:
         names = []
         for name in passage["names"]:
-            if colors[name] not in [colors[other] for other in names]:
+            if name in picked or colors[name] not in [colors[other] for other in names]:
                 names.append(name)
         passage["names"] = names
         # It changes as soon as the last talk is over. In a long stretch without one there is no key.
@@ -2967,7 +2971,7 @@ def editor():
 # ── The page ──
 
 TOGETHER = {"poems": "Poems", "stories": "Short stories", "tests": "Tests"}      # the folders that are not of one book
-SHARED = ("other", "people", "cast")      # what a book has about its characters
+SHARED = ("other", "people", "cast", "colors")      # what a book has about its characters
 
 
 class Studio:
@@ -3287,7 +3291,9 @@ class Studio:
         shared, info = read_json(self.shared(), {}), self.section.info
         lines = who_speaks(info["blocks"], info.get("speakers"), shared.get("other"))
         cast, people = shared.get("cast", {}), shared.get("people", [])
-        colors, keys, hues = key_of(info["blocks"], lines, cast)
+        picked = shared.get("colors", {})
+        cast = {**cast, **picked}
+        colors, keys, hues = key_of(info["blocks"], lines, cast, picked)
         for line, hue in zip(lines, hues):
             line["color"] = hue
         # Those who were added have a colour too, before they have a line.
@@ -3336,6 +3342,9 @@ class Studio:
             if name and name not in [it["name"] for it in self.dressed()["cast"]]:
                 shared["people"] = [*shared.get("people", []), name]
                 self.change(f"“{name}” was added", shared, {})
+        elif ask["do"] == "color" and int(ask["color"]) in range(COLORS):
+            shared["colors"] = {**shared.get("colors", {}), name: int(ask["color"])}
+            self.change(f"“{name}” got another color", shared, {})
         elif ask["do"] == "rename":
             to = self.spelled(ask["to"], but=name)
             if to and to != name:
@@ -3393,11 +3402,11 @@ class Studio:
         shared["other"] = other
         people = [name if one == was else one for one in shared.get("people", [])]
         shared["people"] = [one for one in dict.fromkeys(people) if one]
-        cast = shared.get("cast", {})
-        if was in cast:
-            color = cast.pop(was)
-            if name:
-                cast.setdefault(name, color)
+        for kept in (shared.get("cast", {}), shared.get("colors", {})):
+            if was in kept:
+                color = kept.pop(was)
+                if name:
+                    kept.setdefault(name, color)
         self.change(what, shared, speakers)
         return self.dressed()
 
