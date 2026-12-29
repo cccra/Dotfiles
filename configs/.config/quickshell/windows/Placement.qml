@@ -11,7 +11,8 @@ QtObject {
     required property ShellScreen screen
     property real barOffset: 0           // how far the bar has moved out of sight, below 0
 
-    readonly property real length: BarMode.vertical ? screen.height : screen.width
+    // The screen is null for a moment when a monitor goes.
+    readonly property real length: (BarMode.vertical ? screen?.height : screen?.width) ?? 0
     // The outermost places: level with the edges of the windows, inside their border.
     readonly property real first: Gaps.start + Theme.borderWidth
     readonly property real last: length - Gaps.end - Theme.borderWidth

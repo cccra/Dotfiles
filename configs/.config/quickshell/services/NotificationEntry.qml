@@ -26,6 +26,13 @@ Scope {
     property bool hovered: false         // the pointer keeps it on the screen
     property bool removed: false         // leaves the history when it closes
 
+    // Once out of the history, it stays until the last card that shows it has faded. While the
+    // screen is off nothing is drawn, so that can take as long as the screen is off.
+    property bool dropped: false
+    property int cards: 0                // how many show it, which they keep count of
+    readonly property bool _unused: dropped && cards === 0
+    on_UnusedChanged: if (_unused) destroy()
+
     signal changed()                     // the sender replaced its contents
     signal timedOut()
     signal closed()

@@ -233,8 +233,9 @@ Scope {
         anchors.left: true
         anchors.right: !BarMode.vertical
         anchors.bottom: BarMode.vertical
-        implicitWidth: BarMode.vertical ? Theme.barZone + 1 : root.screen.width
-        implicitHeight: BarMode.vertical ? root.screen.height : Theme.barZone + 1
+        // The screen is null for a moment when a monitor goes.
+        implicitWidth: BarMode.vertical ? Theme.barZone + 1 : root.screen?.width ?? 0
+        implicitHeight: BarMode.vertical ? root.screen?.height ?? 0 : Theme.barZone + 1
         // Windows make room while it is out.
         exclusionMode: ExclusionMode.Normal
         exclusiveZone: !BarMode.hidden || (root.barShown && !root.fullscreen) ? Theme.barZone : 0
