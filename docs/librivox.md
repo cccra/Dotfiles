@@ -39,6 +39,13 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    with about 8 seconds to listen to. To know the exact word, the computer voice of `espeak-ng` says
    the last lines to itself and the recording is held against that. Without it the place is guessed
    from your pauses, and can be some words off.
+   **Going on**, after a pause or on another day, begins in the same way: the last audio plays, and you
+   read on where it ends, also when you have scrolled elsewhere in between. After a short pause that is
+   3 seconds, otherwise 8. To go on from another place, click it. In text that has audio, choose "Read from
+   here": it begins after the pause before that word, and asks first if more than a few seconds of audio would go.
+   Further on, it asks whether to leave out the words between.
+   **What has audio** is faded, and a thin line runs beside it, left by the mark. What is still to be
+   recorded is at full strength, without a line, and so is anything that you left out.
    **Pauses that belong in the text** are counted down in the same way: before you begin, after the
    title, between parts and scenes, before the last words, and the silence at the end. It counts from
    when you stop speaking, and lets go as soon as you speak. How long they are comes from the first post,

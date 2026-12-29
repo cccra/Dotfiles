@@ -188,7 +188,7 @@ class Following:
     where the pauses are at the ends of sentences, and the time between them is right for the number
     of letters."""
 
-    def __init__(self, blocks, runs, times, places):
+    def __init__(self, blocks, runs, times, places, skips=()):
         self.runs = runs
         # The ends of clauses: words before it, letters before it, and how much of a pause it asks for.
         marks, letters, count, self.letters = [(0, 0, 2.0)], 0, 0, [0]
@@ -202,6 +202,15 @@ class Following:
                 continue
             for n, word in enumerate(words):
                 bare = word.strip()
+                if skip := next((skip for skip in skips if skip[0] <= count < skip[1]), None):
+                    # Left out on purpose, so nobody says it.
+                    if count == skip[0] or not marks[-1][0]:
+                        if marks[-1][0] != count:
+                            marks.append((count, letters, 1.0))
+                        self.silent[marks[-1][0]] = skip[1]
+                    count += 1
+                    self.letters.append(letters)
+                    continue
                 letters += len(bare) + 1
                 count += 1
                 self.letters.append(letters)
@@ -302,8 +311,8 @@ class Following:
         frames, words = first + np.arange(len(words)), np.maximum.accumulate(words)
         before = (self.frames < first) & (self.words <= words[0])
         after = (self.frames > frames[-1]) & (self.words >= words[-1])
-        self.words = np.concatenate((self.words[before], words, self.words[after]))
-        self.frames = np.concatenate((self.frames[before], frames, self.frames[after]))
+        self.words, self.frames = (np.concatenate((self.words[before], words, self.words[after])),
+                                   np.concatenate((self.frames[before], frames, self.frames[after])))
 
     def word(self, frame):
         """The place in the text at a moment."""
@@ -2090,6 +2099,7 @@ class Recorder(threading.Thread):
         self.threshold = -45.0
         self.lead = 0, 0, 0.0       # what is played before a retake: from and to which frame, and since when
         self.opens = 0
+        self.stopped = -1000.0      # when the reading was last stopped
         self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
         self.heard = []             # what the check has listened to
         self.section = None
@@ -2138,10 +2148,22 @@ class Recorder(threading.Thread):
             self.section.begin()
             self.mode = "recording"
 
+    def go_on(self, place=None):
+        """Play the last audio before the place where the reading goes on, and record from there."""
+        with self.lock:
+            self.hush()
+            self.section.go_on(place)
+            if self.section.takes:
+                # After a short stop the voice is still there.
+                self.lead_in(QUICK if place is None and time.monotonic() - self.stopped < 60 else RECAP)
+            else:
+                self.record()
+
     def stop(self):
         with self.lock:
             self.hush()
             if self.mode == "recording":
+                self.stopped = time.monotonic()
                 self.section.save()
             self.mode = "idle"
 
@@ -2374,7 +2396,8 @@ class Section:
         self.levels = []
         self.place = self.info.get("place", 0)
         self.redo = None            # the line that is being recorded over
-        self.followed = None
+        self.followed = self.ended = None
+        self.ending = threading.Lock()
         self.rests = self.pauses()
         self.rest = None            # the pause that is kept now
         self.quiet = self.voiced = 0            # frames without a voice, and how sure it is that there is one
@@ -2499,6 +2522,11 @@ class Section:
                 gaps.pop()
         # The gap before the last words, or after a cut before the ones that are left.
         keep = first + gaps[-1][0] + min(8, (gaps[-1][1] - gaps[-1][0]) // 2) if gaps else 0
+        return self.shorten(keep)
+
+    def shorten(self, keep, place=None):
+        """Leave out what comes after a moment. Returns the place in the text that was being read
+        there, or is given."""
         # What was said after the gap helps to hear where the gap is, but only the beginning of it is sure to be in the text.
         exact = self.exact(keep, 40)
         self.takes[:] = self.cut(0, keep)
@@ -2511,6 +2539,8 @@ class Section:
             self.place = round(follow.word(self.length))
         except RuntimeError:
             self.place = 0
+        if place is not None:
+            self.place = place
         # Reading on after a pause in the text begins with that pause.
         self.quiet, self.voiced, self.sought = 8 if self.takes else 0, 0, 0
         self.rest = next((rest for rest in self.rests[1:-1] if rest["from"] <= self.place <= rest["to"]), None) if self.takes else self.rests[0]
@@ -2518,6 +2548,66 @@ class Section:
             self.place = self.rest["to"]
         self.save()
         return self.place
+
+    def end(self):
+        """How far into the text there is audio, to the word. It is worked out again when that has changed."""
+        with self.ending:
+            if not self.ended or self.ended[0] != self.takes:
+                takes, word = [list(take) for take in self.takes], 0
+                with contextlib.suppress(RuntimeError):
+                    if takes:
+                        follow = self.following()
+                        if exact := self.exact(self.length):
+                            follow.tie(*exact)
+                        word = round(follow.word(min(follow.runs[-1][1] + 4, self.length)))
+                        # Nothing was said yet after what was left out.
+                        word = next((last for first, last in self.skips() if first <= word < last), word)
+                self.ended = takes, word
+            return self.ended[1]
+
+    def skips(self):
+        """The words that were left out: from and to."""
+        return [[first, last] for sample, first, last in self.info.get("skips", []) if self.moment(sample) is not None]
+
+    def begins(self, place):
+        """The last pause before a word: its moment, and the word that comes after it. To cut into the
+        middle of a phrase would be heard."""
+        follow = self.following()
+        if exact := self.exact(min(follow.frame(place) + 250, self.length)):
+            follow.tie(*exact)
+        for before, after in zip(reversed(follow.runs[:-1]), reversed(follow.runs[1:])):
+            word = round(follow.word(after[0]))
+            if word <= place:
+                return before[1] + min(8, (after[0] - before[1]) // 2), word
+        return 0, 0
+
+    def go_on(self, place=None):
+        """Make ready to read on: where the audio ends, or from a place that was chosen. The silence
+        after the last word goes, for the reading was stopped somewhere in it."""
+        self.file.flush()
+        end = self.end()
+        if not end and not place or place is not None and place < 1:
+            self.takes.clear()
+            self.place = 0
+            return
+        if place is not None and place < end:
+            self.shorten(*self.begins(place))
+            return
+        runs = self.following().runs if self.takes and end else []
+        if not runs:
+            self.takes.clear()
+            self.place = place
+            return
+        if runs[-1][1] > self.length - 5:
+            # Stopped in the middle of a word, so from the gap before it.
+            end = self.back(False)
+        else:
+            self.shorten(min(runs[-1][1] + 15, self.length), end)
+        if place is not None and place > end:
+            self.info["skips"] = [*(skip for skip in self.info.get("skips", []) if self.moment(skip[0]) is not None), [self.takes[-1][1] - 1, end, place]]
+            self.followed = None
+            self.place = place
+            self.save()
 
     def audio(self):
         self.file.flush()
@@ -2630,7 +2720,7 @@ class Section:
                     times.append((at + sample - first) / FRAME)
                     places.append(place)
             at += last - first
-        follow = Following(self.info["blocks"], runs, np.array(times), np.array(places))
+        follow = Following(self.info["blocks"], runs, np.array(times), np.array(places), self.skips())
         self.followed = [list(take) for take in self.takes], follow
         return follow
 
@@ -3335,15 +3425,30 @@ class Studio:
         return result
 
     def record(self, ask):
+        """Begin to read, or go on: where the audio ends, or `from` a word that was chosen. What is
+        lost or left out that way is told first."""
         self.unheard()
         self.section.drop()
-        self.place(ask)
+        section, chosen = self.section, ask.get("from")
+        end = section.end()
+        if chosen is not None and end:
+            if end - 1 <= chosen <= end + 1:
+                chosen = None
+            elif not ask.get("sure"):
+                lost = section.length / 50 - section.following().frame(chosen) / 50 if chosen < end else 0
+                if chosen > end or lost > 8:
+                    return {"asks": "skip" if chosen > end else "again", **self.now(), "goes": round(lost), "words": chosen - end}
+        if not end:
+            self.place(ask)
         self.listening()
         if self.section.info.get("microphone") and not self.checked():
             raise RuntimeError(f"The microphone is now {self.recorder.mic['label']}, not the one this section began with. "
                                "Plug that one in and open the section again, or do a sound check with this one")
-        self.recorder.record()
-        return self.now()
+        if end:
+            self.recorder.go_on(chosen)
+        else:
+            self.recorder.record()
+        return {"place": section.place, **self.now()}
 
     def stop(self, _):
         if self.recorder:
@@ -3421,7 +3526,7 @@ class Studio:
             follow = section.following()
             place = ask.get("place", 0)
             # From the start, if the reading stopped there.
-            self.heard = Review(section, 0 if place >= section.reach() - 3 else follow.frame(place))
+            self.heard = Review(section, 0 if place >= section.end() - 3 else follow.frame(place))
             self.heard.play()
         elif not self.heard:
             raise RuntimeError("Listen from the start again")
@@ -3557,7 +3662,7 @@ class Studio:
         recorder, section, heard = self.recorder, self.section, self.heard
         if not section:
             return {"mode": "idle", "clock": time.monotonic(), "seconds": 0}
-        now = {"mode": "idle", "clock": time.monotonic(), "seconds": round(section.seconds, 1), "reach": section.reach(), "marked": len(section.marks()),
+        now = {"mode": "idle", "clock": time.monotonic(), "seconds": round(section.seconds, 1), "reach": section.reach() if recorder and recorder.mode == "recording" else section.end(), "skips": section.skips(), "marked": len(section.marks()),
                "review": heard.shown() if heard and not section.redo else None,
                # The step in recording a line over: chosen, or heard once there is a new one.
                "redo": section.redo and ("heard" if section.redo["take"] else "chosen")}

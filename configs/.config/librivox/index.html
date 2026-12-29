@@ -128,7 +128,13 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .15); height: calc(var(--size) * 1.4); width: 6px; border-radius: 3px; background: var(--lit); }
 .recording:not(.waiting) #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
 /* Before a retake: what was read is faded, and what is played flows through it, up to the word that you begin with */
-#words > .mine, .colors #words > .mine { opacity: 1; } .past, .heard { transition: opacity .25s; } #words:is(.waits, .yours) .past { opacity: .35; }
+/* What has audio is faded, and beside it is the trail of the mark */
+#words:not(.plain) > * { opacity: .75; } #words:not(.plain) > .had { opacity: .38; } #words:not(.plain) > .now { opacity: 1; } #words:not(.plain) > .had.now { opacity: .6; }
+#words:not(.plain) > :not(.had) > .had { opacity: .45; }
+/* While the last audio plays, what is heard is in full strength */
+#words.waits > .had .heard, #words.waits > :not(.had) > .heard { opacity: 1 !important; } #words.waits > .had:has(.heard) { opacity: 1 !important; } #words.waits > .had:has(.heard) > :not(.heard) { opacity: .38; }
+#trail i { position: absolute; left: calc(max(18px, 50% - 16 * var(--size)) + 1.5px); top: 0; width: 3px; border-radius: 1.5px; background: var(--lit); opacity: .55; }
+#words > .mine, #words:not(.plain) > .mine, .colors #words > .mine { opacity: 1; } .past, .heard { transition: opacity .25s; } #words:is(.waits, .yours) .past { opacity: .35; }
 #words:is(.waits, .yours) .heard { --rest: color-mix(in srgb, currentColor 35%, transparent); -webkit-text-fill-color: transparent; background: linear-gradient(90deg, var(--mark) calc(var(--far, 0) * 100%), var(--rest) calc(var(--far, 0) * 100% + 6px)); -webkit-background-clip: text; background-clip: text; }
 #words.yours .heard { --far: 1 !important; }
 #turn { position: absolute; z-index: 2; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 148px; height: 56px; padding: 0 26px; border-radius: 28px;
@@ -332,7 +338,7 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
 <main id="read" hidden>
   <button id="r-leave" class="back text labelled fades" title="Close this recording. It is kept"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span class="label">Back</span></button>
   <div id="cast" aria-label="Characters"></div>
-  <div id="stage"><div id="page"><div id="words"></div></div><div id="turn"></div>
+  <div id="stage"><div id="page"><div id="trail"></div><div id="words"></div></div><div id="turn"></div>
     <div id="menu" class="menu" role="dialog" aria-label="This line" hidden>
       <button id="m-hear"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen from here</button><button id="m-redo"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record this line again</button><button id="m-go"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Read from here</button>
       <details id="m-who"><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-colors"/></svg><span class="grow">Who says this<small id="m-now"></small></span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary><div>
@@ -583,20 +589,26 @@ async function remove(folder, book) {
   const it = await call("delete", { folder });
   doomed = it.folder;
   const size = it.size > 1e9 ? `${(it.size / 1e9).toFixed(1)} GB` : it.size > 1e6 ? `${Math.round(it.size / 1e6)} MB` : "", kinds = it.kinds.join(", the ");
-  $("q-head").textContent = book ? "Delete this book?" : "Delete this recording?";
-  $("q-what").textContent = book ? it.book : [part(it), it.seconds ? clock(it.seconds) : ""].filter(Boolean).join(" · ");
-  $("q-goes").textContent = book ? "Its text and your notes on words and characters go to the trash."
-    : `${it.seconds ? "What you recorded of it" : "It"} goes to the trash${it.seconds ? `, with ${kinds && `the ${kinds}, `}your place and your marks` : ""}${size ? `: ${size} in all` : ""}.`;
+  sure(book ? "Delete this book?" : "Delete this recording?", book ? it.book : [part(it), it.seconds ? clock(it.seconds) : ""].filter(Boolean).join(" · "),
+    book ? "Its text and your notes on words and characters go to the trash."
+    : `${it.seconds ? "What you recorded of it" : "It"} goes to the trash${it.seconds ? `, with ${kinds && `the ${kinds}, `}your place and your marks` : ""}${size ? `: ${size} in all` : ""}.`, "Delete", deleted);
+}
+// A question before something that is not easily undone, and what each answer does.
+let agreed = null, refused = null;
+function sure(head, what, goes, yes, does, no, otherwise) {
+  $("q-head").textContent = head; $("q-what").textContent = what; $("q-goes").textContent = goes;
+  $("q-yes").textContent = yes; $("q-no").textContent = no || "Cancel"; agreed = does; refused = no ? otherwise : null;
   $("sure").showModal();
 }
-on("q-no", async () => $("sure").close());
-on("q-yes", async () => {
+on("q-no", async () => { $("sure").close(); await refused?.(); });
+on("q-yes", async () => { try { await agreed(); } finally { $("sure").close(); } });
+async function deleted() {
   try { await call("delete", { folder: doomed, sure: true }); } finally { $("sure").close(); }
   if (!$("read").hidden) return leave();
   const below = under;
   await ($("whole").hidden ? recordings(true) : whole(project.folder, true));
   under = below;
-});
+}
 $("sure").onclick = event => { if (event.target === $("sure")) $("sure").close(); };      // beside it
 
 // ── Stories to choose from ──
@@ -992,7 +1004,7 @@ async function begin() {
 // ── The reader ──
 // The place in the text is counted in words. It moves at your pace while you speak, and waits
 // while you don't.
-let words = [], place = 0, now = {}, pace = 150, size = 30, anchor = null, had = null, sent = 0;
+let words = [], place = 0, chosen = null, sounded = [], now = {}, pace = 150, size = 30, anchor = null, had = null, sent = 0;
 async function open(folder) { entered(await call("open", { folder })); }
 function entered(it) {
   pace = settings.pace || pace; size = settings.size || size;
@@ -1003,7 +1015,7 @@ function entered(it) {
     const count = block.textContent.split(/\s+/).filter(Boolean).length;
     words.push({ block, from, count }); from += count;
   }
-  place = it.place; now = it; anchor = null;
+  place = it.reach || it.place; chosen = null; faded = ""; now = it; anchor = null;
   show("read"); sized(); update(it); lined(it.line);
   mics(it);
   if (it.report) finished(it); else if (!it.heard) { if (!it.checked && now.mode === "idle") check(); else unseen(); }
@@ -1067,13 +1079,23 @@ function dress() {
       const each = [...text.matchAll(/\S+/g)], last = each[Math.min(picked.to - w.from, w.count) - 1];
       marks.push({ start: each[Math.max(0, picked.from - w.from)].index, end: last.index + last[0].length, name: "picked" });
     }
+    // Up to where there is audio, once it is known to the word.
+    if (w) {
+      const own = sounded.map(([from, to]) => [Math.max(from, w.from), Math.min(to, w.from + w.count)]).filter(([from, to]) => from < to);
+      const all = own.length === 1 && own[0][1] - own[0][0] === w.count, each = [...text.matchAll(/\S+/g)];
+      block.classList.toggle("had", all);
+      if (!all) for (const [from, to] of own) marks.push({ start: each[from - w.from].index, end: each[to - w.from - 1].index + each[to - w.from - 1][0].length, name: "had" });
+    }
     if (yet !== null && w) {
       const each = [...text.matchAll(/\S+/g)], end = w.from + w.count, starts = n => each[n - w.from]?.index ?? text.length;
       block.classList.toggle("mine", yet >= w.from && yet < end);
       if (Math.min(yet, opens) > w.from) marks.push({ start: 0, end: starts(Math.min(yet, opens)), name: "past" });
       // What is played before that, up to there.
       const first = Math.max(opens, w.from), last = Math.min(yet, w.from + w.count) - 1;
-      if (first <= last) marks.push({ start: starts(first), end: each[last - w.from].index + each[last - w.from][0].length, name: "heard" });
+      const piece = (from, to, name) => { if (from <= to) marks.push({ start: starts(from), end: each[to - w.from].index + each[to - w.from][0].length, name }); };
+      let from = first;
+      for (const [out, back] of now.skips || []) if (out <= last && back > from) { piece(from, out - 1, "heard"); piece(Math.max(from, out), Math.min(last, back - 1), "past"); from = back; }
+      piece(from, last, "heard");
     }
     if (find) for (const m of text.matchAll(find)) {
       const word = said.find(s => s.toLowerCase().replace("’", "'") === m[0].toLowerCase().replace("’", "'"));
@@ -1127,6 +1149,33 @@ function swept(passed) {
     const n = sweep.at - part.from, word = part.each[Math.floor(n)];
     part.style.setProperty("--far", n <= 0 ? 0 : !word ? 1 : ((word.index + word[0].length * (n % 1)) / part.textContent.length).toFixed(4));
   }
+}
+// ── What has audio ──
+// The stretches of the text that do, from and to which word. While it records, that is up to the
+// mark, and only whole paragraphs fade then, so that nothing moves in the line that is read.
+function audible() {
+  const live = now.mode === "recording" && !over, end = live ? Math.max(0, place) : now.seconds ? Math.round(now.reach || 0) : 0, found = [];
+  let from = 0;
+  for (const [first, last] of now.skips || []) if (first < end || first === end && live) { if (first > from) found.push([from, first]); from = last; }
+  if (end > from) found.push([from, end]);
+  return found;
+}
+let faded = "";
+function fade() {
+  const all = audible();
+  sounded = now.mode === "recording" ? all.map(([from, to]) => [from, to === place ? (words.findLast(w => w.from + w.count <= to) || { from: 0, count: 0 }) : { from: to, count: 0 }]).map(([from, w]) => [from, w.from + w.count]).filter(([from, to]) => from < to) : all;
+  $("words").classList.toggle("plain", !!over || !!review);
+  if (String(sounded) !== faded) { faded = String(sounded); dress(); }
+  return all;
+}
+function trailed(top) {
+  const box = $("trail"), found = fade(), all = over ? [] : found;
+  while (box.children.length > all.length) box.lastChild.remove();
+  all.forEach(([from, to], n) => {
+    const line = box.children[n] || box.appendChild(make("i")), start = high(from) + size * .15, last = words.findLast(w => w.from < to)?.block;
+    const end = Math.min(high(to) + size * 1.2, last ? last.offsetTop + last.offsetHeight - size * .3 : 0);
+    line.style.transform = `translateY(${(top + start).toFixed(2)}px)`; line.style.height = Math.max(0, end - start).toFixed(2) + "px";
+  });
 }
 function shown(says, how, sign) {
   const box = $("turn");
@@ -1186,7 +1235,7 @@ $("words").onclick = event => {
   if (review) return listen({ do: "seek", place: from });
   picked = { from, to: from + wordsIn(text.slice(start, end)), line };
   const again = picked.from < now.reach - 1, who = settings.colors && line >= 0;
-  if (!again && !who) { $("menu").hidden = true; if (open) { picked = null; return dress(); } const to = picked.from; picked = null; return move(to - place); }
+  if (!again && !who) { $("menu").hidden = true; if (open) { picked = null; return dress(); } const to = picked.from; picked = null; move(to - place); chosen = to; return; }
   dress();
   $("m-redo").hidden = $("m-hear").hidden = !again; $("m-who").hidden = !who; $("m-who").open = !again;
   if (who) asked(lines[line]);
@@ -1217,7 +1266,7 @@ const says = async who => {
 };
 $("m-names").onclick = event => { if (event.target.matches("button")) says(event.target.value); };
 $("m-new").onkeydown = event => { event.stopPropagation(); if (event.key === "Enter" && event.target.value.trim()) says(event.target.value); if (event.key === "Escape") closed(); };
-on("m-go", async () => { const to = picked.from; closed(); move(to - place); });
+on("m-go", async () => { const to = picked.from; closed(); move(to - place); chosen = to; });
 
 // ── The characters ──
 const several = n => n === 1 ? "1 line" : `${n} lines`;
@@ -1489,6 +1538,7 @@ function draw(passed = 0) {
   glide(text, high(place), passed); const top = $("stage").offsetTop;
   glide(mark, top + $("stage").clientHeight * .34, passed); swept(passed); snap = false;
   $("words").style.transform = `translateY(${(mark.at - top - text.at).toFixed(2)}px)`;
+  trailed(mark.at - top - text.at);
   $("stage").style.setProperty("--mark-at", `${(mark.at - top).toFixed(2)}px`);
   words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));
 }
@@ -1516,7 +1566,7 @@ function move(by) {
     settling = setTimeout(() => listen({ do: "seek", place }).catch(() => {}).finally(() => { wheeling = false; }), 250);
     return;
   }
-  place = Math.min(total(), Math.max(0, place + by));
+  place = Math.min(total(), Math.max(0, place + by)); chosen = null;
   if (now.mode !== "recording") { anchor = null; call("place", { place }).catch(() => {}); return; }
   clearTimeout(settling);
   settling = setTimeout(() => {
@@ -1590,10 +1640,23 @@ const sight = async () => {
 addEventListener("visibilitychange", sight);
 events.onopen = sight;
 
+// Picking it up plays the last audio first. It goes on where that ends, or from where you clicked.
+async function read(more) {
+  const it = await call("record", { place, from: chosen, ...more });
+  if (it.asks) return ask(it);
+  chosen = null; anchor = { place: it.place, spoken: 0 }; update(it);
+}
+function ask(it) {
+  const skip = it.asks === "skip", end = now.reach;
+  const said = words.map(w => w.block.textContent).join(" ").split(/\s+/).filter(Boolean).slice(Math.max(0, end - 4), end).join(" ");
+  sure(skip ? `Leave out ${it.words === 1 ? "a word" : `${it.words} words`}?` : "Record from here on?", skip ? `The audio ends with “…${said}”.` : `${clock(it.goes)} of audio after this goes.`,
+    skip ? "What is between that and the place you clicked stays without audio." : "To change only one line, click it and choose “Record this line again”.",
+    skip ? "Leave out" : "Record", () => read({ sure: true }), skip && "Go on at the end", () => { chosen = null; return read(); });
+}
 const record = async () => {
   closed(); more(false);
-  if (now.mode === "idle") { anchor = { place, spoken: 0 }; update(await call("record", { place })); }
-  else update(await call("stop"));
+  if (now.mode === "idle") await read();
+  else { update(await call("stop")); if (!over) place = now.reach || place; }
 };
 const retake = async () => {
   if (!now.seconds) return;
