@@ -39,6 +39,8 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    with about 8 seconds to listen to. To know the exact word, the computer voice of `espeak-ng` says
    the last lines to itself and the recording is held against that. Without it the place is guessed
    from your pauses, and can be some words off.
+   You need not hit "Speak" exactly. The microphone is on a little before it, and the new recording is cut in
+   where you begin, with the gap before it as long as it was. Reading along with the playback is fine.
    **Going on**, after a pause or on another day, begins in the same way: the last audio plays, and you
    read on where it ends, also when you have scrolled elsewhere in between. After a short pause that is
    3 seconds, otherwise 8. To go on from another place, click it. In text that has audio, choose "Read from
@@ -54,10 +56,12 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    To record **one line in the middle** over, pause, click it and choose "Record this line again".
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
    <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
-   To **listen back**, press <kbd>L</kbd> or Listen, or click a line and choose "Listen from here".
-   The text follows. Click a line to jump there, or use <kbd>←</kbd> and <kbd>→</kbd> for 5 seconds.
-   Where something sounds wrong, <kbd>Backspace</kbd> takes that sentence to record it again, and
-   <kbd>M</kbd> only marks it and plays on. "3 marks" then goes through them one after the other.
+   To **listen back**, press <kbd>L</kbd> or Listen, or click a line and choose "Listen from here". It plays from
+   the mark, on the same page, and the text follows. <kbd>Space</kbd> pauses it, and then you can record or listen on.
+   To jump, click a line, or the bar above the buttons, or use <kbd>←</kbd> and <kbd>→</kbd> for 5 seconds.
+   Where something sounds wrong, Retake or <kbd>Backspace</kbd> takes that sentence to record it again, also after a
+   pause or when you have scrolled to it. What comes after it stays. <kbd>M</kbd> only marks it and plays on.
+   "3 marks" then goes through them one after the other.
    Beside the time is how much is left, at the pace of the recording so far. While you read, only
    the text, the time and the button are there. Move the mouse for the rest. The three dots have the pace,
    the size of the text, the characters, the hard words, the sound check and the keys.

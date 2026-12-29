@@ -126,7 +126,7 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 .colors #words > * { opacity: .8; } #words > .now, .colors #words > .now { opacity: 1; }
 #words > .title { font-weight: 600; } #words > .break { text-align: center; letter-spacing: .6em; } #words > .frame { font-style: italic; }
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .15); height: calc(var(--size) * 1.4); width: 6px; border-radius: 3px; background: var(--lit); }
-.recording:not(.waiting) #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
+.recording:not(.waiting) #stage::before { background: var(--bad); } :is(.playing, .listens) :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
 /* Before a retake: what was read is faded, and what is played flows through it, up to the word that you begin with */
 /* What has audio is faded, and beside it is the trail of the mark */
 #words:not(.plain) > * { opacity: .75; } #words:not(.plain) > .had { opacity: .38; } #words:not(.plain) > .now { opacity: 1; } #words:not(.plain) > .had.now { opacity: .6; }
@@ -165,15 +165,16 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 .side::after { display: none; } .side .i { box-sizing: border-box; width: 44px; height: 44px; padding: 11px; margin: 0 0 6px; border-radius: 22px; background: var(--tone); color: var(--text); transition: border-radius .2s; } .side:hover { color: var(--text); } .side:active .i { border-radius: 12px; }
 .does { color: var(--quiet); font-size: 13px; line-height: 20px; min-height: 20px; text-align: center; white-space: nowrap; } .hot .does { color: var(--bad); } .does kbd { font-size: 11px; padding: 3px 6px; margin-left: 4px; }
 button.round { width: 56px; height: 56px; padding: 0 !important; border-radius: 28px; background: var(--bad); color: var(--over); } button.round:active { border-radius: 18px; }
-.round .i { width: 28px; height: 28px; } .round .stop { display: none; } :is(.recording .round, .playing #bar) .stop { display: block; } :is(.recording .round, .playing #bar) .go { display: none; }
+.round .i { width: 28px; height: 28px; } .round .stop { display: none; } :is(.recording .round, :is(.playing, .listens) #bar) .stop { display: block; } :is(.recording .round, :is(.playing, .listens) #bar) .go { display: none; }
 /* how loud it is, around the button */
 .deck > :first-child { min-width: 0; }
 .round::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--good); opacity: 0; transform: scale(calc(1 + var(--loud, 0) * .36)); transition: transform .1s linear; pointer-events: none; }
 .recording .round::before { opacity: .8; } .hot .round::before { border-color: var(--bad); }
-/* listening back: a line to jump along, with a dot for each mark */
-button.play { background: var(--lit); color: var(--ink); } .play.on .stop { display: block; } .play.on .go { display: none; }
-#h-track { grid-column: 1 / -1; position: relative; margin-bottom: 12px; } #h-time { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#h-marks i { position: absolute; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--bad); pointer-events: none; }
+/* The line over it goes along with the text, also to jump to a place, with a dot for each mark. */
+#far input { position: absolute; inset: -11px 0 auto; width: 100%; height: 24px; margin: 0; opacity: 0; cursor: pointer; } .recording #far input, .playing #far input { pointer-events: none; }
+#far b { position: absolute; left: calc(100% * var(--done, 0)); top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--lit); transform: scale(0); transition: transform .2s; pointer-events: none; }
+#far:hover b, #far:focus-within b, .listens #far b { transform: none; } :is(.recording, .playing) #far b { transform: scale(0); } #far:has(:focus-visible) b { outline: 2px solid var(--mark); outline-offset: 2px; }
+#h-marks i { position: absolute; inset: auto; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--bad); transform: none; pointer-events: none; }
 .fades { transition: opacity .5s; } .recording:not(.awake) .fades { opacity: 0; } .recording:not(.awake) #read { cursor: none; } .recording:not(.awake) #time { opacity: .55; }
 #more { right: 20px; bottom: 12px; }
 #m-who > div { padding: 4px 20px 12px; }
@@ -355,19 +356,14 @@ button.play { background: var(--lit); color: var(--ink); } .play.on .stop { disp
       <button id="r-words"><svg class="i" aria-hidden="true"><use href="#i-words"/></svg>Hard words</button>
       <button id="r-check"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Sound check</button>
       <details><summary class="item"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg><span class="grow">Keyboard shortcuts</span><svg class="i" aria-hidden="true"><use href="#i-open"/></svg></summary>
-        <div class="keys"><span>Record or pause</span><kbd>Space</kbd><span>Retake the last words</span><kbd>Backspace</kbd><span>Listen back</span><kbd>L</kbd><span>Move the text</span><kbd>↑ ↓</kbd><span>Pace</span><kbd>← →</kbd><span>Text size</span><kbd>− +</kbd></div></details>
+        <div class="keys"><span>Record or pause</span><kbd>Space</kbd><span>Retake the last words</span><kbd>Backspace</kbd><span>Listen, or pause</span><kbd>L</kbd><span>Mark what you hear</span><kbd>M</kbd><span>Move the text</span><kbd>↑ ↓</kbd><span>Pace</span><kbd>← →</kbd><span>Text size</span><kbd>− +</kbd></div></details>
       <hr>
       <button id="r-delete"><svg class="i" aria-hidden="true"><use href="#i-delete"/></svg>Delete recording</button>
     </div></div>
-  <div id="bar" class="deck"><div id="far"><i></i></div>
-    <span><span id="time">0:00</span><span id="left" class="fades"></span></span>
-    <div class="middle"><button id="r-retake" class="side fades" title="Go back a few words and record on from there. Again goes back further"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Retake</button><div class="core"><button id="r-record" class="round" aria-label="Record"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="does"><span id="state" role="status"></span><kbd id="space">Space</kbd></span></div><button id="r-hear" class="side fades" title="Listen back, with the text following"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button></div>
+  <div id="bar" class="deck"><div id="far"><i></i><input type="range" id="h-far" min="0" max="1000" step="any" aria-label="Place in the text"><span id="h-marks"></span><b></b></div>
+    <span class="row"><span><span id="time">0:00</span><span id="left" class="fades"></span></span><button id="h-marked" class="fades" title="Record what you marked again, one after the other" hidden></button></span>
+    <div class="middle"><button id="r-retake" class="side fades" title="Go back a few words and record on from there. Again goes back further"><svg class="i" aria-hidden="true"><use href="#i-retake"/></svg>Retake</button><div class="core"><button id="r-record" class="round" aria-label="Record"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="does"><span id="state" role="status"></span><kbd id="space">Space</kbd></span></div><button id="r-hear" class="side fades" title="Listen back, with the text following"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><button id="h-mark" class="side" title="Mark what you just heard, to record it again later" hidden><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Mark</button></div>
     <div class="row fades"><button id="r-done" class="labelled" title="Clean it up and make the file"><svg class="i" aria-hidden="true"><use href="#i-finish"/></svg><span class="label">Finish</span></button><button id="r-more" class="bare" aria-label="More" title="More" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></button></div></div>
-  <div id="back-again" class="deck" hidden>
-    <div id="h-track"><input type="range" id="h-far" min="0" max="1000" aria-label="Place in the recording"><span id="h-marks"></span></div>
-    <span class="row"><span id="h-time"></span><button id="h-marked"></button></span>
-    <div class="middle"><button id="h-mark" class="side" title="Mark what you just heard, to record it again later"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>Mark</button><div class="core"><button id="h-play" class="round play"><svg class="i go" aria-hidden="true"><use href="#i-play"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="h-does" class="does"></span></div><button id="h-redo" class="side" title="Record what you just heard again"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record again</button></div>
-    <span></span></div>
   <div id="line" hidden><canvas id="l-wave"></canvas><p id="l-say" aria-live="polite"></p>
     <div class="deck"><span></span>
       <div class="middle"><button id="l-hear" class="side"><svg class="i" aria-hidden="true"><use href="#i-listen"/></svg>Listen</button><div class="core"><button id="l-record" class="round" aria-label="Record the line"><svg class="i go" aria-hidden="true"><use href="#i-mic"/></svg><svg class="i stop" aria-hidden="true"><use href="#i-pause"/></svg></button><span id="l-does" class="does"></span></div></div>
@@ -1326,7 +1322,7 @@ function people() {
 // From the menu, or from a name above the text, which opens that one.
 async function characters(name) {
   closed(); more(false);
-  if (review?.playing) await listen({ do: "pause" });
+  if (review) await hush();
   else if (now.mode !== "idle") update(await call("stop"));
   people(); $("people").scrollTop = 0; $("people").hidden = false; $("w-close").focus();
   const row = $("w-list").children[cast.findIndex(c => c.name === name)];
@@ -1350,14 +1346,14 @@ function lined(it) {
   $("line").hidden = !over; decks();
   if (over) { stepped(); wave(); }
 }
-// Which row is below the text: the usual one, that for listening back or that for one line.
-function decks() { $("cast").inert = !!over; $("bar").hidden = !!over || !!review; $("back-again").hidden = !!over || !review; $("r-leave").title = over || review ? "Back to where you were" : "Close this recording. It is kept"; }
+// Which row is below the text: the usual one, or that for one line.
+function decks() { $("cast").inert = !!over; $("bar").hidden = !!over; $("r-leave").title = over ? "Back to where you were" : "Close this recording. It is kept"; }
 const redo = async ask => {
   $("menu").hidden = true; anchor = null;
-  const it = await call("redo", ask);
-  now = { ...now, ...it };
+  const it = await call("redo", ask), was = over;
   lined(it.line);
-  if (!it.line) { place = it.place; picked = null; dress(); heard(); }
+  update(it);
+  if (!it.line) { place = it.review ? it.review.place : was ? was.from : it.place; picked = null; dress(); }
   measure();
 };
 function stepped() {
@@ -1408,39 +1404,34 @@ on("l-drop", async () => { await redo({ do: fixing && now.mode !== "recording" &
 on("l-later", async () => { fixing = false; await redo({ do: "drop" }); });
 
 // ── Listening back ──
-let review = null, fixing = false, wheeling = false, jumping = false;
-const listen = async ask => { const it = await call("review", ask); now = { ...now, ...it }; if (ask.do === "stop") place = it.place; heard(); };
+// It is the same page: the mark goes along with what is heard, and stays there when you pause.
+let review = null, fixing = false, wheeling = false;
+const listen = async ask => update(await call("review", ask));
+const hush = async () => { if (review) await listen({ do: "pause" }); };
 function heard() {
-  const was = review;
-  review = now.review || null;
-  if (!was !== !review) decks();
-  if (!review) return;
-  if (!over && !wheeling) place = review.place;
-  $("h-time").textContent = `${clock(review.at)} of ${clock(review.long)}`;
-  if (!jumping) $("h-far").value = review.at / Math.max(1, review.long) * 1000;
-  slid($("h-far"));
-  $("h-play").classList.toggle("on", review.playing);
-  $("h-play").title = $("h-play").ariaLabel = $("h-does").textContent = review.playing ? "Pause" : "Go on";
-  $("h-marked").hidden = !review.marks.length;
-  const told = review.marks.length === 1 ? "1 mark" : `${review.marks.length} marks`;
-  if ($("h-marked").textContent !== told) { $("h-marked").replaceChildren(icon("mark"), told); $("h-marked").title = "Record what you marked again, one after the other"; }
-  if ($("h-marks").children.length !== review.marks.length || $("h-marks").dataset.at !== String(review.marks)) {
-    $("h-marks").dataset.at = String(review.marks);
-    $("h-marks").replaceChildren(...review.marks.map(at => make("i", undefined, { style: `left: calc(2px + (100% - 4px) * ${at})` })));
+  const was = review, marks = now.marks || [];
+  review = now.review?.playing && !over ? now.review : null;
+  document.body.classList.toggle("listens", !!review);
+  if (review && !wheeling || was && !review && now.review) place = now.review.place;
+  $("h-mark").hidden = !review; $("h-marked").hidden = !marks.length || now.mode === "recording";
+  const told = marks.length === 1 ? "1 mark" : `${marks.length} marks`;
+  if ($("h-marked").textContent !== told) $("h-marked").replaceChildren(icon("mark"), told);
+  const where = String(marks);
+  if ($("h-marks").dataset.at !== where) {
+    $("h-marks").dataset.at = where;
+    $("h-marks").replaceChildren(...marks.map(at => make("i", undefined, { style: `left: ${100 * at / Math.max(1, total())}%` })));
   }
 }
 const start = async from => { closed(); more(false); await listen({ do: "start", place: from }); };
 on("r-hear", () => start(place));
 on("m-hear", () => start(picked.from));
 on("d-listen", async () => { $("d-audio").pause(); $("done").hidden = true; await start(0); });
-on("h-play", () => listen({ do: review.playing ? "pause" : "play" }));
-on("h-mark", () => listen({ do: "mark" }));
-on("h-redo", () => redo({ do: "told" }));
-$("h-far").oninput = () => { jumping = true; slid($("h-far")); };
-$("h-far").onchange = () => { $("h-far").blur(); listen({ do: "seek", by: $("h-far").value / 1000 * review.long - review.at }).catch(() => {}).finally(() => { jumping = false; }); };
+on("h-mark", () => listen({ do: "mark", place }));
+$("h-far").oninput = () => move($("h-far").value / 1000 * total() - place);
+$("h-far").onchange = () => $("h-far").blur();
 // The marks, one after the other, until there are none.
 const next = async () => { fixing = fixing && now.marked > 0; if (fixing) await redo({ do: "mark" }); };
-on("h-marked", async () => { fixing = true; await listen({ do: "pause" }); await next(); });
+on("h-marked", async () => { closed(); await hush(); fixing = true; await next(); });
 
 // ── Hard words ──
 const button = (name, title, more) => { const it = make("button", undefined, { className: "bare", title, ariaLabel: title, ...more }); it.append(icon(name)); return it; };
@@ -1587,8 +1578,9 @@ $("stage").addEventListener("wheel", event => { if (event.target.closest(".menu"
 
 // The pace so far counts the pauses too. Before there is one, a guess is made from that of the text.
 function left() {
-  const so = now.seconds > 60 && place > 100 ? Math.min(pace * 1.1, Math.max(pace * .5, place / now.seconds * 60)) : pace * .85;
-  const minutes = (total() - place) / so;
+  const far = now.mode === "idle" && now.seconds ? now.reach : place;
+  const so = now.seconds > 60 && far > 100 ? Math.min(pace * 1.1, Math.max(pace * .5, far / now.seconds * 60)) : pace * .85;
+  const minutes = (total() - far) / so;
   return minutes < .1 ? "" : minutes < 1 ? "under 1 min left" : minutes < 90 ? `${Math.round(minutes)} min left` : `${(minutes / 60).toFixed(1)} h left`;
 }
 const spoken = { recording: "Pause", playing: "Pause", hearing: "Playing", listening: "Listening" };
@@ -1596,19 +1588,23 @@ function update(it) {
   now = { ...now, ...it };
   for (const mode of ["idle", "recording", "playing", "hearing", "listening"]) document.body.classList.toggle(mode, now.mode === mode);
   cue();
-  $("time").textContent = clock(now.seconds || 0);
-  $("left").textContent = left();
+  heard();
+  $("time").textContent = review ? clock(review.at) : clock(now.seconds || 0);
+  $("left").textContent = review ? `of ${clock(now.seconds)}` : left();
   if (over) stepped();
   const hot = now.peak > -1 && now.mode === "recording", begun = !!now.seconds;
-  if (!$("r-done").disabled) $("state").textContent = hot ? "Too loud, it clips" : now.mode === "idle" ? (begun ? "Go on" : "Record") : spoken[now.mode] || "Pause";
+  if (!$("r-done").disabled) $("state").textContent = hot ? "Too loud, it clips" : review ? "Pause" : now.mode === "idle" ? (begun ? "Go on" : "Record") : spoken[now.mode] || "Pause";
   $("space").hidden = hot || begun || !["idle", "recording"].includes(now.mode) || $("r-done").disabled;
-  const does = now.mode === "idle" ? (begun ? "Go on recording" : "Record") : "Pause";
+  const does = now.mode === "idle" && !review ? (begun ? "Go on recording" : "Record") : "Pause";
   if ($("r-record").title !== does) { $("r-record").title = does; $("r-record").ariaLabel = does; }
-  $("r-retake").hidden = $("r-done").hidden = !begun; $("r-hear").hidden = !begun || now.mode !== "idle";
-  heard();
+  $("r-retake").hidden = $("r-done").hidden = !begun; $("r-hear").hidden = !begun || now.mode !== "idle" || !!review;
+  const again = behind() ? "Record the sentence at the mark again" : "Go back a few words and record on from there. Again goes back further";
+  if ($("r-retake").title !== again) $("r-retake").title = again;
   $("read").classList.toggle("hot", hot);
   $("read").style.setProperty("--loud", Math.min(1, Math.max(0, ((now.level ?? -90) + 60) / 57)).toFixed(2));
-  $("far").firstChild.style.transform = `scaleX(${total() ? place / total() : 0})`;
+  const done = total() ? place / total() : 0;
+  $("far").firstChild.style.transform = `scaleX(${done})`; $("far").style.setProperty("--done", done);
+  if (document.activeElement !== $("h-far")) $("h-far").value = done * 1000;
 }
 // While you read, only the text, the time and the button are there. The rest is back when the mouse moves.
 let resting;
@@ -1657,22 +1653,26 @@ function ask(it, from) {
 }
 const record = async () => {
   closed(); more(false);
-  if (now.mode === "idle") await read();
+  if (review) await hush();
+  else if (now.mode === "idle") await read();
   else { update(await call("stop")); if (!over) place = now.reach || place; }
 };
+// At the end that goes back a few words. Elsewhere it is about the sentence at the mark, and what
+// comes after it stays.
+const behind = () => !!review || now.mode === "idle" && place < (now.reach || 0) - 3;
 const retake = async () => {
   if (!now.seconds) return;
   closed();
+  if (behind()) return redo({ do: "told", place });
   anchor = null; update(await call("retake"));
 };
 on("r-record", record);
 on("r-retake", retake);
-on("r-delete", async () => { more(false); await remove(); });
-on("r-check", async () => { more(false); check(); });
+on("r-delete", async () => { more(false); await hush(); await remove(); });
+on("r-check", async () => { more(false); await hush(); check(); });
 
 // ── The way back ──
-// One step, from what is on top: a menu, a page over the text, a line that is done over, or
-// listening. Back, Escape and the browser's own way back all take it.
+// One step, from what is on top: a menu, a page over the text or a line that is done over. Back, Escape and the browser's own way back all take it.
 function back() {
   if ($("sure").open) $("sure").close();
   else if (!$("menu").hidden) closed();
@@ -1682,7 +1682,6 @@ function back() {
   else if (!$("people").hidden) $("people").hidden = true;
   else if (!$("check").hidden) $("c-close").click();
   else if (over) $(fixing && !$("l-later").hidden ? "l-later" : "l-drop").click();
-  else if (review) listen({ do: "stop" }).catch(() => {});
   else return false;
   return true;
 }
@@ -1691,7 +1690,7 @@ on("r-leave", async () => { closed(); more(false); if (!back()) await leave(); }
 // The browser has an entry for each step that there is to take back, so that its Back takes one.
 // Firefox passes over an entry in which nothing was clicked or typed, so each is left only after that.
 // Of the keys, only Enter and those that write something count: not Escape, nor the arrows.
-const deep = () => $("home").hidden ? 1 + under.length + ($("sure").open ? 1 : 0) + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over || review ? 1 : 0) : 0;
+const deep = () => $("home").hidden ? 1 + under.length + ($("sure").open ? 1 : 0) + ["check", "done", "hard", "people"].filter(id => !$(id).hidden).length + (over ? 1 : 0) : 0;
 let toward = null, until = 0, seen = 0, entry = history.state?.n ?? 0, touched = false;
 for (const kind of ["click", "keyup"]) addEventListener(kind, event => {
   if (!event.isTrusted) return;                                               // a click by the page itself
@@ -1717,12 +1716,13 @@ addEventListener("popstate", event => {
 });
 on("r-done", async () => {
   if (!now.seconds) return complain("Nothing has been recorded yet");
+  await hush();
   $("state").textContent = "Finishing";
   finished(await call("finish"));
 });
 addEventListener("keydown", event => {
   if ($("read").hidden || $("sure").open || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key === "Escape") { if (back()) event.preventDefault(); return; }
+  if (event.key === "Escape") { if (back() || review && record()) event.preventDefault(); return; }
   if (["check", "done", "hard", "people"].some(id => !$(id).hidden)) return;
   if (event.target.matches?.("input, select, textarea, summary") && !(event.key === " " && event.target.type === "range")) return;
   const menu = ["menu", "more"].map($).find(it => !it.hidden), scroll = { ArrowUp: -60, ArrowDown: 60, PageUp: -300, PageDown: 300 }[event.key];
@@ -1733,16 +1733,10 @@ addEventListener("keydown", event => {
     if (press && !(event.key === "Backspace" && now.redo !== "heard")) { event.preventDefault(); if (!event.repeat && !$(press).hidden) $(press).click(); }
     return;
   }
-  if (review) {
-    const press = { " ": "h-play", m: "h-mark", Backspace: "h-redo", l: "r-leave" }[event.key];
-    const jump = { ArrowLeft: -5, ArrowRight: 5, ArrowUp: -15, ArrowDown: 15 }[event.key];
-    if (press || jump) event.preventDefault();
-    if (press && !event.repeat) $(press).click();
-    if (jump) listen({ do: "seek", by: jump }).catch(() => {});
-    return;
-  }
+  const jump = review && { ArrowLeft: -5, ArrowRight: 5, ArrowUp: -15, ArrowDown: 15 }[event.key];
+  if (jump) { event.preventDefault(); return listen({ do: "seek", by: jump }).catch(() => {}); }
   const does = {
-    l: () => event.repeat || $("r-hear").hidden || $("r-hear").click(),
+    l: () => event.repeat || (review ? record() : $("r-hear").hidden || $("r-hear").click()), m: () => event.repeat || !behind() || listen({ do: "mark", place }).catch(() => {}),
     " ": () => event.repeat || record().catch(() => {}), Backspace: () => event.repeat || retake().catch(() => {}),
     ArrowUp: () => move(-line()), ArrowDown: () => move(line()), PageUp: () => move(-line() * 6), PageDown: () => move(line() * 6),
     ArrowLeft: () => { pace -= 5; keep(); }, ArrowRight: () => { pace += 5; keep(); },
