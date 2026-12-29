@@ -2,6 +2,8 @@
 
 Hyprland, a bar with panels and a launcher in Quickshell, and everything themed from one palette.
 
+https://github.com/user-attachments/assets/9d4a7126-c5df-4869-836c-c573f85cc1ea
+
 | [![Glass](docs/images/glass.gif)](docs/look.md#glass) | [![Launcher](docs/images/launcher.gif)](docs/launcher.md) |
 | --- | --- |
 | [![Tasks](docs/images/tasks.jpg)](docs/calendar-and-tasks.md#tasks) | [![Wallpapers](docs/images/wallpapers.jpg)](docs/look.md#wallpapers) |
