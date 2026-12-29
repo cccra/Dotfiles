@@ -1,13 +1,16 @@
 import QtQuick
+import Quickshell
 import qs.services
 import qs.widgets
 
-// The events of one day, or of the coming two weeks under the name of each day.
+// The events of one day, or of the coming two weeks under the name of each day. A click on
+// one shows all of it, and another click closes it again.
 Flickable {
     id: root
 
     property date now
     property string day: ""              // as "2026-12-24", or "" for what is coming up
+    property string expanded: ""         // the key of the event that is shown whole
 
     readonly property int daysAhead: 14
     readonly property int most: 12       // events listed of what is coming up
@@ -30,15 +33,50 @@ Flickable {
         }
         return lines;
     }
+    // By the key of the event, so that a row stays as it is while the events are read again.
+    readonly property var _byKey: Object.assign({}, ...lines.map(line => ({ [line.event.key]: line })))
+    readonly property var _keys: Object.keys(_byKey)
+
+    // From the first line, with nothing expanded.
+    function startOver() {
+        expanded = "";
+        scroll.stop();
+        contentY = 0;
+    }
+    onDayChanged: startOver()
+
+    // ── All of the expanded event in view, or as much as fits from its first line ──
+    // It can still have to be read, and takes a moment to get its height.
+    property bool _toReveal: false
+    onExpandedChanged: {
+        _toReveal = expanded !== "";
+        revealing.restart();
+    }
+    on_KeysChanged: revealing.restart()
+    Timer {
+        id: revealing
+        interval: 50
+        onTriggered: {
+            const row = rows.itemAt(root._keys.indexOf(root.expanded));
+            if (!root._toReveal || !row) return;
+            root._toReveal = false;
+            const end = row.y + row.height - root.height;
+            if (row.y < root.contentY || end > root.contentY) scroll.scrollTo(Math.min(row.y, Math.max(end, 0)), Infinity);
+        }
+    }
 
     contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    SmoothScroll {
+        id: scroll
+        view: root
+    }
 
     Column {
         id: column
         width: root.width
-        spacing: Theme.spacing
+        spacing: 2
 
         Txt {
             visible: root.lines.length === 0
@@ -47,65 +85,16 @@ Flickable {
             text: !Calendar.loaded ? "Loading…" : root.day ? "No events" : "Nothing in the next two weeks"
         }
         Repeater {
-            model: root.lines
-            Column {
-                id: line
-                required property var modelData
-                readonly property var event: modelData.event
-                width: parent.width
-                spacing: 4
-
-                Txt {
-                    visible: text !== ""
-                    topPadding: 2
-                    text: line.modelData.heading
-                    font.pixelSize: Theme.fontSmall
-                    color: Theme.accent
-                }
-                Item {
-                    width: parent.width
-                    height: Math.max(times.implicitHeight, about.implicitHeight)
-                    Rectangle {
-                        id: stripe
-                        width: 3
-                        height: parent.height
-                        radius: 2
-                        color: line.event.color || Theme.accent
-                    }
-                    Column {
-                        id: times
-                        anchors.left: stripe.right
-                        anchors.leftMargin: 8
-                        width: 44
-                        Txt {
-                            text: line.event.start || "all day"
-                            font.pixelSize: 11
-                        }
-                        Txt {
-                            visible: text !== ""
-                            text: line.event.end
-                            font.pixelSize: Theme.fontSmall
-                            color: Theme.dim
-                        }
-                    }
-                    Column {
-                        id: about
-                        anchors.left: times.right
-                        anchors.leftMargin: 8
-                        anchors.right: parent.right
-                        Txt {
-                            width: parent.width
-                            text: line.event.title
-                        }
-                        Txt {
-                            visible: text !== ""
-                            width: parent.width
-                            text: [line.event.location, line.event.calendar].filter(part => part).join("  ·  ")
-                            font.pixelSize: Theme.fontSmall
-                            color: Theme.dim
-                        }
-                    }
-                }
+            id: rows
+            model: ScriptModel { values: root._keys }
+            EventRow {
+                required property string modelData
+                readonly property var line: root._byKey[modelData]
+                width: column.width
+                heading: line?.heading ?? ""
+                event: line?.event ?? null
+                expanded: root.expanded === modelData
+                onClicked: root.expanded = expanded ? "" : modelData
             }
         }
     }

@@ -49,6 +49,33 @@ Singleton {
         }
     }
 
+    // The description of an event, which some calendars write as a web page and others as text.
+    // Addresses between < and > are not markup.
+    function plainNotes(text: string): string {
+        text = text.replace(/\r/g, "").replace(/<(https?:\/\/[^>\s]+)>/g, " $1 ");
+        if (/<\/?(a|b|br|div|html|i|li|p|span|ul)\b[^>]*>/i.test(text)) {
+            text = plainText(text
+                .replace(/<a\b[^>]*href="(https?:[^"]*)"[^>]*>(.*?)<\/a>/gi,
+                         (link, url, name) => name.includes("://") ? url : name + " " + url)
+                .replace(/<li\b[^>]*>/gi, "\n- ")
+                .replace(/<\/(p|div|ul)>/gi, "\n")
+                .replace(/&nbsp;/g, " "));
+        }
+        return text.replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    // Text as rich text in which its web addresses are links. Long ones are cut short.
+    function withLinks(text: string): string {
+        const escaped = part => part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+        // Every second part is an address, without the full stop or bracket that follows it.
+        return text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'])/).map((part, place) => {
+            if (place % 2 === 0) return escaped(part);
+            const name = part.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+            return '<a href="' + escaped(part) + '">' + escaped(name.length > 36 ? name.slice(0, 35) + "…" : name) + "</a>";
+        }).join("");
+    }
+
     // Text without its markup, which notifications can have.
     function plainText(text: var): string {
         return (text || "")

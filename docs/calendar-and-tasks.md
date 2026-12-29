@@ -9,6 +9,13 @@
 The calendar panel shows Nextcloud calendars. vdirsyncer syncs them to
 `~/.local/share/calendars` every 15 minutes and khal reads them.
 
+Click a day to list its events, and again for what is coming up. Click an event to see all of it:
+its whole title, how long it takes, how it repeats, the place, who is in it, and the description
+with links that open. A call has a button to join it. Another click closes it. An event picked in
+the launcher, or the next one on the bar, opens the panel with its details already showing.
+
+To set it up:
+
 1. Create an app password in Nextcloud (Settings → Security → Devices & sessions).
 2. Store it in the keyring:
    `secret-tool store --label="Nextcloud (vdirsyncer)" service vdirsyncer user gus`
