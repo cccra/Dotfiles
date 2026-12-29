@@ -65,7 +65,7 @@ local claude = "claude-desktop --password-store=gnome-libsecret"
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
-    hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass and Solid text in the README); this file is then read again
+    hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass and Solid text in docs/look.md); this file is then read again
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd(sharedTerminal .. " --start-as=hidden")   -- holds kitty ready with no window of its own
     -- hl.exec_cmd("kitten panel --edge=background --config .config/kitty/kitty_transparent.conf cava")
@@ -144,12 +144,12 @@ require("tweaks").setup({
   panel_opacity    = 0.9,
   bar_opacity      = 0.7,  -- the chips on the bar
   light_match      = 1.6,  -- the power that opacities get in light, to look like those in dark
-  solid_text       = true, -- only backgrounds are see-through, if its plugin is installed: see Solid text in the README
+  solid_text       = true, -- only backgrounds are see-through, if its plugin is installed: see docs/look.md
   text_contrast    = 3,    -- what the glass keeps text at, whatever is behind. 0 is off
   blur             = true,
   blur_size        = 8,
   blur_passes      = 2,
-  glass            = true,   -- if its plugin is installed: see Glass in the README
+  glass            = true,   -- if its plugin is installed: see docs/look.md
   lens_bend        = 4,    -- how much its edges bend: above 1, they mirror what is behind
   lens_reach       = 20,   -- how far in they do, in % of the way to the middle of a window
   lens_rainbow     = 0,    -- how far apart the colours go there, up to 1

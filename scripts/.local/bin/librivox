@@ -8,7 +8,7 @@ librivox check FILE...   hold recordings against LibriVox's rules
 librivox export WAV [MP3]
                          make the MP3 from a recording that was edited elsewhere
 
-Recordings are in ~/aud/librivox. The README has more. Needs ffmpeg, libpulse and python-numpy.
+Recordings are in ~/aud/librivox. docs/librivox.md has more. Needs ffmpeg, libpulse and python-numpy.
 """
 
 import contextlib
