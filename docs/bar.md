@@ -14,6 +14,11 @@ opens one from a script. Resting on volume or brightness slides out a slider to 
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
 the screen brings it out there, until the pointer leaves.
 
+New notifications show at the bell for as long as their program asks, or else 10 seconds (5 for minor ones); urgent
+ones stay until they are closed. One stays longer under the pointer, and goes soon after it leaves.
+Its cross or a right click closes it, and with several there, "Dismiss all" closes all of them.
+They stay in the history.
+
 The bell opens the notification history, which lasts until logout: click an entry to
 open it, or its cross to remove it. That brings the program's window forward, on whichever
 workspace it is (`services/Attention.qml`). Changing the volume or brightness shows the new

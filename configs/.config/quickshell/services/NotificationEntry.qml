@@ -23,7 +23,6 @@ Scope {
 
     property bool toast: false           // on the screen now
     property bool seen: false
-    property bool hovered: false         // the pointer keeps it on the screen
     property bool removed: false         // leaves the history when it closes
 
     // Once out of the history, it stays until the last card that shows it has faded. While the
@@ -59,17 +58,32 @@ Scope {
 
     // ── How long the toast stays ──
     // As long as the sender asks for, in ms, where 0 means until it is closed. Otherwise
-    // it depends on how urgent it is.
+    // it depends on how urgent it is. This counts from when it came, also while the pointer
+    // keeps it there: once the pointer leaves, it stays only a moment longer.
     readonly property int timeout: {
         if (!source) return 0;
         if (source.expireTimeout >= 0) return source.expireTimeout;
         if (critical) return 0;
         return source.urgency === NotificationUrgency.Low ? 5000 : 10000;
     }
+    readonly property int _moment: 2500
+    readonly property bool _held: Notifs.held.includes(root)
+    property real _left: 0               // when the pointer did
+    on_HeldChanged: {
+        if (!_held) _left = Date.now();
+        _count();
+    }
+    onToastChanged: _count()
+    onTimeChanged: _count()
+    onTimeoutChanged: _count()
+    function _count() {
+        timer.stop();
+        if (!toast || timeout <= 0 || _held) return;
+        timer.interval = Math.max(1, time + timeout - Date.now(), _left + _moment - Date.now());
+        timer.start();
+    }
     Timer {
         id: timer
-        interval: Math.max(1, root.timeout)
-        running: root.toast && root.timeout > 0 && !root.hovered
         onTriggered: root.timedOut()
     }
 
@@ -112,7 +126,6 @@ Scope {
     function _update() {
         _read();
         time = Date.now();
-        if (timer.running) timer.restart();
         changed();
     }
 }
