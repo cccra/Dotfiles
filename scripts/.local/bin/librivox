@@ -8,11 +8,14 @@ librivox check FILE...   hold recordings against LibriVox's rules
 librivox export WAV [MP3]
                          make the MP3 from a recording that was edited elsewhere
 
-Recordings are in ~/aud/librivox. docs/librivox.md has more. Needs ffmpeg, libpulse and python-numpy.
+Recordings are in ~/aud/librivox. docs/librivox.md has more. Needs ffmpeg, libpulse and python-numpy,
+and espeak-ng to find the exact word that a retake begins with.
 """
 
 import contextlib
+import ctypes
 import difflib
+import functools
 import html
 import json
 import os
@@ -294,6 +297,14 @@ class Following:
             return np.maximum.accumulate(places[order]), np.maximum.accumulate(times[order])
         return np.array(words, float), np.array(frames, float)
 
+    def tie(self, first, words):
+        """Take what is known better about a stretch: the word at each frame from `first`."""
+        frames, words = first + np.arange(len(words)), np.maximum.accumulate(words)
+        before = (self.frames < first) & (self.words <= words[0])
+        after = (self.frames > frames[-1]) & (self.words >= words[-1])
+        self.words = np.concatenate((self.words[before], words, self.words[after]))
+        self.frames = np.concatenate((self.frames[before], frames, self.frames[after]))
+
     def word(self, frame):
         """The place in the text at a moment."""
         return float(np.interp(frame, self.frames, self.words))
@@ -318,6 +329,124 @@ class Following:
         from_ = min(range(len(self.runs)), key=lambda n: abs(self.runs[n][0] - first))
         to = min(range(len(self.runs)), key=lambda n: abs(self.runs[n][1] - last))
         return from_, max(from_, to)
+
+
+# ── The exact word ──
+# Before a retake, a plain computer voice says the last lines to itself, and the recording is held
+# against that. It is too much to do all the time, but takes only a moment for a few seconds.
+
+class Event(ctypes.Structure):
+    """What espeak-ng tells of the sound that it makes (espeak_EVENT)."""
+    _fields_ = [("type", ctypes.c_int), ("unique_identifier", ctypes.c_uint), ("text_position", ctypes.c_int), ("length", ctypes.c_int),
+                ("audio_position", ctypes.c_int), ("sample", ctypes.c_int), ("user_data", ctypes.c_void_p), ("id", ctypes.c_char * 8)]
+
+
+class Voice:
+    """The computer voice, if espeak-ng is there."""
+
+    def __init__(self):
+        self.lock, self.lib, self.rate = threading.Lock(), None, 0
+        with contextlib.suppress(OSError, AttributeError):
+            lib = ctypes.CDLL("libespeak-ng.so.1")
+            self.rate = lib.espeak_Initialize(2, 0, None, 0)        # give the sound back, don't play it
+            if self.rate > 0:
+                kind = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.POINTER(Event))
+                self.back = kind(self.sound)
+                lib.espeak_SetSynthCallback(self.back)
+                lib.espeak_SetVoiceByName(b"en-us")
+                lib.espeak_SetParameter(1, 165, 0)                  # words a minute
+                self.lib = lib
+
+    def sound(self, samples, count, events):
+        if samples and count > 0:
+            self.parts.append(np.ctypeslib.as_array(samples, (count,)).astype(np.float32))
+        n = 0
+        while events[n].type:
+            if events[n].type == 1:         # a word
+                self.begins.append((events[n].text_position - 1, events[n].audio_position / 1000))
+            n += 1
+        return 0
+
+    def say(self, words):
+        """The sound of some words, and the second at which each begins."""
+        plain = [re.sub(r"[^\w'.,;:?!-]", "", word.replace("’", "'")) if re.search(r"\w", word) else "" for word in words]
+        text = " ".join(plain).encode()
+        with self.lock:
+            self.parts, self.begins = [], []
+            self.lib.espeak_Synth(text, len(text) + 1, 0, 1, 0, 1, None, None)
+            self.lib.espeak_Synchronize()
+            parts, begins = self.parts, self.begins
+        starts = np.cumsum([0] + [len(word) + 1 for word in plain[:-1]])
+        at = np.full(len(words), np.nan)
+        for place, second in begins:
+            word = int(np.searchsorted(starts, place, "right")) - 1
+            if 0 <= word < len(words) and np.isnan(at[word]):
+                at[word] = second
+        heard = np.flatnonzero(~np.isnan(at))
+        if not parts or not len(heard):
+            return np.zeros(0, np.float32), at
+        return np.concatenate(parts), np.interp(np.arange(len(words)), heard, at[heard])
+
+
+def timbre(audio, rate):
+    """How a sound sounds in each 20 ms, whoever says it (mel cepstrum), and how that changes."""
+    BANDS, KEPT = 24, 13
+    hop, wide, size = rate // 50, int(rate * 0.03), 1024 if rate < 30000 else 2048
+    audio = np.pad(np.append(audio[:1], audio[1:] - 0.95 * audio[:-1]), (0, wide))
+    frames = np.lib.stride_tricks.sliding_window_view(audio, wide)[::hop][:(len(audio) - wide) // hop]
+    power = np.abs(np.fft.rfft(frames * np.hanning(wide), size)) ** 2
+    mel = np.linspace(2595 * np.log10(1 + 100 / 700), 2595 * np.log10(1 + 6500 / 700), BANDS + 2)
+    edges, hertz = 700 * (10 ** (mel / 2595) - 1), np.arange(size // 2 + 1) * rate / size
+    up = (hertz - edges[:-2, None]) / (edges[1:-1] - edges[:-2])[:, None]
+    down = (edges[2:, None] - hertz) / (edges[2:] - edges[1:-1])[:, None]
+    loud = np.log(power @ np.maximum(0, np.minimum(up, down)).T + 1e-9)
+    loud = np.maximum(loud, loud.max() - 9)         # what is much softer is silence
+    shape = loud @ np.cos(np.pi / BANDS * (np.arange(BANDS) + 0.5)[:, None] * np.arange(KEPT)) / BANDS
+    shape = (shape - shape.mean(0)) / (shape.std(0) + 1e-6)
+    change = np.zeros_like(shape)
+    change[1:-1] = shape[2:] - shape[:-2]
+    found = np.hstack([shape * np.array([1.5] + [1] * (KEPT - 1)), change * 0.7])
+    return found / (np.linalg.norm(found, axis=1, keepdims=True) + 1e-9)
+
+
+voice = functools.cache(Voice)
+
+
+def lined_up(audio, words):
+    """Where in some words a recording is, for each of its frames. It can begin and end anywhere in
+    them. Nothing without the computer voice, or if those are not the words."""
+    if not voice().lib or len(audio) < RATE or len(words) < 3:
+        return None
+    said, begins = voice().say(words)
+    if len(said) < voice().rate:
+        return None
+    apart = 1 - timbre(audio, RATE) @ timbre(said, voice().rate).T
+    path, price = fitted(apart)
+    # Played backwards it is none of these words, and should fit worse.
+    if price > 0.975 * fitted(apart[::-1])[1]:
+        return None
+    return np.interp(path / 50, begins, np.arange(len(words)))
+
+
+def fitted(apart):
+    """The cheapest way through a table of how far apart two sounds are at each moment."""
+    count, length = apart.shape
+    SKEW = 0.12                     # the price of going slower or faster than the voice
+    price, came = apart[0], np.zeros((count, length), np.int8)
+    for n in range(1, count):
+        ways = np.full((4, length), np.inf)
+        ways[0] = price + SKEW
+        ways[1, 1:] = price[:-1]
+        ways[2, 2:] = price[:-2] + SKEW
+        ways[3, 3:] = price[:-3] + 2.5 * SKEW
+        came[n] = np.argmin(ways, axis=0)
+        price = ways[came[n], np.arange(length)] + apart[n]
+    at = int(np.argmin(price))
+    total, path = float(price[at]), [at]
+    for n in range(count - 1, 0, -1):
+        at -= int(came[n, at])
+        path.append(at)
+    return np.array(path[::-1]), total
 
 
 # ── The finished recording ──
@@ -1960,6 +2089,7 @@ class Recorder(threading.Thread):
         self.channels = None        # which to use, once the sound has been checked
         self.threshold = -45.0
         self.lead = 0, 0, 0.0       # what is played before a retake: from and to which frame, and since when
+        self.opens = 0
         self.mode = "idle"          # or recording, playing before a retake, hearing a line, listening for the check
         self.heard = []             # what the check has listened to
         self.section = None
@@ -2016,8 +2146,8 @@ class Recorder(threading.Thread):
             self.mode = "idle"
 
     def retake(self):
-        """Go back over what went wrong to the pause before it, play what is before that, and
-        record on from there. Doing it again while it plays goes back one more pause."""
+        """Go back over the last words, play a little of what is before that, and record on from
+        there. Doing it again while it plays goes back to the pause before."""
         with self.lock:
             was = self.mode
             self.hush()
@@ -2039,6 +2169,9 @@ class Recorder(threading.Thread):
         rest = self.section.resting()
         wait = max(int((COUNT - (rest["left"] if rest else 0)) * RATE) - len(audio), 0)
         self.lead = start - wait // FRAME, end, time.monotonic()
+        # The first word that is played, for the page to show how far that is.
+        with contextlib.suppress(RuntimeError):
+            self.opens = int(self.section.following().word(start) + 0.3) if end > start else self.section.place
         self.play(np.concatenate((np.zeros(wait, np.float32), audio)), "playing")
 
     def told(self):
@@ -2052,7 +2185,7 @@ class Recorder(threading.Thread):
         except RuntimeError:
             here = there
         rest = self.section.resting()
-        return {"place": round(min(here, there), 2), "start": there, "left": round((end - at) / 50 + (rest["left"] if rest else 0), 2)}
+        return {"place": round(min(here, there), 2), "from": self.opens, "start": there, "left": round((end - at) / 50 + (rest["left"] if rest else 0), 2)}
 
     def hear(self):
         """Play the line that is to be replaced, or the new one between its neighbours."""
@@ -2350,27 +2483,32 @@ class Section:
         """Shorten the takes to the last gap between words, or from there to the pause before it.
         Returns the place in the text that was being read there."""
         self.file.flush()
-        frames = np.concatenate([np.arange(s // FRAME, e // FRAME) for s, e in self.takes] or [np.zeros(0, int)])
-        frames = frames[-90 * 50:]
-        levels = np.array(self.levels)[frames] if len(frames) else np.zeros(0)
+        first, NEAR = max(0, self.length - 90 * 50), 3
+        levels = self.heard()[first:]
+        exact = None if again else self.exact(self.length)
         runs = speech_runs(levels, self.threshold, hold=0.3 if again else 0.14)
         if not again:
             # A click or half a syllable is not the word that went wrong.
             while len(runs) > 1 and runs[-1][1] - runs[-1][0] < 15:
                 runs[-2:] = [(runs[-2][0], runs[-1][1])]
+        gaps = [(end, start) for (_, end), (start, _) in zip(runs, runs[1:])]
+        if exact is not None:
+            # Some words have a gap in them, before a p or a t. In the others a new word begins.
+            begins = exact[0] - first + np.flatnonzero(np.diff(np.floor(exact[1] + 0.02))) + 1
+            while len(gaps) > 1 and gaps[-1][0] > exact[0] - first and not np.any((begins >= gaps[-1][0] - NEAR) & (begins <= gaps[-1][1] + NEAR)):
+                gaps.pop()
         # The gap before the last words, or after a cut before the ones that are left.
-        keep = runs[-2][1] + min(8, (runs[-1][0] - runs[-2][1]) // 2) if len(runs) > 1 else 0
-        drop = (len(levels) - keep) * FRAME
-        while self.takes and drop > 0:
-            start, end = self.takes[-1]
-            if end - start > drop:
-                self.takes[-1][1] = end - drop
-                break
-            drop -= end - start
-            self.takes.pop()
+        keep = first + gaps[-1][0] + min(8, (gaps[-1][1] - gaps[-1][0]) // 2) if gaps else 0
+        # What was said after the gap helps to hear where the gap is, but only the beginning of it is sure to be in the text.
+        exact = self.exact(keep, 40)
+        self.takes[:] = self.cut(0, keep)
         try:
             # Not where the text was, which is never quite where the voice is.
-            self.place = round(self.following().word(self.length))
+            follow = self.following()
+            if exact is not None:
+                start, words = exact
+                follow.tie(start, words[:keep - start])
+            self.place = round(follow.word(self.length))
         except RuntimeError:
             self.place = 0
         # Reading on after a pause in the text begins with that pause.
@@ -2388,12 +2526,28 @@ class Section:
         whole = np.memmap(self.path, np.float32, "r")
         return join([np.array(whole[start:end]) for start, end in self.takes])
 
+    def exact(self, end, more=0):
+        """The words of the last seconds up to a moment, frame by frame, and where they begin."""
+        end = min(end, self.length)
+        first = max(0, end - 14 * 50)
+        try:
+            near = self.following().word(end)
+        except RuntimeError:
+            return None
+        words = [word for block in self.info["blocks"] for word in block["text"].split()]
+        # That is where the pauses put it. They can be some words off.
+        low = max(0, int(near) - 80)
+        found = lined_up(self.sound(self.cut(first, end + more)), words[low:int(near) + 35])
+        return None if found is None else (first, found + low)
+
     def recap(self, seconds=RECAP):
         """The frames to play before the reading goes on, or before the line that is read again:
         about so many seconds. They begin after a pause, or else at least between words."""
         end = self.stretch()[0] if self.redo else self.length
         if not end:
             return 0, 0
+        if self.redo and (exact := self.exact(end, 40)):
+            self.following().tie(exact[0], exact[1][:end - exact[0]])
         try:
             runs = self.following().runs
         except RuntimeError:

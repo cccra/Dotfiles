@@ -77,8 +77,8 @@ Passwords kept in the [keyring](#keyring): `gnome-keyring`
 
 [Power mode](bar.md#power-mode): `power-profiles-daemon`
 
-[Recording for LibriVox](librivox.md): `ffmpeg glib2 libpulse python-numpy`, and `tenacity`
-to edit by hand
+[Recording for LibriVox](librivox.md): `ffmpeg glib2 libpulse python-numpy`,
+`espeak-ng` to find the exact word for a retake, and `tenacity` to edit by hand
 
 The [pages of a specification](launcher.md#specification) in the launcher: `github-cli poppler zathura
 zathura-pdf-poppler`
