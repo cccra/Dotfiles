@@ -9,7 +9,7 @@ Scale {
 
     required property Item item          // what it stretches
     property bool vertical: false        // a higher level is further up, not to the right
-    property real reach: 8               // how much longer it gets, in pixels
+    property real reach: 3               // how much longer it gets, in pixels
     property real amount: 0              // how far it is stretched: down to -1 at the low end, up to 1 at the high end
 
     // Past the high end when this is above 0, and past the low end when it is below.
@@ -33,7 +33,7 @@ Scale {
 
     readonly property real _length: Math.max(1, vertical ? item.height : item.width)
     readonly property real _longer: 1 + Math.abs(amount) * reach / _length
-    readonly property real _thinner: 1 - 0.12 * Math.abs(amount)
+    readonly property real _thinner: 1 - 0.04 * Math.abs(amount)
 
     // The other end stays where it is.
     origin.x: vertical ? item.width / 2 : _towards > 0 ? 0 : item.width

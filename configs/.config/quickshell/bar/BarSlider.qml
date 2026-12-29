@@ -130,7 +130,7 @@ BarStrip {
                     origin.x: BarMode.vertical ? track.width / 2 : track.length - item.glyphEnd / 2
                     origin.y: BarMode.vertical ? track.length - item.glyphEnd / 2 : track.height / 2
                 },
-                Stretch { id: give; item: track; vertical: BarMode.vertical; reach: 3 }
+                Stretch { id: give; item: track; vertical: BarMode.vertical; reach: 1.5 }
             ]
 
             // The icon rests at its end of the slider. When the handle gets there it hops
