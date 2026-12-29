@@ -151,7 +151,7 @@ require("tweaks").setup({
   blur_passes      = 2,
   glass            = true,   -- if its plugin is installed: see Glass in the README
   lens_bend        = 4,    -- how much its edges bend: above 1, they mirror what is behind
-  lens_width       = 3.4,  -- how far in they do, in % of the shorter side of a window
+  lens_reach       = 20,   -- how far in they do, in % of the way to the middle of a window
   lens_rainbow     = 0,    -- how far apart the colours go there, up to 1
   animations       = true,
   animation_speed  = 1,    -- 2 is twice as fast
@@ -607,6 +607,7 @@ if hl.plugin.hyprglass then
     local glass = hl.plugin.hyprglass
     glass.config({
         refraction_flow   = 1,   -- straight in from each edge, and not towards the middle
+        refraction_spread = 0,   -- it ends, instead of fading out across the whole window
         lens_distortion   = 0,
         specular_strength = 0,   -- light from above
         fresnel_strength  = 0,   -- a glow all along the edge

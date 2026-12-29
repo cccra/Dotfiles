@@ -67,7 +67,7 @@ local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
   "light_match", "solid_text", "text_contrast",
-  "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_width", "lens_rainbow",
+  "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_reach", "lens_rainbow",
   "animations", "animation_speed",
 }
 local function show()
@@ -293,8 +293,12 @@ local function make_bends()
   end
 end
 
--- How wide the edge is of something with this shorter side.
-local function edge_of(side) return get("lens_width") / 100 * side end
+-- The bending fades out inwards, and ends at this many times what the plugin calls the width of
+-- an edge (its refraction_spread is 0). What is set is how far that is on the way to the middle:
+-- at 100% all of the background bends, and more would leave a crease where the sides meet.
+local edge_reach = 3
+-- How wide the edge is of something with this shorter side, as the plugin has it.
+local function edge_of(side) return get("lens_reach") / 100 * side / 2 / edge_reach end
 local function bend_of(edge) return get("lens_bend") * edge / 50 end
 
 local tag_start = "hyprglass_preset_bend-"
@@ -330,14 +334,9 @@ end
 -- The panels and notifications are drawn on one surface, so they share an edge: that of
 -- something with this shorter side, in pixels. Panels are larger, and a notification smaller.
 local panel_side = 220
--- A wider one than this gives a small notification a line across its middle.
+-- The bending of this one just reaches the middle of a small notification. Wider ones leave a
+-- line across it.
 local panel_edge_most = 11
-
--- The bending fades out towards the middle of a window, and never quite ends. With wide edges
--- that leaves a crease where the two sides meet, so there it ends at three times their width:
--- not at all up to 9%, and fully from 12%. Above 16% the sides would meet even so, which is
--- why the slider ends there.
-local function bend_tail() return math.max(0, math.min(1, (12 - get("lens_width")) / 3)) end
 
 -- How wide the edges of the bar, its tooltips and the volume and brightness readout are, in
 -- pixels: a share of something that thin would not be seen.
@@ -374,7 +373,6 @@ local function apply_glass()
   -- The share is for windows, whose presets have no edge in pixels. That is for the panels.
   local rest = lens(math.min(edge_of(panel_side), panel_edge_most), least, solid_text())
   rest.edge_thickness = edge_of(1)
-  rest.refraction_spread = bend_tail()
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
@@ -480,14 +478,12 @@ local function share_opacities()
   if found then save() end
 end
 
--- The width of the edges used to be in pixels, saved as "lens_edge". It becomes the percentage
--- that looks the same on a window that fills the laptop's screen, 690 pixels high, in the
--- steps of the slider.
-local function share_edge()
-  if not saved.lens_edge then return end
-  local share = math.floor(saved.lens_edge / 690 * 100 / 0.2 + 0.5) / 5
-  saved.lens_edge = nil
-  if share ~= defaults.lens_width then saved.lens_width = share end
+-- The edges used to be saved as "lens_width", in % of the shorter side of a window and by the
+-- width that the plugin has for them.
+local function convert_edge()
+  if not saved.lens_width then return end
+  saved.lens_reach = saved.lens_width * 2 * edge_reach
+  saved.lens_width = nil
   save()
 end
 
@@ -502,7 +498,7 @@ function tweaks.setup(values, now)
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
   share_opacities()
-  share_edge()
+  convert_edge()
   if hl.plugin.hyprglass then
     make_bends()
     hl.on("window.open", function(window)
