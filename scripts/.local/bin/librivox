@@ -507,6 +507,15 @@ def join(parts, fade=RATE // 200):
     return np.concatenate(whole)
 
 
+def eased(audio, fade=RATE // 100):
+    """Audio to listen to, which begins and ends softly. The room that breaks off is heard as a tick."""
+    audio, fade = audio.copy(), min(fade, len(audio))
+    ramp = np.linspace(0, 1, fade, dtype=np.float32)
+    audio[:fade] *= ramp
+    audio[len(audio) - fade:] *= ramp[::-1]
+    return audio
+
+
 def loudness_set(audio):
     """The recording at 89 dB, with its peaks held below 0."""
     for _ in range(3):
@@ -2169,10 +2178,14 @@ class Recorder(threading.Thread):
             else:
                 self.record()
 
-    def stop(self):
+    def stop(self, held=None):
+        """Stop, and leave out the sound of the key or button for that, if one went down `held`
+        seconds ago."""
         with self.lock:
             self.hush()
             if self.mode == "recording":
+                if held is not None and held < 0.6:
+                    self.section.unpress(self.section.redo["take"] if self.section.redo else self.section.takes[-1], held)
                 self.stopped = time.monotonic()
                 self.section.save()
             self.mode = "idle"
@@ -2197,7 +2210,7 @@ class Recorder(threading.Thread):
     def lead_in(self, seconds=RECAP):
         """Play the last sentences up to where the reading goes on, which then records."""
         start, end = self.section.recap(seconds)
-        audio = self.section.sound(self.section.cut(start, end))
+        audio = eased(self.section.sound(self.section.cut(start, end)))
         rest = self.section.resting()
         wait = max(int((COUNT - (rest["left"] if rest else 0)) * RATE) - len(audio), 0)
         self.lead = start - wait // FRAME, end, time.monotonic()
@@ -2232,7 +2245,7 @@ class Recorder(threading.Thread):
             end = min(end if at is None or at < end - 5 else length, length)
             start = start if at is None else min(max(int(at), 0), max(end - 5, 0))
             self.line = start, end, time.monotonic()
-            self.play(audio[start * FRAME:end * FRAME], "hearing")
+            self.play(eased(audio[start * FRAME:end * FRAME]), "hearing")
 
     def heard_at(self):
         """The moment of it that is heard."""
@@ -2438,6 +2451,11 @@ class Section:
         else:
             self.size = 0
         self.info["open"] = False
+        # Until the end of 2026 the key that stopped the reading could be heard at the end of a take.
+        if not self.info.get("hushed"):
+            for take in self.takes:
+                self.unpress(take)
+            self.info["hushed"] = True
         self.file = open(self.path, "ab")
         self.saved = time.monotonic()
 
@@ -2577,6 +2595,24 @@ class Section:
             self.places.append([self.size, round(self.place, 1)])
         if time.monotonic() - self.saved > 10:
             self.save(open=True)
+
+    def unpress(self, take, held=0):
+        """Leave out the sound of the key or button that stopped the reading, which went down `held`
+        seconds before the end of the take and made its last sound at the end."""
+        first, last = take[0] // FRAME, take[1] // FRAME
+        levels = np.array(self.levels[first:last])
+        # The microphone is heard a little later than the page hears the key.
+        down, near = len(levels) - round(held * 50), 4
+        for n in range(max(down - near, 3), len(levels)):
+            before = levels[n - 3:n].max()
+            if levels[n] < before + 8 or levels[n] < self.threshold:
+                continue
+            # A word that begins there is longer than a click.
+            if n >= len(levels) - near or n <= down + 1 and levels[n + 1:n + 4].min() < before + 4:
+                end = (first + n - 1) * FRAME
+                if not any(end <= sample < take[1] for sample, *_ in self.info.get("skips", [])):
+                    take[1] = end
+                return
 
     def back(self, again=False):
         """Shorten the takes to the last gap between words, or from there to the pause before it.
@@ -3535,9 +3571,9 @@ class Studio:
             self.recorder.record()
         return {"place": section.place, **self.now()}
 
-    def stop(self, _):
+    def stop(self, ask):
         if self.recorder:
-            self.recorder.stop()
+            self.recorder.stop(ask.get("held"))
         return self.now()
 
     def retake(self, _):
@@ -3586,11 +3622,11 @@ class Studio:
             recorder.again()
         elif does == "stop":
             was = recorder.mode
-            recorder.stop()
+            recorder.stop(ask.get("held"))
             if was == "recording":
                 recorder.hear()
         elif does == "keep":
-            recorder.stop()
+            recorder.stop(ask.get("held"))
             self.unmark()
             until = self.section.keep()
             if self.heard:

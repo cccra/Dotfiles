@@ -48,6 +48,8 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    Further on, it asks whether to leave out the words between.
    **What has audio** is faded, and a thin line runs beside it, left by the mark. What is still to be
    recorded is at full strength, without a line, and so is anything that you left out.
+   **The key or button that stops the reading** is heard by a microphone that is close to it, so that sound is
+   left out at the end of the audio.
    **Pauses that belong in the text** are counted down in the same way: before you begin, after the
    title, between parts and scenes, before the last words, and the silence at the end. It counts from
    when you stop speaking, and lets go as soon as you speak. How long they are comes from the first post,
