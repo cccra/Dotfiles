@@ -430,9 +430,12 @@ const make = (tag, text, more = {}) => Object.assign(document.createElement(tag)
 const icon = name => { const it = document.createElementNS("http://www.w3.org/2000/svg", "svg"); it.setAttribute("class", "i"); it.setAttribute("aria-hidden", "true"); it.innerHTML = `<use href="#i-${name}"/>`; return it; };
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-let latest = 0;
+let latest = 0, pressed = -1e4;
+// The microphone hears the key or button that stops the reading, so the recorder is told when that went down.
+for (const press of ["keydown", "pointerdown"]) addEventListener(press, event => { if (!event.repeat) pressed = performance.now(); }, true);
 async function call(name, ask = {}) {
   let answer;
+  ask = { held: (performance.now() - pressed) / 1000, ...ask };
   try {
     answer = await (await fetch(`/${name}?key=${key}`, { method: "POST", body: JSON.stringify(ask) })).json();
   } catch {
