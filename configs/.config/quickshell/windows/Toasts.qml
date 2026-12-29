@@ -16,11 +16,29 @@ Drawer {
     readonly property int cardWidth: 340
     readonly property int padding: 8
 
-    // The height of the list, which it keeps while it closes and the list is already empty.
-    readonly property real _listed: list.contentHeight + (rest.visible ? list.spacing + rest.height : 0)
+    // The height of the list and its foot, which it keeps while it closes and the list is already empty.
+    readonly property real _listed: list.contentHeight + (foot.needed ? list.spacing + foot.height : 0)
     on_ListedChanged: if (Notifs.toasting) _listHeight = _listed
     property real _listHeight: 0
     readonly property real _cardHeight: _listHeight + 2 * padding
+
+    // ── What the pointer keeps on the screen ──
+    // The notification under it, or all of them while it is on the button for all, so that
+    // the button stays in its place.
+    readonly property var _held: {
+        if (!hovered) return [];
+        if (overAll.hovered) return Notifs.toasts;
+        return _pointed ? [_pointed] : [];
+    }
+    on_HeldChanged: Notifs.held = _held
+    Component.onDestruction: Notifs.held = []        // its monitor went
+    // One that others push off the end does not say that the pointer has left it, but the
+    // pointer is on another by then.
+    property var _pointed: null
+    function _point(entry: var, hovered: bool) {
+        if (hovered) _pointed = entry;
+        else if (_pointed === entry) _pointed = null;
+    }
 
     // ── Its place ──
     // At the bell, or before the panel that is there. Down the left, or without room before
@@ -76,25 +94,42 @@ Drawer {
             entry: modelData
             toast: true
             lines: root.lines
-            onHoveredChanged: entry.hovered = hovered
+            onHoveredChanged: root._point(entry, hovered)
             onClicked: Notifs.open(entry)
-            onClosed: {
-                entry.seen = true;
-                Notifs.hide(entry);
-            }
+            onClosed: Notifs.dismiss(entry)
         }
     }
-    Txt {
-        id: rest
-        readonly property int count: Notifs.toasts.length - root.most
-        visible: count > 0
+
+    // ── The foot: how many more there are, and a button for all of them at once ──
+    Item {
+        id: foot
+        readonly property bool needed: Notifs.toasts.length > 1      // one has its cross
+        readonly property int more: Notifs.toasts.length - root.most
+        visible: opacity > 0
+        enabled: needed
+        opacity: needed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.time(180) } }
         x: list.x
         y: list.y + list.contentHeight + list.spacing
-        Behavior on y { enabled: rest.visible; Drawer.Glide {} }
+        Behavior on y { enabled: foot.visible; Drawer.Glide {} }
         width: list.width
-        horizontalAlignment: Text.AlignHCenter
-        text: "+" + count + " more"
-        font.pixelSize: Theme.fontSmall
-        color: Theme.dim
+        height: dismissAll.height
+
+        Txt {
+            visible: foot.more > 0
+            x: Theme.cardPad
+            anchors.verticalCenter: parent.verticalCenter
+            text: "+" + foot.more + " more"
+            font.pixelSize: Theme.fontSmall
+            color: Theme.dim
+        }
+        TextBtn {
+            id: dismissAll
+            anchors.right: parent.right
+            small: true
+            label: "Dismiss all"
+            onClicked: Notifs.dismissAll()
+            HoverHandler { id: overAll }
+        }
     }
 }

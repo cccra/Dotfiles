@@ -133,28 +133,12 @@ Rectangle {
             spacing: 6
             Repeater {
                 model: root.entry.actions
-                Rectangle {
-                    id: button
+                TextBtn {
                     required property var modelData
-                    width: Math.min(label.implicitWidth + 20, parent.width)
-                    height: 22
-                    radius: 11
-                    color: mouse.containsMouse ? Theme.fill : Theme.accentSoft
-                    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
-
-                    Txt {
-                        id: label
-                        anchors.centerIn: parent
-                        width: Math.min(implicitWidth, parent.width - 16)
-                        text: button.modelData.text
-                        textFormat: Text.PlainText
-                        font.pixelSize: Theme.fontSmall
-                        color: mouse.containsMouse ? Theme.ink : Theme.fg
-                    }
-                    ClickArea {
-                        id: mouse
-                        onClicked: button.modelData.run()
-                    }
+                    width: Math.min(implicitWidth, parent.width)
+                    small: true
+                    label: modelData.text
+                    onClicked: modelData.run()
                 }
             }
         }

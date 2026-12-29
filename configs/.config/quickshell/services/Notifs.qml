@@ -13,7 +13,9 @@ Singleton {
     readonly property int historyLength: 50
 
     property var items: []               // of NotificationEntry, newest first
-    readonly property var toasts: items.filter(entry => entry.toast)     // on the screen now
+    // On the screen now. When all of them go, they go at once.
+    readonly property var toasts: _hidingAll ? [] : items.filter(entry => entry.toast)
+    property var held: []                // those that the pointer keeps there, which Toasts knows
     readonly property int unseen: items.filter(entry => !entry.seen).length
 
     property alias dnd: kept.dnd         // do not disturb: no toasts
@@ -47,8 +49,25 @@ Singleton {
     function hide(entry: var) {
         if (!entry.toast) return;
         entry.toast = false;
-        entry.hovered = false;
         if (entry.source && entry.source.transient) entry.source.expire();
+    }
+    property bool _hidingAll: false
+    function hideAll() {
+        const all = toasts;
+        _hidingAll = true;
+        for (const entry of all) hide(entry);
+        _hidingAll = false;
+    }
+    // The same, because someone has seen it.
+    function dismiss(entry: var) {
+        entry.seen = true;
+        hide(entry);
+        _save();
+    }
+    function dismissAll() {
+        for (const entry of toasts) entry.seen = true;
+        hideAll();
+        _save();
     }
     function remove(entry: var) {
         entry.removed = true;
@@ -62,17 +81,15 @@ Singleton {
     }
     function toggleDnd() {
         dnd = !dnd;
-        if (dnd) for (const entry of toasts) hide(entry);
+        if (dnd) hideAll();
     }
 
     // Opening the history marks all of them as seen.
     readonly property bool _listed: Panels.active === "notifications"
     on_ListedChanged: {
         if (!_listed) return;
-        for (const entry of items) {
-            entry.seen = true;
-            hide(entry);
-        }
+        for (const entry of items) entry.seen = true;
+        hideAll();
         _save();
     }
 

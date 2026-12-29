@@ -16,7 +16,7 @@ Rectangle {
     radius: mouse.pressed ? size * 0.22 : square ? size * 0.32 : size / 2
     Behavior on radius { Spring { duration: Theme.time(350) } }
     opacity: enabled ? 1 : 0.35
-    color: highlight ? Theme.fill : Qt.alpha(Theme.surfaceHi, enabled && mouse.containsMouse ? 1 : 0)
+    color: highlight ? Theme.fill : Qt.alpha(Theme.fg, enabled && mouse.containsMouse ? 0.12 : 0)      // shows on any card
     Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
     Txt {
