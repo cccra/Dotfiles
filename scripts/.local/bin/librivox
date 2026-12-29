@@ -1276,6 +1276,8 @@ WHO = (rf"(?:(?:{TITLE}\s+)?(?:(?:de|von|van|du|la|of)\s+)?[A-Z][\w’'-]*(?:\s+
        r"|\b(?:[Tt]he|[Hh]is|[Hh]er|[Mm]y|[Oo]ur|[Aa]n?|[Oo]ne of the|[Tt]he other)\s+(?:[A-Za-z][\w’'-]*\s*){1,4})")
 NO_NAME = set("""then and but so when as if in at on for with to from by after before now there here what why how yes no oh ah well it its this that these those once
     again suddenly still yet or nor not all another i'll don't let just only even perhaps while where who which god heaven""".split())
+NOT_ONE = set("""the a an his her my our its their your some any many most few both each every two three several everybody everyone nobody somebody nothing something everything
+    other others neither either such mr mrs miss sir while there""".split())
 STOP = re.compile(r"\s+(?:in|with|to|at|as|and|from|by|on|who|which|that|behind|beside|when|while|after|before|over|of a|for|then|again|at last|had|was|softly|still|under|through|turning|"
                   r"looking|but|that|into|upon|\w+ly|\w+ing)\b.*", re.S)
 SHE = re.compile(r"\b(?:Mrs|Ms|Miss|Lady|Queen|Princess|Aunt|Sister|Madame|woman|girl|wife|mother|sister|daughter|aunt|lady|queen|maid|widow|hostess|nurse|grandmother|niece)\b")
@@ -1336,7 +1338,7 @@ def named(who, narrative=False):
         return "I"
     if re.match(r"(?:the|his|her|my|our|an?|one)\b", who, re.I):
         who = STOP.sub("", who).strip(" ,'’-")
-        words = who.split()
+        words = re.sub(r"\s(?:quite|rather|once|also|too|soon|more)$", "", who).split()
         if len(words) < 2 or re.fullmatch(r"(?:same|first|second|last|voice|next)", words[-1]) and len(words) < 3:
             return ""
         return ("The " + " ".join(words[1:]).lower()) if words[0].lower() in ("the", "a", "an") else who[0].upper() + who[1:].lower()
@@ -1369,8 +1371,19 @@ def one_name(names):
     return {name: other for name, other in same.items() if name != other}
 
 
-class Settled(str):
-    """The name of a speaker that is not to be looked up again among those that stand for another."""
+def beside(told):
+    """Who is named beside the speeches of a paragraph, given what is told in it with a mark in the
+    place of each speech, and how sure that is: a verb of saying, or somebody who does something."""
+    for pattern in (rf"\x01[\s,—-]*{SAID}\s+({WHO})", rf"\x01[\s,—-]*({WHO})(?:\s+\w+ly)?\s+{SAID}\b",
+                    rf"({WHO})(?:\s+\w+ly)?\s+{SAID}\b[^.!?\x01]*[,:—]?\s*\x01"):
+        for found in re.finditer(pattern, told):
+            if who := named(found[1]):
+                return who, True
+    for found in re.finditer(rf"(?:^|[.!?]\s+)({WHO})[^.!?\x01]*[.,:]\s*\x01|\x01\s+({WHO})\s", told):
+        if who := named(found[1] or found[2]):
+            if who in ("he", "she", "I") or who[:1].isupper() and not who.startswith(("His ", "Her ", "My ")):
+                return who, False
+    return "", False
 
 
 def who_speaks(blocks, chosen=None, other=None):
@@ -1378,69 +1391,246 @@ def who_speaks(blocks, chosen=None, other=None):
     right, by the number of the speech, and `other` has names that stand for another."""
     chosen, other = chosen or {}, other or {}
     lines = speeches(blocks)
-    parts = {}
+    turns = {}
     for number, line in enumerate(lines):
-        parts.setdefault(line["block"], []).append(number)
-    beside = {}         # block: the names that stand beside its speeches
-    for block, numbers in parts.items():
-        text, at, bits = blocks[block]["text"], 0, []
-        for number in numbers:
+        turn = turns.setdefault(line["block"], {"block": line["block"], "numbers": [], "on": line["on"], "said": ""})
+        turn["numbers"].append(number)
+        turn["said"] += blocks[line["block"]]["text"][line["start"]:line["end"]] + " "
+    turns = list(turns.values())
+    for turn in turns:
+        text, at, bits = blocks[turn["block"]]["text"], 0, []
+        for number in turn["numbers"]:
             bits += [text[at:lines[number]["start"]], "\x01"]
             at = lines[number]["end"]
-        told = "".join(bits) + text[at:]
-        who = ""
-        for pattern in (rf"\x01[\s,—-]*{SAID}\s+({WHO})", rf"\x01[\s,—-]*({WHO})(?:\s+\w+ly)?\s+{SAID}\b",
-                        rf"({WHO})(?:\s+\w+ly)?\s+{SAID}\b[^.!?\x01]*[,:—]?\s*\x01"):
-            for found in re.finditer(pattern, told):
-                who = who or named(found[1])
-        if not who:
-            # Someone does something, and then speaks, or the other way round.
-            for found in re.finditer(rf"(?:^|[.!?]\s+)({WHO})[^.!?\x01]*[.,:]\s*\x01|\x01\s+({WHO})\s", told):
-                name = named(found[1] or found[2])
-                who = who or (name if name in ("he", "she", "I") or name[:1].isupper() and not name.startswith(("The ", "His ", "Her ", "My ")) else "")
-        beside[block] = who, told
-    names = list(dict.fromkeys(who for who, _ in beside.values() if who and who not in ("he", "she", "they")))
-    same = one_name(names)
-    proper = {same.get(name, name) for name in names if not name.startswith(("The ", "His ", "Her ", "My ")) and name != "I"}
+        turn["told"] = "".join(bits) + text[at:]
+        turn["who"], turn["sure"] = beside(turn["told"])
+    names = list(dict.fromkeys(turn["who"] for turn in turns if turn["who"] not in ("", "he", "she", "they")))
+    # Evan, and MacIan, if the story tells of Evan MacIan somewhere.
+    full = Counter(found for item in blocks for found in re.findall(r"\b[A-Z][a-z][\w-]+ [A-Z][a-z][\w-]+", item["text"]))
+    whole = [name for name in full if all(word in names or any(bare(one) == word for one in names) for word in name.split()) and not re.match(TITLE, name)]
+    same = one_name(list(dict.fromkeys(names + whole)))
+    plain = lambda name: not name.startswith(("The ", "His ", "Her ", "My ")) and name != "I"
+    proper = {same.get(name, name) for name in names if plain(name)}
     # Others who do something in the story can be the "she" who speaks.
     for item in blocks:
         for name in DOES.findall(item["text"]):
-            if name.split()[0].lower() not in NO_NAME | {"he", "she", "they", "i", "we", "you"} and name not in same:
+            if name.split()[0].lower() not in NO_NAME | {"he", "she", "they", "i", "we", "you", *NOT_ONE} and name not in same:
                 proper.add(name)
-    lately, last, before = [], None, None
-    spoke = -9
-    for block, item in enumerate(blocks):
-        if block not in parts:
-            lately += [same.get(name, name) for name in named_in(item["text"], proper, same)]
-            continue
-        who, told = beside[block]
-        numbers = parts[block]
-        near = lately[-6:] + [same.get(name, name) for name in named_in(told.split("\x01")[0], proper, same)]
-        guess = same.get(who, who)
-        if who in ("he", "she", "they"):
-            wrong = HE if who == "she" else SHE
-            inside = near[len(lately[-6:]):]
-            fits = [name for name in inside[::-1] + [before if block - spoke <= 2 else None] + near[::-1] + [last]
-                    if name and name != "I" and not wrong.search(name)]
-            guess = next((name for name in fits if name != last or name in inside), fits[0] if fits else "")
-        elif not who:
-            if lines[numbers[0]]["on"] and last:
-                guess = last
-            elif block - spoke <= 2 and before and not told.replace("\x01", "").strip():
-                guess = before              # two people who take turns
-            else:
-                guess = ""
-        if not isinstance(guess, Settled):
-            guess = other.get(guess, guess)
-        put = [chosen[str(number)] for number in numbers if str(number) in chosen]
-        for number in numbers:
+    if not turns:
+        return []
+    key = hash(tuple(block["text"] for block in blocks))
+    if key not in STANDS:
+        if len(STANDS) > 200:
+            STANDS.clear()
+        STANDS[key] = Talk(blocks, turns, same, proper, {}, {}).stand_ins()
+    guesses = Talk(blocks, turns, {**same, **STANDS[key]}, proper, chosen, other).guess()
+    for turn, guess in zip(turns, guesses):
+        for number in turn["numbers"]:
             lines[number]["who"] = str(chosen.get(str(number), guess))
-        speaker = Settled(put[0] if put else guess)
-        lately += [same.get(name, name) for name in named_in(told, proper, same)]
-        if speaker != last:
-            before, last = last if block - spoke <= 2 else None, speaker or None
-        spoke = block
     return [{key: value for key, value in line.items() if key != "on"} for line in lines]
+
+
+STANDS = {}         # for the texts that were looked at: "the old man", and who that is
+ANYONE = r"man|woman|gentleman|lady|girl|boy|lad|fellow|friend|companion|one|person|stranger|creature|speaker"
+
+
+class Talk:
+    """A guess of who speaks where that is not said. People mostly take turns, so what is known of
+    the lines before and after says a lot. Everything has a price, and the cheapest way through
+    the whole text wins."""
+    NEAR, MOST = 14, 9          # how many turns around it somebody has to be named in, and how many of those are weighed
+    NOBODY = 4.5                # the price of leaving a line without a speaker
+
+    def __init__(self, blocks, turns, same, proper, chosen, other):
+        self.blocks, self.turns, self.other = blocks, turns, other
+        known = proper | set(same)
+        self.any = re.compile(r"\b(" + "|".join(re.escape(name) for name in sorted(known, key=len, reverse=True)) + r")(?!\w)") if known else None
+        self.same = same
+        self.sex = {}
+        lately = -1
+        for turn in turns:
+            turn["put"] = next((chosen[str(number)] for number in turn["numbers"] if str(number) in chosen), None)
+            turn["is"] = self.who(turn["who"]) if turn["who"] not in ("", "he", "she", "they") else turn["who"]
+            # What is told since the turn before, the last paragraph of it apart.
+            between = [blocks[n] for n in range(lately + 1, turn["block"])]
+            turn["cut"] = any(item["kind"] == "h" or not re.search(r"\w", item["text"]) for item in between)
+            turn["words"] = sum(len(item["text"].split()) for item in between)
+            turn["between"] = [name for item in between for name in self.named(item["text"])]
+            turn["does"] = self.does(between[-1]["text"]) if between else ""
+            turn["inside"] = self.named(turn["told"].split("\x01")[0])
+            turn["to"] = self.called(turn["said"])
+            turn["about"] = set(self.named(turn["said"])) - turn["to"]
+            lately = turn["block"]
+        self.sexes()
+
+    def who(self, name):
+        """The one that a name is of. One that was deleted is still somebody."""
+        name = self.other.get(name) or self.same.get(name, name)
+        return self.other.get(name) or name
+
+    def named(self, text):
+        return [self.who(name) for name in self.any.findall(text)] if self.any else []
+
+    def does(self, text):
+        """Who a paragraph begins with, since they often speak next."""
+        found = re.match(rf"\s*({WHO})", text)
+        return self.who(named(found[1])) if found and named(found[1]) not in ("he", "she", "they") else ""
+
+    def called(self, said):
+        """Who is spoken to by name."""
+        if not self.any:
+            return set()
+        return {self.who(found[1]) for found in self.any.finditer(said)
+                if re.search(r"(?:^\W*|[,;.!?—]\W*|\b(?:[Mm]y dear|[Dd]ear|[Oo]h|[Yy]es|[Nn]o|[Ww]ell),?\s)$", said[:found.start()]) and re.match(r"\s*(?:[,.!?;”\"—]|--|$)", said[found.end():])
+                and (re.search(r"[,]\W*$|dear\s$", said[:found.start()]) or re.match(r"\s*[,!?]", said[found.end():]))}
+
+    def sexes(self):
+        """He or she, from what a name has in it and from the pronouns that come after it."""
+        heard = {}
+        if self.any:
+            for item in self.blocks:
+                text = re.sub(r"[“\"][^”\"]*[”\"]", " ", item["text"])
+                for found in self.any.finditer(text):
+                    if (after := re.match(r"[^.!?]{0,60}?\b(he|his|him|himself|she|her|herself)\b", text[found.end():])) and not self.any.search(after[0]):
+                        heard.setdefault(self.who(found[1]), Counter())["she" if after[1] in ("she", "her", "herself") else "he"] += 1
+        everyone = {name for turn in self.turns for name in (turn["is"], turn["put"], turn["does"], *turn["between"], *turn["inside"]) if name}
+        for name in everyone:
+            names = [name, *(old for old, new in self.other.items() if new == name)]
+            if any(SHE.search(one) for one in names):
+                self.sex[name] = "she"
+            elif any(HE.search(one) for one in names):
+                self.sex[name] = "he"
+            elif (count := heard.get(name)) and count.total() > 1 and count.most_common(1)[0][1] >= 0.75 * count.total():
+                self.sex[name] = count.most_common(1)[0][0]
+
+    def those(self, at):
+        """Who can say a line: those who speak around it, and those who do something just before."""
+        weight = Counter()
+        for n in range(max(0, at - self.NEAR), min(len(self.turns), at + self.NEAR + 1)):
+            turn, near = self.turns[n], 1 / (2 + abs(n - at))
+            for name in (turn["is"], turn["put"]):
+                if name and name not in ("he", "she", "they"):
+                    weight[name] += 3 * near
+            if abs(n - at) < 4:
+                for name in {turn["does"], *turn["between"][-3:], *turn["inside"][-2:], *turn["to"]} - {""}:
+                    weight[name] += near
+        return [name for name, _ in weight.most_common(self.MOST)]
+
+    def price(self, turn, name):
+        """How badly somebody fits a line, apart from who speaks before and after."""
+        said, price = turn["is"], 0
+        if name in turn["to"]:
+            price += 5
+        elif name in turn["about"]:
+            price += 1.5
+        if said in ("he", "she"):
+            sex = self.sex.get(name)
+            price += 0 if sex == said else 0.7 if sex is None and name != "I" else 9
+            # He is the one who was named last.
+            near = turn["inside"][::-1] or turn["between"][::-1]
+            fits = [one for one in near if self.sex.get(one, said) == said]
+            if fits:
+                price += 0 if name == fits[0] else 1.6 if turn["inside"] else 0.8
+        elif said and said != "they" and name != said:
+            price += 25 if turn["sure"] else 5
+        if not said and turn["does"]:
+            price += 0 if name == turn["does"] else 0.8
+        return price
+
+    def stand_ins(self):
+        """The old man can be somebody who has a name. He is, if the lines around his are then said
+        by turns, and nothing in the text speaks against it."""
+        found, story = {}, "\n".join(item["text"] for item in self.blocks)
+        loose = Counter(turn["is"] for turn in self.turns if turn["is"].startswith("The ") and turn["sure"] and "other" not in turn["is"])
+        for said, _ in loose.most_common(12):
+            noun = said.split()[-1]
+            where = sorted({n for at, turn in enumerate(self.turns) if turn["is"] == said for n in range(max(0, at - 4), min(len(self.turns), at + 5))})
+            parts, before = [], None
+            for n in where:
+                if before != n - 1:
+                    parts.append([n, n])
+                parts[-1][1] = before = n
+            cost = lambda: sum(self.way(first, last + 1)[1] for first, last in parts)
+            near = Counter(name for first, last in parts for turn in self.turns[first:last + 1] for name in {turn["is"], turn["does"], *turn["between"], *turn["inside"]}
+                           if name and name not in ("he", "she", "they", "I") and not name.startswith(("The ", "His ", "Her ", "My ")))
+            alone, best = cost() + 1, None
+            for name, _ in near.most_common(5):
+                if self.sex.get(said) and self.sex.get(name) and self.sex[said] != self.sex[name]:
+                    continue
+                word = re.escape(bare(name).split()[0]) if bare(name) else re.escape(name)
+                titles = {found.lower() for found in re.findall(rf"\b({TITLE})\s+(?:[A-Z][\w’'-]*\s+)?{word}\b", story)}
+                close = re.fullmatch(ANYONE, noun)
+                if noun in titles or noun == "priest" and "father" in titles or noun == "doctor" and titles & {"dr", "dr."}:
+                    price = 0
+                elif any(other == name and set(said.split()[1:-1]) & set(one.split()[1:-1]) for one, other in found.items()):
+                    price = 1                       # the old statesman, after the old man
+                else:
+                    price = (2 if close else 6) + (loose[said] < 2)
+                    if re.search(rf"\b[Aa]n?\s(?:[\w-]+\s){{0,2}}{noun if not close else re.escape(said[4:])}\b", story):
+                        price += 3                  # he came in as somebody new
+                if re.search(rf"\b{word}\b[^.!?“\"]{{0,40}}\b(?:was|is|,)\s[^.!?“\"]{{0,30}}\ban?\s[^.!?,“\"]{{0,25}}\b{noun}\b", story):
+                    price = min(price, 0)           # Mr. Templeton was a very old man
+                price += 3 * len(re.findall(rf"\b{word}\b[^.!?“\"]{{0,60}}\b(?:and|to|at|with|for)\s{re.escape(said[0].lower() + said[1:])}\b|\b[Tt]{re.escape(said[1:])}\b[^.!?“\"]{{0,60}}\b(?:and|to|at|with|for)\s{word}\b", story))
+                kept = [(turn, turn["is"], turn["does"]) for turn in self.turns]
+                for turn in self.turns:
+                    turn["is"] = name if turn["is"] == said else turn["is"]
+                    turn["does"] = name if turn["does"] == said else turn["does"]
+                total = cost() + price
+                for turn, was, does in kept:
+                    turn["is"], turn["does"] = was, does
+                if total < alone and (not best or total < best[0]):
+                    best = total, name
+            if best:
+                found[said] = best[1]
+                for turn in self.turns:
+                    turn["is"] = best[1] if turn["is"] == said else turn["is"]
+                    turn["does"] = best[1] if turn["does"] == said else turn["does"]
+        return found
+
+    def guess(self):
+        return [self.other.get(name, name) if turn["put"] is None else turn["put"] for turn, name in zip(self.turns, self.way()[0])]
+
+    def way(self, first=0, until=None):
+        """The cheapest speakers for all lines, by who spoke last and who before that."""
+        paths, steps = {("", ""): 0}, []
+        for at, turn in enumerate(self.turns[first:until], first):
+            if turn["put"] is not None:
+                costs = {turn["put"]: 0}
+            else:
+                costs = {name: self.price(turn, name) for name in self.those(at)}
+                costs[""] = self.NOBODY + (20 if turn["is"] and turn["is"] not in ("he", "she", "they") and turn["sure"] else 0)
+            apart = turn["cut"] or turn["words"] > 150
+            asked = self.turns[at - 1]["to"] if at > first and not apart else ()        # who was spoken to answers
+            here = {}
+            for (last, before), spent in paths.items():
+                for name, cost in costs.items():
+                    total = spent + cost
+                    if name and name in asked:
+                        total -= 1.2
+                    if turn["on"] and last:
+                        total += 0 if name == last else 8
+                    elif not name:
+                        pass
+                    elif name == last:
+                        total += 1.2 if apart else 4 if not turn["words"] else 1.6 if turn["words"] > 25 else 2.6
+                    elif name != before:
+                        total += 1.3 if apart else 2
+                    elif apart:
+                        total += 1
+                    if last and last in turn["to"]:
+                        total -= 0.6
+                    now = (name, last if name != last else before) if name else (name, last)
+                    if now not in here or total < here[now][0]:
+                        here[now] = total, (last, before)
+            steps.append(here)
+            # Only the best go on.
+            paths = {state: total for state, (total, _) in sorted(here.items(), key=lambda one: one[1][0])[:40]}
+        state, found = min(paths, key=paths.get), []
+        total = paths[state]
+        for here in reversed(steps):
+            found.append(state[0])
+            state = here[state][1]
+        return found[::-1], total
 
 
 def named_in(text, proper, same):
