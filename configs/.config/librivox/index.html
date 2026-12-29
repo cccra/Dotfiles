@@ -1266,7 +1266,7 @@ const says = async who => {
 };
 $("m-names").onclick = event => { if (event.target.matches("button")) says(event.target.value); };
 $("m-new").onkeydown = event => { event.stopPropagation(); if (event.key === "Enter" && event.target.value.trim()) says(event.target.value); if (event.key === "Escape") closed(); };
-on("m-go", async () => { const to = picked.from; closed(); move(to - place); chosen = to; });
+on("m-go", async () => { const to = picked.from; closed(); move(to - place); await read({ from: to, place: to }); });
 
 // ── The characters ──
 const several = n => n === 1 ? "1 line" : `${n} lines`;
@@ -1642,16 +1642,18 @@ events.onopen = sight;
 
 // Picking it up plays the last audio first. It goes on where that ends, or from where you clicked.
 async function read(more) {
-  const it = await call("record", { place, from: chosen, ...more });
-  if (it.asks) return ask(it);
+  const from = chosen, it = await call("record", { place, from, ...more });
+  if (it.asks) return ask(it, more?.from ?? from);
   chosen = null; anchor = { place: it.place, spoken: 0 }; update(it);
 }
-function ask(it) {
+function ask(it, from) {
+  // Without a yes it goes on at the end.
+  chosen = null;
   const skip = it.asks === "skip", end = now.reach;
   const said = words.map(w => w.block.textContent).join(" ").split(/\s+/).filter(Boolean).slice(Math.max(0, end - 4), end).join(" ");
   sure(skip ? `Leave out ${it.words === 1 ? "a word" : `${it.words} words`}?` : "Record from here on?", skip ? `The audio ends with “…${said}”.` : `${clock(it.goes)} of audio after this goes.`,
     skip ? "What is between that and the place you clicked stays without audio." : "To change only one line, click it and choose “Record this line again”.",
-    skip ? "Leave out" : "Record", () => read({ sure: true }), skip && "Go on at the end", () => { chosen = null; return read(); });
+    skip ? "Leave out" : "Record", () => read({ from, sure: true }), skip && "Go on at the end", () => read());
 }
 const record = async () => {
   closed(); more(false);

@@ -26,6 +26,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -2573,7 +2574,7 @@ class Section:
         """The last pause before a word: its moment, and the word that comes after it. To cut into the
         middle of a phrase would be heard."""
         follow = self.following()
-        if exact := self.exact(min(follow.frame(place) + 250, self.length)):
+        if exact := self.exact(min(int(follow.frame(place)) + 250, self.length)):
             follow.tie(*exact)
         for before, after in zip(reversed(follow.runs[:-1]), reversed(follow.runs[1:])):
             word = round(follow.word(after[0]))
@@ -3787,6 +3788,9 @@ def serve():
                     self.answer(getattr(studio, call)(json.loads(body or b"{}")))
             except (RuntimeError, OSError) as error:
                 self.answer({"error": str(error)}, status=400)
+            except Exception as error:      # a fault in here, which must not look as if it had stopped
+                traceback.print_exc()
+                self.answer({"error": f"That went wrong in the recorder ({type(error).__name__}: {error}). What you recorded is kept"}, status=500)
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
