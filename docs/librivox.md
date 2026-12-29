@@ -55,7 +55,8 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    parts, as audiobook narrators do, and there is no timer between paragraphs or verses unless you set one.
    To record **one line in the middle** over, pause, click it and choose "Record this line again".
    It plays what it found. Drag its ends, or use <kbd>←</kbd> and <kbd>→</kbd>, with
-   <kbd>Shift</kbd> for the end, if they are off. Then read the line. It counts once you choose "Use it", and until then the old one stays.
+   <kbd>Shift</kbd> for the end, if they are off. Then read the line, and hear it between its neighbours.
+   <kbd>Space</kbd> pauses, and a click in the waveform plays from there. It counts once you choose "Use it", and until then the old one stays.
    To **listen back**, press <kbd>L</kbd> or Listen, or click a line and choose "Listen from here". It plays from
    the mark, on the same page, and the text follows. <kbd>Space</kbd> pauses it, and then you can record or listen on.
    To jump, click a line, or the bar above the buttons, or use <kbd>←</kbd> and <kbd>→</kbd> for 5 seconds.
