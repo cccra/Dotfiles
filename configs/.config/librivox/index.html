@@ -128,7 +128,11 @@ button.back { margin: 12px 0 0 12px; position: absolute; z-index: 2; background:
 #stage::before { content: ""; position: absolute; z-index: 1; left: max(18px, calc(50% - 16 * var(--size))); top: calc(var(--mark-at, 34%) + var(--size) * .15); height: calc(var(--size) * 1.4); width: 6px; border-radius: 3px; background: var(--lit); }
 .recording:not(.waiting) #stage::before { background: var(--bad); } .playing :is(#bar, #line) .round { background: var(--tone); color: var(--text); }
 /* Before a retake: what was read is played, and what you read next waits until it is your turn */
-.yet { transition: opacity .25s; } #words.waits .yet { opacity: .3; }
+.yet { transition: opacity .25s; } #words.waits .yet:not(.enter) { opacity: .3; }
+/* the line under what is played grows up to the word that you begin with */
+#words.waits .heard { background: linear-gradient(var(--lit), var(--lit)) 0 96% / calc(var(--far, 0) * 100%) 3px no-repeat; }
+#words:is(.waits, .yours) .enter { border-radius: .22em; background: var(--lit); box-shadow: 0 0 0 .14em var(--lit); color: var(--ink); transition: background .15s, box-shadow .15s, color .15s; }
+#words.yours .enter { background: var(--bad); box-shadow: 0 0 0 .14em var(--bad); color: var(--over); }
 #turn { position: absolute; z-index: 2; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 148px; height: 56px; padding: 0 26px; border-radius: 28px;
   background: var(--tone); color: var(--text); font-size: 22px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, background .15s, color .15s; }
 #turn.there { opacity: 1; visibility: visible; } #turn.soon { background: var(--lit); color: var(--ink); font-size: 32px; font-variant-numeric: tabular-nums; } #turn.yours { background: var(--bad); color: var(--over); font-size: 26px; }
@@ -1066,9 +1070,12 @@ function dress() {
       marks.push({ start: each[Math.max(0, picked.from - w.from)].index, end: last.index + last[0].length, name: "picked" });
     }
     if (yet !== null && w) {
-      block.classList.toggle("yet", yet <= w.from);
-      const next = yet > w.from && yet < w.from + w.count && [...text.matchAll(/\S+/g)][yet - w.from];
-      if (next) marks.push({ start: next.index, end: text.length, name: "yet" });
+      block.classList.toggle("yet", yet < w.from);
+      const each = [...text.matchAll(/\S+/g)], next = yet >= w.from && each[yet - w.from];
+      if (next) marks.push({ start: next.index, end: text.length, name: "yet" }, { start: next.index, end: next.index + next[0].length, name: "enter" });
+      // What is played before that, up to there.
+      const first = Math.max(opens, w.from), last = Math.min(yet, w.from + w.count) - 1;
+      if (first <= last) marks.push({ start: each[first - w.from].index, end: each[last - w.from].index + each[last - w.from][0].length, name: "heard" });
     }
     if (find) for (const m of text.matchAll(find)) {
       const word = said.find(s => s.toLowerCase().replace("’", "'") === m[0].toLowerCase().replace("’", "'"));
@@ -1080,6 +1087,7 @@ function dress() {
       if (!on.length) return document.createTextNode(part);
       const span = make("span", part, { className: on.map(m => m.name).join(" ") }), noted = on.find(m => m.note);
       if (noted?.start === cuts[i]) span.dataset.note = noted.note;
+      if (on.some(m => m.name === "heard")) { span.each = [...part.matchAll(/\S+/g)]; span.from = w.from + wordsIn(text.slice(0, cuts[i])); }
       return span;
     }));
   });
@@ -1087,13 +1095,14 @@ function dress() {
 // ── Your turn ──
 // Before a retake the text goes along with what is played, and in a pause that belongs in the
 // text it waits. Both say when you read on, and where.
-let yet = null, turned, ended = false;
+let yet = null, opens = Infinity, turned, ended = false;
 function cue() {
   const lead = now.mode === "playing" ? now.lead : null, rest = now.mode === "recording" ? now.rest : null, box = $("turn");
   const left = lead ? lead.left : rest ? rest.left : 0, wait = !!lead || left > 0;
   if (wait) {
     const from = lead ? lead.start : rest.at;
-    if (yet !== from) { yet = from; dress(); }
+    const first = lead ? lead.from : Infinity;
+    if (yet !== from || opens !== first) { yet = from; opens = first; dress(); if (lead) Object.assign(sweep, { at: lead.place, speed: 0 }); }
     place = lead ? lead.place : rest.at;
     const count = Math.max(1, Math.ceil(left)), soon = !lead || count <= 3;
     shown(soon ? String(count) : "Listen", soon ? "soon" : "", soon ? null : "listen");
@@ -1102,10 +1111,24 @@ function cue() {
     // Who speaks already need not be told to.
     if (now.mode !== "recording" || !rest && now.speaking) box.classList.remove("there");
     else if (rest?.last) shown("Done", "", "finish");
-    else { shown("Speak", "yours", "mic"); turned = setTimeout(() => box.classList.remove("there"), 1800); }
+    else { shown("Speak", "yours", "mic"); $("words").classList.add("yours"); turned = setTimeout(() => { box.classList.remove("there"); $("words").classList.remove("yours"); }, 1800); }
   } else if (ended && !rest?.last) box.classList.remove("there");
   ended = !!rest?.last && !wait;
+  if (wait) $("words").classList.remove("yours");
   $("words").classList.toggle("waits", wait); document.body.classList.toggle("waiting", wait || ended);
+}
+// The line under what is played. It is a little ahead of what it was told, for that comes ten times
+// a second and the line follows with some weight.
+const sweep = { at: 0, speed: 0 };
+function swept(passed) {
+  const lead = now.mode === "playing" ? now.lead : null;
+  if (yet === null || !lead) return;
+  glide(sweep, Math.min(yet, lead.place + (yet - lead.place) / Math.max(.2, lead.left) * .2), passed);
+  for (const part of $("words").querySelectorAll(".heard")) {
+    // Which word of this part, and how many of its letters that is.
+    const n = sweep.at - part.from, word = part.each[Math.floor(n)];
+    part.style.setProperty("--far", n <= 0 ? 0 : !word ? 1 : ((word.index + word[0].length * (n % 1)) / part.textContent.length).toFixed(4));
+  }
 }
 function shown(says, how, sign) {
   const box = $("turn");
@@ -1457,7 +1480,7 @@ function draw(passed = 0) {
   present();
   const w = words[at];
   glide(text, high(place), passed); const top = $("stage").offsetTop;
-  glide(mark, top + $("stage").clientHeight * .34, passed); snap = false;
+  glide(mark, top + $("stage").clientHeight * .34, passed); swept(passed); snap = false;
   $("words").style.transform = `translateY(${(mark.at - top - text.at).toFixed(2)}px)`;
   $("stage").style.setProperty("--mark-at", `${(mark.at - top).toFixed(2)}px`);
   words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));

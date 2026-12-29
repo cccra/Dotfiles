@@ -33,9 +33,12 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
 4. **Reading**: <kbd>Space</kbd> records and pauses. The text moves at your pace while you speak,
    waits while you don't, and learns your pace when you scroll it. After a slip,
    <kbd>Backspace</kbd> goes back to the last gap between words, plays about 3 seconds up to it and
-   records on from there. The text follows what is played, and what you read next is dimmed. The last
-   three seconds are counted down, and then "Speak" and a red mark say that it is your turn. Press it
-   again while it plays to go back to the pause before, with about 8 seconds to listen to.
+   records on from there. The word that you begin with is marked, and a line under the text grows up
+   to it as the recording plays. The last three seconds are counted down, and then the word turns red
+   and "Speak" says that it is your turn. Press it again while it plays to go back to the pause before,
+   with about 8 seconds to listen to. To know the exact word, the computer voice of `espeak-ng` says
+   the last lines to itself and the recording is held against that. Without it the place is guessed
+   from your pauses, and can be some words off.
    **Pauses that belong in the text** are counted down in the same way: before you begin, after the
    title, between parts and scenes, before the last words, and the silence at the end. It counts from
    when you stop speaking, and lets go as soon as you speak. How long they are comes from the first post,
