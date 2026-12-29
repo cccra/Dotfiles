@@ -60,7 +60,8 @@ LONG_TAIL = 10          # after more than half an hour
 PAUSES = {"title": 2.5, "part": 2.5, "verse": None}     # after a title, between parts, between paragraphs
 
 FRAME = RATE // 50      # 20 ms: what levels are measured over
-RECAP = 8               # about how many seconds are played before a retake, to get back into the voice
+RECAP = 8               # about how many seconds are played before a line is recorded over, to get back into the voice
+QUICK = 3               # and before a retake, which is often for a single word. Going back further plays as much as above
 COUNT = 3               # and at least so many, for the page to count down in
 LATE = 0.1              # seconds until what is played is heard
 AROUND = 300            # frames that the page shows on either side of a line
@@ -187,13 +188,20 @@ class Following:
     def __init__(self, blocks, runs, times, places):
         self.runs = runs
         # The ends of clauses: words before it, letters before it, and how much of a pause it asks for.
-        marks, letters, count = [(0, 0, 2.0)], 0, 0
+        marks, letters, count, self.letters = [(0, 0, 2.0)], 0, 0, [0]
+        self.silent = {}            # where the words go on after a row of stars, which nobody says
         for block in blocks:
             words = re.findall(r"\S+\s*", block["text"])
+            if not re.search(r"\w", block["text"]):
+                count += len(words)
+                self.letters += [letters] * len(words)
+                self.silent[marks[-1][0]] = count
+                continue
             for n, word in enumerate(words):
                 bare = word.strip()
                 letters += len(bare) + 1
                 count += 1
+                self.letters.append(letters)
                 wanted = (2.0 if n == len(words) - 1 else 1.2 if "\n" in word
                           else 1.5 if re.search(r"[.!?…][\"'”’)\]]*$", bare) and not re.match(r"(Mr|Mrs|Dr|St|Ms)\.$", bare)
                           else 0.5 if re.search(r"[,;:—–)][\"'”’]*$|--$", bare) else 0)
@@ -206,7 +214,7 @@ class Following:
         reached = float(places.max())
         letters = float(np.interp(reached, [m[0] for m in marks], [m[1] for m in marks]))
         self.pace = spoken[-1] / max(letters, 1)            # frames for a letter
-        self.path = self.follow(spoken, reached)
+        self.path, self.end = self.follow(spoken, reached)
         self.words, self.frames = self.map(reached, times, places, order)
 
     def follow(self, spoken, reached):
@@ -226,6 +234,8 @@ class Following:
             window = np.arange(max(low - 1, 0), min(up + 1, len(at)))
             gap = gaps[window]
             fits = np.abs(np.clip(gap, 0, 45) / 30 - np.minimum(wanted, 1.5)) * 0.8 + ((at[window] - self.near[n]) / 400) ** 2
+            # How long the pause at the end would have been is not known.
+            fits[window == len(runs)] -= np.abs(1.5 - min(wanted, 1.5)) * 0.8
             scores, froms = np.full(len(window), np.inf), np.full((len(window), 2), -1)
             # It begins with the first words, or a little into the text.
             if n < 6:
@@ -241,19 +251,32 @@ class Following:
                 scores[better] = total[better]
                 froms[better] = np.stack([np.full(len(window), m), to], axis=1)[better]
             best.append(scores), came.append(froms), windows.append(window)
-        # It ends with the last speech, at one of the last marks.
-        found = None
+        # It ends with the last speech, at one of the last marks, or on the way to the next one
+        # if it was stopped there. How far, the time since the mark says.
+        found, stopped = None, None
         for n in range(max(0, high - 60), high + 1):
             for w in np.flatnonzero(windows[n] == len(runs)):
                 if np.isfinite(best[n][w]) and (not found or best[n][w] < found[0]):
                     found = best[n][w], n, w
+            for w in np.flatnonzero((windows[n] < len(runs)) & np.isfinite(best[n])):
+                run = windows[n][w]
+                letters = marks[n][1] + (spoken[-1] - spoken[run]) / self.pace
+                word = float(np.interp(letters, self.letters, np.arange(len(self.letters))))
+                over = sum(m[2] for m in marks[n + 1:n + 40] if m[1] < letters - 4)
+                cost = best[n][w] + over * 0.8 + passed[len(runs)] - passed[run + 1] + ((word - reached) / 20) ** 2 + 0.2
+                if not found or cost < found[0]:
+                    found = cost, n, w
+                    stopped = word
+                    ends = n, w
+        if found and stopped is not None and found[1:] != ends:
+            stopped = None
         path = {}
         if found:
             _, n, w = found
             while n >= 0:
                 path[n] = int(windows[n][w])
                 n, w = came[n][w]
-        return path
+        return path, stopped
 
     def map(self, reached, times, places, order):
         """Words, and the frame at which each is read. A pause has the same word at both ends."""
@@ -263,7 +286,9 @@ class Following:
             if w:
                 words.append(self.marks[n][0]), frames.append(self.runs[w - 1][1])
             if w < len(self.runs):
-                words.append(self.marks[n][0]), frames.append(self.runs[w][0])
+                words.append(self.silent.get(self.marks[n][0], self.marks[n][0])), frames.append(self.runs[w][0])
+        if self.end is not None and words and self.end > words[-1]:
+            words.append(self.end), frames.append(self.runs[-1][1])
         if len(words) < 2:
             # Nothing fits, so it is as the text was scrolled.
             return np.maximum.accumulate(places[order]), np.maximum.accumulate(times[order])
@@ -284,7 +309,8 @@ class Following:
         """The words of the sentence, or the line of a poem, at a place."""
         ends = [m[0] for m in self.marks if m[2] >= 1.2]
         after = next((n for n, end in enumerate(ends) if end > word + 0.01), len(ends) - 1)
-        return ends[after - 1] if after else 0, ends[after]
+        begin = ends[after - 1] if after else 0
+        return self.silent.get(begin, begin), ends[after]
 
     def stretch(self, start, end):
         """The first and the last of the runs of speech with the words from `start` to `end`."""
@@ -1805,8 +1831,9 @@ class Recorder(threading.Thread):
         with self.lock:
             was = self.mode
             self.hush()
-            position = self.section.back(again=was == "playing")
-            self.lead_in()
+            again = was == "playing"
+            position = self.section.back(again)
+            self.lead_in(RECAP if again else QUICK)
         return position
 
     def again(self):
@@ -1815,9 +1842,9 @@ class Recorder(threading.Thread):
             self.hush()
             self.lead_in()
 
-    def lead_in(self):
+    def lead_in(self, seconds=RECAP):
         """Play the last sentences up to where the reading goes on, which then records."""
-        start, end = self.section.recap()
+        start, end = self.section.recap(seconds)
         audio = self.section.sound(self.section.cut(start, end))
         rest = self.section.resting()
         wait = max(int((COUNT - (rest["left"] if rest else 0)) * RATE) - len(audio), 0)
@@ -2130,15 +2157,19 @@ class Section:
             self.save(open=True)
 
     def back(self, again=False):
-        """Shorten the takes to the last pause, or the one before it. Returns the place in the
-        text that was being read there."""
+        """Shorten the takes to the last gap between words, or from there to the pause before it.
+        Returns the place in the text that was being read there."""
         self.file.flush()
         frames = np.concatenate([np.arange(s // FRAME, e // FRAME) for s, e in self.takes] or [np.zeros(0, int)])
         frames = frames[-90 * 50:]
         levels = np.array(self.levels)[frames] if len(frames) else np.zeros(0)
-        runs = speech_runs(levels, self.threshold, hold=0.3)
-        # The pause before the last words, or after a cut before the ones that are left.
-        keep = runs[-2][1] + 8 if len(runs) > 1 else 0
+        runs = speech_runs(levels, self.threshold, hold=0.3 if again else 0.14)
+        if not again:
+            # A click or half a syllable is not the word that went wrong.
+            while len(runs) > 1 and runs[-1][1] - runs[-1][0] < 15:
+                runs[-2:] = [(runs[-2][0], runs[-1][1])]
+        # The gap before the last words, or after a cut before the ones that are left.
+        keep = runs[-2][1] + min(8, (runs[-1][0] - runs[-2][1]) // 2) if len(runs) > 1 else 0
         drop = (len(levels) - keep) * FRAME
         while self.takes and drop > 0:
             start, end = self.takes[-1]
@@ -2167,9 +2198,9 @@ class Section:
         whole = np.memmap(self.path, np.float32, "r")
         return join([np.array(whole[start:end]) for start, end in self.takes])
 
-    def recap(self):
-        """The frames to play before the reading goes on, or before the line that is read again.
-        They begin after a pause, for half a sentence is hard to find in the text."""
+    def recap(self, seconds=RECAP):
+        """The frames to play before the reading goes on, or before the line that is read again:
+        about so many seconds. They begin after a pause, or else at least between words."""
         end = self.stretch()[0] if self.redo else self.length
         if not end:
             return 0, 0
@@ -2178,12 +2209,16 @@ class Section:
         except RuntimeError:
             runs = []
         begins = [(start, start - runs[n - 1][1] if n else 100) for n, (start, _) in enumerate(runs) if start < end]
-        near = [b for b in begins if RECAP * 0.6 <= (end - b[0]) / 50 <= RECAP * 1.5]
+        near = [b for b in begins if seconds * 0.6 <= (end - b[0]) / 50 <= seconds * 1.5]
         if near:
             # A longer pause is worth going a little further for.
-            start = min(near, key=lambda b: abs((end - b[0]) / 50 - RECAP) - min(b[1], 40) / 10)[0]
+            start = min(near, key=lambda b: abs((end - b[0]) / 50 - seconds) - min(b[1], 40) / 10)[0]
         else:
-            start = max(end - RECAP * 50, begins[0][0] if begins else 0)
+            first = begins[0][0] if begins else 0
+            start = max(end - seconds * 50, first)
+            if start > first:
+                around = self.heard()[max(start - 40, first):start + 40]
+                start = max(start - 40, first) + int(np.argmin(np.convolve(around, np.ones(5) / 5, "same")[2:-2])) + 2
         return max(start - 5, 0), end
 
     # ── One line over ──
@@ -2441,12 +2476,13 @@ class Studio:
         self.settings.update(values)
         write_json(STATE, self.settings)
 
-    def recorded(self):
+    def recorded(self, folder="*"):
         """What there is to say of each recording, the latest first."""
-        for file in sorted(ROOT.glob("*/*/section.json"), key=lambda f: -f.stat().st_mtime):
+        for file in sorted(ROOT.glob(f"{folder}/*/section.json"), key=lambda f: -f.stat().st_mtime):
             if info := read_json(file, {}):
                 yield {"folder": str(file.parent.relative_to(ROOT)), "book": info.get("title", ""), "author": info.get("author", ""), "name": info["name"],
                        "chapter": info.get("chapter", ""), "seconds": info.get("seconds", 0), "changed": file.stat().st_mtime,
+                       "part": info.get("part"), "number": info.get("number"),
                        "done": (file.parent.parent / f"{info['name']}.mp3").exists(), "passed": info.get("passed")}
 
     def recordings(self, _):
@@ -2459,6 +2495,7 @@ class Studio:
                                                "together": folder in TOGETHER, "changed": one["changed"], "sections": []})
             group["sections"].append(one)
         for group in groups.values():
+            group["whole"] = group["book"] and bool(read_json(ROOT / group["folder"] / "book.json", {}).get("plan"))
             if group["book"]:       # in the order of the book, which the file names have
                 group["sections"].sort(key=lambda one: [int(bit) if bit.isdigit() else bit for bit in re.split(r"(\d+)", one["name"])])
         for file in ROOT.glob("*/book.json"):
@@ -2466,6 +2503,45 @@ class Studio:
                 groups[file.parent.name] = {"folder": file.parent.name, "title": read_json(file, {}).get("title") or file.parent.name, "book": True,
                                             "together": False, "changed": file.stat().st_mtime, "sections": []}
         return {"groups": sorted(groups.values(), key=lambda group: -group["changed"])}
+
+    # ── A whole book ──
+    # Its plan is in book.json: which parts of the text are read in each section. A recording knows
+    # the first of its parts, so it stays with them when the plan changes.
+    def whole(self, ask):
+        """A book that is recorded as a whole: its sections, and how far each is."""
+        if ask.get("leave", True):
+            self.leave({})
+        place = self.inside(ask["folder"])
+        book = read_json(place / "book.json", {})
+        if not book.get("plan"):
+            raise RuntimeError("That book is not here any more")
+        sections = []
+        recorded = list(self.recorded(place.name))
+        for number, one in enumerate(book["plan"], 1):
+            sections.append({"number": number, "title": one["title"], "parts": one["parts"], "words": sum(book["chapters"][part]["words"] for part in one["parts"]),
+                             # Those from before there was a plan have only their title.
+                             "recording": next((it for it in recorded if it["part"] == one["parts"][0] or it["part"] is None and it["chapter"] == one["title"]), None)})
+        return {"folder": place.name, "title": book["title"], "author": book.get("author", ""), "url": book.get("url", ""), "post": bool(book.get("post")), "sections": sections,
+                "next": next((one["number"] for one in sections if not (one["recording"] and one["recording"]["done"])), None)}
+
+    def plan(self, ask):
+        """Keep the plan of a book, new or changed."""
+        book = ask["book"]
+        given = book.pop("folder", None)
+        folder = self.inside(given) if given else ROOT / slug(book["title"] or "untitled")
+        old = read_json(folder / "book.json", {})
+        if not given and old.get("plan"):
+            raise RuntimeError(f"There is already a whole book with the name {old['title']}. Give this one another title")
+        if not book["plan"]:
+            raise RuntimeError("Every part is left out")
+        first = {one["parts"][0]: number for number, one in enumerate(book["plan"], 1)}
+        for one in self.recorded(folder.name):
+            if one["part"] is not None and first.get(one["part"]) != one["number"]:
+                raise RuntimeError(f"“{one['chapter']}” is recorded as section {one['number']}, and says so. With this plan it would "
+                                   + (f"be section {first[one['part']]}" if one["part"] in first else "not be a section") + ". Delete that recording first, or leave its number as it was")
+        write_json(folder / "book.json", book)
+        self.set(reader=ask.get("reader") or self.settings.get("reader", ""))
+        return {"folder": folder.name}
 
     def belongs(self, folder):
         """The files of a recording, or of a book without any."""
@@ -2506,7 +2582,14 @@ class Studio:
             except subprocess.TimeoutExpired:
                 pass
         useful = sent or len(clip) < 60_000 and (re.fullmatch(r"\s*https?://\S+\s*", clip) and TEXTS.search(clip) or "librivox recording" in clip.lower())
-        return {"latest": next(self.recorded(), None), "books": any(ROOT.glob("*/book.json")),
+        latest = next(self.recorded(), None)
+        begun = max(ROOT.glob("*/book.json"), key=lambda file: file.stat().st_mtime, default=None)
+        # The book that was read from last, or else the one that was planned last.
+        about = [latest["folder"].split("/")[0]] if latest else []
+        if begun and (not latest or begun.stat().st_mtime > latest["changed"]):
+            about.insert(0, begun.parent.name)
+        whole = next((folder for folder in about if read_json(ROOT / folder / "book.json", {}).get("plan")), None)
+        return {"latest": latest, "whole": self.whole({"folder": whole, "leave": False}) if whole else None, "books": any(ROOT.glob("*/book.json")),
                 "clipboard": clip.strip() if useful else "",
                 # A book is fetched only when that is asked for, since any website could send a link.
                 "stories": len(read_json(STORIES, [])), "ready": sent and bool(POEM.search(clip)), "settings": self.settings,
@@ -2526,7 +2609,7 @@ class Studio:
             book = read_json(self.inside(ask["folder"]) / "book.json", None)
             if not book:
                 raise RuntimeError("That book is not here any more")
-            return book
+            return {**book, "folder": ask["folder"]}
         given = ask["given"].strip()
         found, text, story = {}, given, ask.get("story") or {}
         if not story and (listed := story_list(given)):
@@ -2552,6 +2635,11 @@ class Studio:
                         "standard": {"intro": POEM_INTRO, "outro": POEM_OUTRO}}
             if "url" not in found:
                 raise RuntimeError("There is no link to the text in that post. Paste the link by itself")
+        if "url" in found and "post" not in found:
+            # A book that is recorded as a whole goes on with its plan.
+            for file in ROOT.glob("*/book.json"):
+                if (old := read_json(file, {})).get("plan") and text_url(old.get("url", "")) == text_url(found["url"]):
+                    return {**old, "folder": file.parent.name}
         if "url" in found:
             data, kind = fetch(text_url(found["url"]))
             page, blocks = text_blocks(data, kind, urllib.parse.unquote(urllib.parse.urlsplit(found["url"]).fragment))
@@ -2623,7 +2711,7 @@ class Studio:
     def post(self, ask):
         """What the first post of a collection asks for, to go with a story that is open."""
         found = read_post(ask["given"])
-        return {k: found[k] for k in ("intro", "outro", "pattern", "lead", "tail", "pauses", "mc") if k in found}
+        return {k: found[k] for k in ("intro", "short", "outro", "last", "pattern", "lead", "tail", "pauses", "mc") if k in found}
 
     def test(self, _):
         """The words of LibriVox's one-minute test, from its wiki."""
@@ -2640,12 +2728,16 @@ class Studio:
         name = ask["name"].strip().removesuffix(".mp3")
         if not NAME.fullmatch(name + ".mp3"):
             raise RuntimeError("The file name can have only small letters, digits, _, - and .")
-        folder = ROOT / ("poems" if ask.get("poem") else "stories" if ask.get("story") else "tests" if ask.get("raw") else slug(ask["title"] or "untitled"))
-        if ask.get("book"):
-            write_json(folder / "book.json", ask["book"])
+        folder = ROOT / ("poems" if ask.get("poem") else "stories" if ask.get("story") else "tests" if ask.get("raw") else self.inside(ask["folder"]).name if ask.get("folder") else slug(ask["title"] or "untitled"))
         place = folder / name
         info = read_json(place / "section.json", {})
-        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "pauses", "raw", "mc")}, name=name)
+        if ask.get("part") is not None and info.get("takes") and info.get("part") != ask["part"]:
+            raise RuntimeError(f"There is already a recording of “{info.get('chapter')}” with the file name {name}")
+        if ask.get("book"):
+            old = read_json(folder / "book.json", {})
+            if not old.get("plan"):             # one section more does not change a whole book
+                write_json(folder / "book.json", {key: value for key, value in ask["book"].items() if key != "folder"})
+        info.update({k: ask.get(k) for k in ("title", "author", "chapter", "blocks", "lead", "tail", "pauses", "raw", "mc", "part", "number")}, name=name)
         write_json(place / "section.json", info)
         self.set(initials=ask.get("initials") or self.settings.get("initials", ""), reader=ask.get("reader") or self.settings.get("reader", ""), forum=ask.get("forum") or self.settings.get("forum", ""))
         return self.open({"folder": str(place.relative_to(ROOT))})
@@ -2743,6 +2835,35 @@ class Studio:
             to = ask.get("to", "")
             return self.renamed(name, to, f"“{name}” was deleted" + (f", and “{to}” has the lines" if to else ""))
         return self.dressed()
+
+    def lines(self, ask):
+        """All that a character says in the sections of the book that were begun, each with a little
+        of the paragraph around it: the open section first, and the others in their order."""
+        def short(text, first, last):
+            """What is told between speeches, without its middle if it is long."""
+            text = text.replace("\n", " ")
+            if len(text) < 150:
+                return text
+            return (text[:70].rsplit(" ", 1)[0] if not first else "") + " … " + (text[-70:].split(" ", 1)[-1] if not last else "")
+
+        name, other, found = ask["name"], read_json(self.shared(), {}).get("other"), []
+        begun = list(self.sections())
+        for folder, info in [begun[0], *sorted(begun[1:], key=lambda one: one[0].name)]:
+            blocks, theirs = info["blocks"], {}
+            for line in who_speaks(blocks, info.get("speakers"), other):
+                if line["who"] == name:
+                    theirs.setdefault(line["block"], []).append(line)
+            said = []
+            for block, some in theirs.items():
+                text, at, bits = blocks[block]["text"], 0, []
+                for line in some:
+                    bits += [[short(text[at:line["start"]], at == 0, False), False], [text[line["start"]:line["end"]], True]]
+                    at = line["end"]
+                bits.append([short(text[at:], False, True), False])
+                said.append([bit for bit in bits if bit[0]])
+            if said:
+                found.append({"title": info.get("chapter") or info.get("title", ""), "count": sum(map(len, theirs.values())), "said": said})
+        return {"sections": found}
 
     def renamed(self, was, name, what):
         """Give all lines of a character to another name, or to nobody, in every section of the
@@ -3023,7 +3144,7 @@ class Studio:
     def made(self):
         info = self.section.info
         return {"mp3": str(self.section.mp3), "did": info.get("did", []), "cleaning": info.get("cleaning", "light"),
-                "book": self.section.folder.parent.name if (self.section.folder.parent / "book.json").exists() else None,
+                "book": self.section.folder.parent.name if (book := read_json(self.section.folder.parent / "book.json", {})) else None, "whole": bool(book.get("plan")),
                 "voice": info.get("voice", "natural"), "raw": bool(info.get("raw")), "mc": info.get("mc") or ("tests--tests" if info.get("raw") else ""), "before": self.section.before.exists()}
 
     def edit(self, _):
@@ -3104,9 +3225,9 @@ class Studio:
         return now
 
 
-CALLS = ("home", "recordings", "delete", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
+CALLS = ("home", "whole", "plan", "recordings", "delete", "current", "book", "scanned", "stories", "hide", "post", "test", "make", "open", "connect", "listen", "judge", "record", "stop", "retake", "place",
          "restart", "finish", "edit", "edited", "show", "pace", "sight", "leave",
-         "redo", "review", "speaker", "character", "words", "sounds", "note", "colors")
+         "redo", "review", "speaker", "character", "lines", "words", "sounds", "note", "colors")
 SLOW = ("sounds",)          # these wait for the internet, and keep nothing else waiting
 
 

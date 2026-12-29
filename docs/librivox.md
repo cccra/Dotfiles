@@ -22,14 +22,20 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    parts make up a section, such as "Sonnets 11-20", and which are unclaimed. When the page asks
    for it, paste its rows, and the section number then picks the parts. The words to read before and after it, the file name and the
    silences come from the post, or else are the usual ones. Check them against the post.
+   For **the whole book**, as a project of your own, choose that above the parts. Each becomes a
+   section: point at one to leave it out or to read it with the one before. What comes before and
+   after the text, such as the contents, is left out already. The book then has a page with all its
+   sections, how far each is and the next one to record, and it stays under "Go on with". It also says
+   how to offer the book on the forum. Once your project has a first post, paste it under "Change
+   the plan", and the sections that you begin after that follow it.
 3. **The sound check**: three quiet seconds and a few lines of reading. It says how far to turn the
    gain, and how noisy the room is.
 4. **Reading**: <kbd>Space</kbd> records and pauses. The text moves at your pace while you speak,
    waits while you don't, and learns your pace when you scroll it. After a slip,
-   <kbd>Backspace</kbd> goes back to the last pause, plays about 8 seconds up to it and records on
-   from there. The text follows what is played, and what you read next is dimmed. The last three seconds
-   are counted down, and then "Speak" and a red mark say that it is your turn. Press it again while
-   it plays to go back further.
+   <kbd>Backspace</kbd> goes back to the last gap between words, plays about 3 seconds up to it and
+   records on from there. The text follows what is played, and what you read next is dimmed. The last
+   three seconds are counted down, and then "Speak" and a red mark say that it is your turn. Press it
+   again while it plays to go back to the pause before, with about 8 seconds to listen to.
    **Pauses that belong in the text** are counted down in the same way: before you begin, after the
    title, between parts and scenes, before the last words, and the silence at the end. It counts from
    when you stop speaking, and lets go as soon as you speak. How long they are comes from the first post,
@@ -52,7 +58,8 @@ while you speak, with the recorder behind it (`scripts/.local/bin/librivox` and
    the top are only those who speak around the passage you are in, always in the same order. That
    changes as seldom as it can, mostly between scenes, and the three dots have the whole cast. Who speaks is a
    guess: click a line to put it right, for that paragraph or for all lines of the character.
-   **Edit the characters**, in the three dots, is where you rename, add and delete them for the whole book. A
+   **Edit the characters**, in the three dots, is where you rename, add and delete them for the whole book. Open one to
+   see all its lines, in every section that you have begun. A
    name that is taken joins the two, and every change can be undone until you close the recorder.
 5. **Finish** cleans the sound up, cuts the ends, sets the volume and writes an MP3 as LibriVox
    wants it: 44.1 kHz, mono, 128 kbps constant, 89 dB, without tags. Then it holds the file
