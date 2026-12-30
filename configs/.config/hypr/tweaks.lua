@@ -201,15 +201,31 @@ local function enable(pair, on)
   for _, rule in ipairs(pair) do rule:set_enabled(on) end
 end
 
+-- Programs take the colours of the other theme one by one, and until one has, its background is
+-- not the theme's: the shader would draw all of it solid. So during a switch between light and
+-- dark there is no shader, and the opacity counts for whole windows.
+local switching, waits = false, 0
+
 local function apply_solid_text()
   local pair, new
-  if solid_text() then
+  if solid_text() and not switching then
     local least = math.min(drawn("active_opacity"), drawn("inactive_opacity"))
     pair, new = solid_rules(math.max(1, math.floor(least * 10 + 0.001)))
     if not new and pair ~= rules_in_use then enable(pair, true) end
   end
   if rules_in_use and rules_in_use ~= pair then enable(rules_in_use, false) end
   rules_in_use = pair
+end
+
+-- Only the last call counts.
+local function end_switch_in(ms)
+  waits = waits + 1
+  local this = waits
+  hl.timer(function()
+    if this ~= waits then return end
+    switching = false
+    apply_solid_text()
+  end, { timeout = ms, type = "oneshot" })
 end
 
 -- ── Contrast of text ──
@@ -526,10 +542,19 @@ function tweaks.saver(now)
   apply()
 end
 
--- hyprland.lua calls this after a switch between light and dark.
+-- hyprland.lua calls this at the start of a switch between light and dark.
 function tweaks.use_theme(now)
+  if now.background ~= theme.background then
+    switching = true
+    end_switch_in(10000)     -- in case `theme` never gets to the end
+  end
   theme = now
   apply()
+end
+
+-- And this once every program has been told. Spotify looks for new colours once a second.
+function tweaks.theme_settled()
+  if switching then end_switch_in(1200) end
 end
 
 -- Light and dark used to have opacities of their own, saved as "dark.active_opacity". Those
@@ -559,6 +584,7 @@ end
 function tweaks.setup(values, now)
   defaults, theme, animations, springs = values, now, {}, {}
   rules, rules_in_use, fitting = {}, nil, nil
+  switching, waits = false, waits + 1
   if hl.plugin.darkwindow then
     for _, name in ipairs({ "solid-text", "solid-pieces" }) do
       hl.plugin.darkwindow.load_shader(name, { path = name .. ".glsl", introduces_transparency = true })

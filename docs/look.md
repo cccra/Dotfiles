@@ -206,6 +206,9 @@ theme apply
   as is anything in fullscreen.
 - An app that does not take the colours of the theme stays solid where its background is another
   colour.
+- While the desktop switches between light and dark, text is as see-through as its window, for a
+  few seconds. Programs change one by one, and one that still had the other background would be
+  drawn solid until it did.
 - Windows with lichess.org in their title have a shader of their own, `solid-pieces.glsl`. It
   tells pieces from squares by `pieces` and `squares` in the `hyprland` part of `palette.sh`: a
   square must not be a shade of the pieces. A study can lose the title when you change chapter:

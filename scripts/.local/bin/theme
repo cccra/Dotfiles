@@ -104,6 +104,9 @@ finish() {
 	write "$set" nvim       "$out/nvim.lua"
 	neovim
 	spotify "$set"
+	# That was the last open window to change: text can be solid again.
+	stop_if_replaced
+	hyprctl eval 'theme_settled()' >/dev/null 2>&1
 
 	write "$set" hyprlock   "$out/hyprlock.conf"
 	write "$set" fuzzel     "$out/fuzzel.ini"

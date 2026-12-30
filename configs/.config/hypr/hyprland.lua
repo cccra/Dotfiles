@@ -163,12 +163,14 @@ require("tweaks").setup({
   animation_speed  = 1,    -- 2 is twice as fast
 }, theme)
 
--- `theme` calls this after switching between light and dark.
+-- `theme` calls the first of these when it switches between light and dark, and the second once
+-- it has told every open program.
 function theme_changed()
   theme = read_theme()
   hl.config({ general = { col = { active_border = theme.active_border, inactive_border = theme.inactive_border } } })
   tweaks.use_theme(theme)
 end
+function theme_settled() tweaks.theme_settled() end
 
 hl.config({
     general = {
