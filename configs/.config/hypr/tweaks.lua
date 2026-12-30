@@ -16,10 +16,12 @@ local state = os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state
 local path = state .. "/tweaks.lua"
 local defaults, theme, saved = {}, {}, {}
 
--- Keys switch these off for a while: until they are changed, or the config loads again.
-local on = {}
+-- Keys switch these off for a while, each on its own: until they are changed, or the config
+-- loads again.
+local off = {}
 local switch_of = {
-  gaps_in = "gaps", gaps_out = "gaps", rounding = "gaps",
+  gaps_in = "gaps", gaps_out = "gaps", gaps_workspaces = "gaps",
+  rounding = "corners",
   border_size = "borders",
   active_opacity = "opacity", inactive_opacity = "opacity",
 }
@@ -38,7 +40,8 @@ end
 -- What is in use right now, by windows and by the bar and its panels.
 function tweaks.used(name)
   if saver and costly[name] then return false end
-  if name == "border_size" and not on.borders then return 0 end
+  local switch = switch_of[name]
+  if switch and off[switch] then return switch == "opacity" and 1 or 0 end
   return get(name)
 end
 local used = tweaks.used
@@ -47,7 +50,7 @@ local used = tweaks.used
 -- and a light background washes out far more of that than a dark one of the same opacity. So
 -- light gets a lower one. Theme.qml of Quickshell does the same for the bar and its panels.
 local function drawn(name)
-  return theme.name == "light" and get(name) ^ get("light_match") or get(name)
+  return theme.name == "light" and used(name) ^ get("light_match") or used(name)
 end
 
 local function save()
@@ -79,7 +82,7 @@ local function show()
   lines[#lines + 1] = '  "saver": ' .. tostring(saver)
   lines[#lines + 1] = '  "glass_ready": ' .. tostring(hl.plugin.hyprglass ~= nil)
   lines[#lines + 1] = '  "solid_ready": ' .. tostring(hl.plugin.darkwindow ~= nil)
-  lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil or not (on.gaps and on.borders and on.opacity))
+  lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil or next(off) ~= nil)
   local file = io.open(state .. "/tweaks.json", "w")
   if not file then return end
   file:write("{\n" .. table.concat(lines, ",\n") .. "\n}\n")
@@ -160,7 +163,7 @@ end
 local function apply_solid_text()
   local rule
   if solid_text() then
-    local least = on.opacity and math.min(drawn("active_opacity"), drawn("inactive_opacity")) or 1
+    local least = math.min(drawn("active_opacity"), drawn("inactive_opacity"))
     least = math.max(1, math.floor(least * 10 + 0.001))
     local name = string.format("solid-text-%06x-%d", theme.background, least)
     rule = rules[name]
@@ -385,8 +388,7 @@ local function apply_glass()
   if not hl.plugin.hyprglass then return end
   local blur = glass_blur()
   -- Windows and panels share one set, which goes by the most see-through of them.
-  local least = drawn("panel_opacity")
-  if on.opacity then least = math.min(least, drawn("active_opacity"), drawn("inactive_opacity")) end
+  local least = math.min(drawn("panel_opacity"), drawn("active_opacity"), drawn("inactive_opacity"))
   -- The share is for windows, whose presets have no edge in pixels. That is for the panels.
   local rest = lens(math.min(edge_of(panel_side), panel_edge_most), least, solid_text())
   rest.edge_thickness = edge_of(1)
@@ -417,15 +419,15 @@ end
 local function apply()
   hl.config({
     general = {
-      gaps_in         = on.gaps and get("gaps_in") or 0,
-      gaps_out        = on.gaps and get("gaps_out") or 0,
-      gaps_workspaces = on.gaps and get("gaps_workspaces") or 0,
+      gaps_in         = used("gaps_in"),
+      gaps_out        = used("gaps_out"),
+      gaps_workspaces = used("gaps_workspaces"),
       border_size     = used("border_size"),
     },
     decoration = {
-      rounding         = on.gaps and get("rounding") or 0,
-      active_opacity   = on.opacity and drawn("active_opacity") or 1.0,
-      inactive_opacity = on.opacity and drawn("inactive_opacity") or 1.0,
+      rounding         = used("rounding"),
+      active_opacity   = drawn("active_opacity"),
+      inactive_opacity = drawn("inactive_opacity"),
       -- Without one it stays on, for the glass, and cannot be seen.
       shadow = {
         range  = used("shadow") and get("shadow_size") or 0,
@@ -455,7 +457,7 @@ function tweaks.set(changes)
     if value == defaults[name] then value = nil end     -- not a change any more
     saved[name] = value
     local switch = switch_of[name]
-    if switch then on[switch] = true end                -- adjusting implies you want to see it
+    if switch then off[switch] = nil end                -- adjusting implies you want to see it
     gaps = gaps or switch == "gaps"
   end
   apply()
@@ -465,19 +467,20 @@ end
 
 function tweaks.reset()
   saved = {}
-  on = { gaps = true, borders = true, opacity = true }
+  off = {}
   apply()
   tell_bar()
   save()
 end
 
--- For the keys: more or less of something, and "gaps", "borders" or "opacity" on or off.
+-- For the keys: more or less of something, and "gaps", "corners", "borders" or
+-- "opacity" on or off.
 function tweaks.step(name, delta)
   tweaks.set({ [name] = math.max(0, get(name) + delta) })
 end
 
 function tweaks.toggle(switch)
-  on[switch] = not on[switch]
+  off[switch] = not off[switch] or nil
   apply()
   if switch == "gaps" then tell_bar() end
 end
@@ -522,7 +525,7 @@ end
 function tweaks.setup(values, now)
   defaults, theme, animations, springs = values, now, {}, {}
   rules, rule_in_use, fitting = {}, nil, nil
-  on = { gaps = true, borders = true, opacity = true }
+  off = {}
   if hl.plugin.darkwindow then
     hl.plugin.darkwindow.load_shader("solid-text", { path = "solid-text.glsl", introduces_transparency = true })
   end

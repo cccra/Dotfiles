@@ -33,7 +33,7 @@ Rectangle {
         y: root._top + (root.landing?.y ?? 0) * root.factor
         width: (root.landing?.width ?? 0) * root.factor
         height: (root.landing?.height ?? 0) * root.factor
-        radius: 8
+        radius: Theme.rounded(8)
         color: Theme.accentSoft
         border.color: Theme.accent
         border.width: 1
@@ -79,7 +79,7 @@ Rectangle {
                     }
                 }
 
-                radius: 8
+                radius: Theme.rounded(8)
                 color: screen.inUse ? Theme.fill : mouse.containsMouse ? Theme.accentTrack : Theme.surfaceHi
                 opacity: mouse.dragging ? 0.8 : 1
                 border.color: Theme.border

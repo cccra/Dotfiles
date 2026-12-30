@@ -81,16 +81,16 @@ Singleton {
         // What the file holds, and what counts until there is one.
         JsonAdapter {
             id: file
-            property int gaps_in: 2                      // between windows, in pixels
-            property int gaps_out: 3                     // around them
-            property int rounding: 8                     // of the corners
-            property int border_size: 2                  // 0 while a key has them off
+            property int gaps_in: 2                      // between windows, in pixels. 0 while a key has them off
+            property int gaps_out: 3                     // around them, the same
+            property int rounding: 8                     // of the corners, the same
+            property int border_size: 2                  // the same
             property bool shadow: false                  // under windows and panels
             property int shadow_size: 30                 // how far it reaches, in pixels
             property real shadow_strength: 0.35          // how dark it is, up to 1
             property int shadow_drop: 8                  // how much lower it lies, in pixels
-            property real active_opacity: 0.93           // the focused window
-            property real inactive_opacity: 0.8          // the others
+            property real active_opacity: 0.93           // the focused window. 1 while a key has it off
+            property real inactive_opacity: 0.8          // the others, the same
             property real panel_opacity: 0.9
             property real bar_opacity: 0.7               // the chips on the bar
             property real light_match: 1.6               // the power that opacities get in light

@@ -38,7 +38,7 @@ Rectangle {
 
     implicitWidth: BarMode.vertical ? Theme.barSize - 4 : _length
     implicitHeight: BarMode.vertical ? _length : Theme.barSize - 4
-    radius: 7
+    radius: Theme.rounded(7)
     color: {
         if (urgent) return Theme.red;
         if (focused) return Qt.alpha(Theme.fill, bright ? 1 : Theme.dimOpacity);
