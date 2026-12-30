@@ -199,9 +199,10 @@ Scope {
 
         // ── Edges that the pointer can reach for ──
         // They are as deep as the gap and border beside a window, so windows lose nothing
-        // to them.
+        // to them. With gaps and borders off they take the outermost pixels of the windows.
         component Edge: Item {
             readonly property alias hovered: over.hovered
+            function depth(gap: int): int { return Math.max(2, gap + Theme.borderWidth); }
             z: 2
             HoverHandler { id: over }
         }
@@ -209,12 +210,12 @@ Scope {
             id: topEdge
             visible: hiddenBar.reachable
             width: visible ? stage.width : 0
-            height: visible ? Gaps.top + Theme.borderWidth : 0
+            height: visible ? depth(Gaps.top) : 0
         }
         Edge {
             id: leftEdge
             visible: hiddenBar.reachable
-            width: visible ? Gaps.left + Theme.borderWidth : 0
+            width: visible ? depth(Gaps.left) : 0
             height: visible ? stage.height : 0
         }
         Edge {
@@ -223,7 +224,7 @@ Scope {
             x: Math.round((stage.width - width) / 2)
             y: stage.height - height
             width: visible ? Theme.launcherWidth : 0
-            height: visible ? Gaps.bottom + Theme.borderWidth : 0
+            height: visible ? depth(Gaps.bottom) : 0
         }
 
         // The pointer on a slider that is out on the bar.
