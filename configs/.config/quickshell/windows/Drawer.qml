@@ -32,35 +32,37 @@ Item {
     readonly property real bodyNear: _chip ? _chip.far + join + _lift : 0
     readonly property real bodyFar: bodyNear + _depth
 
-    // In place, once it has opened, and until it starts to close. Its shadow goes by this.
-    property bool rested: false
-    function _rest() {
-        rested = open && (rested || (progress === 1 && !resizing));
+    // What its shadow falls from: the card at its full size, with its border. The tab is left out,
+    // as it is on the bar, and a card that grows out of the edge of the screen goes on beyond it.
+    // It is there from when the card is nearly open until it starts to close, and null besides.
+    // As it does not follow the card on its way, the shadow is drawn once.
+    property bool _nearly: false
+    function _near() {
+        _nearly = open && (_nearly || (progress > 0.97 && !resizing));
     }
-    onProgressChanged: {
-        if (progress <= 0.15) _frames = 0;
-        _rest();
-    }
-    onResizingChanged: _rest()
-
-    // For its shadow: the card with its border, but without the tab, which is on the bar. A card
-    // that grows out of the edge of the screen goes on beyond it.
-    readonly property rect silhouette: {
-        if (progress <= 0) return Qt.rect(0, 0, 0, 0);
+    onResizingChanged: _near()
+    readonly property var shade: {
+        if (!_nearly) return null;
+        const sides = _edgesAt(1);
         const half = Theme.borderWidth / 2;
-        const { start, end, far } = edges;
-        const near = _chip ? edges.near - half : -100;
-        const along = end - start + 2 * half, away = far + half - near;
-        if (vertical) return Qt.rect(near, start - half, away, along);
-        return Qt.rect(start - half, fromBottom ? height - far - half : near, along, away);
+        const near = _chip ? sides.near - half : -100;
+        const start = sides.start - half;
+        const along = sides.end + half - start, away = sides.far + half - near;
+        const card = vertical ? Qt.rect(near, start, away, along)
+            : Qt.rect(start, fromBottom ? height - near - away : near, along, away);
+        return { card: card, corner: sides.turn, outline: _outlineOf(sides) };
     }
 
     // ── Motion: springs open slightly past its size, closes briskly ──
     // It can turn round on the way: it slows down, and goes back from where it is.
     property real progress: 0            // 0 is closed, 1 is open
     property real _speed: 0              // of `progress`, in a second
+    onProgressChanged: {
+        if (progress <= 0.15) _frames = 0;
+        _near();
+    }
     onOpenChanged: {
-        _rest();
+        _near();
         if (Theme.time(1000) > 0) grow.start();
         else _arrive();
     }
@@ -164,9 +166,10 @@ Item {
     }
 
     // ── Outline ──
-    // Where its sides are now.
-    readonly property var edges: {
-        const p = progress, chip = _chip;
+    // Where its sides are now, and where they are at `p`, which is as `progress`.
+    readonly property var edges: _edgesAt(progress)
+    function _edgesAt(p: real): var {
+        const chip = _chip;
         const lerp = (a, b) => a + (b - a) * p;
         const out = Utils.clamp(p * 4, 0, 1) * Theme.borderWidth / 2;    // to the middle of the border
         const corner = Theme.radius - Theme.borderWidth;                 // inside the border
@@ -227,9 +230,8 @@ Item {
 
     // The outline as an SVG path. One side is worked out as points along (u) and away
     // from (v) the bar, then walked down the start side and back up the end side.
-    readonly property string outline: {
-        if (progress <= 0) return "";                // not on the screen: nothing to follow
-        const e = edges;
+    readonly property string outline: progress > 0 ? _outlineOf(edges) : ""     // else there is nothing to follow
+    function _outlineOf(e: var): string {
         const k = 0.5523;                            // cubic approximation of a quarter circle
 
         const at = (u, v) => {
