@@ -294,11 +294,18 @@ local function bend_step(strength)
   if strength < least_bend then return 0 end
   return math.min(bends, 1 + math.floor(math.log(strength / least_bend) / math.log(1.1) + 0.5))
 end
+
+-- The plugin smooths the outline of a window by drawing its last row of pixels at half strength,
+-- along straight sides too. What is behind would show through there, unbent, as a line between
+-- windows that touch. At twice the strength, which it cuts off at full, the sides are whole and
+-- round corners are still smooth.
+local whole_sides = 2
 local function make_bends()
   for step = 0, bends do
     hl.plugin.hyprglass.preset("bend-" .. step, {
       edge_thickness_px   = 0,                            -- the share counts
       refraction_strength = step > 0 and least_bend * 1.1 ^ (step - 1) or 0,
+      glass_opacity       = whole_sides,
     })
   end
 end
