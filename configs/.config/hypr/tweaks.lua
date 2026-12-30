@@ -163,14 +163,15 @@ local function channels(colour)
 end
 
 -- Windows with these titles show a chessboard in the colours of the theme. They have a shader of
--- their own, solid-pieces.glsl, which knows the pieces from the squares by their colours.
+-- their own, solid-pieces.glsl, which tells pieces from squares by their colours.
 local chessboards = ".*lichess\\.org.*"
 
 local function board_colours()
-  if not (theme.pieces and theme.squares) then return nil end
+  if not (theme.squares and theme.pieces and #theme.pieces == 4) then return nil end
   local colours = {}
-  for i = 1, 2 do colours["piece" .. i] = channels(theme.pieces[i]) end
-  for i = 1, 4 do colours["square" .. i] = channels(theme.squares[i]) end
+  for i = 1, 4 do
+    colours["piece" .. i], colours["square" .. i] = channels(theme.pieces[i]), channels(theme.squares[i])
+  end
   return colours
 end
 
