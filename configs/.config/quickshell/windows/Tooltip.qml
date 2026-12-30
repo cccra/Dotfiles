@@ -28,6 +28,7 @@ Rectangle {
     radius: 8
     color: Theme.chip                    // as see-through as the bar, whose glass it has
     border.color: Theme.border
+    border.width: Math.min(1, Theme.borderWidth)     // none at 0, as for panels
 
     Txt {
         id: label

@@ -114,7 +114,7 @@ These keys go with it. What the last two change is kept as well:
 | --------------------------- | ------------------------------------------ |
 | Super + Alt + A             | Open or close the panel                    |
 | Super + Alt + G             | Gaps and round corners on or off, for now  |
-| Super + Alt + E             | Borders on or off, for now                 |
+| Super + Alt + E             | Borders on or off, for now, of panels too  |
 | Super + Alt + O             | Transparency of windows on or off, for now |
 | Super + Alt + − / =         | Inner gaps narrower / wider                |
 | Super + Alt + Shift + − / = | Outer gaps narrower / wider                |

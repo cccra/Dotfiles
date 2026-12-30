@@ -35,9 +35,10 @@ local function get(name)
   return defaults[name]
 end
 
--- What is in use right now.
+-- What is in use right now, by windows and by the bar and its panels.
 function tweaks.used(name)
   if saver and costly[name] then return false end
+  if name == "border_size" and not on.borders then return 0 end
   return get(name)
 end
 local used = tweaks.used
@@ -77,7 +78,7 @@ local function show()
   lines[#lines + 1] = '  "saver": ' .. tostring(saver)
   lines[#lines + 1] = '  "glass_ready": ' .. tostring(hl.plugin.hyprglass ~= nil)
   lines[#lines + 1] = '  "solid_ready": ' .. tostring(hl.plugin.darkwindow ~= nil)
-  lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil)
+  lines[#lines + 1] = '  "changed": ' .. tostring(next(saved) ~= nil or not (on.gaps and on.borders and on.opacity))
   local file = io.open(state .. "/tweaks.json", "w")
   if not file then return end
   file:write("{\n" .. table.concat(lines, ",\n") .. "\n}\n")
@@ -403,7 +404,7 @@ local function apply()
       gaps_in         = on.gaps and get("gaps_in") or 0,
       gaps_out        = on.gaps and get("gaps_out") or 0,
       gaps_workspaces = on.gaps and get("gaps_workspaces") or 0,
-      border_size     = on.borders and get("border_size") or 0,
+      border_size     = used("border_size"),
     },
     decoration = {
       rounding         = on.gaps and get("rounding") or 0,
