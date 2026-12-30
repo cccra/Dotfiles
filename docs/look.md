@@ -73,6 +73,12 @@ keep their own. Set Claude's appearance to System, and add claude.ai to the site
 Dark Reader leaves alone. The colours are laid over Claude's own variables: if an update
 renames them, claude.ai goes back to its own look until `palette.sh` is changed to match.
 
+lichess.org takes them from `userContent.css` too, over the variables of the Prettier
+Lichess extension and Lichess's own, so it is themed with or without the extension. Set
+Lichess's background to Device theme, and add lichess.org to the sites that Dark Reader
+leaves alone. Colours picked in the extension no longer show. Its board takes the palette's,
+unless the extension is set to Lichess's own board, which is then left as it is.
+
 Dark Reader's own On/Off switch, and its Alt+Shift+D shortcut, stop it following the
 desktop. Tick Automation → Use system color scheme in its settings, or import the
 file again. To turn it off for one site only, use the site switch beside it.

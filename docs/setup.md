@@ -33,7 +33,8 @@ These are not in the repository:
 - [ ] Planify and Thunderbird: the Nextcloud account in each
 - [ ] Thunderbird: the [add-on](calendar-and-tasks.md#calendar-window) that opens the calendar, and the
       [System theme](look.md#light-and-dark)
-- [ ] Zen: Dark Reader's [settings](look.md#light-and-dark), and Claude's appearance on System
+- [ ] Zen: Dark Reader's [settings](look.md#light-and-dark), Claude's appearance on System, and
+      Lichess's background on Device theme
 - [ ] Claude Code: `/theme` → Desktop
 - [ ] Spotify: [spicetify](look.md#light-and-dark)
 - [ ] Whatsie: its [CSS file](look.md#light-and-dark), and the theme on System

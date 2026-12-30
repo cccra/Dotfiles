@@ -144,6 +144,9 @@ swatch() { # name hex
 	printf '\033[48;2;%s;%s;%sm      \033[0m %-14s %s\n' "$r" "$g" "$b" "$1" "$2"
 }
 
+# A colour as three numbers, for CSS that adds an opacity.
+rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
+
 # Names that libadwaita and adw-gtk3 share.
 adwaita() { # format, with %s for name and colour
 	while read -r name value; do
@@ -556,6 +559,96 @@ zen-content)
 		  }
 		}
 	END
+	# lichess.org, which Dark Reader also leaves alone, as it would recolour the board.
+	# First the variables of the Prettier Lichess extension, some with a copy as
+	# numbers, and then Lichess's own, for what the extension leaves as it is.
+	echo '@-moz-document domain("lichess.org") {'
+	for set in light dark; do
+		$set
+		if [ "$set" = light ]; then
+			raised=$surface board_light=$surface_hi board_dark="color-mix(in srgb, $border 75%, $surface_top)" darker=white lighter=black
+		else
+			raised=$surface_hi board_light=$chrome board_dark=$dim darker=black lighter=white
+		fi
+		echo "  @media (prefers-color-scheme: $set) {"
+		echo "    :root {"
+		echo "      color-scheme: $set !important;"
+		while read -r name value; do
+			echo "      --$name: $value !important;"
+			echo "      --${name}RGB: $(rgb "$value") !important;"
+		done <<-END
+			primaryColor $accent
+			secondaryColor $second
+			tertiaryColor $red
+			backgroundColor $bg
+			surfaceColor $surface
+			surfaceColorHover $surface_hi
+			defaultWhite $fg
+			textColor $chrome
+			arrowPrimary $color2
+			arrowSecondary $accent
+			arrowTertiary $color1
+			arrowAlternate $second
+			lastMove $fill
+		END
+		while read -r name value; do
+			echo "      --$name: $value !important;"
+		done <<-END
+			preMove $second
+			moveIndicator ${ink}59
+			c-bg $surface
+			c-bg-page $bg
+			c-body-gradient $bg
+			c-bg-mid $surface
+			c-bg-low $surface_hi
+			c-bg-popup $raised
+			c-bg-header-dropdown $raised
+			c-bg-zebra $surface
+			c-bg-zebra2 $surface_hi
+			c-bg-input $bg
+			c-page-input $bg
+			c-bg-variation $surface_hi
+			c-metal-top $surface_hi
+			c-metal-bottom $surface_hi
+			c-metal-top-hover $surface_top
+			c-metal-bottom-hover $surface_top
+			c-pool-button $surface
+			c-shade $surface_top
+			c-border $surface_top
+			c-border-page $surface_top
+			c-border-light $window_border
+			c-dimmer $darker
+			c-clearer $lighter
+			c-font $fg
+			c-font-page $chrome
+			c-font-dim $chrome
+			c-font-dimmer $dim
+			c-font-clear $fg
+			c-font-clearer $fg
+			c-font-shadow transparent
+			c-primary $accent
+			c-secondary $green
+			c-accent $color9
+			c-brag $accent
+			c-fancy $color5
+			c-good $green
+			c-bad $red
+			c-inaccuracy $second
+			c-mistake $accent
+			c-blunder $red
+			c-brilliant $color14
+			c-interesting $color5
+			c-over $bg
+		END
+		echo "    }"
+		# The squares, unless the extension is set to Lichess's own board.
+		echo "    :root:not([style*=\"--cg-coord-color\"]) {"
+		echo "      --boardLight: $board_light !important;"
+		echo "      --boardDark: $board_dark !important;"
+		echo "    }"
+		echo "  }"
+	done
+	echo "}"
 	;;
 thunderbird | thunderbird-content)
 	# userChrome.css, and userContent.css for messages and the pages in tabs. Both
@@ -906,7 +999,6 @@ whatsie)
 	# WhatsApp Web, for Whatsie's custom CSS setting. Both sets: the page marks its
 	# dark one with a class on the body, and Whatsie reads this file only when it
 	# starts. A colour may end in two hex digits of opacity.
-	rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
 	for set in light dark; do
 		$set
 		if [ "$set" = light ]; then
