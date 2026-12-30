@@ -100,6 +100,9 @@ Singleton {
             property real lens_bend: 4                   // how much: above 1, they mirror it
             property real lens_reach: 20                 // how far in, in % of the way to the middle
             property real lens_rainbow: 0                // how far apart the colours go, up to 1
+            property real shine_top: 0                   // light on the edges from above, up to 1
+            property real shine_glow: 0                  // a glow all along them, up to 1
+            property real shine_rim: 0                   // a bright line round them, up to 1
             property bool glass_ready: false             // its plugin is loaded
             property bool saver: false                   // power saver mode: no blur, glass and animations
             property bool animations: true

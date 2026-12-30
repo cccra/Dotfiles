@@ -153,6 +153,9 @@ require("tweaks").setup({
   lens_bend        = 4,    -- how much its edges bend: above 1, they mirror what is behind
   lens_reach       = 20,   -- how far in they do, in % of the way to the middle of a window
   lens_rainbow     = 0,    -- how far apart the colours go there, up to 1
+  shine_top        = 0,    -- light on the edges from above, up to 1
+  shine_glow       = 0,    -- a glow all along them, up to 1
+  shine_rim        = 0,    -- a bright line round them, up to 1
   animations       = true,
   animation_speed  = 1,    -- 2 is twice as fast
 }, theme)
@@ -602,17 +605,15 @@ hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$"
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
 hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage|quickshell-small)$" }, ignore_alpha = 0 })
 
--- Glass for windows, the bar and its panels. It is a lens at the edges, without the shine that
--- the plugin can add. What the UI tweaks panel sets for it is in tweaks.lua.
+-- Glass for windows, the bar and its panels. It is a lens at the edges. What the UI
+-- tweaks panel sets for it is in tweaks.lua, such as the bending and the light on the edges.
 if hl.plugin.hyprglass then
     local glass = hl.plugin.hyprglass
     glass.config({
         refraction_flow   = 1,   -- straight in from each edge, and not towards the middle
         refraction_spread = 0,   -- it ends, instead of fading out across the whole window
         lens_distortion   = 0,
-        specular_strength = 0,   -- light from above
-        fresnel_strength  = 0,   -- a glow all along the edge
-        bevel_strength    = 0,   -- a bright line round it
+        bevel_size        = 4,   -- the width of the bright line round the edge, in pixels
         saturation        = 1,
         vibrancy          = 0,
         adaptive_dim      = 0,

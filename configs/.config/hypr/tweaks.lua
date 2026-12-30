@@ -68,6 +68,7 @@ local shown = {
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
   "light_match", "solid_text", "text_contrast",
   "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_reach", "lens_rainbow",
+  "shine_top", "shine_glow", "shine_rim",
   "animations", "animation_speed",
 }
 local function show()
@@ -347,6 +348,10 @@ local bar_edge = 3
 local light_brightness = 1.1
 local function brightness() return theme.name == "light" and light_brightness or 1 end
 
+-- The light on the edges. All of it is behind the window, which hides most of it, and what the
+-- plugin has as full strength for the first two cannot be seen there. So they go further.
+local top_most, glow_most = 10, 5
+
 -- What it looks like with an edge of this many pixels, behind something of this opacity. Other
 -- than its brightness, and where text would be hard to read, what is behind keeps its colours:
 -- the opacities set how much shows.
@@ -379,6 +384,9 @@ local function apply_glass()
     blur_strength        = blur,
     blur_iterations      = 5,
     chromatic_aberration = get("lens_rainbow"),
+    specular_strength    = get("shine_top") * top_most,
+    fresnel_strength     = get("shine_glow") * glow_most,
+    bevel_strength       = get("shine_rim"),
     -- The plugin can change two sets of values while it runs, meant for dark and for light.
     -- Here "light" is for the bar and the small things by it, and "dark" for the rest, whatever the theme.
     default_theme        = "dark",
