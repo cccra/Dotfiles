@@ -21,6 +21,10 @@ Super + F1 has all of them. Type there to search what they do or their keys, suc
 They are set in `.config/hypr/hyprland.lua`, and a bind with a `description` shows in both. How
 long to hold Super is `after` there, and `.config/hypr/hints.lua` follows the keys.
 
+The keys for volume, brightness, gaps and resizing repeat while they are held, at the pace set by
+`REPEAT` there. The newest key takes over, so you can go straight from one to its opposite.
+`.config/hypr/repeats.lua` does the repeating.
+
 | Keys                          | Action                                         |
 | ----------------------------- | ---------------------------------------------- |
 | Super + Return                | Terminal (kitty)                               |
