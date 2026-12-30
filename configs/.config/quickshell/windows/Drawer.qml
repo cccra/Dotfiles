@@ -32,6 +32,18 @@ Item {
     readonly property real bodyNear: _chip ? _chip.far + join + _lift : 0
     readonly property real bodyFar: bodyNear + _depth
 
+    // For its shadow: the card with its border, but without the tab, which is on the bar. A card
+    // that grows out of the edge of the screen goes on beyond it.
+    readonly property rect silhouette: {
+        if (progress <= 0) return Qt.rect(0, 0, 0, 0);
+        const half = Theme.borderWidth / 2;
+        const { start, end, far } = edges;
+        const near = _chip ? edges.near - half : -100;
+        const along = end - start + 2 * half, away = far + half - near;
+        if (vertical) return Qt.rect(near, start - half, away, along);
+        return Qt.rect(start - half, fromBottom ? height - far - half : near, along, away);
+    }
+
     // ── Motion: springs open slightly past its size, closes briskly ──
     // It can turn round on the way: it slows down, and goes back from where it is.
     property real progress: 0            // 0 is closed, 1 is open

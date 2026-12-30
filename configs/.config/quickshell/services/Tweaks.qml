@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-// How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations.
+// How the desktop looks: gaps, corners, borders, shadows, transparency, blur, glass and animations.
 // ~/.config/hypr/tweaks.lua applies and saves them for Hyprland, and writes what counts to a
 // file that is read here. Theme takes the ones for the bar and its panels from `now`.
 Singleton {
@@ -85,6 +85,10 @@ Singleton {
             property int gaps_out: 3                     // around them
             property int rounding: 8                     // of the corners
             property int border_size: 2                  // 0 while a key has them off
+            property bool shadow: false                  // under windows and panels
+            property int shadow_size: 30                 // how far it reaches, in pixels
+            property real shadow_strength: 0.35          // how dark it is, up to 1
+            property int shadow_drop: 8                  // how much lower it lies, in pixels
             property real active_opacity: 0.93           // the focused window
             property real inactive_opacity: 0.8          // the others
             property real panel_opacity: 0.9

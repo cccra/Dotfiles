@@ -139,6 +139,10 @@ require("tweaks").setup({
   gaps_workspaces  = 50,   -- between workspaces, seen only as they slide past
   border_size      = 2,
   rounding         = 8,
+  shadow           = false, -- a drop shadow under windows and panels
+  shadow_size      = 30,   -- how far it reaches, in pixels
+  shadow_strength  = 0.35, -- how dark it is at the edge, up to 1
+  shadow_drop      = 8,    -- how much lower than the window it lies, in pixels
   active_opacity   = 0.93, -- the focused window
   inactive_opacity = 0.8,  -- the others
   panel_opacity    = 0.9,
@@ -191,11 +195,11 @@ hl.config({
     decoration = {
         rounding_power = 2,
 
-        -- The glass plugin turns shadows on, as it cannot do without. These cannot be seen.
+        -- What the UI tweaks panel sets for these is in tweaks.lua. They are always on, as the glass
+        -- plugin cannot do without, and have no colour while the panel has them off.
         shadow = {
-            enabled = false,
-            range = 0,
-            color = "rgba(00000000)",
+            enabled = true,
+            render_power = 2,   -- how they fade out, as in Shadow.qml of Quickshell
         },
 
         blur = {
