@@ -14,7 +14,7 @@ Super + Alt + T and the switch in quick settings. Both sets of colours are in
 include:
 
 - **While running**: Quickshell, Hyprland, kitty, zathura, Neovim, Claude Code, Spotify, GTK
-  and Qt apps, LibreOffice, Zen, Thunderbird, and any app or website that follows the desktop's
+  and Qt apps, LibreOffice, Zen, Thunderbird, Logseq, and any app or website that follows the desktop's
   colour scheme.
 - **When next opened**: fuzzel.
 
@@ -35,6 +35,12 @@ default theme. Select that once, in Add-ons and Themes → Themes → System the
 A message that sets its own colours keeps them in light; in dark, Thunderbird adapts
 them, which the switch in the message header turns off. The colours of the window for
 writing a message are not sent.
+
+Logseq gets the colours as a theme plugin named Palette, which `theme` writes to
+`~/.logseq/plugins/palette`. Set it up once, after restarting Logseq: choose Palette under
+··· → Themes, press <kbd>T</kbd> <kbd>T</kbd> for the other of light and dark, choose it there
+too, and then set Settings → General → Theme to system. Restart Logseq after editing the
+palette. Its other plugins keep their own colours, and so do the dots of the graph view.
 
 Claude Code in a terminal has a theme of its own, which `theme` writes to
 `~/.claude/themes/desktop.json`. Select it once: `/theme` → Desktop.

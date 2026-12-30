@@ -37,6 +37,7 @@ These are not in the repository:
 - [ ] Claude Code: `/theme` → Desktop
 - [ ] Spotify: [spicetify](look.md#light-and-dark)
 - [ ] Whatsie: its [CSS file](look.md#light-and-dark), and the theme on System
+- [ ] Logseq: the [Palette theme](look.md#light-and-dark), for light and dark, and its theme on system
 - [ ] LibreOffice: `theme apply` once with it closed
 - [ ] The [specification](launcher.md#specification): `gh auth login` and `~/.config/specs/config.toml`
 - [ ] Wallpapers in `~/pix/walls`
