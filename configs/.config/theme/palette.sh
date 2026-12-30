@@ -66,8 +66,8 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	board_light="#48474a"   # the squares on Lichess: see-through up to about here
-	board_dark="$bg"
+	board_light="#62584f"   # the squares on Lichess: light enough for black pieces, and still see-through
+	board_dark="#4a433f"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -660,17 +660,12 @@ zen-content)
 		END
 		echo "  }"
 	done
-	# The pieces, the same in both: white turns into cream (#f2da93) and black into dark brown
-	# (#65422d), whatever the set of pieces. Solid text (docs/look.md) goes by the distance to
-	# the background, so a lighter cream is see-through in light, and a darker brown in dark.
-	# The first step of black is for the light lines inside: a higher
-	# number is lighter. Dark has an outline, to set brown apart from the squares.
+	# The pieces, the same in both: white turns into cream (#fae5a5) and black into a brown
+	# close to black (#261913), whatever the set of pieces. The first step of black is for the
+	# light lines inside: a higher number is lighter.
 	cat <<-END
-		  $board piece.white { filter: invert(0.2) sepia(1) saturate(2.1) hue-rotate(-30deg) brightness(0.95) !important; }
-		  $board piece.black { filter: brightness(0.4) invert(0.26) sepia(1) saturate(2.2) hue-rotate(-20deg) brightness(0.9) !important; }
-		  @media (prefers-color-scheme: dark) {
-		    $board piece.black { filter: brightness(0.4) invert(0.26) sepia(1) saturate(2.2) hue-rotate(-20deg) brightness(0.9) drop-shadow(0 0 0.5px #dcc198) drop-shadow(0 0 0.5px #dcc198) drop-shadow(0 0 0.5px #dcc198) drop-shadow(0 0 0.5px #dcc198) !important; }
-		  }
+		  $board piece.white { filter: invert(0.26) sepia(1) saturate(1.2) hue-rotate(5deg) brightness(1) !important; }
+		  $board piece.black { filter: brightness(0.45) invert(0.10) sepia(1) saturate(1.8) hue-rotate(-25deg) brightness(0.9) !important; }
 	END
 	echo "}"
 	;;
