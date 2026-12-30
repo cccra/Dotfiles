@@ -66,8 +66,6 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	board_light="#b39a78"   # the squares on Lichess
-	board_dark="#735c46"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -121,8 +119,6 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	board_light="#eedcb8"
-	board_dark="#c09a6b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
@@ -131,8 +127,6 @@ ink="#131111"
 radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
-piece_white="#fff1c4"      # on Lichess, which makes them with filters: see zen-content below
-piece_black="#312419"
 
 case "${THEME:-$(cat "$HOME/.local/state/theme/name" 2>/dev/null)}" in
 	light) light ;;
@@ -152,14 +146,6 @@ swatch() { # name hex
 
 # A colour as three numbers, for CSS that adds an opacity.
 rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
-
-# A colour with some of another over it, as a browser draws it.
-over() { # colour, the one over it, percent
-	printf '#'
-	for i in 2-3 4-5 6-7; do
-		printf '%02x' $(((0x$(echo "$1" | cut -c$i) * (100 - $3) + 0x$(echo "$2" | cut -c$i) * $3 + 50) / 100))
-	done
-}
 
 # Names that libadwaita and adw-gtk3 share.
 adwaita() { # format, with %s for name and colour
@@ -317,13 +303,6 @@ hyprland)
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  background       = 0x$(hx "$bg"),
 		  text             = 0x$(hx "$code_fg"),
-		  -- Colours that solid text goes by exactly: the chess pieces, and the squares,
-		  -- plain and after a move.
-		  solid            = { 0x$(hx "$piece_white"), 0x$(hx "$piece_black") },
-		  clear            = {
-		    0x$(hx "$board_light"), 0x$(hx "$board_dark"),
-		    0x$(hx "$(over "$board_light" "$fill" 40)"), 0x$(hx "$(over "$board_dark" "$fill" 40)"),
-		  },
 		}
 	END
 	;;
@@ -583,14 +562,15 @@ zen-content)
 	# lichess.org, which Dark Reader also leaves alone, as it would recolour the board.
 	# First the variables of the Prettier Lichess extension, some with a copy as
 	# numbers, and then Lichess's own, for what the extension leaves as it is.
-	board=':root[style*="var(--boardDark)"]'
 	echo '@-moz-document domain("lichess.org") {'
 	for set in light dark; do
 		$set
 		if [ "$set" = light ]; then
 			raised=$surface darker=white lighter=black
+			board_light="#c4a576" board_dark=$border
 		else
 			raised=$surface_hi darker=black lighter=white
+			board_light=$chrome board_dark=$dim
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -664,26 +644,16 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
-		# The board, unless the extension is set to Lichess's own. The desktop knows these
-		# colours, and those after a move, and lets them through: see hyprland above.
+		# The squares, unless the extension is set to Lichess's own board. They are far
+		# enough from $bg for solid text (docs/look.md) to leave them solid.
 		cat <<-END
-			    $board {
+			    :root:not([data-prettierlichess-native-board]) {
 			      --boardLight: $board_light !important;
 			      --boardDark: $board_dark !important;
-			      --coordLight: $piece_white !important;
-			      --coordDark: $piece_black !important;
 			    }
-			    $board :is(square.last-move, square.selected) { opacity: 0.4 !important; }
 		END
 		echo "  }"
 	done
-	# The pieces, the same in both. These filters turn white into $piece_white, and black into
-	# $piece_black, whatever the set of pieces. The first step, brightness, is for the light
-	# lines inside black pieces: a higher number makes them stand out more.
-	cat <<-END
-		  $board piece.white { filter: invert(0.2) sepia(1) hue-rotate(-15deg) !important; }
-		  $board piece.black { filter: brightness(0.36) invert(0.12) sepia(1) saturate(1.7) hue-rotate(-15deg) !important; }
-	END
 	echo "}"
 	;;
 thunderbird | thunderbird-content)
