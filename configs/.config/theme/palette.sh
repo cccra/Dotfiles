@@ -567,8 +567,10 @@ zen-content)
 		$set
 		if [ "$set" = light ]; then
 			raised=$surface darker=white lighter=black
+			board_light="#c4a576" board_dark=$border
 		else
 			raised=$surface_hi darker=black lighter=white
+			board_light=$chrome board_dark=$dim
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -642,6 +644,14 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
+		# The squares, unless the extension is set to Lichess's own board. They are far
+		# enough from $bg for solid text (docs/look.md) to leave them solid.
+		cat <<-END
+			    :root:not([data-prettierlichess-native-board]) {
+			      --boardLight: $board_light !important;
+			      --boardDark: $board_dark !important;
+			    }
+		END
 		echo "  }"
 	done
 	echo "}"
