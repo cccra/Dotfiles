@@ -366,6 +366,7 @@ hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call toggles flip night
 hl.bind(mainMod .. " + ALT + Z", hl.dsp.exec_cmd("qs ipc call toggles flip dnd"), { description = "Desktop: Do not disturb" })
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("qs ipc call panels toggle wallpapers"), { description = "Desktop: Wallpapers" })
 hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { description = "Desktop: Gaps on or off" })
+hl.bind(mainMod .. " + ALT + C", function() tweaks.toggle("corners") end, { description = "Desktop: Round corners on or off" })
 hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Desktop: Borders on or off" })
 hl.bind(mainMod .. " + ALT + O", function() tweaks.toggle("opacity") end, { description = "Desktop: Transparency on or off" })
 hl.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Desktop: Inner gaps narrower / wider" })

@@ -87,7 +87,7 @@ Singleton {
     readonly property int shadowSize: Tweaks.now.shadow ? Tweaks.now.shadow_size : 0     // how far it reaches past a panel
     readonly property int shadowDrop: Tweaks.now.shadow_drop             // how much lower it lies
     readonly property real shadowStrength: Tweaks.now.shadow_strength
-    readonly property int radiusInner: _upTo(14)         // the corners of what sits in it
+    readonly property int radiusInner: rounded(14)       // the corners of what sits in it
     readonly property int pad: 14                        // between a panel's edge and what is in it
     readonly property int spacing: 10                    // between the parts of a panel
     readonly property int gap: 8                         // between cards or tiles of one group
@@ -96,20 +96,21 @@ Singleton {
     readonly property int track: 6                       // thickness of meters and the media bar
     readonly property int handle: 20                     // height of the media bar's handle
     readonly property int slider: 28                     // thickness of the sliders in panels
-    readonly property int sliderRadius: _upTo(9)
+    readonly property int sliderRadius: rounded(9)
     readonly property int launcherWidth: 420             // and of the screen edge that opens it
 
     // ── The bar ──
     readonly property int barSize: BarMode.vertical ? 30 : 18
     readonly property int barGap: Math.max(2, borderWidth)       // to the screen edge: room for the border of an open panel
     readonly property int barZone: barSize + barGap + 1  // kept clear of windows
-    readonly property int chipRadius: _upTo(9)
+    readonly property int chipRadius: rounded(9)
     // Of what is on the bar while it is not in use. Dark text fades sooner than light text, and
     // it gets more solid as the chip behind it gets more see-through.
     readonly property real dimOpacity: 1 - (name === "light" ? 0.25 : 0.5) * Math.min(1, _chipOpacity / 0.7)
 
     // Corners of this many pixels, and sharper ones along with windows sharper than 8.
-    function _upTo(most: int): int {
+    // What is round by its shape, as pills and round buttons are, stays that.
+    function rounded(most: int): int {
         return Math.round(most * Math.min(1, Tweaks.now.rounding / 8));
     }
 

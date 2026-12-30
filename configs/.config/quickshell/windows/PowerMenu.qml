@@ -53,7 +53,7 @@ Overlay {
 
                     width: 110
                     height: 120
-                    radius: 14
+                    radius: Theme.radiusInner
                     color: armed ? Theme.red : mouse.containsMouse ? Theme.surfaceHi : Theme.bg
                     border.color: Theme.windowBorder
                     border.width: Theme.borderWidth

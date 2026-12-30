@@ -108,7 +108,7 @@ BarStrip {
             id: track
             readonly property int longest: 66            // without the icon
             readonly property int thickness: BarMode.vertical ? 16 : 12
-            readonly property int rounding: BarMode.vertical ? 7 : 5
+            readonly property int rounding: Theme.rounded(BarMode.vertical ? 7 : 5)
             readonly property int margin: 5              // from either end to where the handle stops
             readonly property color fill: root.muted ? Theme.dim : Theme.fill
 
