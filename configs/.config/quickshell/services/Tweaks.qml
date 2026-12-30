@@ -84,7 +84,7 @@ Singleton {
             property int gaps_in: 2                      // between windows, in pixels
             property int gaps_out: 3                     // around them
             property int rounding: 8                     // of the corners
-            property int border_size: 2
+            property int border_size: 2                  // 0 while a key has them off
             property real active_opacity: 0.93           // the focused window
             property real inactive_opacity: 0.8          // the others
             property real panel_opacity: 0.9
