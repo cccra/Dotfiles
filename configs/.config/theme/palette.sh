@@ -66,8 +66,6 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	board_light="#62584f"   # the squares on Lichess: light enough for black pieces, and still see-through
-	board_dark="#4a433f"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -121,8 +119,6 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	board_light="$bg"
-	board_dark="#d8c09b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
@@ -566,7 +562,6 @@ zen-content)
 	# lichess.org, which Dark Reader also leaves alone, as it would recolour the board.
 	# First the variables of the Prettier Lichess extension, some with a copy as
 	# numbers, and then Lichess's own, for what the extension leaves as it is.
-	board=':root:not([data-prettierlichess-native-board])'
 	echo '@-moz-document domain("lichess.org") {'
 	for set in light dark; do
 		$set
@@ -647,26 +642,8 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
-		# The board, unless the extension is set to Lichess's own.
-		cat <<-END
-			    $board {
-			      --boardLight: $board_light !important;
-			      --boardDark: $board_dark !important;
-			      --coordLight: $chrome !important;
-			      --coordDark: $chrome !important;
-			      --moveIndicator: ${fg}80 !important;
-			    }
-			    $board :is(square.last-move, square.selected) { opacity: 0.3 !important; }
-		END
 		echo "  }"
 	done
-	# The pieces, the same in both: white turns into cream (#fae5a5) and black into a brown
-	# close to black (#261913), whatever the set of pieces. The first step of black is for the
-	# light lines inside: a higher number is lighter.
-	cat <<-END
-		  $board piece.white { filter: invert(0.26) sepia(1) saturate(1.2) hue-rotate(5deg) brightness(1) !important; }
-		  $board piece.black { filter: brightness(0.45) invert(0.10) sepia(1) saturate(1.8) hue-rotate(-25deg) brightness(0.9) !important; }
-	END
 	echo "}"
 	;;
 thunderbird | thunderbird-content)
