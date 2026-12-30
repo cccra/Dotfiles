@@ -149,8 +149,8 @@ notifications, the volume and brightness readout, the key hints, and the power m
 its tooltips have none.
 
 - Nothing of it is drawn under the window or panel itself, so see-through ones get no darker.
-- That of a panel comes just before the panel reaches its full size, and goes as it starts to
-  close. It is drawn only once, so it does not slow the movement.
+- That of a panel comes just before the panel reaches its full size, drawn only once so
+  that it does not slow the movement. As the panel closes, its shadow goes with it and fades out.
 - Between tiled windows there is only the gap to see it in, and the rest falls on the windows
   beside it. The focused window is on top, so its shadow falls on the others.
 

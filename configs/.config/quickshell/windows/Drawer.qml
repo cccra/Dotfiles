@@ -34,23 +34,30 @@ Item {
 
     // What its shadow falls from: the card at its full size, with its border. The tab is left out,
     // as it is on the bar, and a card that grows out of the edge of the screen goes on beyond it.
-    // It is there from when the card is nearly open until it starts to close, and null besides.
-    // As it does not follow the card on its way, the shadow is drawn once.
-    property bool _nearly: false
-    function _near() {
-        _nearly = open && (_nearly || (progress > 0.97 && !resizing));
-    }
-    onResizingChanged: _near()
+    // It is there from when the card is nearly open until it has mostly closed, and null besides.
+    // On the way in it does not follow the card, so that the shadow is drawn only once.
     readonly property var shade: {
-        if (!_nearly) return null;
+        if (!_shaded) return null;
         const sides = _edgesAt(1);
+        return { card: _cardOf(sides), corner: sides.turn, outline: _outlineOf(sides) };
+    }
+    // On the way out the shadow goes with the card, and fades.
+    readonly property rect shadeNow: shade ? progress > _near ? shade.card : _cardOf(edges) : Qt.rect(0, 0, 0, 0)
+    readonly property real shadeLeft: progress > _near ? 1 : Utils.clamp((progress - _far) / (_near - _far), 0, 1)
+    readonly property real _near: 0.97
+    readonly property real _far: 0.2
+    property bool _shaded: false
+    function _setShaded() {
+        _shaded = _shaded ? progress > _far : open && progress > _near && !resizing;
+    }
+    onResizingChanged: _setShaded()
+    function _cardOf(sides: var): rect {
         const half = Theme.borderWidth / 2;
         const near = _chip ? sides.near - half : -100;
         const start = sides.start - half;
         const along = sides.end + half - start, away = sides.far + half - near;
-        const card = vertical ? Qt.rect(near, start, away, along)
+        return vertical ? Qt.rect(near, start, away, along)
             : Qt.rect(start, fromBottom ? height - near - away : near, along, away);
-        return { card: card, corner: sides.turn, outline: _outlineOf(sides) };
     }
 
     // ── Motion: springs open slightly past its size, closes briskly ──
@@ -59,10 +66,10 @@ Item {
     property real _speed: 0              // of `progress`, in a second
     onProgressChanged: {
         if (progress <= 0.15) _frames = 0;
-        _near();
+        _setShaded();
     }
     onOpenChanged: {
-        _near();
+        _setShaded();
         if (Theme.time(1000) > 0) grow.start();
         else _arrive();
     }
