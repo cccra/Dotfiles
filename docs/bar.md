@@ -117,7 +117,7 @@ change to it in the panel or **Reset** brings it back:
 | Keys                        | Action                                     |
 | --------------------------- | ------------------------------------------ |
 | Super + Alt + A             | Open or close the panel                    |
-| Super + Alt + G             | Gaps on or off                             |
+| Super + Alt + G             | Gaps of windows on or off                  |
 | Super + Alt + C             | Round corners on or off                    |
 | Super + Alt + E             | Borders on or off                          |
 | Super + Alt + O             | Transparency of windows on or off          |

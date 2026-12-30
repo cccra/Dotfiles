@@ -20,7 +20,7 @@ local defaults, theme, saved = {}, {}, {}
 -- they are set to is kept meanwhile.
 local off = {}
 local switch_of = {
-  gaps_in = "gaps", gaps_out = "gaps", gaps_workspaces = "gaps",
+  gaps_in = "gaps", gaps_out = "gaps",
   rounding = "corners",
   border_size = "borders",
   active_opacity = "opacity", inactive_opacity = "opacity",
@@ -430,10 +430,9 @@ end
 local function apply()
   hl.config({
     general = {
-      gaps_in         = used("gaps_in"),
-      gaps_out        = used("gaps_out"),
-      gaps_workspaces = used("gaps_workspaces"),
-      border_size     = used("border_size"),
+      gaps_in     = used("gaps_in"),
+      gaps_out    = used("gaps_out"),
+      border_size = used("border_size"),
     },
     decoration = {
       rounding         = used("rounding"),
