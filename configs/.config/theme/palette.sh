@@ -66,6 +66,8 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
+	board_light="#b39a78"   # the squares on Lichess
+	board_dark="#735c46"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -119,11 +121,16 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
+	board_light="#eedcb8"
+	board_dark="#c09a6b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
 fill="#ffb64d"
 ink="#131111"
+piece_white="#fff1c4"        # on Lichess, with $piece_black for the lines on them
+piece_black="#1e1512"
+piece_black_lines="#80614b"
 radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
@@ -146,6 +153,25 @@ swatch() { # name hex
 
 # A colour as three numbers, for CSS that adds an opacity.
 rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
+
+# A colour with some of another over it, as a browser draws it.
+over() { # colour, the one over it, percent
+	printf '#'
+	for i in 2-3 4-5 6-7; do
+		printf '%02x' $(((0x$(echo "$1" | cut -c$i) * (100 - $3) + 0x$(echo "$2" | cut -c$i) * $3 + 50) / 100))
+	done
+}
+
+# A CSS filter that turns black and white into two other colours, and greys into what is between.
+duotone() { # for black, for white
+	printf "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='f' color-interpolation-filters='sRGB'><feComponentTransfer>"
+	for part in R:2-3 G:4-5 B:6-7; do
+		i=${part#*:}
+		awk -v part="${part%:*}" -v a=$((0x$(echo "$1" | cut -c$i))) -v b=$((0x$(echo "$2" | cut -c$i))) \
+			'BEGIN { printf "<feFunc%s type=\047table\047 tableValues=\047%.4f %.4f\047/>", part, a / 255, b / 255 }'
+	done
+	printf "</feComponentTransfer></filter></svg>#f\")"
+}
 
 # Names that libadwaita and adw-gtk3 share.
 adwaita() { # format, with %s for name and colour
@@ -303,6 +329,12 @@ hyprland)
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  background       = 0x$(hx "$bg"),
 		  text             = 0x$(hx "$code_fg"),
+		  -- The chessboard on Lichess: the pieces, and the squares, plain and after a move.
+		  pieces           = { 0x$(hx "$piece_white"), 0x$(hx "$piece_black") },
+		  squares          = {
+		    0x$(hx "$board_light"), 0x$(hx "$board_dark"),
+		    0x$(hx "$(over "$board_light" "$fill" 40)"), 0x$(hx "$(over "$board_dark" "$fill" 40)"),
+		  },
 		}
 	END
 	;;
@@ -562,15 +594,15 @@ zen-content)
 	# lichess.org, which Dark Reader also leaves alone, as it would recolour the board.
 	# First the variables of the Prettier Lichess extension, some with a copy as
 	# numbers, and then Lichess's own, for what the extension leaves as it is.
+	# The board has our colours unless the extension is set to Lichess's own.
+	board=':root:not([data-prettierlichess-native-board])'
 	echo '@-moz-document domain("lichess.org") {'
 	for set in light dark; do
 		$set
 		if [ "$set" = light ]; then
 			raised=$surface darker=white lighter=black
-			board_light="#c4a576" board_dark=$border
 		else
 			raised=$surface_hi darker=black lighter=white
-			board_light=$chrome board_dark=$dim
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -644,16 +676,81 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
-		# The squares, unless the extension is set to Lichess's own board. They are far
-		# enough from $bg for solid text (docs/look.md) to leave them solid.
 		cat <<-END
-			    :root:not([data-prettierlichess-native-board]) {
+			    $board {
 			      --boardLight: $board_light !important;
 			      --boardDark: $board_dark !important;
+			      --coordLight: $piece_white !important;
+			      --coordDark: $piece_black !important;
 			    }
+			    /* What the LiChess Tools extension adds with colours of its own. */
+			    .lichessTools-chapterControls [role="footer"],
+			    .gamebook-edit .lichessTools-gamebookHeader,
+			    .lichessTools-analysisPopup :is(.analyse__tools, .analyse__controls) { background: $surface !important; }
+			    .lichessTools-dialog .dialog-header { background: $surface_hi !important; }
+			    .lichessTools-resizeExplorer { background: $surface_top !important; }
+			    .lichessTools-resizeExplorer.dragging { background: $accent !important; }
+			    .lichessTools-resizeExplorer div { border-color: $dim !important; }
+			    tr.lichessTools-explorerMoreGames { background: $surface_hi !important; }
+			    tr.lichessTools-online { border-color: $window_border !important; }
+			    .lichessTools-indentedVariations inline::before { border-color: $dim !important; }
+			    .lichessTools-chapterNavigation-panel {
+			      .arrow { color: $second !important; border-color: $second !important; }
+			      .chapter { background: $second !important; color: $bg !important; text-shadow: none !important; }
+			      .chapter.current { background: $fill !important; color: $ink !important; border-color: $accent !important; box-shadow: none !important; }
+			      .link { background: $second !important; }
+			    }
+			    .lichessTools-onlineFriends {
+			      .data-count::after { background: $fill !important; color: $ink !important; }
+			      .user-link::before, > a.lichessTools-somePlaying, a.lichessTools-playing icon::before { color: $accent !important; }
+			      a:hover icon::before { color: $green !important; }
+			    }
+			    a.lichessTools-tv, .lichessTools-dialog a.help-button:hover, .lichessTools-euweKramer:hover,
+			    .tview2 move.lichessTools-bookmark bookmark label { color: $accent !important; }
+			    .lichessTools-dialog a.help-button, a.lichessTools-analysisPopup { color: $chrome !important; }
+			    .lichessTools-structure::before, .lichessTools-euweKramer, td.lichessTools-stat { color: $dim !important; }
+			    td.lichessTools-explorerEval {
+			      &.lichessTools-bad { color: $red !important; }
+			      &:is(.lichessTools-good, .lichessTools-best) { color: $green !important; }
+			      &.lichessTools-cloud { color: $second !important; }
+			      &.lichessTools-engine { color: $color5 !important; }
+			    }
+			    .tview2 move:is(.lichessTools-transposition, .lichessTools-transpositionAll) { background: color-mix(in srgb, $green 30%, $bg) !important; }
+			    .analyse__fork move { background: $surface_hi !important; }
+			    .analyse__fork move:hover, .analyse__fork:not(:hover) move.selected { background: $fill !important; color: $ink !important; }
+			    .lichessTools-chartInfo { filter: none !important; }
 		END
 		echo "  }"
 	done
+	# The same in light and dark: the pieces, whatever the set, and what else stands for white
+	# and black. The desktop knows the colours of pieces and squares: see hyprland above.
+	cat <<-END
+		  $board {
+		    piece.white { filter: $(duotone "$piece_black" "$piece_white") !important; }
+		    piece.black { filter: $(duotone "$piece_black" "$piece_black_lines") !important; }
+		    square:is(.last-move, .selected) { background: $fill !important; opacity: 0.4 !important; }
+		  }
+		  .eval-gauge {
+		    background: linear-gradient(to bottom, $piece_black var(--eval-percent), $piece_white var(--eval-percent)) !important;
+		    &::before { content: none !important; }
+		    tick { border-color: $piece_black_lines !important; }
+		    tick.zero { border-color: $fill !important; }
+		    tick.lichessTools-material { border-color: #5f9e4f !important; }
+		    tick.lichessTools-principled { border-color: #4b8aa3 !important; }
+		  }
+		  .mini-game__gauge {
+		    --c-eval-mini-gauge-white: $piece_white !important;
+		    --c-eval-mini-gauge-black: $piece_black !important;
+		  }
+		  .eval-gauge-horiz--set {
+		    background: linear-gradient(var(--team-eval-direction), $piece_black var(--team-eval-percent), $piece_white var(--team-eval-percent)) !important;
+		  }
+		  .explorer-box {
+		    .white { background: $piece_white !important; color: $piece_black !important; }
+		    .black { background: $piece_black !important; color: $piece_white !important; }
+		    .draws { background: $piece_black_lines !important; color: $piece_white !important; }
+		  }
+	END
 	echo "}"
 	;;
 thunderbird | thunderbird-content)
