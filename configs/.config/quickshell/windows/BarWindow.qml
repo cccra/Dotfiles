@@ -10,12 +10,11 @@ import qs.panels
 // notifications and tooltips. The launcher grows from the bottom of the screen, where the hints
 // for keybindings show too, and the volume and brightness readout floats on its own.
 //
-// There are four windows, and none ever changes size, which would flicker. The
+// There are three windows, and none ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
 // mapped after it so that it sits on top. Tooltips and the readout have a window that
 // covers the monitor too: glass has one edge width for each window, and they are too
-// thin for that of the panels. The shadows of all these are on one below the others, that has
-// neither glass nor blur.
+// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml.
 Scope {
     id: root
 
@@ -107,53 +106,21 @@ Scope {
     }
 
     // ── The shadows ──
-    // It is mapped first, so that it lies below the others.
-    PanelWindow {
-        id: shadows
-        screen: root.screen
-        color: "transparent"
-        anchors { top: true; bottom: true; left: true; right: true }
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "quickshell-shadow"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-        mask: Region {}                  // clicks pass through
-
-        Repeater {
-            model: [...root.cards, toasts]
-            Shadow {
-                required property Drawer modelData
-                card: modelData.silhouette
-                corner: modelData.edges.turn
-                outline: modelData.outline
-                opacity: Math.min(1, modelData.progress * 2)
-            }
+    // Only there while they are on, as whatever is drawn below the stage has its glass worked out again.
+    LazyLoader {
+        active: Theme.shadowSize > 0
+        Shadows {
+            screen: root.screen
+            drawers: [...root.cards, toasts]
+            hintsCard: hints
+            osdCard: osd
         }
-        // The cards that do not grow out of anything.
-        component Below: Shadow {
-            id: below
-            required property Rectangle of
-            property real lower: 0       // how far it has slid down
-            property real pivot: 0.5     // what stays in place as it scales: 0 is its top, 1 its bottom
-            card: Qt.rect(of.x, of.y + lower, of.width, of.height)
-            corner: of.radius
-            opacity: of.opacity
-            transform: Scale {
-                origin.x: below.of.x + below.of.width / 2 - below.x
-                origin.y: below.of.y + below.of.height * below.pivot + below.lower - below.y
-                xScale: below.of.scale
-                yScale: below.of.scale
-            }
-        }
-        Below { of: hints; lower: hints.lower; pivot: 1 }
-        Below { of: osd }
     }
 
     // ── The stage ──
     PanelWindow {
         id: stage
         screen: root.screen
-        visible: shadows.backingWindowVisible
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
