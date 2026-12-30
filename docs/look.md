@@ -76,8 +76,11 @@ renames them, claude.ai goes back to its own look until `palette.sh` is changed 
 lichess.org takes them from `userContent.css` too, over the variables of the Prettier
 Lichess extension and Lichess's own, so it is themed with or without the extension. Set
 Lichess's background to Device theme, and add lichess.org to the sites that Dark Reader
-leaves alone. Colours picked in the extension no longer show. The squares are solid, and the
-pieces are left as they are. With the extension set to Lichess's own board, so is the board.
+leaves alone. Colours picked in the extension no longer show. The [LiChess
+Tools](https://siderite.dev/LiChessTools/) extension is themed too, but for the colours that
+tell its lines and comments apart. Pieces are cream and near black in light and dark, and
+the squares are [see-through](#solid-text), unless Prettier Lichess is set to Lichess's own
+board.
 
 Dark Reader's own On/Off switch, and its Alt+Shift+D shortcut, stop it following the
 desktop. Tick Automation → Use system color scheme in its settings, or import the
@@ -203,6 +206,10 @@ theme apply
   as is anything in fullscreen.
 - An app that does not take the colours of the theme stays solid where its background is another
   colour.
+- Windows with lichess.org in their title have a shader of their own, `solid-pieces.glsl`. It
+  knows the pieces and squares by their exact colours, `pieces` and `squares` in the `hyprland`
+  part of `palette.sh`. A study can lose the title when you change chapter: then the board is drawn
+  like any other content until the page is loaded again.
 - `NEAR` and `FAR` in the shader are how far from the background a colour has to be to count
   as content.
 - After an update of Hyprland, run `hyprpm update`, as for [glass](#glass).

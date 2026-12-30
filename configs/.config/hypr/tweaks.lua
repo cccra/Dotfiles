@@ -152,7 +152,7 @@ end
 -- ── Solid text ──
 -- Opacity counts for whole windows, text and all. With the Hypr-DarkWindow plugin, the shader
 -- in solid-text.glsl limits it to what has the background colour of the theme.
-local rules, rule_in_use = {}, nil
+local rules, rules_in_use = {}, nil
 
 local function solid_text()
   return hl.plugin.darkwindow ~= nil and used("solid_text") and theme.background ~= nil
@@ -162,31 +162,53 @@ local function channels(colour)
   return { (colour >> 16 & 255) / 255, (colour >> 8 & 255) / 255, (colour & 255) / 255 }
 end
 
--- A rule cannot be changed, only switched on and off, so there is one for each background and
--- each tenth of opacity that has been in use.
+-- Windows with these titles show a chessboard in the colours of the theme. They have a shader of
+-- their own, solid-pieces.glsl, which knows the pieces from the squares by their colours.
+local chessboards = ".*lichess\\.org.*"
+
+local function board_colours()
+  if not (theme.pieces and theme.squares) then return nil end
+  local colours = {}
+  for i = 1, 2 do colours["piece" .. i] = channels(theme.pieces[i]) end
+  for i = 1, 4 do colours["square" .. i] = channels(theme.squares[i]) end
+  return colours
+end
+
+-- A rule cannot be changed, only switched on and off, so there is a pair for each background and
+-- each tenth of opacity that has been in use: one for all windows, and one after it, which
+-- overrides that, for chessboards.
+local function solid_rules(least)
+  local name = string.format("solid-text-%06x-%d", theme.background, least)
+  if rules[name] then return rules[name], false end
+  local function shade(of, match, shader, colours)
+    colours.background, colours.least = channels(theme.background), least / 10
+    match.fullscreen = false
+    return hl.window_rule({
+      name = name .. of,
+      match = match,
+      ["darkwindow:shade"] = hl.plugin.darkwindow.build_rule_effect({ shader = shader, args = colours }),
+    })
+  end
+  local pair = { shade("", { class = ".*" }, "solid-text", {}) }
+  local board = board_colours()
+  if board then pair[2] = shade("-pieces", { title = chessboards }, "solid-pieces", board) end
+  rules[name] = pair
+  return pair, true
+end
+
+local function enable(pair, on)
+  for _, rule in ipairs(pair) do rule:set_enabled(on) end
+end
+
 local function apply_solid_text()
-  local rule
+  local pair, new
   if solid_text() then
     local least = math.min(drawn("active_opacity"), drawn("inactive_opacity"))
-    least = math.max(1, math.floor(least * 10 + 0.001))
-    local name = string.format("solid-text-%06x-%d", theme.background, least)
-    rule = rules[name]
-    if not rule then
-      rule = hl.window_rule({
-        name = name,
-        match = { class = ".*", fullscreen = false },
-        ["darkwindow:shade"] = hl.plugin.darkwindow.build_rule_effect({
-          shader = "solid-text",
-          args = { background = channels(theme.background), least = least / 10 },
-        }),
-      })
-      rules[name] = rule
-    elseif rule ~= rule_in_use then
-      rule:set_enabled(true)
-    end
+    pair, new = solid_rules(math.max(1, math.floor(least * 10 + 0.001)))
+    if not new and pair ~= rules_in_use then enable(pair, true) end
   end
-  if rule_in_use and rule_in_use ~= rule then rule_in_use:set_enabled(false) end
-  rule_in_use = rule
+  if rules_in_use and rules_in_use ~= pair then enable(rules_in_use, false) end
+  rules_in_use = pair
 end
 
 -- ── Contrast of text ──
@@ -535,9 +557,11 @@ end
 -- hyprland.lua calls this with its own values, and the theme in use.
 function tweaks.setup(values, now)
   defaults, theme, animations, springs = values, now, {}, {}
-  rules, rule_in_use, fitting = {}, nil, nil
+  rules, rules_in_use, fitting = {}, nil, nil
   if hl.plugin.darkwindow then
-    hl.plugin.darkwindow.load_shader("solid-text", { path = "solid-text.glsl", introduces_transparency = true })
+    for _, name in ipairs({ "solid-text", "solid-pieces" }) do
+      hl.plugin.darkwindow.load_shader(name, { path = name .. ".glsl", introduces_transparency = true })
+    end
   end
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
