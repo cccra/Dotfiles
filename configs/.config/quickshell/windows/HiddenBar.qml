@@ -3,8 +3,9 @@ import Quickshell
 import qs.services
 
 // Whether the bar of one monitor is out. Super + B hides it, and then it comes out along
-// whichever edge the pointer rests on, top or left, until the pointer leaves it. Over a
-// fullscreen window it steps aside. A panel that is open from it always brings it out.
+// whichever edge the pointer rests on, top or left, until the pointer leaves it. It lies over
+// the windows then, which stay where they are. Over a fullscreen window it steps aside. A panel
+// that is open from it always brings it out.
 Scope {
     id: root
 
