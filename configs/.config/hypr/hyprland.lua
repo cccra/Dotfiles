@@ -290,6 +290,11 @@ tweaks.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "qui
 ------ INPUT ----
 -----------------
 
+-- A held key repeats after `delay` ms, `rate` times a second: what is typed, and the binds made
+-- with repeats.bind.
+local REPEAT = { delay = 300, rate = 50 }
+require("repeats").setup(REPEAT)
+
 hl.config({
     input = {
         kb_layout = "gb",
@@ -297,8 +302,8 @@ hl.config({
         kb_model = "",
         kb_options = "",
         kb_rules = "",
-        repeat_delay = 300,
-        repeat_rate = 50,
+        repeat_delay = REPEAT.delay,
+        repeat_rate = REPEAT.rate,
 
         follow_mouse = 1,
 
@@ -371,10 +376,10 @@ hl.bind(mainMod .. " + ALT + G", function() tweaks.toggle("gaps") end, { descrip
 hl.bind(mainMod .. " + ALT + C", function() tweaks.toggle("corners") end, { description = "Desktop: Round corners on or off" })
 hl.bind(mainMod .. " + ALT + E", function() tweaks.toggle("borders") end, { description = "Desktop: Borders on or off" })
 hl.bind(mainMod .. " + ALT + O", function() tweaks.toggle("opacity") end, { description = "Desktop: Transparency on or off" })
-hl.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { repeating = true, description = "Desktop: Inner gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + equal", function() tweaks.step("gaps_in",  GAP_STEP) end, { repeating = true, description = "Desktop: Inner gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { repeating = true, description = "Desktop: Outer gaps narrower / wider" })
-hl.bind(mainMod .. " + ALT + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { repeating = true, description = "Desktop: Outer gaps narrower / wider" })
+repeats.bind(mainMod .. " + ALT + minus", function() tweaks.step("gaps_in", -GAP_STEP) end, { description = "Desktop: Inner gaps narrower / wider" })
+repeats.bind(mainMod .. " + ALT + equal", function() tweaks.step("gaps_in",  GAP_STEP) end, { description = "Desktop: Inner gaps narrower / wider" })
+repeats.bind(mainMod .. " + ALT + SHIFT + minus", function() tweaks.step("gaps_out", -GAP_STEP) end, { description = "Desktop: Outer gaps narrower / wider" })
+repeats.bind(mainMod .. " + ALT + SHIFT + equal", function() tweaks.step("gaps_out",  GAP_STEP) end, { description = "Desktop: Outer gaps narrower / wider" })
 
 -- ── Apps ──
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(sharedTerminal), { description = "Apps: Terminal" })
@@ -428,15 +433,10 @@ hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { descripti
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Workspaces: Move window to scratchpad" })
 
 -- ── Media ──
--- A key for the volume or the brightness, with what level-key.sh is asked for. Held down, it
--- repeats, and says so: the first of the two binds runs only when the key goes down.
+-- A key for the volume or the brightness, with what level-key.sh is asked for.
 local function level_key(keys, what, options)
-    local held = false
-    hl.bind(keys, function() held = false end, { locked = options.locked })
-    options.repeating = true
-    hl.bind(keys, function()
+    repeats.bind(keys, function(held)
         hl.exec_cmd("~/.config/hypr/level-key.sh " .. what .. (held and " held" or ""))
-        held = true
     end, options)
 end
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: Play or pause" })
@@ -583,11 +583,12 @@ hl.bind(mainMod .. " + R", hl.dsp.submap("resize"), { description = "Windows: Re
 
 -- Binds inside the callback are scoped to the submap; no reset keyword needed.
 hl.define_submap("resize", function()
-    -- Set repeatable binds for resizing the active window.
-    hl.bind("H", hl.dsp.window.resize({ x = -30, y = 0, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 30, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
-    hl.bind("L", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), { repeating = true, description = "Resize mode: Narrower, taller, shorter, wider" })
+    for _, by in ipairs({ { "H", -30, 0 }, { "J", 0, 30 }, { "K", 0, -30 }, { "L", 30, 0 } }) do
+        local key, x, y = by[1], by[2], by[3]
+        repeats.bind(key, function()
+            hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
+        end, { description = "Resize mode: Narrower, taller, shorter, wider" })
+    end
 
     -- Use `reset` to go back to the global submap
     hl.bind("escape", hl.dsp.submap("reset"), { description = "Resize mode: Leave" })
