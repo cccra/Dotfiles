@@ -136,7 +136,6 @@ local theme = read_theme()
 require("tweaks").setup({
   gaps_in          = 2,
   gaps_out         = 3,
-  gaps_workspaces  = 50,   -- between workspaces, seen only as they slide past
   border_size      = 2,
   rounding         = 8,
   shadow           = false, -- a drop shadow under windows and panels
@@ -173,6 +172,9 @@ end
 
 hl.config({
     general = {
+        -- Between workspaces, seen only as they slide past. The gaps key and the panel leave it alone.
+        gaps_workspaces = 50,
+
         col = {
             active_border = theme.active_border,
             inactive_border = theme.inactive_border,
