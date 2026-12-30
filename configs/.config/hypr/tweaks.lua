@@ -369,6 +369,16 @@ local function lens(edge, opacity, solid)
   }
 end
 
+-- Where the glass of the bar and its panels ends: it follows how solid what they draw is. Their
+-- corners are smooth, so the pixels on the edge are only partly covered. With glass in full
+-- there, its light would show as jagged, light grey dots. So it comes in from this share of the
+-- opacity of the most see-through of them, and is all there just short of that opacity.
+local cut = 0.6
+local function edge_cut()
+  local least = math.min(drawn("bar_opacity"), drawn("panel_opacity"))
+  return { from = least * cut, over = least * (0.98 - cut) }
+end
+
 local function apply_glass()
   if not hl.plugin.hyprglass then return end
   local blur = glass_blur()
@@ -378,9 +388,14 @@ local function apply_glass()
   -- The share is for windows, whose presets have no edge in pixels. That is for the panels.
   local rest = lens(math.min(edge_of(panel_side), panel_edge_most), least, solid_text())
   rest.edge_thickness = edge_of(1)
+  local edge = edge_cut()
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
-    layers               = { enabled = used("glass") },   -- the bar and its panels, listed in hyprland.lua
+    layers               = {                              -- the bar and its panels, listed in hyprland.lua
+      enabled        = used("glass"),
+      mask_threshold = edge.from,
+      mask_feather   = edge.over,
+    },
     blur_strength        = blur,
     blur_iterations      = 5,
     chromatic_aberration = get("lens_rainbow"),

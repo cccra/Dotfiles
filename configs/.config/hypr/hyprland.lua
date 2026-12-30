@@ -620,10 +620,11 @@ if hl.plugin.hyprglass then
         adaptive_boost    = 0,
     })
     -- "contour" follows what is drawn: the panels are on a window that covers the whole screen.
+    -- How solid that has to be is in tweaks.lua, as it goes by the opacities.
     -- "light" has the values of the bar, which tooltips and the volume readout share: see tweaks.lua.
-    glass.layer("quickshell-bar",   { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
-    glass.layer("quickshell-small", { mask_mode = "contour", mask_threshold = 0.1, theme = "light" })
-    glass.layer("quickshell-stage", { mask_mode = "contour", mask_threshold = 0.1 })
+    glass.layer("quickshell-bar",   { mask_mode = "contour", theme = "light" })
+    glass.layer("quickshell-small", { mask_mode = "contour", theme = "light" })
+    glass.layer("quickshell-stage", { mask_mode = "contour" })
 end
 
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })
