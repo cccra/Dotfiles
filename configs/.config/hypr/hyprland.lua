@@ -608,7 +608,7 @@ hl.window_rule({ name = "opaque-pip", match = { title = "Picture-in-Picture|Flad
 hl.window_rule({ name = "float-size", match = { float = true }, size = FLOAT_SIZE.x .. " " .. FLOAT_SIZE.y })
 hl.window_rule({ name = "float-save-dialog", match = { title = "^Save Image.*" }, float = true })
 
-hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar)$" }, no_anim = true })   -- it slides by itself
+hl.layer_rule({ name = "no-anim-bar", match = { namespace = "^(quickshell-bar|quickshell-small)$" }, no_anim = true })   -- what is on them moves by itself
 hl.layer_rule({ name = "blur-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar)$" }, blur = true })
 hl.layer_rule({ name = "ignore-alpha-shell", match = { namespace = "^(launcher|quickshell|quickshell-bar|quickshell-stage|quickshell-small)$" }, ignore_alpha = 0 })
 

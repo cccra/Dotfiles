@@ -8,7 +8,7 @@ import qs.services
 // under the card, where it would show through.
 //
 // Glass and blur take whatever is drawn on their window for a part of the card. So a card on a
-// window that has those gets its shadow in another one: see BarWindow.qml.
+// window that has those gets its shadow in another one: see Shadows.qml.
 Item {
     id: root
 
