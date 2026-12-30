@@ -132,7 +132,7 @@ radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
 piece_white="#fff1c4"      # on Lichess, which makes them with filters: see zen-content below
-piece_black="#362119"
+piece_black="#312419"
 
 case "${THEME:-$(cat "$HOME/.local/state/theme/name" 2>/dev/null)}" in
 	light) light ;;
@@ -678,10 +678,11 @@ zen-content)
 		echo "  }"
 	done
 	# The pieces, the same in both. These filters turn white into $piece_white, and black into
-	# $piece_black, whatever the set of pieces.
+	# $piece_black, whatever the set of pieces. The first step, brightness, is for the light
+	# lines inside black pieces: a higher number makes them stand out more.
 	cat <<-END
 		  $board piece.white { filter: invert(0.2) sepia(1) hue-rotate(-15deg) !important; }
-		  $board piece.black { filter: invert(0.12) sepia(1) saturate(2.2) hue-rotate(-25deg) !important; }
+		  $board piece.black { filter: brightness(0.36) invert(0.12) sepia(1) saturate(1.7) hue-rotate(-15deg) !important; }
 	END
 	echo "}"
 	;;
