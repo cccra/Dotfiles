@@ -7,8 +7,8 @@
 #   theme apply          write the current one again, after editing the palette
 #
 # Colours are written to ~/.local/state/theme, which each app's config includes.
-# Zen's and Thunderbird's go into their profiles, and Claude Code's into
-# ~/.claude/themes. Apps that can reload are told to.
+# Zen's and Thunderbird's go into their profiles, Claude Code's into ~/.claude/themes,
+# and Logseq's into a plugin of its own. Apps that can reload are told to.
 #
 # What is on the screen changes at once, in `switch`. The rest takes seconds, in `finish`,
 # which stops when there is another switch in the meantime.
@@ -138,6 +138,7 @@ finish() {
 		END
 	fi
 
+	logseq
 	write "$set" whatsie "$out/whatsie.css"      # last, as it takes the longest
 	echo "$number" > "$out/finished"
 }
@@ -149,6 +150,30 @@ libreoffice() { # set
 	for s in light dark; do write $s libreoffice "$out/libreoffice/$s.conf"; done
 	timeout 30 python3 "$HOME/.config/theme/libreoffice.py" "$1" >/dev/null 2>&1
 	return 0
+}
+
+# Logseq takes a theme from a plugin, which is a folder. It skips one that is a link, so this
+# is written here and not kept with the configs. Both modes load the one stylesheet, which has
+# both sets, and Logseq switches with the desktop.
+logseq() {
+	[ -d "$HOME/.logseq/plugins" ] || return 0
+	plugin=$HOME/.logseq/plugins/palette
+	write "$set" logseq "$plugin/palette.css"
+	cat > "$plugin/package.json" <<-END
+		{
+		  "name": "palette",
+		  "version": "1.0.0",
+		  "description": "The colours of the desktop, written by its theme command.",
+		  "logseq": {
+		    "id": "palette",
+		    "title": "Palette",
+		    "themes": [
+		      { "name": "Palette", "url": "./palette.css", "mode": "light", "description": "The desktop's light colours" },
+		      { "name": "Palette", "url": "./palette.css", "mode": "dark", "description": "The desktop's dark colours" }
+		    ]
+		  }
+		}
+	END
 }
 
 # spicetify copies the colours into Spotify, where the theme's theme.js loads them.

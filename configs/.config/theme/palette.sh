@@ -1044,6 +1044,195 @@ whatsie)
 	done
 	echo "::selection { background-color: $fill; color: $ink; }"
 	;;
+logseq)
+	# Logseq, as a theme plugin. Both sets in one file: Logseq marks the page with the
+	# one it shows. `hsl` marks a colour that Logseq wants as three numbers, which awk
+	# writes at the end.
+	for set in light dark; do
+		$set
+		[ "$set" = light ] && raised=$surface || raised=$surface_hi    # menus
+		mix() { printf 'color-mix(in srgb, %s %s%%, %s)' "$1" "$2" "${3:-$bg}"; }
+		page="html[data-theme=$set]"
+		echo "$page, $page body {"
+		while read -r name value; do
+			echo "  --$name: $value !important;"
+		done <<-END
+			lx-gray-01 $bg
+			lx-gray-02 $surface
+			lx-gray-03 $surface_hi
+			lx-gray-04 $surface_top
+			lx-gray-05 $surface_top
+			lx-gray-06 $window_border
+			lx-gray-07 $window_border
+			lx-gray-08 $dim
+			lx-gray-09 $dim
+			lx-gray-10 $chrome
+			lx-gray-11 $chrome
+			lx-gray-12 $fg
+			lx-accent-01 $(mix "$accent" 8)
+			lx-accent-02 $(mix "$accent" 12)
+			lx-accent-03 $(mix "$accent" 16)
+			lx-accent-04 $(mix "$accent" 20)
+			lx-accent-05 $(mix "$accent" 26)
+			lx-accent-06 $(mix "$accent" 34)
+			lx-accent-07 $(mix "$accent" 44)
+			lx-accent-08 $(mix "$accent" 60)
+			lx-accent-09 $accent
+			lx-accent-10 $accent
+			lx-accent-11 $web_link
+			lx-accent-12 $accent
+			rx-logseq-11 $accent
+			background hsl$bg
+			foreground hsl$fg
+			card hsl$surface
+			card-foreground hsl$fg
+			popover hsl$raised
+			popover-foreground hsl$fg
+			primary hsl$accent
+			primary-foreground hsl$on_accent
+			secondary hsl$surface_hi
+			secondary-foreground hsl$fg
+			muted-foreground hsl$chrome
+			destructive hsl$red
+			destructive-foreground hsl$on_red
+			border hsl$surface_top
+			input hsl$window_border
+			ring hsl$accent
+			ls-primary-background-color $bg
+			ls-secondary-background-color $surface
+			ls-tertiary-background-color $surface_hi
+			ls-quaternary-background-color $surface_top
+			ls-table-tr-even-background-color $surface
+			ls-block-properties-background-color $surface
+			ls-page-properties-background-color $surface
+			ls-slide-background-color $bg
+			ls-active-primary-color $accent
+			ls-active-secondary-color $accent
+			ls-primary-text-color $fg
+			ls-secondary-text-color $chrome
+			ls-title-text-color $fg
+			ls-left-sidebar-text-color $chrome
+			ls-link-text-color $web_link
+			ls-link-text-hover-color $accent
+			ls-tag-text-color $second
+			ls-tag-text-hover-color $second
+			ls-block-ref-link-text-color $window_border
+			ls-border-color $surface_top
+			ls-secondary-border-color $window_border
+			ls-tertiary-border-color $surface_top
+			ls-guideline-color $surface_top
+			ls-menu-hover-color $surface_top
+			ls-a-chosen-bg $surface_top
+			ls-block-bullet-color $dim
+			ls-block-bullet-border-color $surface_top
+			ls-block-highlight-color $accent_soft
+			ls-selection-background-color $fill
+			ls-selection-text-color $ink
+			ls-focus-ring-color $(mix "$accent" 50 transparent)
+			ls-page-checkbox-color $dim
+			ls-page-checkbox-border-color $dim
+			ls-page-blockquote-color $fg
+			ls-page-blockquote-bg-color $surface
+			ls-page-blockquote-border-color $accent
+			ls-page-mark-color $ink
+			ls-page-mark-bg-color $fill
+			ls-page-inline-code-color $color9
+			ls-page-inline-code-bg-color $surface_hi
+			ls-cloze-text-color $green
+			ls-icon-color $chrome
+			ls-search-icon-color $chrome
+			ls-search-icon-hover-color $fg
+			ls-header-button-background $chrome
+			ls-button-background-hsl hsl$accent
+			ls-pie-bg-color $accent_track
+			ls-pie-fg-color $accent
+			ls-scrollbar-foreground-color $surface_top
+			ls-scrollbar-background-color transparent
+			ls-scrollbar-thumb-hover-color $dim
+			ls-error-text-color $red
+			ls-error-background-color $(mix "$red" 20)
+			ls-warning-text-color $accent
+			ls-warning-background-color $accent_soft
+			ls-success-text-color $green
+			ls-success-background-color $(mix "$green" 20)
+			color-level-1 $surface
+			color-level-2 $surface_hi
+			color-level-3 $surface_top
+			color-level-4 $window_border
+			color-level-5 $dim
+			color-level-6 $dim
+		END
+		# The hues of code, of coloured blocks and of icons.
+		while read -r value names; do
+			for name in $names; do
+				echo "  --ls-highlight-color-$name: $(mix "$value" 25) !important;"
+				echo "  --rx-$name-05: $(mix "$value" 25) !important;"
+				for n in 09 10 11; do echo "  --rx-$name-$n: $value !important;"; done
+				echo "  --rx-$name-10-hsl: hsl$value !important;"
+			done
+		done <<-END
+			$red red tomato
+			$color9 orange
+			$accent yellow amber
+			$green green grass
+			$second blue sky
+			$color14 cyan teal
+			$color5 purple pink
+			$dim gray
+		END
+		echo "}"
+		# Menus and buttons set these again for themselves. The rest has fixed colours, or
+		# shares one above with something that has to stand out more.
+		cat <<-END
+			$page, $page body, $page :is(.ui__dropdown-menu-content, .ui__context-menu-content, .ui__select-content, .ui__calendar, .rc-datepicker, .ui__button) {
+			  --accent: hsl$surface_top !important;
+			  --accent-foreground: hsl$fg !important;
+			  --muted: hsl$surface_hi !important;
+			}
+			$page { background-color: $bg !important; color-scheme: $set; }
+			$page ::selection { background-color: $fill; color: $ink; }
+			$page :is(.references-blocks-item, .block-properties, .page-properties) { background-color: $surface !important; }
+			$page :not(pre) > code { background-color: $surface_hi; color: $color9; }
+			$page a.tag { color: $second; }
+			$page ::-webkit-scrollbar { background-color: transparent !important; }
+			$page :is(.ui__dialog-overlay, .ui__alert-dialog-overlay, .ui__modal-overlay) { background: $(mix "$bg" 75 transparent) !important; }
+			$page .ui__modal-overlay > div { background: none !important; }
+			$page .form-checkbox { background-color: transparent; border: 1.5px solid $dim; }
+			$page .form-checkbox:checked { background-color: $dim; }
+		END
+		# Code, in the roles that Neovim's theme has.
+		code="$page .CodeMirror[class*=cm-s-]"
+		echo "$code { background-color: $surface; color: $fg; }"
+		echo "$code .CodeMirror-gutters { background-color: $surface; }"
+		echo "$code .CodeMirror-cursor { border-color: $cursor; }"
+		echo "$code :is(.CodeMirror-selected, .CodeMirror-line ::selection) { background: $surface_top; color: inherit; }"
+		echo "$code .CodeMirror-activeline-background { background: $surface_hi; }"
+		while read -r value names; do
+			echo "$code :is($names) { color: $value; }"
+		done <<-END
+			$dim .CodeMirror-linenumber, .cm-comment
+			$fg .cm-variable, .cm-header, .cm-tag, .cm-link, .cm-quote
+			$color1 .cm-keyword, .cm-bracket
+			$green .cm-def, .cm-builtin
+			$color6 .cm-string, .cm-string-2
+			$color9 .cm-number, .cm-atom, .cm-operator, .cm-meta
+			$color4 .cm-property, .cm-attribute, .cm-variable-2
+			$accent .cm-type, .cm-variable-3, .cm-qualifier, .cm-special
+			$red .cm-error, .cm-invalidchar
+		END
+	done | awk '
+		function byte(s, i) { return (index("0123456789abcdef", substr(s, i, 1)) - 1) * 16 + index("0123456789abcdef", substr(s, i + 1, 1)) - 1 }
+		function hsl(s,  r, g, b, max, min, d, h, l) {
+			r = byte(s, 1) / 255; g = byte(s, 3) / 255; b = byte(s, 5) / 255
+			max = r > g ? r : g; if (b > max) max = b
+			min = r < g ? r : g; if (b < min) min = b
+			d = max - min; l = (max + min) / 2
+			if (d == 0) return sprintf("0 0%% %.1f%%", l * 100)
+			h = max == r ? (g - b) / d + (g < b ? 6 : 0) : max == g ? (b - r) / d + 2 : (r - g) / d + 4
+			return sprintf("%.1f %.1f%% %.1f%%", h * 60, d / (1 - (2 * l > 1 ? 2 * l - 1 : 1 - 2 * l)) * 100, l * 100)
+		}
+		{ while (match($0, /hsl#[0-9a-f]+/)) $0 = substr($0, 1, RSTART - 1) hsl(substr($0, RSTART + 4, 6)) substr($0, RSTART + RLENGTH); print }'
+	;;
 libreoffice)
 	# For libreoffice.py, which draws the icons: their lines, what is behind them, and
 	# the few colours that mean something.
@@ -1074,7 +1263,7 @@ wallpaper)
 	done
 	;;
 *)
-	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | claude-code | whatsie | libreoffice | wallpaper]" >&2
+	echo "usage: palette.sh [kitty | fuzzel | qt6ct | gtk3 | gtk4 | zathura | hyprland | hyprlock | quickshell | spicetify | zen | zen-content | thunderbird | thunderbird-content | nvim | dark-reader | claude | claude-code | whatsie | logseq | libreoffice | wallpaper]" >&2
 	exit 1
 	;;
 esac

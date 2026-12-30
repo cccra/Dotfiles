@@ -42,7 +42,7 @@ After adding a file, link it with `stow -t ~ configs scripts`, from this folder.
 | -------------- | ------------------------------------------------------------------------------- |
 | Hyprland       | `hyprpm update`, or there is no glass and no solid text                         |
 | Spotify        | `spicetify backup apply`                                                        |
-| The palette    | `theme apply` with LibreOffice closed, import `~/.local/state/theme/dark-reader.json` in Dark Reader, and restart Zen, Thunderbird and Whatsie |
+| The palette    | `theme apply` with LibreOffice closed, import `~/.local/state/theme/dark-reader.json` in Dark Reader, and restart Zen, Thunderbird, Logseq and Whatsie |
 
 ## When something is wrong
 
