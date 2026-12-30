@@ -11,15 +11,18 @@ Item {
 
     required property ShellScreen screen
     property string openPanel: ""        // the panel open on this monitor, or ""
+    property bool broughtOut: false      // it only comes out when asked, and lies over the windows
     property real pointer: -1            // where the pointer is along the bar, -1 while it is elsewhere
     property var grown: []               // the chips that a card grows out of now, which draws their background
 
     readonly property alias bell: bell
     readonly property BarSlider slider: levels.slider            // the slider that is out, or null
 
-    // What is not in use dims while there are windows below. Over an empty workspace all is lit.
+    // What is not in use dims while there are windows. Over an empty workspace all is lit, and
+    // so is a bar that was brought out, as somebody is looking at it.
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property bool dims: (monitor?.activeWorkspace?.toplevels.values.length ?? 0) > 0
+    readonly property bool windows: (monitor?.activeWorkspace?.toplevels.values.length ?? 0) > 0
+    readonly property bool dims: windows && !broughtOut
 
     // ── Room ──
     // Down the left the bar is short on most screens. While it is tight there, the chips

@@ -10,11 +10,12 @@ import qs.panels
 // notifications and tooltips. The launcher grows from the bottom of the screen, where the hints
 // for keybindings show too, and the volume and brightness readout floats on its own.
 //
-// There are three windows, and none ever changes size, which would flicker. The
+// There are three windows for these, and none ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
 // mapped after it so that it sits on top. Tooltips and the readout have a window that
 // covers the monitor too: glass has one edge width for each window, and they are too
-// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml.
+// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml. So
+// has the fade behind the bar while it lies over windows, between stage and strip: see BarFade.qml.
 Scope {
     id: root
 
@@ -235,11 +236,20 @@ Scope {
         }
     }
 
+    // ── The fade behind the bar ──
+    BarFade {
+        id: fade
+        screen: root.screen
+        visible: stage.backingWindowVisible
+        over: hiddenBar.comesOver && bar.windows
+        out: hiddenBar.out
+    }
+
     // ── The strip ──
     PanelWindow {
         id: strip
         screen: root.screen
-        visible: stage.backingWindowVisible
+        visible: fade.backingWindowVisible
         color: "transparent"
         anchors.top: true
         anchors.left: true
@@ -284,6 +294,7 @@ Scope {
                 width: BarMode.vertical ? Theme.barZone : strip.width
                 height: BarMode.vertical ? strip.height : Theme.barZone
                 openPanel: root.openPanel
+                broughtOut: hiddenBar.comesOver
                 pointer: {
                     if (!overBar.hovered) return -1;
                     return BarMode.vertical ? overBar.point.position.y : overBar.point.position.x;

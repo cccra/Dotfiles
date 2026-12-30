@@ -21,6 +21,9 @@ Scope {
     readonly property bool reachable: BarMode.hidden && !fullscreen && !Review.on    // the edges bring it out
     readonly property bool shown: panelOnBar || (!fullscreen && (!BarMode.hidden || _peeking))
 
+    // It comes out only when it is wanted, and then lies over the windows, which make no room.
+    readonly property bool comesOver: BarMode.hidden || fullscreen
+
     // How far it has come out from the screen edge, 0 to 1, and how far off that puts it.
     property real out: shown ? 1 : 0
     Behavior on out { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }

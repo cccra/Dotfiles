@@ -13,7 +13,9 @@ leaves it and the bar, on <kbd>Esc</kbd> or on a click outside it; `qs ipc call 
 opens one from a script. Resting on volume or brightness slides out a slider to drag.
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
 the screen brings it out there, over the windows, until the pointer leaves. The edge
-is as deep as the gap and border beside the windows, and never less than 2 pixels.
+is as deep as the gap and border beside the windows, and never less than 2 pixels. Over windows
+it is lit in full, on a soft fade that sets it apart from them (`windows/BarFade.qml`). A bar that is
+always there has room of its own, and dims what is not in use.
 
 New notifications show at the bell for as long as their program asks, or else 10 seconds (5 for minor ones); urgent
 ones stay until they are closed. One stays longer under the pointer, and goes soon after it leaves.
