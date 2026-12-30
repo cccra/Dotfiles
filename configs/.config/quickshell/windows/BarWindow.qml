@@ -248,9 +248,9 @@ Scope {
         // The screen is null for a moment when a monitor goes.
         implicitWidth: BarMode.vertical ? Theme.barZone + 1 : root.screen?.width ?? 0
         implicitHeight: BarMode.vertical ? root.screen?.height ?? 0 : Theme.barZone + 1
-        // Windows make room while it is out.
+        // Windows make room for it, unless it is hidden: then it comes out over them.
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: !BarMode.hidden || (root.barShown && !root.fullscreen) ? Theme.barZone : 0
+        exclusiveZone: BarMode.hidden ? 0 : Theme.barZone
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell-bar"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
