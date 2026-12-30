@@ -66,6 +66,8 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
+	board_light="#b39a78"   # the squares on Lichess
+	board_dark="#735c46"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -119,6 +121,8 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
+	board_light="#eedcb8"
+	board_dark="#c09a6b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
@@ -127,6 +131,8 @@ ink="#131111"
 radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
+piece_white="#fff1c4"      # on Lichess, which makes them with filters: see zen-content below
+piece_black="#362119"
 
 case "${THEME:-$(cat "$HOME/.local/state/theme/name" 2>/dev/null)}" in
 	light) light ;;
@@ -146,6 +152,14 @@ swatch() { # name hex
 
 # A colour as three numbers, for CSS that adds an opacity.
 rgb() { printf '%d, %d, %d' "0x$(echo "$1" | cut -c2-3)" "0x$(echo "$1" | cut -c4-5)" "0x$(echo "$1" | cut -c6-7)"; }
+
+# A colour with some of another over it, as a browser draws it.
+over() { # colour, the one over it, percent
+	printf '#'
+	for i in 2-3 4-5 6-7; do
+		printf '%02x' $(((0x$(echo "$1" | cut -c$i) * (100 - $3) + 0x$(echo "$2" | cut -c$i) * $3 + 50) / 100))
+	done
+}
 
 # Names that libadwaita and adw-gtk3 share.
 adwaita() { # format, with %s for name and colour
@@ -303,6 +317,13 @@ hyprland)
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  background       = 0x$(hx "$bg"),
 		  text             = 0x$(hx "$code_fg"),
+		  -- Colours that solid text goes by exactly: the chess pieces, and the squares,
+		  -- plain and after a move.
+		  solid            = { 0x$(hx "$piece_white"), 0x$(hx "$piece_black") },
+		  clear            = {
+		    0x$(hx "$board_light"), 0x$(hx "$board_dark"),
+		    0x$(hx "$(over "$board_light" "$fill" 40)"), 0x$(hx "$(over "$board_dark" "$fill" 40)"),
+		  },
 		}
 	END
 	;;
@@ -568,10 +589,8 @@ zen-content)
 		$set
 		if [ "$set" = light ]; then
 			raised=$surface darker=white lighter=black
-			board_light=$bg board_dark=$surface_top
 		else
 			raised=$surface_hi darker=black lighter=white
-			board_light=$surface_top board_dark=$bg
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -645,27 +664,24 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
-		# The board, unless the extension is set to Lichess's own. Solid text (docs/look.md)
-		# lets what is near the background through, which is right for the squares.
+		# The board, unless the extension is set to Lichess's own. The desktop knows these
+		# colours, and those after a move, and lets them through: see hyprland above.
 		cat <<-END
 			    $board {
 			      --boardLight: $board_light !important;
 			      --boardDark: $board_dark !important;
-			      --coordLight: $chrome !important;
-			      --coordDark: $chrome !important;
-			      --moveIndicator: ${fg}80 !important;
+			      --coordLight: $piece_white !important;
+			      --coordDark: $piece_black !important;
 			    }
-			    $board square.last-move { opacity: 0.25 !important; }
+			    $board :is(square.last-move, square.selected) { opacity: 0.4 !important; }
 		END
 		echo "  }"
 	done
-	# The pieces, the same in both. Solid text would let black ones through in dark and white
-	# ones in light, so they take two colours that are far from both backgrounds: the amber of
-	# $fill, and the blue of $second in light (#2d6b82). These filters turn white and black
-	# into them, whatever the set of pieces.
+	# The pieces, the same in both. These filters turn white into $piece_white, and black into
+	# $piece_black, whatever the set of pieces.
 	cat <<-END
-		  $board piece.white { filter: brightness(0.6) sepia(1) saturate(5.5) hue-rotate(-30deg) brightness(1.25) !important; }
-		  $board piece.black { filter: invert(1) brightness(0.25) sepia(1) saturate(2.5) hue-rotate(150deg) brightness(1.25) !important; }
+		  $board piece.white { filter: invert(0.2) sepia(1) hue-rotate(-15deg) !important; }
+		  $board piece.black { filter: invert(0.12) sepia(1) saturate(2.2) hue-rotate(-25deg) !important; }
 	END
 	echo "}"
 	;;
