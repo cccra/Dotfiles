@@ -97,8 +97,8 @@ which sets for windows, the bar and its panels alike:
   [its plugin](look.md#solid-text) is installed. **Contrast** is what the glass keeps text at.
 - **Blur**: on or off, and its size and passes. More passes cost more power.
 - **Glass**: on or off, once [its plugin](look.md#glass) is installed. While it is on: how much its
-  edges bend what is behind, how wide they are, and how far apart the colours go there. The
-  blur settings count with and without it.
+  edges bend what is behind, how wide they are, how far apart the colours go there, and how
+  much light falls on them. The blur settings count with and without it.
 - **Animations**: on or off, and their speed. It counts for [everything that moves](look.md#motion).
 
 Blur, glass and animations are off in [power saver mode](#power-mode), and come back after it

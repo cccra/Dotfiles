@@ -185,8 +185,8 @@ theme apply
 ![A window of glass dragged over a rock, with more transparency and less blur than the defaults](images/glass.gif)
 
 [hyprglass](https://github.com/hyprnux/hyprglass), a plugin for Hyprland, bends what is behind
-windows, the bar and its panels at their edges, like the lens in Apple's Liquid Glass. Its
-shine is off. Without the plugin they are blurred as usual. Install it once on each machine:
+windows, the bar and its panels at their edges, like the lens in Apple's Liquid Glass.
+Without the plugin they are blurred as usual. Install it once on each machine:
 
 ```sh
 hyprpm update
@@ -209,6 +209,9 @@ hyprpm reload
   ends at 90%, just before the sides meet. The panels and notifications have one width between
   them, as they are drawn together. It stops growing at 29%, where the bending is as close to
   the middle of a small notification.
+- **Top light**, **Glow** and **Bright rim** put light on the edges, and are off by default. It is
+  behind the window, so it shows more with more transparency. **Contrast** does not make up for
+  it: on very see-through windows, light text near a bright edge gets harder to read.
 - It takes more power while something moves behind it.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of

@@ -47,7 +47,7 @@ To change…
 | gaps, corners, borders, transparency, blur, speed  | the UI tweaks panel; its defaults are in `hypr/hyprland.lua` |
 | how glass bends                                    | the UI tweaks panel, and in `hypr/tweaks.lua` `panel_side` for the panels, and `bar_edge` for the bar, its tooltips and the volume and brightness readout |
 | how light matches dark, and how solid text is      | the UI tweaks panel; `drawn` in `hypr/tweaks.lua`, and `hypr/solid-text.glsl` |
-| the colours of glass, and its shine                 | `lens` in `hypr/tweaks.lua`, and `glass` in `hypr/hyprland.lua` |
+| the colours of glass, and how bright its light gets | `lens` and `top_most` in `hypr/tweaks.lua`, and `glass` in `hypr/hyprland.lua` |
 | colours                                            | `~/.config/theme/palette.sh`, then `theme apply` |
 | what is on the bar, and in which order             | `bar/Bar.qml`                                  |
 | one thing on the bar: icon, label, tooltip, clicks | its chip in `bar/`                             |

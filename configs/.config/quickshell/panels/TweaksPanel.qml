@@ -132,6 +132,9 @@ Panel {
                 Lens { title: "Bending"; name: "lens_bend"; to: 6; step: 0.25; reading: Math.round(value * 100) + "%" }
                 Lens { title: "Edge width"; name: "lens_reach"; from: 4; to: 90; reading: Math.round(value) + "%" }
                 Lens { title: "Rainbow"; name: "lens_rainbow"; to: 1; step: 0.05; reading: Math.round(value * 100) + "%" }
+                Lens { title: "Top light"; name: "shine_top"; to: 1; step: 0.05; reading: value > 0 ? Math.round(value * 100) + "%" : "off" }
+                Lens { title: "Glow"; name: "shine_glow"; to: 1; step: 0.05; reading: value > 0 ? Math.round(value * 100) + "%" : "off" }
+                Lens { title: "Bright rim"; name: "shine_rim"; to: 1; step: 0.05; reading: value > 0 ? Math.round(value * 100) + "%" : "off" }
             }
             Card {
                 Heading { title: "Animations"; note: root.saverNote }
