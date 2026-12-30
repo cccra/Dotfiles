@@ -106,7 +106,6 @@ Scope {
     }
 
     // ── The shadows ──
-    // Only there while they are on, as whatever is drawn below the stage has its glass worked out again.
     LazyLoader {
         active: Theme.shadowSize > 0
         Shadows {
@@ -301,7 +300,9 @@ Scope {
     PanelWindow {
         id: small
         screen: root.screen
-        visible: stage.backingWindowVisible
+        // Only while there is something on it: its glass, all over the screen, is worked out again
+        // whenever a window below it is drawn.
+        visible: stage.backingWindowVisible && (tooltip.visible || osd.visible)
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
@@ -311,7 +312,7 @@ Scope {
         mask: Region {}                  // clicks pass through
 
         readonly property Region everything: Region { width: small.width; height: small.height }
-        BackgroundEffect.blurRegion: tooltip.visible || osd.visible ? everything : null
+        BackgroundEffect.blurRegion: everything
 
         OsdCard {
             id: osd

@@ -32,6 +32,17 @@ Item {
     readonly property real bodyNear: _chip ? _chip.far + join + _lift : 0
     readonly property real bodyFar: bodyNear + _depth
 
+    // In place, once it has opened, and until it starts to close. Its shadow goes by this.
+    property bool rested: false
+    function _rest() {
+        rested = open && (rested || (progress === 1 && !resizing));
+    }
+    onProgressChanged: {
+        if (progress <= 0.15) _frames = 0;
+        _rest();
+    }
+    onResizingChanged: _rest()
+
     // For its shadow: the card with its border, but without the tab, which is on the bar. A card
     // that grows out of the edge of the screen goes on beyond it.
     readonly property rect silhouette: {
@@ -49,6 +60,7 @@ Item {
     property real progress: 0            // 0 is closed, 1 is open
     property real _speed: 0              // of `progress`, in a second
     onOpenChanged: {
+        _rest();
         if (Theme.time(1000) > 0) grow.start();
         else _arrive();
     }
@@ -79,7 +91,6 @@ Item {
     // until two frames have been shown with the outline in them.
     readonly property bool joined: progress > 0.15 && _frames >= 2 && _tie === 1
     property int _frames: 0
-    onProgressChanged: if (progress <= 0.15) _frames = 0
     Connections {
         target: root.Window.window
         function onFrameSwapped() {
