@@ -121,8 +121,8 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	board_light="#ebd8c0"   # not a shade of the white pieces: solid text tells them apart by it
-	board_dark="#c09a6b"
+	board_light="#f0e0cb"   # not a shade of the white pieces: solid text tells them apart by it
+	board_dark="#d6b48b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
