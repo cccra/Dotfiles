@@ -566,9 +566,13 @@ zen-content)
 	for set in light dark; do
 		$set
 		if [ "$set" = light ]; then
-			raised=$surface board_light=$surface_hi board_dark="color-mix(in srgb, $border 75%, $surface_top)" darker=white lighter=black
+			raised=$surface darker=white lighter=black
+			board_light=$bg board_dark=$surface_top
+			side=white tint="brightness(0.6) sepia(1) saturate(5.5) hue-rotate(-30deg) brightness(1.25)"      # $fill
 		else
-			raised=$surface_hi board_light=$chrome board_dark=$dim darker=black lighter=white
+			raised=$surface_hi darker=black lighter=white
+			board_light=$surface_top board_dark=$bg
+			side=black tint="invert(1) brightness(0.45) sepia(1) saturate(1.75) hue-rotate(150deg) brightness(0.85)"    # #4b8194
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -596,6 +600,7 @@ zen-content)
 		done <<-END
 			preMove $second
 			moveIndicator ${ink}59
+			main-shadow none
 			c-bg $surface
 			c-bg-page $bg
 			c-body-gradient $bg
@@ -641,11 +646,21 @@ zen-content)
 			c-over $bg
 		END
 		echo "    }"
-		# The squares, unless the extension is set to Lichess's own board.
-		echo "    :root:not([style*=\"--cg-coord-color\"]) {"
-		echo "      --boardLight: $board_light !important;"
-		echo "      --boardDark: $board_dark !important;"
-		echo "    }"
+		# The board, unless the extension is set to Lichess's own. Solid text (docs/look.md)
+		# lets what is near the background through, which is right for the squares. It would
+		# do the same to black pieces in dark and white ones in light, so those are blue and amber.
+		board=':root[style*="var(--boardDark)"]'
+		cat <<-END
+			    $board {
+			      --boardLight: $board_light !important;
+			      --boardDark: $board_dark !important;
+			      --coordLight: $chrome !important;
+			      --coordDark: $chrome !important;
+			      --moveIndicator: ${fg}80 !important;
+			    }
+			    $board piece.$side { filter: $tint !important; }
+			    $board square.last-move { opacity: 0.25 !important; }
+		END
 		echo "  }"
 	done
 	echo "}"
