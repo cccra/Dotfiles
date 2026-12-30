@@ -129,9 +129,11 @@ light() {
 fill="#ffb64d"
 ink="#131111"
 # The chess pieces on Lichess. The greys of each side run between these two, as in Lichess's own.
-pieces_white="#0a0502 #fff1c4"
+# The cream is a little paler than the light theme's $bg: were that a shade of it, solid text
+# would take the page for a piece.
+pieces_white="#0a0502 #fdf5e4"
 pieces_black="#080301 #8a7465"
-piece_white="#fff1c4"        # what else stands for white and black there, each from its pieces
+piece_white="#fdf5e4"        # what else stands for white and black there, each from its pieces
 piece_black="#251c17"
 piece_draw="#80614b"
 radius=8           # windows, notifications, launcher
