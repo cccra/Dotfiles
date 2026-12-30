@@ -136,6 +136,19 @@ Things move as they do in macOS: off quickly, then a long, soft landing.
 The curves and springs are in `.config/hypr/hyprland.lua`, and those of the bar in
 `.config/quickshell/services/Theme.qml` and `.config/quickshell/windows/Drawer.qml`.
 
+## Drop shadow
+
+It is off until you turn it on in the UI tweaks panel, and then lies under windows, panels,
+notifications, the volume and brightness readout, the key hints, and the power menu. The bar and
+its tooltips have none.
+
+- Nothing of it is drawn under the window or panel itself, so see-through ones get no darker.
+- Between tiled windows there is only the gap to see it in, and the rest falls on the windows
+  beside it. The focused window is on top, so its shadow falls on the others.
+
+Hyprland draws those of windows, and `.config/quickshell/windows/Shadow.qml` draws the same for
+the rest. `render_power` in `.config/hypr/hyprland.lua` is how it fades out: change it in both.
+
 ## Transparency in light and dark
 
 At the same opacity, a light window looks far less see-through than a dark one: the eye goes by

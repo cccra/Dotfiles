@@ -2,7 +2,7 @@ import QtQuick
 import qs.services
 import qs.widgets
 
-// How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations.
+// How the desktop looks: gaps, corners, borders, shadows, transparency, blur, glass and animations.
 // Changes show at once and are kept, on top of the defaults in hyprland.lua.
 Panel {
     id: root
@@ -104,6 +104,13 @@ Panel {
                 Tweak { title: "Outer gaps"; name: "gaps_out"; to: 40 }
                 Tweak { title: "Corners"; name: "rounding"; to: 24 }
                 Tweak { title: "Borders"; name: "border_size"; to: 6 }
+            }
+            Card {
+                Heading { title: "Drop shadow" }
+                Switch { title: "Shadow"; name: "shadow" }
+                Tweak { title: "Size"; name: "shadow_size"; from: 2; to: 80; step: 2; usable: Tweaks.now.shadow }
+                Tweak { title: "Strength"; name: "shadow_strength"; from: 0.05; to: 1; step: 0.05; reading: Math.round(value * 100) + "%"; usable: Tweaks.now.shadow }
+                Tweak { title: "Drop"; name: "shadow_drop"; to: 40; usable: Tweaks.now.shadow }
             }
             Card {
                 Heading { title: "Transparency" }

@@ -28,49 +28,64 @@ Overlay {
         if (action) activate(action);
     }
 
-    content: Row {
-        spacing: 18
+    content: Item {
+        width: buttons.width
+        height: buttons.height
+
+        // Below all the buttons, so that none falls on the one beside it.
         Repeater {
-            model: Commands.session
-            Rectangle {
-                id: button
-                required property var modelData
-                readonly property bool armed: root.armed === modelData.key
+            model: [...buttons.children].filter(child => child instanceof Rectangle)
+            Shadow {
+                required property Item modelData
+                card: Qt.rect(modelData.x, modelData.y, modelData.width, modelData.height)
+                corner: modelData.radius
+            }
+        }
+        Row {
+            id: buttons
+            spacing: 18
+            Repeater {
+                model: Commands.session
+                Rectangle {
+                    id: button
+                    required property var modelData
+                    readonly property bool armed: root.armed === modelData.key
 
-                width: 110
-                height: 120
-                radius: 14
-                color: armed ? Theme.red : mouse.containsMouse ? Theme.surfaceHi : Theme.bg
-                border.color: Theme.windowBorder
-                border.width: Theme.borderWidth
-                Behavior on color { ColorAnimation { duration: Theme.time(120) } }
+                    width: 110
+                    height: 120
+                    radius: 14
+                    color: armed ? Theme.red : mouse.containsMouse ? Theme.surfaceHi : Theme.bg
+                    border.color: Theme.windowBorder
+                    border.width: Theme.borderWidth
+                    Behavior on color { ColorAnimation { duration: Theme.time(120) } }
 
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 8
-                    Txt {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: button.modelData.icon
-                        font.pixelSize: 36
-                        color: button.armed ? Theme.overRed : Theme.fg
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 8
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: button.modelData.icon
+                            font.pixelSize: 36
+                            color: button.armed ? Theme.overRed : Theme.fg
+                        }
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: button.armed ? "Again to confirm" : button.modelData.label
+                            font.pixelSize: button.armed ? Theme.fontSmall : Theme.fontSize
+                            font.bold: true
+                            color: button.armed ? Theme.overRed : Theme.fg
+                        }
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: button.modelData.key
+                            font.pixelSize: Theme.fontSmall
+                            color: button.armed ? Theme.overRed : Theme.dim
+                        }
                     }
-                    Txt {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: button.armed ? "Again to confirm" : button.modelData.label
-                        font.pixelSize: button.armed ? Theme.fontSmall : Theme.fontSize
-                        font.bold: true
-                        color: button.armed ? Theme.overRed : Theme.fg
+                    ClickArea {
+                        id: mouse
+                        onClicked: root.activate(button.modelData)
                     }
-                    Txt {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: button.modelData.key
-                        font.pixelSize: Theme.fontSmall
-                        color: button.armed ? Theme.overRed : Theme.dim
-                    }
-                }
-                ClickArea {
-                    id: mouse
-                    onClicked: root.activate(button.modelData)
                 }
             }
         }

@@ -54,10 +54,9 @@ Rectangle {
     opacity: shown ? 1 : 0
     scale: Math.min(1, room / width)
     transformOrigin: Item.Bottom
-    transform: Translate {
-        y: root.shown ? 0 : 10
-        Behavior on y { NumberAnimation { duration: Theme.time(180); easing.type: Easing.OutCubic } }
-    }
+    property real lower: shown ? 0 : 10  // it slides up as it comes
+    Behavior on lower { NumberAnimation { duration: Theme.time(180); easing.type: Easing.OutCubic } }
+    transform: Translate { y: root.lower }
     Behavior on opacity { NumberAnimation { duration: Theme.time(120) } }
     // From one set to the next while it is there. It opens at its size.
     Behavior on width { enabled: root.opacity === 1; NumberAnimation { duration: Theme.time(160); easing.type: Easing.OutCubic } }

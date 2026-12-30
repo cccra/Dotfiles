@@ -7,7 +7,7 @@ import Quickshell.Io
 //
 // The colours come from ~/.config/theme/palette.sh, light or dark. The `theme` command
 // writes them to a file that is read here, and everything fades across when it changes.
-// Corners, borders, transparency and the pace come from Tweaks, as for windows.
+// Corners, borders, shadows, transparency and the pace come from Tweaks, as for windows.
 Singleton {
     id: root
 
@@ -84,6 +84,9 @@ Singleton {
     // ── Sizes, in pixels ──
     readonly property int borderWidth: Tweaks.now.border_size
     readonly property int radius: Tweaks.now.rounding + borderWidth      // a panel's corners, as those of windows
+    readonly property int shadowSize: Tweaks.now.shadow ? Tweaks.now.shadow_size : 0     // how far it reaches past a panel
+    readonly property int shadowDrop: Tweaks.now.shadow_drop             // how much lower it lies
+    readonly property real shadowStrength: Tweaks.now.shadow_strength
     readonly property int radiusInner: _upTo(14)         // the corners of what sits in it
     readonly property int pad: 14                        // between a panel's edge and what is in it
     readonly property int spacing: 10                    // between the parts of a panel

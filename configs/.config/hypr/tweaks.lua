@@ -1,4 +1,4 @@
--- How the desktop looks: gaps, corners, borders, transparency, blur, glass and animations,
+-- How the desktop looks: gaps, corners, borders, shadows, transparency, blur, glass and animations,
 -- for hyprland.lua and the UI tweaks panel of the bar.
 --
 -- The defaults are in hyprland.lua. What is changed in the panel, or with the keys for the
@@ -66,6 +66,7 @@ end
 -- keeps working.
 local shown = {
   "gaps_in", "gaps_out", "rounding", "border_size",
+  "shadow", "shadow_size", "shadow_strength", "shadow_drop",
   "active_opacity", "inactive_opacity", "panel_opacity", "bar_opacity",
   "light_match", "solid_text", "text_contrast",
   "blur", "blur_size", "blur_passes", "glass", "lens_bend", "lens_reach", "lens_rainbow",
@@ -410,6 +411,12 @@ local function apply()
       rounding         = on.gaps and get("rounding") or 0,
       active_opacity   = on.opacity and drawn("active_opacity") or 1.0,
       inactive_opacity = on.opacity and drawn("inactive_opacity") or 1.0,
+      -- Without one it stays on, for the glass, and cannot be seen.
+      shadow = {
+        range  = used("shadow") and get("shadow_size") or 0,
+        offset = { 0, get("shadow_drop") },
+        color  = string.format("rgba(000000%02x)", used("shadow") and math.floor(get("shadow_strength") * 255 + 0.5) or 0),
+      },
       blur = {
         enabled    = used("blur"),
         size       = get("blur_size"),

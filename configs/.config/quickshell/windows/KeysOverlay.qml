@@ -61,6 +61,7 @@ Overlay {
         color: Theme.bg
         border.color: Theme.windowBorder
         border.width: Theme.borderWidth
+        Shadow { z: -1; card: Qt.rect(0, 0, parent.width, parent.height) }
 
         // Opened again before it had faded, it is still the same one.
         Connections {

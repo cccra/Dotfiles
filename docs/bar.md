@@ -91,6 +91,8 @@ which sets for windows, the bar and its panels alike:
 
 - **Windows**: the gaps between and around them, how round their corners are, and the width
   of their borders, in pixels.
+- **Drop shadow**: on or off, how far it reaches, how dark it is, and how much lower than the
+  window it lies. Panels, notifications and the readouts have [the same one](look.md#drop-shadow).
 - **Transparency**: of the focused window, the others, the panels and the bar. Light and dark
   share these numbers and [look alike](look.md#transparency-in-light-and-dark): **Light boost** is how
   much further light goes for that. **Solid text** keeps text and pictures out of it, once

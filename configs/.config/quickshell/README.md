@@ -44,7 +44,8 @@ To change…
 | …                                                  | look in                                        |
 | -------------------------------------------------- | ---------------------------------------------- |
 | sizes, spacing, fonts, movement                    | `services/Theme.qml`                           |
-| gaps, corners, borders, transparency, blur, speed  | the UI tweaks panel; its defaults are in `hypr/hyprland.lua` |
+| gaps, corners, borders, shadows, transparency, blur, speed | the UI tweaks panel; its defaults are in `hypr/hyprland.lua` |
+| how a drop shadow fades out                        | `windows/Shadow.qml`, and `render_power` in `hypr/hyprland.lua` for windows |
 | how glass bends                                    | the UI tweaks panel, and in `hypr/tweaks.lua` `panel_side` for the panels, and `bar_edge` for the bar, its tooltips and the volume and brightness readout |
 | how light matches dark, and how solid text is      | the UI tweaks panel; `drawn` in `hypr/tweaks.lua`, and `hypr/solid-text.glsl` |
 | the colours of glass, and how bright its light gets | `lens` and `top_most` in `hypr/tweaks.lua`, and `glass` in `hypr/hyprland.lua` |
