@@ -66,8 +66,8 @@ dark() {
 	web_link="#c99a5b"      # softer than $accent, which glares at the size of a heading
 	web_visited="#a97b86"
 	code_fg="$web_fg"       # Neovim
-	board_light="#b39a78"   # the squares on Lichess
-	board_dark="#735c46"
+	board_light="#c2a985"   # the squares on Lichess
+	board_dark="#8c7257"
 }
 
 # The terminal colours run from light (black) to dark (white), so that programs
@@ -121,16 +121,19 @@ light() {
 	web_link="$accent"
 	web_visited="$color5"
 	code_fg="$fg"           # Neovim
-	board_light="#eedcb8"
+	board_light="#ebd8c0"   # not a shade of the white pieces: solid text tells them apart by it
 	board_dark="#c09a6b"
 }
 
 # ── Shared by both ──────────────────────────────────────────────────
 fill="#ffb64d"
 ink="#131111"
-piece_white="#fff1c4"        # on Lichess, with $piece_black for the lines on them
-piece_black="#1e1512"
-piece_black_lines="#80614b"
+# The chess pieces on Lichess. The greys of each side run between these two, as in Lichess's own.
+pieces_white="#0a0502 #fff1c4"
+pieces_black="#080301 #8a7465"
+piece_white="#fff1c4"        # what else stands for white and black there, each from its pieces
+piece_black="#251c17"
+piece_draw="#80614b"
 radius=8           # windows, notifications, launcher
 border_width=2
 font="JetBrainsMono Nerd Font"
@@ -162,9 +165,12 @@ over() { # colour, the one over it, percent
 	done
 }
 
-# A CSS filter that turns black and white into two other colours, and greys into what is between.
-duotone() { # for black, for white
-	printf "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='f' color-interpolation-filters='sRGB'><feComponentTransfer>"
+# A CSS filter that draws greys in the colours between two others.
+duotone() { # the darkest, the lightest, how much brighter the greys get first
+	printf "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='f' color-interpolation-filters='sRGB'>"
+	printf "<feColorMatrix type='saturate' values='0'/><feComponentTransfer>"
+	for part in R G B; do printf "<feFunc%s type='linear' slope='%s'/>" "$part" "$3"; done
+	printf "</feComponentTransfer><feComponentTransfer>"
 	for part in R:2-3 G:4-5 B:6-7; do
 		i=${part#*:}
 		awk -v part="${part%:*}" -v a=$((0x$(echo "$1" | cut -c$i))) -v b=$((0x$(echo "$2" | cut -c$i))) \
@@ -329,8 +335,9 @@ hyprland)
 		  inactive_border  = "rgba($(hx "$border_idle")ff)",
 		  background       = 0x$(hx "$bg"),
 		  text             = 0x$(hx "$code_fg"),
-		  -- The chessboard on Lichess: the pieces, and the squares, plain and after a move.
-		  pieces           = { 0x$(hx "$piece_white"), 0x$(hx "$piece_black") },
+		  -- The chessboard on Lichess: the darkest and lightest colour of the white pieces and
+		  -- of the black ones, and the squares, plain and after a move.
+		  pieces           = { $(for c in $pieces_white $pieces_black; do printf '0x%s, ' "$(hx "$c")"; done)},
 		  squares          = {
 		    0x$(hx "$board_light"), 0x$(hx "$board_dark"),
 		    0x$(hx "$(over "$board_light" "$fill" 40)"), 0x$(hx "$(over "$board_dark" "$fill" 40)"),
@@ -726,14 +733,14 @@ zen-content)
 	# and black. The desktop knows the colours of pieces and squares: see hyprland above.
 	cat <<-END
 		  $board {
-		    piece.white { filter: $(duotone "$piece_black" "$piece_white") !important; }
-		    piece.black { filter: $(duotone "$piece_black" "$piece_black_lines") !important; }
-		    square:is(.last-move, .selected) { background: $fill !important; opacity: 0.4 !important; }
+		    piece.white { filter: $(duotone $pieces_white 1.065) !important; }
+		    piece.black { filter: $(duotone $pieces_black 1.9) !important; }
+		    square:is(.last-move, .selected) { background: $fill !important; opacity: 0.4 !important; filter: none !important; box-shadow: none !important; }
 		  }
 		  .eval-gauge {
 		    background: linear-gradient(to bottom, $piece_black var(--eval-percent), $piece_white var(--eval-percent)) !important;
 		    &::before { content: none !important; }
-		    tick { border-color: $piece_black_lines !important; }
+		    tick { border-color: $piece_draw !important; }
 		    tick.zero { border-color: $fill !important; }
 		    tick.lichessTools-material { border-color: #5f9e4f !important; }
 		    tick.lichessTools-principled { border-color: #4b8aa3 !important; }
@@ -748,7 +755,7 @@ zen-content)
 		  .explorer-box {
 		    .white { background: $piece_white !important; color: $piece_black !important; }
 		    .black { background: $piece_black !important; color: $piece_white !important; }
-		    .draws { background: $piece_black_lines !important; color: $piece_white !important; }
+		    .draws { background: $piece_draw !important; color: $piece_white !important; }
 		  }
 	END
 	echo "}"
