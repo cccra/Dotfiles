@@ -111,15 +111,16 @@ Changes show at once, count for light and dark alike, and are kept in
 `.config/hypr/hyprland.lua`. `.config/hypr/tweaks.lua` applies and saves them.
 
 These keys go with it. Gaps, corners and borders go on and off separately, for windows and
-panels alike. What the last two keys change is kept as well:
+panels alike. What a key has turned off stays off, also after a restart, until the same key, a
+change to it in the panel or **Reset** brings it back:
 
 | Keys                        | Action                                     |
 | --------------------------- | ------------------------------------------ |
 | Super + Alt + A             | Open or close the panel                    |
-| Super + Alt + G             | Gaps on or off, for now                    |
-| Super + Alt + C             | Round corners on or off, for now           |
-| Super + Alt + E             | Borders on or off, for now                 |
-| Super + Alt + O             | Transparency of windows on or off, for now |
+| Super + Alt + G             | Gaps on or off                             |
+| Super + Alt + C             | Round corners on or off                    |
+| Super + Alt + E             | Borders on or off                          |
+| Super + Alt + O             | Transparency of windows on or off          |
 | Super + Alt + − / =         | Inner gaps narrower / wider                |
 | Super + Alt + Shift + − / = | Outer gaps narrower / wider                |
 

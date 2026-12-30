@@ -1,8 +1,8 @@
 -- How the desktop looks: gaps, corners, borders, shadows, transparency, blur, glass and animations,
 -- for hyprland.lua and the UI tweaks panel of the bar.
 --
--- The defaults are in hyprland.lua. What is changed in the panel, or with the keys for the
--- gaps, is saved and comes on top of them. There is one set for light and dark, and `drawn`
+-- The defaults are in hyprland.lua. What is changed in the panel or with the keys is saved
+-- and comes on top of them. There is one set for light and dark, and `drawn`
 -- works out the opacities that make the two look alike.
 --
 -- The panel calls these with `hyprctl eval`:
@@ -16,8 +16,8 @@ local state = os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state
 local path = state .. "/tweaks.lua"
 local defaults, theme, saved = {}, {}, {}
 
--- Keys switch these off for a while, each on its own: until they are changed, or the config
--- loads again.
+-- Keys switch these off, each on its own: until they are switched on again or changed. What
+-- they are set to is kept meanwhile.
 local off = {}
 local switch_of = {
   gaps_in = "gaps", gaps_out = "gaps", gaps_workspaces = "gaps",
@@ -58,8 +58,12 @@ local function save()
   for name in pairs(saved) do names[#names + 1] = name end
   table.sort(names)
   local file = assert(io.open(path .. ".new", "w"))
-  file:write("-- Written by the UI tweaks panel of the bar: what differs from the defaults.\nreturn {\n")
+  file:write("-- Written by hypr/tweaks.lua: what differs from the defaults.\nreturn {\n")
   for _, name in ipairs(names) do file:write(string.format("  [%q] = %s,\n", name, tostring(saved[name]))) end
+  names = {}
+  for switch in pairs(off) do names[#names + 1] = switch .. " = true" end
+  table.sort(names)
+  if #names > 0 then file:write("  off = { " .. table.concat(names, ", ") .. " },   -- with the keys\n") end
   file:write("}\n")
   file:close()
   assert(os.rename(path .. ".new", path))
@@ -483,6 +487,7 @@ function tweaks.toggle(switch)
   off[switch] = not off[switch] or nil
   apply()
   if switch == "gaps" then tell_bar() end
+  save()
 end
 
 -- Quickshell calls this when the power mode changes, and again after the config has loaded,
@@ -525,12 +530,12 @@ end
 function tweaks.setup(values, now)
   defaults, theme, animations, springs = values, now, {}, {}
   rules, rule_in_use, fitting = {}, nil, nil
-  off = {}
   if hl.plugin.darkwindow then
     hl.plugin.darkwindow.load_shader("solid-text", { path = "solid-text.glsl", introduces_transparency = true })
   end
   local ok, read = pcall(dofile, path)
   saved = ok and type(read) == "table" and read or {}
+  off, saved.off = saved.off or {}, nil
   share_opacities()
   convert_edge()
   if hl.plugin.hyprglass then
