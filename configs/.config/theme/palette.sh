@@ -562,17 +562,16 @@ zen-content)
 	# lichess.org, which Dark Reader also leaves alone, as it would recolour the board.
 	# First the variables of the Prettier Lichess extension, some with a copy as
 	# numbers, and then Lichess's own, for what the extension leaves as it is.
+	board=':root[style*="var(--boardDark)"]'
 	echo '@-moz-document domain("lichess.org") {'
 	for set in light dark; do
 		$set
 		if [ "$set" = light ]; then
 			raised=$surface darker=white lighter=black
 			board_light=$bg board_dark=$surface_top
-			side=white tint="brightness(0.6) sepia(1) saturate(5.5) hue-rotate(-30deg) brightness(1.25)"      # $fill
 		else
 			raised=$surface_hi darker=black lighter=white
 			board_light=$surface_top board_dark=$bg
-			side=black tint="invert(1) brightness(0.45) sepia(1) saturate(1.75) hue-rotate(150deg) brightness(0.85)"    # #4b8194
 		fi
 		echo "  @media (prefers-color-scheme: $set) {"
 		echo "    :root {"
@@ -647,9 +646,7 @@ zen-content)
 		END
 		echo "    }"
 		# The board, unless the extension is set to Lichess's own. Solid text (docs/look.md)
-		# lets what is near the background through, which is right for the squares. It would
-		# do the same to black pieces in dark and white ones in light, so those are blue and amber.
-		board=':root[style*="var(--boardDark)"]'
+		# lets what is near the background through, which is right for the squares.
 		cat <<-END
 			    $board {
 			      --boardLight: $board_light !important;
@@ -658,11 +655,18 @@ zen-content)
 			      --coordDark: $chrome !important;
 			      --moveIndicator: ${fg}80 !important;
 			    }
-			    $board piece.$side { filter: $tint !important; }
 			    $board square.last-move { opacity: 0.25 !important; }
 		END
 		echo "  }"
 	done
+	# The pieces, the same in both. Solid text would let black ones through in dark and white
+	# ones in light, so they take two colours that are far from both backgrounds: the amber of
+	# $fill, and the blue of $second in light (#2d6b82). These filters turn white and black
+	# into them, whatever the set of pieces.
+	cat <<-END
+		  $board piece.white { filter: brightness(0.6) sepia(1) saturate(5.5) hue-rotate(-30deg) brightness(1.25) !important; }
+		  $board piece.black { filter: invert(1) brightness(0.25) sepia(1) saturate(2.5) hue-rotate(150deg) brightness(1.25) !important; }
+	END
 	echo "}"
 	;;
 thunderbird | thunderbird-content)

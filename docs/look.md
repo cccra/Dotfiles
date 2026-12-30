@@ -76,10 +76,10 @@ renames them, claude.ai goes back to its own look until `palette.sh` is changed 
 lichess.org takes them from `userContent.css` too, over the variables of the Prettier
 Lichess extension and Lichess's own, so it is themed with or without the extension. Set
 Lichess's background to Device theme, and add lichess.org to the sites that Dark Reader
-leaves alone. Colours picked in the extension no longer show. The squares of
-its board are [see-through](#solid-text). So that all pieces stay solid, the black ones are
-blue in dark, and the white ones amber in light. With the extension set to Lichess's own board,
-board and pieces are left as they are.
+leaves alone. Colours picked in the extension no longer show. The squares of its board are
+[see-through](#solid-text). White pieces are amber and black ones blue, in light and dark:
+two colours of the palette that stay solid in both. With the extension set to Lichess's own
+board, board and pieces are left as they are.
 
 Dark Reader's own On/Off switch, and its Alt+Shift+D shortcut, stop it following the
 desktop. Tick Automation → Use system color scheme in its settings, or import the
