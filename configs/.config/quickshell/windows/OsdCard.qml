@@ -18,7 +18,8 @@ Rectangle {
     border.color: Theme.windowBorder
     border.width: Theme.borderWidth
 
-    visible: opacity > 0
+    readonly property bool present: opacity > 0      // the window is there for as long as this
+    visible: present
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.8
     Connections {

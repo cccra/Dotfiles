@@ -301,8 +301,9 @@ Scope {
         id: small
         screen: root.screen
         // Only while there is something on it: its glass, all over the screen, is worked out again
-        // whenever a window below it is drawn.
-        visible: stage.backingWindowVisible && (tooltip.visible || osd.visible)
+        // whenever a window below it is drawn. This can't go by their `visible`, which stays false
+        // in a window that is not there, so that it would never come back.
+        visible: stage.backingWindowVisible && (tooltip.present || osd.present)
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore

@@ -20,7 +20,8 @@ Rectangle {
             : Qt.point(Utils.clamp(at.x + (item.width - width) / 2, margin, length - width - margin), away);
     }
 
-    visible: item !== null
+    readonly property bool present: item !== null    // the window is there for as long as this
+    visible: present
     x: Math.round(_place.x)
     y: Math.round(_place.y)
     width: label.width + 16
