@@ -228,4 +228,5 @@ hyprpm reload
 - It takes more power while something moves behind it.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of
-the bar, and the size that the panels count as. The rest of how it looks is under `glass` in `.config/hypr/hyprland.lua`.
+the bar, the size that the panels count as, and where the glass ends on their corners. The rest
+of how it looks is under `glass` in `.config/hypr/hyprland.lua`.
