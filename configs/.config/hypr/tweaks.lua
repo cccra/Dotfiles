@@ -151,7 +151,8 @@ end
 
 -- ── Solid text ──
 -- Opacity counts for whole windows, text and all. With the Hypr-DarkWindow plugin, the shader
--- in solid-text.glsl limits it to what has the background colour of the theme.
+-- in solid-text.glsl limits it to what has the background colour of the theme, and to the few
+-- colours that the theme lists as `clear`. Those in `solid` are never see-through.
 local rules, rule_in_use = {}, nil
 
 local function solid_text()
@@ -160,6 +161,14 @@ end
 
 local function channels(colour)
   return { (colour >> 16 & 255) / 255, (colour >> 8 & 255) / 255, (colour & 255) / 255 }
+end
+
+local function shader_colours(least)
+  local colours = { background = channels(theme.background), least = least / 10 }
+  local solid, clear = theme.solid or {}, theme.clear or {}
+  for i = 1, 2 do colours["solid" .. i] = channels(solid[i] or theme.text or 0xffffff - theme.background) end
+  for i = 1, 4 do colours["clear" .. i] = channels(clear[i] or theme.background) end
+  return colours
 end
 
 -- A rule cannot be changed, only switched on and off, so there is one for each background and
@@ -177,7 +186,7 @@ local function apply_solid_text()
         match = { class = ".*", fullscreen = false },
         ["darkwindow:shade"] = hl.plugin.darkwindow.build_rule_effect({
           shader = "solid-text",
-          args = { background = channels(theme.background), least = least / 10 },
+          args = shader_colours(least),
         }),
       })
       rules[name] = rule
