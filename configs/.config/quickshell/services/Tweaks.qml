@@ -56,6 +56,17 @@ Singleton {
         }
     }
 
+    // ── What the glass can leave out ──
+    // It is costly, so Hyprland is told when there is no need for it: while there is nothing on the
+    // window for panels of a monitor, and for windows below a bar that slides over them.
+    readonly property bool glassy: file.glass && file.glass_ready
+    function panels(monitor: string, shown: bool) {
+        if (monitor) Quickshell.execDetached(["hyprctl", "eval", `tweaks.panels("${monitor}", ${shown})`]);
+    }
+    function barSlides(time: int) {
+        if (glassy) Quickshell.execDetached(["hyprctl", "eval", `tweaks.bar_slides(${time})`]);
+    }
+
     function _call(what: string) {
         caller.exec(["hyprctl", "eval", "tweaks." + what]);
     }

@@ -634,7 +634,7 @@ if hl.plugin.hyprglass then
     -- "light" has the values of the bar, which tooltips and the volume readout share: see tweaks.lua.
     glass.layer("quickshell-bar",   { mask_mode = "contour", theme = "light" })
     glass.layer("quickshell-small", { mask_mode = "contour", theme = "light" })
-    glass.layer("quickshell-stage", { mask_mode = "contour" })
+    glass.layer("quickshell-stage")   -- "contour" too, while there is a panel on it: see tweaks.lua
     -- The wallpaper that windows fade towards under the bar. It is no lens, and only blurs the
     -- windows below: in full from where the wallpaper is this solid, and less as that lets go.
     glass.preset("soft", {

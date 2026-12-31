@@ -9,6 +9,8 @@
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
 --   tweaks.reset()                back to the defaults
 --   tweaks.saver(true)            in power saver mode, or false: out of it
+--   tweaks.panels("eDP-1", true)  something is on the window for panels of that monitor, or not
+--   tweaks.bar_slides(200)        the bar slides over windows, for this many ms
 
 tweaks = {}
 
@@ -322,6 +324,36 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
+-- The window for panels covers the monitor, and its glass would be blurred again whenever anything
+-- below it moves, even with nothing on it. So then it has none: in "region" mode the plugin
+-- passes over a window that asks for no blur. The others with glass have a mode of their own. Until
+-- Quickshell has told, there may be something on it.
+local occupied = {}
+local function panel_mode()
+  if next(occupied) == nil then return "contour" end
+  for _, now in pairs(occupied) do
+    if now then return "contour" end
+  end
+  return "region"
+end
+function tweaks.panels(monitor, now)
+  occupied[monitor] = now
+  if hl.plugin.hyprglass then hl.plugin.hyprglass.config({ layers = { mask_mode = panel_mode() } }) end
+end
+
+-- The plugin takes whatever is drawn near a window for something behind it, also the bar that
+-- comes out over it. The glass of windows can keep what it has for as long as that takes.
+local slides = 0
+function tweaks.bar_slides(ms)
+  if not hl.plugin.hyprglass then return end
+  slides = slides + 1
+  local this = slides
+  hl.plugin.hyprglass.config({ windows = { live_resample = false } })
+  hl.timer(function()
+    if this == slides then hl.plugin.hyprglass.config({ windows = { live_resample = true } }) end
+  end, { timeout = ms, type = "oneshot" })
+end
+
 -- Edges are a share of the shorter side of a window, and bend by a share of their own width.
 -- So a small window looks like a large one from further away.
 --
@@ -449,6 +481,7 @@ local function apply_glass()
       enabled        = used("glass"),
       mask_threshold = edge.from,
       mask_feather   = edge.over,
+      mask_mode      = panel_mode(),
     },
     blur_strength        = blur,
     blur_iterations      = 5,
