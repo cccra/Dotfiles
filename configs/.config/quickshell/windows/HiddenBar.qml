@@ -12,8 +12,7 @@ Scope {
     required property ShellScreen screen
     // What it goes by:
     property bool fullscreen: false      // a window covers the screen
-    property bool panelOpen: false       // any panel
-    property bool panelOnBar: false      // one that grows out of the bar
+    property bool panelOnBar: false      // a panel is open that grows out of the bar
     property bool atTop: false           // the pointer is on the top edge
     property bool atLeft: false
     property bool pointerOnBar: false
@@ -45,7 +44,8 @@ Scope {
         onTriggered: root._look()
     }
     function _look() {
-        const comes = _edge && !pointerOnBar && !panelOpen && reachable;
+        // A panel that grows out of the bar keeps it where it is. The launcher does not.
+        const comes = _edge && !pointerOnBar && !panelOnBar && reachable;
         if (!comes) {
             _turning = false;
             _peeking = reachable && (pointerOnBar || _edge !== "");

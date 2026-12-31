@@ -85,7 +85,6 @@ Scope {
         id: hiddenBar
         screen: root.screen
         fullscreen: root.fullscreen
-        panelOpen: root.openPanel !== ""
         panelOnBar: root.openPanel !== "" && root.openPanel !== "launcher"
         atTop: topEdge.hovered
         atLeft: leftEdge.hovered

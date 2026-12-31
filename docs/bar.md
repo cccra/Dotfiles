@@ -12,7 +12,7 @@ Panels and notifications grow out of the bar's chips. A panel closes when the po
 leaves it and the bar, on <kbd>Esc</kbd> or on a click outside it; `qs ipc call panels toggle <name>`
 opens one from a script. Resting on volume or brightness slides out a slider to drag.
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
-the screen brings it out there, over the windows, until the pointer leaves. The edge
+the screen brings it out there, over the windows, until the pointer leaves, also while the launcher is open. The edge
 is as deep as the gap and border beside the windows, and never less than 2 pixels. Over windows
 it is lit in full, and they blur and fade into the wallpaper under it (`windows/BarFade.qml`). A bar that is
 always there has room of its own, and dims what is not in use.
