@@ -83,17 +83,16 @@ PanelWindow {
             height: parent.height
             gradient: Gradient {
                 orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
-                // It falls off fast as far as the bar goes, as the blur hides most of the windows by
-                // itself. The faint rest is for the blur, which is in full from 0.3 and eases off
-                // with it. The mask above bends these: what shows is 1, 0.8, 0.5, 0.28, 0.2, 0.1,
-                // 0.04 and 0.
+                // It falls off fast as far as the bar goes, as the blur hides much of the windows by
+                // itself. The blur is in full from 0.45 and eases off with the rest. The mask above
+                // bends these: what shows is 1, 0.9, 0.66, 0.45, 0.31, 0.14, 0.05 and 0.
                 GradientStop { position: 0; color: "black" }
-                GradientStop { position: 0.08; color: Qt.rgba(0, 0, 0, 0.71) }
-                GradientStop { position: 0.2; color: Qt.rgba(0, 0, 0, 0.5) }
-                GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.35) }
-                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.29) }
-                GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.2) }
-                GradientStop { position: 0.85; color: Qt.rgba(0, 0, 0, 0.12) }
+                GradientStop { position: 0.08; color: Qt.rgba(0, 0, 0, 0.8) }
+                GradientStop { position: 0.2; color: Qt.rgba(0, 0, 0, 0.61) }
+                GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.47) }
+                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.37) }
+                GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.235) }
+                GradientStop { position: 0.85; color: Qt.rgba(0, 0, 0, 0.135) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }
