@@ -107,6 +107,19 @@ Scope {
         allowed: root.front !== null && !root.front.typed && (root.openPanel !== "launcher" || root.summoned)
     }
 
+    // ── What of its glass is in sight ──
+    readonly property bool _panelsShow: stage.busy
+    readonly property bool _glassShows: hiddenBar.shown || hiddenBar.out > 0 || stage.busy || small.visible
+    on_PanelsShowChanged: Qt.callLater(_tellSight)
+    on_GlassShowsChanged: Qt.callLater(_tellSight)
+    Component.onCompleted: _tellSight()
+    function _tellSight() { Tweaks.inSight(screen?.name ?? "", _glassShows, _panelsShow); }
+    Connections {
+        target: Hyprland
+        // Its config starts afresh.
+        function onRawEvent(event) { if (event.name === "configreloaded") root._tellSight(); }
+    }
+
     // ── The shadows ──
     LazyLoader {
         active: Theme.shadowSize > 0
@@ -146,14 +159,6 @@ Scope {
             || toasts.open || toasts.progress > 0 || hints.visible
         readonly property Region everything: Region { width: stage.width; height: stage.height }
         BackgroundEffect.blurRegion: busy && !Tweaks.glassy ? everything : null
-        onBusyChanged: _tell()
-        Component.onCompleted: _tell()
-        function _tell() { Tweaks.panels(root.screen?.name ?? "", busy); }
-        Connections {
-            target: Hyprland
-            // Its config starts afresh.
-            function onRawEvent(event) { if (event.name === "configreloaded") stage._tell(); }
-        }
 
         // Clicks reach what is listed here; everywhere else they pass through.
         mask: Region {
