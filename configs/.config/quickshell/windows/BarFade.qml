@@ -6,7 +6,8 @@ import qs.services
 
 // Has the windows fade under a bar that lies over them, so that it stands out from them as it does
 // from the wallpaper. Hyprland can't fade a part of a window, so this draws the wallpaper over
-// them, where the desktop has it, and lets that go softly past the bar.
+// them, where the desktop has it: all of it at the screen edge, and smoothly less to a little
+// past the bar.
 //
 // It has a window of its own, below the stage and the strip, for panels and chips to have it behind
 // them like the windows. The glass of the stage is worked out again with each frame drawn here,
@@ -18,9 +19,7 @@ PanelWindow {
     property bool over: false            // there are windows below the bar
     property real out: 0                 // how far the bar has come out, 0 to 1
 
-    readonly property real _strength: 0.75   // some of the windows still shows
-    readonly property int _past: 44      // how far past the bar windows are whole again
-    readonly property int _depth: Theme.barZone + _past
+    readonly property int _depth: Theme.barZone + 44     // windows are whole again a little past the bar
 
     color: "transparent"
     anchors.top: true
@@ -38,7 +37,7 @@ PanelWindow {
     Item {
         anchors.fill: parent
         visible: root.out > 0 && opacity > 0
-        opacity: root.over ? root._strength : 0
+        opacity: root.over ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
         layer.enabled: visible
         layer.effect: MultiEffect {
@@ -71,12 +70,6 @@ PanelWindow {
         id: area
         anchors.fill: parent
 
-        component Stop: GradientStop {
-            required property real part  // of the way past the bar
-            required property real shows
-            position: (Theme.barZone + part * root._past) / root._depth
-            color: Qt.rgba(0, 0, 0, shows)
-        }
         Rectangle {
             readonly property real away: -root._depth * (1 - root.out)
             x: BarMode.vertical ? away : 0
@@ -85,12 +78,8 @@ PanelWindow {
             height: parent.height
             gradient: Gradient {
                 orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
-                Stop { part: 0; shows: 1 }
-                Stop { part: 0.2; shows: 0.9 }
-                Stop { part: 0.4; shows: 0.65 }
-                Stop { part: 0.6; shows: 0.35 }
-                Stop { part: 0.8; shows: 0.1 }
-                Stop { part: 1; shows: 0 }
+                GradientStop { position: 0; color: "black" }
+                GradientStop { position: 1; color: "transparent" }
             }
         }
     }
