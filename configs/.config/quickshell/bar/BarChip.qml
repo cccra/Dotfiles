@@ -26,13 +26,17 @@ Rectangle {
     property real most: 0                // the most that the pointer can bring out
     // Judged along the bar only, so that it holds out to the screen edge.
     readonly property bool hovered: bar.pointer >= start && bar.pointer < end
-    // A card that grows out of this chip draws its background.
+    // A card that grows out of this chip draws its background. That is below the fade, if there
+    // is one, so then the chip takes the colour of the card.
     readonly property bool grown: bar.grown.includes(root)
 
     implicitWidth: BarMode.vertical ? Theme.barSize : strip.implicitWidth + 2 * padding
     implicitHeight: BarMode.vertical ? strip.implicitHeight + 2 * padding : Theme.barSize
     radius: Theme.chipRadius
-    color: grown ? "transparent" : Theme.chip
+    color: !grown ? Theme.chip : bar.onFade ? Theme.bg : "transparent"
+    bottomRightRadius: grown ? 0 : radius                      // where the card is
+    bottomLeftRadius: grown && !BarMode.vertical ? 0 : radius
+    topRightRadius: grown && BarMode.vertical ? 0 : radius
 
     BarStrip {
         id: strip

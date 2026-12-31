@@ -23,6 +23,7 @@ Item {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property bool windows: (monitor?.activeWorkspace?.toplevels.values.length ?? 0) > 0
     readonly property bool dims: windows && !broughtOut
+    readonly property bool onFade: windows && broughtOut         // see windows/BarFade.qml
 
     // ── Room ──
     // Down the left the bar is short on most screens. While it is tight there, the chips

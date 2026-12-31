@@ -1,55 +1,56 @@
 import QtQuick
-import Quickshell
-import Quickshell.Wayland
 import qs.services
 
-// Sets the bar apart from windows that it lies over: a fade in the colour of the theme, from the
-// screen edge to a little past the bar.
+// Sets the bar apart from windows that it lies over. It is as see-through as the chips, in a tone
+// between their colour and that of text, so that they stand out on it as well. It lets go softly
+// past them.
 //
-// It has a window of its own, since the glass of the strip would take it for a part of the
-// chips. That is below the strip and above the stage, whose glass covers the monitor and would
-// be worked out again with each frame drawn below it. So it falls on the panels too, but is all
-// but gone where their padding ends. It is there even while it is empty, as windows stack in
-// the order in which they come.
-PanelWindow {
+// The glass of the strip follows how solid things are: see `edge_cut` in hypr/tweaks.lua. So what
+// is behind blurs all along the bar, and the blur lets go together with this. A window of its own
+// would be blurred once more. Hyprland's own blur, which there is without the plugin for glass,
+// would end in a line instead. So then this ends with the bar.
+Rectangle {
     id: root
 
     property bool over: false            // there are windows below the bar
     property real out: 0                 // how far the bar has come out, 0 to 1
+    property real beside: 0              // how far a card has grown out of the bar, 0 to 1
 
-    readonly property int _depth: Theme.barZone + 20
-    readonly property real _held: Theme.barZone / _depth
+    // How far past the bar it goes: not at all beside a card, as those are below the strip.
+    readonly property int most: 28
+    readonly property bool _soft: Tweaks.now.glass && Tweaks.now.glass_ready || !Tweaks.now.blur
+    readonly property real _past: _soft ? most * (1 - beside) : 0
 
-    color: "transparent"
-    anchors.top: true
-    anchors.left: true
-    anchors.right: !BarMode.vertical
-    anchors.bottom: BarMode.vertical
-    implicitWidth: BarMode.vertical ? _depth : screen?.width ?? 0
-    implicitHeight: BarMode.vertical ? screen?.height ?? 0 : _depth
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickshell-fade"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    mask: Region {}                      // clicks pass through
+    // Without any blur it has to hide more.
+    readonly property real _strength: Tweaks.now.blur ? Theme.chip.a : Math.max(Theme.chip.a, 0.88)
 
-    // It holds behind the chips, and lets go softly past them.
+    readonly property real _depth: Theme.barZone + _past
+    width: BarMode.vertical ? _depth : parent.width
+    height: BarMode.vertical ? parent.height : _depth
+    x: BarMode.vertical ? _away : 0
+    y: BarMode.vertical ? 0 : _away
+    readonly property real _away: -_depth * (1 - out)
+
+    opacity: _shown
+    visible: out > 0 && opacity > 0
+    property real _shown: over ? 1 : 0
+    Behavior on _shown { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
+
+    // It holds behind the chips. From there, `part` is how far it is on its way out.
     component Stop: GradientStop {
-        required property real strength
-        color: Qt.alpha(Theme.bg, strength)
+        property real part: 0
+        property real left: 1
+        readonly property real _held: (Theme.barZone - 3) / root._depth
+        position: _held + (1 - _held) * part
+        color: Qt.alpha(Theme.accentTrack, root._strength * left)
     }
-    Rectangle {
-        anchors.fill: parent
-        opacity: root.out * shown
-        property real shown: root.over ? 1 : 0
-        Behavior on shown { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
-        gradient: Gradient {
-            orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
-            Stop { position: 0; strength: 0.9 }
-            Stop { position: 0.35; strength: 0.84 }
-            Stop { position: root._held; strength: 0.6 }
-            Stop { position: (1 + root._held) / 2; strength: 0.2 }
-            Stop { position: 1; strength: 0 }
-        }
+    gradient: Gradient {
+        orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
+        Stop {}
+        Stop { part: 0.2; left: 0.92 }
+        Stop { part: 0.4; left: 0.7 }
+        Stop { part: 0.6; left: 0.38 }
+        Stop { part: 0.8; left: 0.12 }
+        Stop { part: 1; left: 0 }
     }
 }
