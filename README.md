@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/9d4a7126-c5df-4869-836c-c573f85cc1ea
 ## Guides
 
 - [Keys](docs/keys.md): or hold Super, or search them all with Super + F1
-- [The bar and its panels](docs/bar.md): what each part does, monitors, UI tweaks, power modes
+- [The bar and its panels](docs/bar.md): what each part does, monitors, UI tweaks, power modes, and when the screens turn off
 - [How it looks](docs/look.md): light and dark in each program, wallpapers, solid text, glass
 - [The launcher](docs/launcher.md): its tags, the specification, and which program opens a file
 - [Calendar and tasks](docs/calendar-and-tasks.md): syncing with Nextcloud, and the tasks panel
@@ -28,6 +28,7 @@ edits it here. In `configs/.config`:
 | ---------------------------------------- | ----------------------------------------------------------- | ----------------------- |
 | Colours                                  | `theme/palette.sh`                                          | `theme apply`           |
 | Keys, startup programs, window rules     | `hypr/hyprland.lua`                                         | It reloads by itself    |
+| When the screens turn off                | `hypr/hypridle.conf`                                        | [Start hypridle again](docs/bar.md#power-mode) |
 | Gaps, blur, transparency, animations     | Super + Alt + A; the defaults are in `hypr/hyprland.lua`    |                         |
 | The bar, panels and launcher             | `quickshell/`                                               | It reloads by itself    |
 | Calendars and task lists                 | `vdirsyncer/config`, and `lists` in `quickshell/services/Tasks.qml` | `vdirsyncer discover` |

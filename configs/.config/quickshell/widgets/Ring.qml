@@ -16,11 +16,12 @@ Item {
 
     readonly property real sweep: 270    // degrees, of the whole ring
 
-    // The filled part follows the value. A change to a shape does not make the window
-    // draw again by itself.
+    // The filled part follows the value, and glides there while someone can see it: a closed
+    // panel keeps its gauges, and each frame of theirs would draw the whole window. A change to
+    // a shape does not make the window draw again by itself.
     property real _shown: Utils.clamp(value, 0, 1)
-    Behavior on _shown { Spring { duration: Theme.time(700) } }
-    on_ShownChanged: if (Window.window) Window.window.requestUpdate()
+    Behavior on _shown { enabled: root.visible; Spring { duration: Theme.time(700) } }
+    on_ShownChanged: if (visible && Window.window) Window.window.requestUpdate()
 
     component Arc: ShapePath {
         id: arc

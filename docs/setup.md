@@ -61,8 +61,8 @@ Monitors are at the top of `.config/hypr/hyprland.lua`, and in the displays pane
 The desktop:
 
 ```sh
-paru -S --needed git stow zsh hyprland hyprlock hyprsunset hyprpolkitagent hyprshutdown \
-  quickshell kitty fuzzel awww adw-gtk-theme qt6ct bibata-cursor-theme ttf-jetbrains-mono-nerd \
+paru -S --needed git stow zsh hyprland hyprlock hypridle hyprsunset hyprpolkitagent \
+  hyprshutdown quickshell kitty fuzzel awww adw-gtk-theme qt6ct bibata-cursor-theme ttf-jetbrains-mono-nerd \
   noto-fonts-emoji glib2 libnotify playerctl brightnessctl wireplumber libpulse wiremix iwd impala \
   bluez-utils grim slurp wl-clipboard jq htop fd file xorg-xrdb python-numpy python-pillow
 ```

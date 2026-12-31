@@ -249,7 +249,8 @@ hyprpm reload
 - **Top light**, **Glow** and **Bright rim** put light on the edges, and are off by default. It is
   behind the window, so it shows more with more transparency. **Contrast** does not make up for
   it: on very see-through windows, light text near a bright edge gets harder to read.
-- It takes more power while something moves behind it.
+- It takes more power while something moves behind it. The bar follows what is drawn in the windows
+  beside it only twice a second while it has just the wallpaper behind it, which costs next to nothing.
 
 `.config/hypr/tweaks.lua` applies what is set in the panel. It also has the edge width of
 the bar, the size that the panels count as, and where the glass ends on their corners. The rest

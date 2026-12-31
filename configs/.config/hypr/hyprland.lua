@@ -64,6 +64,7 @@ local claude = "claude-desktop --password-store=gnome-libsecret"
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprsunset")
+    hl.exec_cmd("hypridle")         -- turns the screens off after a while (hypridle.conf)
     hl.exec_cmd("shellbar start")   -- the bar, its panels and notifications (~/.local/bin/shellbar)
     hl.exec_cmd("hyprpm reload")    -- loads the plugins (Glass and Solid text in docs/look.md); this file is then read again
     hl.exec_cmd("awww-daemon")

@@ -58,12 +58,13 @@ Singleton {
 
     // ── What the glass can leave out ──
     // It is costly, so Hyprland is told when there is no need for it: while none of the bar's is in
-    // sight on a monitor, or no panel, and for windows below a bar that slides over them.
+    // sight on a monitor, none of it over windows, or no panel, and for windows below a bar that
+    // slides over them.
     readonly property bool glassy: file.glass && file.glass_ready
     property var _sights: ({})           // what is still to be told, by monitor
-    function inSight(monitor: string, any: bool, panels: bool) {
+    function inSight(monitor: string, any: bool, over: bool, panels: bool) {
         if (!monitor) return;
-        _sights[monitor] = `tweaks.in_sight("${monitor}", ${any}, ${panels})`;
+        _sights[monitor] = `tweaks.in_sight("${monitor}", ${any}, ${over}, ${panels})`;
         if (!looker.running) _tellSights();
     }
     function _tellSights() {

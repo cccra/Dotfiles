@@ -166,3 +166,8 @@ in `~/.local/state/mains-power.json`.
 
 Saver also turns off blur, glass and animations, which cost the most of what is in the UI
 tweaks panel.
+
+In every mode the screens turn off after five minutes without the keyboard, mouse or touchpad,
+but not while a video plays. Any of them turns them on again. The time is in
+`.config/hypr/hypridle.conf`, and counts once hypridle is started again:
+`pkill -x hypridle; hyprctl eval 'hl.exec_cmd("hypridle")'`.
