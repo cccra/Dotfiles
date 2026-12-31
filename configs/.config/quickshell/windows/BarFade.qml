@@ -1,14 +1,13 @@
 import QtQuick
 import qs.services
 
-// Sets the bar apart from windows that it lies over. It is as see-through as the chips, in a tone
-// between their colour and that of text, so that they stand out on it as well. It lets go softly
-// past them.
+// Sets the bar apart from windows that it lies over: solid black in dark or white in light, which
+// lets go softly past the bar.
 //
 // The glass of the strip follows how solid things are: see `edge_cut` in hypr/tweaks.lua. So what
-// is behind blurs all along the bar, and the blur lets go together with this. A window of its own
-// would be blurred once more. Hyprland's own blur, which there is without the plugin for glass,
-// would end in a line instead. So then this ends with the bar.
+// is behind blurs as this lets go, and the blur fades out with it. A window of its own would be
+// blurred once more. Hyprland's own blur, which there is without the plugin for glass, would end
+// in a line instead. So then this ends with the bar.
 Rectangle {
     id: root
 
@@ -20,9 +19,6 @@ Rectangle {
     readonly property int most: 28
     readonly property bool _soft: Tweaks.now.glass && Tweaks.now.glass_ready || !Tweaks.now.blur
     readonly property real _past: _soft ? most * (1 - beside) : 0
-
-    // Without any blur it has to hide more.
-    readonly property real _strength: Tweaks.now.blur ? Theme.chip.a : Math.max(Theme.chip.a, 0.88)
 
     readonly property real _depth: Theme.barZone + _past
     width: BarMode.vertical ? _depth : parent.width
@@ -42,7 +38,7 @@ Rectangle {
         property real left: 1
         readonly property real _held: (Theme.barZone - 3) / root._depth
         position: _held + (1 - _held) * part
-        color: Qt.alpha(Theme.surfaceHi, root._strength * left)
+        color: Qt.alpha(Theme.barFade, left)
     }
     gradient: Gradient {
         orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical

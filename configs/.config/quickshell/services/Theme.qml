@@ -34,6 +34,7 @@ Singleton {
     property color border: Qt.alpha(file.fg, 0.15);      Behavior on border { Fade {} }          // a thin line
     property color scrim: Qt.alpha(file.bg, 0.7);        Behavior on scrim { Fade {} }           // over the whole screen
     property color chip: Qt.alpha(file.bg, _chipOpacity); Behavior on chip { Fade {} }           // behind a group on the bar
+    property color barFade: name === "light" ? "white" : "black"; Behavior on barFade { Fade {} }   // behind the bar over windows
     property color windowBorder: file.windowBorder;      Behavior on windowBorder { Fade {} }    // as Hyprland's, around panels
     readonly property color fill: file.fill              // an amber area, and how far a level reaches
     readonly property color ink: file.ink                // text on it

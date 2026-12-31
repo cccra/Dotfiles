@@ -14,8 +14,8 @@ opens one from a script. Resting on volume or brightness slides out a slider to 
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
 the screen brings it out there, over the windows, until the pointer leaves. The edge
 is as deep as the gap and border beside the windows, and never less than 2 pixels. Over windows
-it is lit in full, and a soft-edged blur in a tone of its own sets it apart from them
-(`windows/BarFade.qml`). The blur is that of the [glass](look.md#glass), and as see-through as the bar.
+it is lit in full, and black in dark or white in light sets it apart from them, with a soft,
+blurred edge (`windows/BarFade.qml`). The blur is that of the [glass](look.md#glass).
 A bar that is always there has room of its own, and dims what is not in use.
 
 New notifications show at the bell for as long as their program asks, or else 10 seconds (5 for minor ones); urgent
