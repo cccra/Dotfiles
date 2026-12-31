@@ -83,7 +83,13 @@ PanelWindow {
             height: parent.height
             gradient: Gradient {
                 orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
+                // It falls off fast at first, as the blur hides most of the windows by itself. The
+                // mask above eases these: what shows is 1, 0.8, 0.55, 0.25, 0.06 and 0.
                 GradientStop { position: 0; color: "black" }
+                GradientStop { position: 0.1; color: Qt.rgba(0, 0, 0, 0.72) }
+                GradientStop { position: 0.25; color: Qt.rgba(0, 0, 0, 0.54) }
+                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.33) }
+                GradientStop { position: 0.75; color: Qt.rgba(0, 0, 0, 0.15) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }

@@ -647,7 +647,7 @@ if hl.plugin.hyprglass then
         brightness           = 1,
         edge_thickness_px    = 1,
     })
-    glass.layer("quickshell-fade", { preset = "soft", mask_mode = "alpha", mask_threshold = 0.001, mask_feather = 0.6 })
+    glass.layer("quickshell-fade", { preset = "soft", mask_mode = "alpha", mask_threshold = 0.001, mask_feather = 0.3 })
 end
 
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })
