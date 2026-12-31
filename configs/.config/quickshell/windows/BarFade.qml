@@ -42,7 +42,7 @@ Rectangle {
         property real left: 1
         readonly property real _held: (Theme.barZone - 3) / root._depth
         position: _held + (1 - _held) * part
-        color: Qt.alpha(Theme.accentTrack, root._strength * left)
+        color: Qt.alpha(Theme.surfaceHi, root._strength * left)
     }
     gradient: Gradient {
         orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
