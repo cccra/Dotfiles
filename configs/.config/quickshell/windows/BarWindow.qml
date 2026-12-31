@@ -89,6 +89,8 @@ Scope {
         atTop: topEdge.hovered
         atLeft: leftEdge.hovered
         pointerOnBar: root.pointerOnBar
+        dragging: grip.pressed
+        moves: [overBar.point.position, topEdge.at, leftEdge.at]
     }
     Placement {
         id: placement
@@ -212,6 +214,7 @@ Scope {
         // to them. With gaps and borders off they take the outermost pixels of the windows.
         component Edge: Item {
             readonly property alias hovered: over.hovered
+            readonly property point at: over.point.position
             function depth(gap: int): int { return Math.max(2, gap + Theme.borderWidth); }
             z: 2
             HoverHandler { id: over }
