@@ -10,11 +10,12 @@ import qs.panels
 // notifications and tooltips. The launcher grows from the bottom of the screen, where the hints
 // for keybindings show too, and the volume and brightness readout floats on its own.
 //
-// There are three windows, and none ever changes size, which would flicker. The
+// There are three windows for these, and none ever changes size, which would flicker. The
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
 // mapped after it so that it sits on top. Tooltips and the readout have a window that
 // covers the monitor too: glass has one edge width for each window, and they are too
-// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml.
+// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml. So
+// has the wallpaper that windows fade into under the bar, between stage and strip: see BarFade.qml.
 Scope {
     id: root
 
@@ -235,19 +236,29 @@ Scope {
         }
     }
 
+    // ── Windows fade out under the bar ──
+    BarFade {
+        id: fade
+        screen: root.screen
+        visible: stage.backingWindowVisible
+        over: hiddenBar.comesOver && bar.windows
+        out: hiddenBar.out
+        drawers: [...root.cards, toasts]
+    }
+
     // ── The strip ──
     PanelWindow {
         id: strip
         screen: root.screen
-        visible: stage.backingWindowVisible
+        visible: fade.backingWindowVisible
         color: "transparent"
         anchors.top: true
         anchors.left: true
         anchors.right: !BarMode.vertical
         anchors.bottom: BarMode.vertical
-        // With room for the fade past the bar. The screen is null for a moment when a monitor goes.
-        implicitWidth: BarMode.vertical ? Theme.barZone + fade.most : root.screen?.width ?? 0
-        implicitHeight: BarMode.vertical ? root.screen?.height ?? 0 : Theme.barZone + fade.most
+        // The screen is null for a moment when a monitor goes.
+        implicitWidth: BarMode.vertical ? Theme.barZone + 1 : root.screen?.width ?? 0
+        implicitHeight: BarMode.vertical ? root.screen?.height ?? 0 : Theme.barZone + 1
         // Windows make room for it, unless it is hidden: then it comes out over them.
         exclusionMode: ExclusionMode.Normal
         exclusiveZone: BarMode.hidden ? 0 : Theme.barZone
@@ -276,12 +287,6 @@ Scope {
             Keys.forwardTo: [keys]
             HoverHandler { id: overBar }
 
-            BarFade {
-                id: fade
-                over: bar.onFade
-                out: hiddenBar.out
-                beside: Math.min(1, Math.max(toasts.progress, ...root.cards.filter(card => !card.fromBottom).map(card => card.progress)))
-            }
             Bar {
                 id: bar
                 screen: root.screen

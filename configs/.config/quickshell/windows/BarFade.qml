@@ -1,52 +1,122 @@
 import QtQuick
+import QtQuick.Effects
+import QtQuick.Shapes
+import Quickshell
+import Quickshell.Wayland
 import qs.services
 
-// Sets the bar apart from windows that it lies over: solid black in dark or white in light, which
-// lets go softly past the bar.
+// Has the windows fade out under a bar that lies over them, so that it is on the wallpaper as
+// ever. Hyprland can't fade a part of a window, so this draws the wallpaper over them, where the
+// desktop has it, and lets that go softly past the bar.
 //
-// The glass of the strip follows how solid things are: see `edge_cut` in hypr/tweaks.lua. So what
-// is behind blurs as this lets go, and the blur fades out with it. A window of its own would be
-// blurred once more. Hyprland's own blur, which there is without the plugin for glass, would end
-// in a line instead. So then this ends with the bar.
-Rectangle {
+// It has a window of its own, for the glass of the chips to have it behind them. That is below
+// the strip and above the stage, whose glass covers the monitor and would be worked out again
+// with each frame drawn below it. So it leaves out the cards that are on the stage. It stays
+// there while it is empty, as windows stack in the order in which they come.
+PanelWindow {
     id: root
 
     property bool over: false            // there are windows below the bar
     property real out: 0                 // how far the bar has come out, 0 to 1
-    property real beside: 0              // how far a card has grown out of the bar, 0 to 1
+    required property var drawers        // panels and notifications
 
-    // How far past the bar it goes: not at all beside a card, as those are below the strip.
-    readonly property int most: 28
-    readonly property bool _soft: Tweaks.now.glass && Tweaks.now.glass_ready || !Tweaks.now.blur
-    readonly property real _past: _soft ? most * (1 - beside) : 0
+    readonly property int _past: 44      // how far past the bar windows are whole again
+    readonly property int _depth: Theme.barZone + _past
 
-    readonly property real _depth: Theme.barZone + _past
-    width: BarMode.vertical ? _depth : parent.width
-    height: BarMode.vertical ? parent.height : _depth
-    x: BarMode.vertical ? _away : 0
-    y: BarMode.vertical ? 0 : _away
-    readonly property real _away: -_depth * (1 - out)
+    color: "transparent"
+    anchors.top: true
+    anchors.left: true
+    anchors.right: !BarMode.vertical
+    anchors.bottom: BarMode.vertical
+    implicitWidth: BarMode.vertical ? _depth : screen?.width ?? 0
+    implicitHeight: BarMode.vertical ? screen?.height ?? 0 : _depth
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-fade"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    mask: Region {}                      // clicks pass through
 
-    opacity: _shown
-    visible: out > 0 && opacity > 0
-    property real _shown: over ? 1 : 0
-    Behavior on _shown { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
+    Item {
+        anchors.fill: parent
+        visible: root.out > 0 && opacity > 0
+        opacity: root.over ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
+        layer.enabled: visible
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskInverted: true
+            maskSource: kept
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
+        }
 
-    // It holds behind the chips. From there, `part` is how far it is on its way out.
-    component Stop: GradientStop {
-        property real part: 0
-        property real left: 1
-        readonly property real _held: (Theme.barZone - 3) / root._depth
-        position: _held + (1 - _held) * part
-        color: Qt.alpha(Theme.barFade, left)
+        // Cut to fill the monitor, as `awww` does.
+        Image {
+            width: root.screen?.width ?? 0
+            height: root.screen?.height ?? 0
+            source: Wallpapers.shown && (BarMode.hidden || root.over) ? "file://" + Wallpapers.shown : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            retainWhileLoading: true
+        }
     }
-    gradient: Gradient {
-        orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
-        Stop {}
-        Stop { part: 0.2; left: 0.92 }
-        Stop { part: 0.4; left: 0.7 }
-        Stop { part: 0.6; left: 0.38 }
-        Stop { part: 0.8; left: 0.12 }
-        Stop { part: 1; left: 0 }
+
+    // Where the wallpaper is not to be: on windows further down, and on cards.
+    ShaderEffectSource {
+        id: kept
+        anchors.fill: parent
+        visible: false
+        sourceItem: whole
+        hideSource: true
+    }
+    Item {
+        id: whole
+        anchors.fill: parent
+
+        // It comes and goes with the bar.
+        component Stop: GradientStop {
+            required property real part  // of the way past the bar
+            required property real kept
+            position: (Theme.barZone + part * root._past) / root._depth
+            color: Qt.rgba(0, 0, 0, kept)
+        }
+        Rectangle {
+            id: fade
+            readonly property real away: -root._depth * (1 - root.out)
+            x: BarMode.vertical ? away : 0
+            y: BarMode.vertical ? 0 : away
+            width: BarMode.vertical ? root._depth : parent.width
+            height: BarMode.vertical ? parent.height : root._depth
+            gradient: Gradient {
+                orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
+                Stop { part: 0; kept: 0 }
+                Stop { part: 0.2; kept: 0.1 }
+                Stop { part: 0.4; kept: 0.35 }
+                Stop { part: 0.6; kept: 0.65 }
+                Stop { part: 0.8; kept: 0.9 }
+                Stop { part: 1; kept: 1 }
+            }
+        }
+        Rectangle {
+            x: BarMode.vertical ? fade.x + fade.width : 0
+            y: BarMode.vertical ? 0 : fade.y + fade.height
+            width: parent.width
+            height: parent.height
+            color: "black"
+        }
+        Repeater {
+            model: root.drawers
+            Shape {
+                required property Drawer modelData
+                visible: modelData.progress > 0 && !modelData.fromBottom
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: "black"
+                    strokeColor: "black"
+                    strokeWidth: Theme.borderWidth || -1       // its border is half outside
+                    PathSvg { path: modelData.outline }
+                }
+            }
+        }
     }
 }
