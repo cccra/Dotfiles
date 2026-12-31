@@ -56,6 +56,29 @@ Singleton {
         }
     }
 
+    // ── What the glass can leave out ──
+    // It is costly, so Hyprland is told when there is no need for it: while none of the bar's is in
+    // sight on a monitor, or no panel, and for windows below a bar that slides over them.
+    readonly property bool glassy: file.glass && file.glass_ready
+    property var _sights: ({})           // what is still to be told, by monitor
+    function inSight(monitor: string, any: bool, panels: bool) {
+        if (!monitor) return;
+        _sights[monitor] = `tweaks.in_sight("${monitor}", ${any}, ${panels})`;
+        if (!looker.running) _tellSights();
+    }
+    function _tellSights() {
+        const calls = Object.values(_sights);
+        _sights = {};
+        if (calls.length) looker.exec(["hyprctl", "eval", calls.join(" ")]);
+    }
+    Process {
+        id: looker                       // one at a time, so that the last one counts
+        onExited: root._tellSights()
+    }
+    function barSlides(time: int) {
+        if (glassy) Quickshell.execDetached(["hyprctl", "eval", `tweaks.bar_slides(${time})`]);
+    }
+
     function _call(what: string) {
         caller.exec(["hyprctl", "eval", "tweaks." + what]);
     }

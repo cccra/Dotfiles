@@ -107,6 +107,19 @@ Scope {
         allowed: root.front !== null && !root.front.typed && (root.openPanel !== "launcher" || root.summoned)
     }
 
+    // ── What of its glass is in sight ──
+    readonly property bool _panelsShow: stage.busy
+    readonly property bool _glassShows: hiddenBar.shown || hiddenBar.out > 0 || stage.busy || small.visible
+    on_PanelsShowChanged: Qt.callLater(_tellSight)
+    on_GlassShowsChanged: Qt.callLater(_tellSight)
+    Component.onCompleted: _tellSight()
+    function _tellSight() { Tweaks.inSight(screen?.name ?? "", _glassShows, _panelsShow); }
+    Connections {
+        target: Hyprland
+        // Its config starts afresh.
+        function onRawEvent(event) { if (event.name === "configreloaded") root._tellSight(); }
+    }
+
     // ── The shadows ──
     LazyLoader {
         active: Theme.shadowSize > 0
@@ -139,12 +152,13 @@ Scope {
         WlrLayershell.namespace: "quickshell-stage"
         WlrLayershell.keyboardFocus: root.openPanel ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-        // Hyprland blurs a window's whole area again whenever anything beneath it moves, so
-        // ask for that only while something is on the stage.
+        // Glass and blur are worked out again for the whole window whenever anything beneath it
+        // moves, so it has them only while something is on the stage. The glass has its own blur,
+        // and Hyprland is asked for one only without it.
         readonly property bool busy: root.openPanel !== "" || root.cards.some(card => card.progress > 0)
             || toasts.open || toasts.progress > 0 || hints.visible
         readonly property Region everything: Region { width: stage.width; height: stage.height }
-        BackgroundEffect.blurRegion: busy ? everything : null
+        BackgroundEffect.blurRegion: busy && !Tweaks.glassy ? everything : null
 
         // Clicks reach what is listed here; everywhere else they pass through.
         mask: Region {

@@ -9,6 +9,8 @@
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
 --   tweaks.reset()                back to the defaults
 --   tweaks.saver(true)            in power saver mode, or false: out of it
+--   tweaks.in_sight("eDP-1", true, false)   whether any glass of the bar shows there, and panels
+--   tweaks.bar_slides(200)        the bar slides over windows, for this many ms
 
 tweaks = {}
 
@@ -322,6 +324,53 @@ local function blur_afresh(strength)
   end, { timeout = 300, type = "oneshot" })
 end
 
+-- Quickshell tells what of its glass is in sight on each monitor, since the plugin would work out all
+-- of it again whenever anything below it moves, a hidden bar's too. Until it has told, all may be.
+--
+-- The window for panels covers the monitor. With nothing on it, it has no glass: in "region" mode
+-- the plugin passes over a window that asks for no blur. The others have a mode of their own.
+local sight = {}
+local function in_sight(what)
+  if next(sight) == nil then return true end
+  for _, now in pairs(sight) do
+    if now[what] then return true end
+  end
+  return false
+end
+local function layers_in_sight()
+  return { mask_mode = in_sight("panels") and "contour" or "region", live_resample = in_sight("any") }
+end
+local looks = 0
+function tweaks.in_sight(monitor, any, panels)
+  local had_any, had_panels = in_sight("any"), in_sight("panels")
+  sight[monitor] = { any = any, panels = panels }
+  if not hl.plugin.hyprglass then return end
+  local layers = layers_in_sight()
+  -- What comes into sight has an old picture of what is behind it, so it takes a new one.
+  local comes = in_sight("any") and not had_any or in_sight("panels") and not had_panels
+  if comes then layers.force_live_resample = true end
+  hl.plugin.hyprglass.config({ layers = layers })
+  if not comes then return end
+  looks = looks + 1
+  local this = looks
+  hl.timer(function()
+    if this == looks then hl.plugin.hyprglass.config({ layers = { force_live_resample = false } }) end
+  end, { timeout = 60, type = "oneshot" })
+end
+
+-- The plugin takes whatever is drawn near a window for something behind it, also the bar that
+-- comes out over it. The glass of windows can keep what it has for as long as that takes.
+local slides = 0
+function tweaks.bar_slides(ms)
+  if not hl.plugin.hyprglass then return end
+  slides = slides + 1
+  local this = slides
+  hl.plugin.hyprglass.config({ windows = { live_resample = false } })
+  hl.timer(function()
+    if this == slides then hl.plugin.hyprglass.config({ windows = { live_resample = true } }) end
+  end, { timeout = ms, type = "oneshot" })
+end
+
 -- Edges are a share of the shorter side of a window, and bend by a share of their own width.
 -- So a small window looks like a large one from further away.
 --
@@ -443,12 +492,15 @@ local function apply_glass()
   local rest = lens(math.min(edge_of(panel_side), panel_edge_most), least, solid_text())
   rest.edge_thickness = edge_of(1)
   local edge = edge_cut()
+  local seen = layers_in_sight()
   hl.plugin.hyprglass.config({
     enabled              = used("glass"),                 -- windows
     layers               = {                              -- the bar and its panels, listed in hyprland.lua
       enabled        = used("glass"),
       mask_threshold = edge.from,
       mask_feather   = edge.over,
+      mask_mode      = seen.mask_mode,
+      live_resample  = seen.live_resample,
     },
     blur_strength        = blur,
     blur_iterations      = 5,

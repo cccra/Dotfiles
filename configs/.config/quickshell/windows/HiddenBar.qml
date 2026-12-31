@@ -29,6 +29,7 @@ Scope {
     // How far it has come out from the screen edge, 0 to 1, and how far off that puts it.
     property real out: shown ? 1 : 0
     Behavior on out { NumberAnimation { duration: Theme.time(200); easing.type: Easing.OutCubic } }
+    onShownChanged: if (comesOver) Tweaks.barSlides(Theme.time(200) + 100)
     readonly property real offset: -(Theme.barZone + 2) * (1 - out)
 
     // ── Reaching for it ──
