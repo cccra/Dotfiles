@@ -9,8 +9,11 @@
 --   tweaks.set({ gaps_in = 4 })   change some, from now on
 --   tweaks.reset()                back to the defaults
 --   tweaks.saver(true)            in power saver mode, or false: out of it
---   tweaks.in_sight("eDP-1", true, false)   whether any glass of the bar shows there, and panels
+--   tweaks.in_sight("eDP-1", true, false, false)   whether any glass of the bar shows there, any of
+--                                 it over windows, and panels
 --   tweaks.bar_slides(200)        the bar slides over windows, for this many ms
+-- And `setbg` does:
+--   tweaks.wallpaper_fades(400)   the wallpaper changes, for this many ms
 
 tweaks = {}
 
@@ -327,6 +330,11 @@ end
 -- Quickshell tells what of its glass is in sight on each monitor, since the plugin would work out all
 -- of it again whenever anything below it moves, a hidden bar's too. Until it has told, all may be.
 --
+-- To the plugin, "below" includes all of a window that touches the bar. With only the wallpaper
+-- behind it, the bar takes no more from such a window than a little colour along its edge. So then
+-- its glass follows what is drawn there at a slow pace, which saves about 7 W while something
+-- plays. Windows and workspaces that move are followed at every frame, whatever the pace.
+--
 -- The window for panels covers the monitor. With nothing on it, it has no glass: in "region" mode
 -- the plugin passes over a window that asks for no blur. The others have a mode of their own.
 local sight = {}
@@ -337,13 +345,18 @@ local function in_sight(what)
   end
   return false
 end
+local fades = 0                                  -- the wallpaper is changing, this many times over
 local function layers_in_sight()
-  return { mask_mode = in_sight("panels") and "contour" or "region", live_resample = in_sight("any") }
+  return {
+    mask_mode         = in_sight("panels") and "contour" or "region",
+    live_resample     = in_sight("any"),
+    live_resample_fps = (in_sight("over") or fades > 0) and 30 or 2,
+  }
 end
 local looks = 0
-function tweaks.in_sight(monitor, any, panels)
+function tweaks.in_sight(monitor, any, over, panels)
   local had_any, had_panels = in_sight("any"), in_sight("panels")
-  sight[monitor] = { any = any, panels = panels }
+  sight[monitor] = { any = any, over = over, panels = panels }
   if not hl.plugin.hyprglass then return end
   local layers = layers_in_sight()
   -- What comes into sight has an old picture of what is behind it, so it takes a new one.
@@ -356,6 +369,16 @@ function tweaks.in_sight(monitor, any, panels)
   hl.timer(function()
     if this == looks then hl.plugin.hyprglass.config({ layers = { force_live_resample = false } }) end
   end, { timeout = 60, type = "oneshot" })
+end
+
+function tweaks.wallpaper_fades(ms)
+  if not hl.plugin.hyprglass then return end
+  local function step(by)
+    fades = fades + by
+    hl.plugin.hyprglass.config({ layers = layers_in_sight() })
+  end
+  step(1)
+  hl.timer(function() step(-1) end, { timeout = math.floor(ms) + 500, type = "oneshot" })     -- it takes a moment to start
 end
 
 -- The plugin takes whatever is drawn near a window for something behind it, also the bar that
@@ -501,6 +524,7 @@ local function apply_glass()
       mask_feather   = edge.over,
       mask_mode      = seen.mask_mode,
       live_resample  = seen.live_resample,
+      live_resample_fps = seen.live_resample_fps,
     },
     blur_strength        = blur,
     blur_iterations      = 5,

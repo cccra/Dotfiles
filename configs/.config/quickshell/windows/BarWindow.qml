@@ -110,10 +110,12 @@ Scope {
     // ── What of its glass is in sight ──
     readonly property bool _panelsShow: stage.busy
     readonly property bool _glassShows: hiddenBar.shown || hiddenBar.out > 0 || stage.busy || small.visible
+    readonly property bool _glassOver: hiddenBar.comesOver || stage.busy || small.visible     // over windows, if it is in sight
     on_PanelsShowChanged: Qt.callLater(_tellSight)
+    on_GlassOverChanged: Qt.callLater(_tellSight)
     on_GlassShowsChanged: Qt.callLater(_tellSight)
     Component.onCompleted: _tellSight()
-    function _tellSight() { Tweaks.inSight(screen?.name ?? "", _glassShows, _panelsShow); }
+    function _tellSight() { Tweaks.inSight(screen?.name ?? "", _glassShows, _glassOver, _panelsShow); }
     Connections {
         target: Hyprland
         // Its config starts afresh.

@@ -37,6 +37,8 @@ else
 fi
 
 show() {
+	# The glass of the bar follows it at full pace.
+	hyprctl eval "tweaks.wallpaper_fades($duration * 1000)" >/dev/null 2>&1
 	awww img --transition-type "$transition" --transition-duration "$duration" --transition-fps 60 "$1" ||
 		fail "awww-daemon is not running"
 	shown=$1
