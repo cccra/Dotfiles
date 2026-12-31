@@ -121,7 +121,8 @@ Scope {
     BarFade {
         id: fade
         screen: root.screen
-        over: hiddenBar.comesOver && bar.windows
+        ready: hiddenBar.comesOver
+        over: ready && bar.windows
         out: hiddenBar.out
     }
 

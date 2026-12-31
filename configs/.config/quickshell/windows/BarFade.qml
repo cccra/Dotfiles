@@ -7,27 +7,31 @@ import qs.services
 // Has the windows fade under a bar that lies over them, so that it stands out from them as it does
 // from the wallpaper. Hyprland can't fade a part of a window, so this draws the wallpaper over
 // them, where the desktop has it: all of it at the screen edge, and smoothly less to a little
-// past the bar.
+// past the bar. The glass plugin blurs the windows below, and that lets go with it: see
+// hyprland.lua.
 //
 // It has a window of its own, below the stage and the strip, for panels and chips to have it behind
 // them like the windows. The glass of the stage is worked out again with each frame drawn here,
 // so it only draws while the bar comes or goes. It stays there while it is empty, as windows
-// stack in the order in which they come.
+// stack in the order in which they come, but is thin while the bar does not come over windows,
+// as its own glass costs by its size.
 PanelWindow {
     id: root
 
-    property bool over: false            // there are windows below the bar
+    property bool ready: false           // the bar lies over windows when it is out
+    property bool over: false            // and there are some below it
     property real out: 0                 // how far the bar has come out, 0 to 1
 
     readonly property int _depth: Theme.barZone + 44     // windows are whole again a little past the bar
+    readonly property int _size: ready || wallpaper.opacity > 0 ? _depth : 1
 
     color: "transparent"
     anchors.top: true
     anchors.left: true
     anchors.right: !BarMode.vertical
     anchors.bottom: BarMode.vertical
-    implicitWidth: BarMode.vertical ? _depth : screen?.width ?? 0
-    implicitHeight: BarMode.vertical ? screen?.height ?? 0 : _depth
+    implicitWidth: BarMode.vertical ? _size : screen?.width ?? 0
+    implicitHeight: BarMode.vertical ? screen?.height ?? 0 : _size
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-fade"
@@ -35,6 +39,7 @@ PanelWindow {
     mask: Region {}                      // clicks pass through
 
     Item {
+        id: wallpaper
         anchors.fill: parent
         visible: root.out > 0 && opacity > 0
         opacity: root.over ? 1 : 0
@@ -51,7 +56,7 @@ PanelWindow {
         Image {
             width: root.screen?.width ?? 0
             height: root.screen?.height ?? 0
-            source: Wallpapers.shown && (BarMode.hidden || root.over) ? "file://" + Wallpapers.shown : ""
+            source: Wallpapers.shown && root.ready ? "file://" + Wallpapers.shown : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             retainWhileLoading: true
