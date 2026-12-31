@@ -14,7 +14,7 @@ opens one from a script. Resting on volume or brightness slides out a slider to 
 While the bar is hidden (Super + B), resting the pointer on the top or left edge of
 the screen brings it out there, over the windows, until the pointer leaves. The edge
 is as deep as the gap and border beside the windows, and never less than 2 pixels. Over windows
-it is lit in full, and they fade out into the wallpaper under it (`windows/BarFade.qml`). A bar that is
+it is lit in full, and they fade towards the wallpaper under it (`windows/BarFade.qml`). A bar that is
 always there has room of its own, and dims what is not in use.
 
 New notifications show at the bell for as long as their program asks, or else 10 seconds (5 for minor ones); urgent

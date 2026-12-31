@@ -14,8 +14,8 @@ import qs.panels
 // stage covers the monitor and holds what grows. The strip holds the bar, and is
 // mapped after it so that it sits on top. Tooltips and the readout have a window that
 // covers the monitor too: glass has one edge width for each window, and they are too
-// thin for that of the panels. Drop shadows have one more, below these: see Shadows.qml. So
-// has the wallpaper that windows fade into under the bar, between stage and strip: see BarFade.qml.
+// thin for that of the panels. Two more lie below these: one for drop shadows, see Shadows.qml,
+// and one for the wallpaper that windows fade towards under the bar, see BarFade.qml.
 Scope {
     id: root
 
@@ -117,10 +117,19 @@ Scope {
         }
     }
 
+    // ── Windows fade under the bar ──
+    BarFade {
+        id: fade
+        screen: root.screen
+        over: hiddenBar.comesOver && bar.windows
+        out: hiddenBar.out
+    }
+
     // ── The stage ──
     PanelWindow {
         id: stage
         screen: root.screen
+        visible: fade.backingWindowVisible
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
@@ -236,21 +245,11 @@ Scope {
         }
     }
 
-    // ── Windows fade out under the bar ──
-    BarFade {
-        id: fade
-        screen: root.screen
-        visible: stage.backingWindowVisible
-        over: hiddenBar.comesOver && bar.windows
-        out: hiddenBar.out
-        drawers: [...root.cards, toasts]
-    }
-
     // ── The strip ──
     PanelWindow {
         id: strip
         screen: root.screen
-        visible: fade.backingWindowVisible
+        visible: stage.backingWindowVisible
         color: "transparent"
         anchors.top: true
         anchors.left: true
