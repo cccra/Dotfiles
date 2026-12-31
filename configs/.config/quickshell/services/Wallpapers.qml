@@ -144,6 +144,17 @@ Singleton {
         onExited: root._drawAsked()
     }
 
+    // The file that is on the desktop, as `setbg` notes it for each theme: the picture, and on the
+    // second line what it was drawn as. In between it is empty for a moment.
+    property string shown: ""
+    FileView {
+        path: (Quickshell.env("XDG_CACHE_HOME") || Utils.home + "/.cache") + "/wallpapers/last-" + Theme.name
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.shown = text().split("\n")[1] || root.shown
+    }
+
     // Written by `setbg`.
     FileView {
         path: Utils.stateDir + "/wallpaper"

@@ -635,6 +635,19 @@ if hl.plugin.hyprglass then
     glass.layer("quickshell-bar",   { mask_mode = "contour", theme = "light" })
     glass.layer("quickshell-small", { mask_mode = "contour", theme = "light" })
     glass.layer("quickshell-stage", { mask_mode = "contour" })
+    -- The wallpaper that windows fade towards under the bar. It is no lens, and only blurs the
+    -- windows below: in full from where the wallpaper is this solid, and less as that lets go.
+    glass.preset("soft", {
+        refraction_strength  = 0,
+        chromatic_aberration = 0,
+        specular_strength    = 0,
+        fresnel_strength     = 0,
+        bevel_strength       = 0,
+        adaptive_contrast    = 0,
+        brightness           = 1,
+        edge_thickness_px    = 1,
+    })
+    glass.layer("quickshell-fade", { preset = "soft", mask_mode = "alpha", mask_threshold = 0.001, mask_feather = 0.3 })
 end
 
 hl.window_rule({ name = "ws-logseq", match = { class = "Logseq" }, workspace = "6 silent" })
