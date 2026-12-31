@@ -6,7 +6,7 @@ import qs.services
 
 // Has the windows fade under a bar that lies over them, so that it stands out from them as it does
 // from the wallpaper. Hyprland can't fade a part of a window, so this draws the wallpaper over
-// them, where the desktop has it: all of it at the screen edge, and smoothly less to a little
+// them, where the desktop has it: all of it at the screen edge, and smoothly less to some way
 // past the bar. The glass plugin blurs the windows below, and that lets go with it: see
 // hyprland.lua.
 //
@@ -22,7 +22,7 @@ PanelWindow {
     property bool over: false            // and there are some below it
     property real out: 0                 // how far the bar has come out, 0 to 1
 
-    readonly property int _depth: Theme.barZone + 44     // windows are whole again a little past the bar
+    readonly property int _depth: Theme.barZone + 70     // windows are whole again some way past the bar
     readonly property int _size: ready || wallpaper.opacity > 0 ? _depth : 1
 
     color: "transparent"
@@ -83,13 +83,17 @@ PanelWindow {
             height: parent.height
             gradient: Gradient {
                 orientation: BarMode.vertical ? Gradient.Horizontal : Gradient.Vertical
-                // It falls off fast at first, as the blur hides most of the windows by itself. The
-                // mask above eases these: what shows is 1, 0.8, 0.55, 0.25, 0.06 and 0.
+                // It falls off fast as far as the bar goes, as the blur hides most of the windows by
+                // itself. The faint rest is for the blur, which is in full from 0.3 and eases off
+                // with it. The mask above bends these: what shows is 1, 0.8, 0.5, 0.28, 0.2, 0.1,
+                // 0.04 and 0.
                 GradientStop { position: 0; color: "black" }
-                GradientStop { position: 0.1; color: Qt.rgba(0, 0, 0, 0.72) }
-                GradientStop { position: 0.25; color: Qt.rgba(0, 0, 0, 0.54) }
-                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.33) }
-                GradientStop { position: 0.75; color: Qt.rgba(0, 0, 0, 0.15) }
+                GradientStop { position: 0.08; color: Qt.rgba(0, 0, 0, 0.71) }
+                GradientStop { position: 0.2; color: Qt.rgba(0, 0, 0, 0.5) }
+                GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.35) }
+                GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.29) }
+                GradientStop { position: 0.7; color: Qt.rgba(0, 0, 0, 0.2) }
+                GradientStop { position: 0.85; color: Qt.rgba(0, 0, 0, 0.12) }
                 GradientStop { position: 1; color: "transparent" }
             }
         }
