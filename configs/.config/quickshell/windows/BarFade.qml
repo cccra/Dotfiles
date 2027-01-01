@@ -22,7 +22,10 @@ PanelWindow {
     property bool over: false            // and there are some below it
     property real out: 0                 // how far the bar has come out, 0 to 1
 
-    readonly property int _depth: Theme.barZone + 70     // windows are whole again some way past the bar
+    readonly property bool settled: BarMode.vertical ? height > width : width > height     // along the edge in use
+
+    // Windows are whole again some way past the bar. It looks deeper along the top, so it is less there.
+    readonly property int _depth: Theme.barZone + (BarMode.vertical ? 56 : 36)
     readonly property int _size: ready || wallpaper.opacity > 0 ? _depth : 1
 
     color: "transparent"

@@ -90,6 +90,7 @@ Scope {
         atLeft: leftEdge.hovered
         pointerOnBar: root.pointerOnBar
         dragging: grip.pressed
+        settled: bar.settled && fade.settled
         moves: [overBar.point.position, topEdge.at, leftEdge.at]
     }
     Placement {
@@ -314,8 +315,10 @@ Scope {
                 height: BarMode.vertical ? strip.height : Theme.barZone
                 openPanel: root.openPanel
                 broughtOut: hiddenBar.comesOver
+                inSight: hiddenBar.out > 0
                 pointer: {
-                    if (!overBar.hovered) return -1;
+                    // Nothing opens under it before the bar is all the way out.
+                    if (!overBar.hovered || hiddenBar.shown && hiddenBar.out < 1) return -1;
                     return BarMode.vertical ? overBar.point.position.y : overBar.point.position.x;
                 }
                 grown: {

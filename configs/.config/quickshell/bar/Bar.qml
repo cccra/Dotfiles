@@ -12,6 +12,7 @@ Item {
     required property ShellScreen screen
     property string openPanel: ""        // the panel open on this monitor, or ""
     property bool broughtOut: false      // it only comes out when asked, and lies over the windows
+    property bool inSight: true          // while it is not, all of it goes where it belongs at once
     property real pointer: -1            // where the pointer is along the bar, -1 while it is elsewhere
     property var grown: []               // the chips that a card grows out of now, which draws their background
 
@@ -45,6 +46,10 @@ Item {
     function _judgeRoom() {
         if (BarMode.vertical) _tight = _needed + (_tight ? _margin : 0) > height;
     }
+
+    // Laid out along the edge in use: its window has turned too, and nothing is on its way.
+    readonly property bool settled: (BarMode.vertical ? height > width : width > height)
+        && !middleStrip.moving && !workspaces.folding
 
     // ── Panels ──
     // The chips that each panel can grow from, the usual one first.
@@ -114,8 +119,10 @@ Item {
         // start over at each step of it, so this works out every frame by itself.
         readonly property real shift: centre - Utils.clamp(centre, first, last)
         property real easedShift: 0
+        readonly property bool moving: Math.abs(shift - easedShift) > 0.1
+        onShiftChanged: if (!root.inSight) easedShift = shift
         FrameAnimation {
-            running: Math.abs(middleStrip.shift - middleStrip.easedShift) > 0.1
+            running: middleStrip.moving
             onTriggered: middleStrip.easedShift += (middleStrip.shift - middleStrip.easedShift)
                                                    * (1 - Math.exp(-frameTime * 1000 / Math.max(1, Theme.time(80))))
         }
