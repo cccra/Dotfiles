@@ -18,6 +18,7 @@ Scope {
     property bool atLeft: false
     property bool pointerOnBar: false
     property bool dragging: false        // a slider, which goes on wherever the pointer is
+    property bool settled: true          // the bar is laid out along the edge in use
     property var moves: null             // changes with each move of the pointer on the bar or an edge
 
     readonly property bool reachable: BarMode.hidden && !fullscreen && !Review.on    // the edges bring it out
@@ -35,6 +36,7 @@ Scope {
     // ── Reaching for it ──
     property bool _peeking: false        // it is out because the pointer reached for it
     property bool _turning: false        // it changes from one edge to the other, out of sight
+    onSettledChanged: if (_turning) rest.restart()
     // The edge that the pointer is on. In the corner, the layout in use wins.
     readonly property string _edge: {
         if (_gone) return "";
@@ -46,7 +48,7 @@ Scope {
     on_OnBarChanged: rest.restart()
     Timer {
         id: rest
-        interval: root._turning ? 60 : root._edge || root._onBar ? 120 : 400
+        interval: root._turning ? 40 : root._edge || root._onBar ? 120 : 400
         onTriggered: root._look()
     }
     function _look() {
@@ -55,24 +57,31 @@ Scope {
         if (!comes) {
             _turning = false;
             _peeking = reachable && (_onBar || _edge !== "");
+            _turnBack();
             return;
         }
-        // From the other edge it goes in first, then turns, then comes out.
+        // From the other edge it goes in first, then turns, and comes out once all of it is in place.
         const turn = (_edge === "left") !== BarMode.vertical;
-        _turning = turn && out === 0;
         if (turn && out > 0) {
             _peeking = false;
             return;
         }
+        if (turn) _turning = true;
         BarMode.reachedOn = screen;
         BarMode.reached = _edge;
-        if (_turning) rest.restart();
-        else _peeking = true;
+        if (turn) rest.restart();
+        if (turn || _turning && !settled) return;
+        _turning = false;
+        _peeking = true;
     }
     // Back in, it returns to the layout that was chosen.
-    onOutChanged: {
-        if (out > 0 || BarMode.reachedOn !== screen) return;
+    function _turnBack() {
+        if (shown || out > 0 || BarMode.reachedOn !== screen) return;
         BarMode.reached = "";
+    }
+    onOutChanged: {
+        if (out > 0) return;
+        _turnBack();
         if (_edge) rest.restart();
     }
 
