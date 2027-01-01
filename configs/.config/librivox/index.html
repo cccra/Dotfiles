@@ -1181,7 +1181,7 @@ function trailed(top) {
   all.forEach(([from, to], n) => {
     const line = box.children[n] || box.appendChild(make("i")), start = high(from) + size * .15, last = words.findLast(w => w.from < to)?.block;
     const end = Math.min(high(to) + size * 1.2, last ? last.offsetTop + last.offsetHeight - size * .3 : 0);
-    line.style.transform = `translateY(${(top + start).toFixed(2)}px)`; line.style.height = Math.max(0, end - start).toFixed(2) + "px";
+    line.style.transform = `translateY(${(top + start).toFixed(4)}px)`; line.style.height = Math.max(0, end - start).toFixed(2) + "px";
   });
 }
 function shown(says, how, sign) {
@@ -1576,8 +1576,12 @@ function draw(passed = 0) {
   const w = words[at];
   glide(text, high(place), passed); const top = $("stage").offsetTop;
   glide(mark, top + $("stage").clientHeight * .34, passed); swept(passed); snap = false;
-  $("words").style.transform = `translateY(${(mark.at - top - text.at).toFixed(2)}px)`;
-  trailed(mark.at - top - text.at);
+  // By whole pixels of the screen. Between them every line is rounded by itself, and the lines
+  // would step one after the other, which looks like a screen that tears. The fraction keeps a line
+  // that is just half a pixel off from being rounded now this way and now that.
+  const far = (Math.round((mark.at - top - text.at) * devicePixelRatio) + .17) / devicePixelRatio;
+  $("words").style.transform = `translateY(${far.toFixed(4)}px)`;
+  trailed(far);
   $("stage").style.setProperty("--mark-at", `${(mark.at - top).toFixed(2)}px`);
   words.forEach((other, i) => other.block.classList.toggle("now", i === at || (i === at + 1 && place > w.from + w.count - 6)));
 }
