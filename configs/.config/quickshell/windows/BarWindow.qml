@@ -15,7 +15,7 @@ import qs.panels
 // mapped after it so that it sits on top. Tooltips and the readout have a window that
 // covers the monitor too: glass has one edge width for each window, and they are too
 // thin for that of the panels. Two more lie below these: one for drop shadows, see Shadows.qml,
-// and one for the wallpaper that windows fade towards under the bar, see BarFade.qml.
+// and one for the wallpaper between the windows and the bar, see BarFade.qml.
 Scope {
     id: root
 
@@ -134,12 +134,13 @@ Scope {
         }
     }
 
-    // ── Windows fade under the bar ──
+    // ── Windows fade or slide out of sight under the bar ──
     BarFade {
         id: fade
         screen: root.screen
         ready: hiddenBar.comesOver
         over: ready && bar.windows
+        beneath: !ready && bar.strip
         out: hiddenBar.out
     }
 
@@ -281,6 +282,14 @@ Scope {
         // Windows make room for it, unless it is hidden: then it comes out over them.
         exclusionMode: ExclusionMode.Normal
         exclusiveZone: BarMode.hidden ? 0 : Theme.barZone
+        onExclusiveZoneChanged: fitting.restart()
+        readonly property bool down: BarMode.vertical
+        onDownChanged: fitting.restart()
+        Timer {
+            id: fitting              // the windows, once Hyprland has made the room
+            interval: 100
+            onTriggered: Quickshell.execDetached(["hyprctl", "eval", "fit_strip()"])
+        }
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell-bar"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None

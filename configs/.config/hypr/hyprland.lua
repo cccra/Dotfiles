@@ -189,7 +189,7 @@ hl.config({
         -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = "scrolling",
 
         snap = {
             enabled = true,
@@ -213,9 +213,14 @@ hl.config({
         },
     },
 
-    -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
-    dwindle = {
-        preserve_split = true, -- You probably want this
+    -- The windows of a workspace lie in a strip that runs on past the screen. Which way it runs
+    -- goes by the bar: see bar_changed.
+    -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
+    scrolling = {
+        column_width = 1,                  -- a new window fills the screen, up to 1
+        explicit_column_widths = "0.5, 1", -- what Super + Z goes through
+        wrap_focus = false,
+        wrap_swapcol = false,
     },
 
     -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
@@ -410,7 +415,8 @@ hl.bind(
 -- ── Windows ──
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Windows: Close" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Windows: Fullscreen" })
-hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "Windows: Side by side or stacked" })
+hl.bind(mainMod .. " + Z", function() toggle_half() end, { description = "Windows: Half the screen or all of it" })
+hl.bind(mainMod .. " + V", function() toggle_shared() end, { description = "Windows: Share a place with the one before, or not" })
 -- The size a tiled window takes when it is set floating. A `size` window rule applies only
 -- as a window opens. kitty.conf has the same size, for a terminal that opens floating.
 local FLOAT_SIZE = { x = 700, y = 500 }
@@ -426,7 +432,7 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin(), { description = "Windows
 for _, to in ipairs({ { "H", "left" }, { "J", "down" }, { "K", "up" }, { "L", "right" } }) do
     local key, direction = to[1], to[2]
     hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction }), { description = "Windows: Focus left, down, up, right" })
-    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }), { description = "Windows: Move left, down, up, right" })
+    hl.bind(mainMod .. " + SHIFT + " .. key, function() move_window(direction) end, { description = "Windows: Move left, down, up, right" })
 end
 
 -- ── Workspaces ──
@@ -449,7 +455,7 @@ level_key(mainMod .. " + Minus", "volume - 2", { description = "Media: Volume do
 level_key(mainMod .. " + Equal", "volume + 2", { description = "Media: Volume down / up" })
 hl.bind(mainMod .. " + SHIFT + Minus", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { description = "Media: Mute" })
 
--- ── Swiping between workspaces ──
+-- ── Workspaces and the strip of windows in each ──
 -- swipe_to(n) goes to workspace n by way of the ones between it and the one on
 -- show: those that are open on the same monitor. Each passes at an even speed, and
 -- the last one eases in. Quickshell's bar calls it too.
@@ -458,12 +464,25 @@ local SWIPE_LAST = 500                    -- ms for the one it ends on
 local swipe = {}                          -- workspaces still to come
 local here, before                        -- for Super + Tab, which skips those only passed
 
--- Workspaces lie along the bar: side by side with it across the top, one above the
--- other with it down the left.
-local lie                                 -- "horizontal" or "vertical"
+-- Workspaces lie along the bar, and the strip of windows in each runs across it. With the bar
+-- down the left, workspaces are one above the other and windows side by side. With it across
+-- the top, workspaces are side by side and windows one above the other.
+local lie                                 -- of the workspaces: "horizontal" or "vertical"
 local function slide(ms, curve)
   local style = lie == "vertical" and "slidevert" or "slide"
   tweaks.animation({ leaf = "workspaces", enabled = true, speed = ms / 100, bezier = curve, style = style })
+end
+
+-- Three fingers swipe to another workspace one way, and along the windows the other way.
+-- See https://wiki.hypr.land/Configuring/Basics/Gestures/
+local WINDOW_PACE = 3                     -- how far windows go for what the fingers do
+local function swipes(windows, workspaces)
+  hl.gesture({ fingers = 3, direction = windows, action = "scroll_move", scale = WINDOW_PACE })
+  hl.gesture({ fingers = 3, direction = workspaces, action = "workspace" })
+end
+local function no_swipes(windows, workspaces)
+  hl.gesture({ fingers = 3, direction = windows, action = "unset", scale = WINDOW_PACE })
+  hl.gesture({ fingers = 3, direction = workspaces, action = "unset" })
 end
 
 -- `shellbar` calls this after moving the bar.
@@ -473,23 +492,98 @@ function bar_changed()
   if file then file:close() end
   local now = bar == "left" and "vertical" or "horizontal"
   if now == lie then return end
+  local across = now == "vertical" and "horizontal" or "vertical"
+  if lie then no_swipes(now, lie) end     -- the windows went the way that the workspaces go now
   lie = now
+  swipes(across, now)
+  hl.config({ scrolling = { direction = across == "horizontal" and "right" or "down" } })
   slide(SWIPE_LAST, "glide")
 end
 bar_changed()
 
--- Three fingers swipe between workspaces sideways or up and down, wherever the bar is.
--- One gesture for each: direction = "swipe" takes both, but only ever goes one way.
--- See https://wiki.hypr.land/Configuring/Basics/Gestures/
-for _, direction in ipairs({ "horizontal", "vertical" }) do
-  hl.gesture({ fingers = 3, direction = direction, action = "workspace" })
-end
 hl.config({
   gestures = {
     workspace_swipe_min_speed_to_force = 15,  -- a short flick is enough
     workspace_swipe_direction_lock = false,   -- the fingers can turn back, and go past where they began
   },
 })
+
+-- A place in the strip holds one window, or several that share it. This is the place of a
+-- window, or nothing for one that floats.
+local function place_of(window)
+  return window and window.layout and window.layout.column
+end
+-- Whether there is another place `step` further along the strip.
+local function has_place(window, step)
+  local index = place_of(window).index + step
+  for _, other in ipairs(hl.get_windows({ workspace = window.workspace, floating = false })) do
+    local place = place_of(other)
+    if place and place.index == index then return true end
+  end
+  return false
+end
+-- The bar shows the windows in this order: services/Strip.qml of Quickshell.
+local function strip_changed() hl.dispatch(hl.dsp.event("strip")) end
+
+-- Brings the window in use whole into sight again, after the room for windows has changed. The bar
+-- calls it when it comes, goes or moves. For other workspaces Hyprland does it on the way there.
+function fit_strip()
+  if place_of(hl.get_active_window()) then hl.dispatch(hl.dsp.layout("colresize +0")) end
+end
+hl.on("config.props_refreshed", fit_strip)   -- such as for wider gaps
+
+-- Takes the window past the next one along the strip, with those that share its place. Across
+-- it, the window changes places with one of those. At the end of the strip it goes to the next
+-- monitor, if there is one that way.
+function move_window(direction)
+  local window = hl.get_active_window()
+  if not window then return end
+  local step = (direction == "left" or direction == "up") and -1 or 1
+  local along = (direction == "left" or direction == "right") == (lie == "vertical")
+  if along and place_of(window) and has_place(window, step) then
+    hl.dispatch(hl.dsp.layout("swapcol " .. (step < 0 and "l" or "r")))
+  else
+    hl.dispatch(hl.dsp.window.move({ direction = direction }))
+  end
+  strip_changed()
+end
+
+-- Puts the window in the place of the one before it, or takes it out to a place of its own.
+function toggle_shared()
+  local window = hl.get_active_window()
+  local place = place_of(window)
+  if not place then return end
+  local to = #place.windows == 1 and has_place(window, -1) and "prev" or "next"
+  if #place.windows == 1 and to == "next" and not has_place(window, 1) then return end
+  hl.dispatch(hl.dsp.layout("consume_or_expel " .. to))
+  strip_changed()
+end
+
+-- Makes the window half as long as the screen, or as long again. Halves lie side by side.
+function toggle_half()
+  local window = hl.get_active_window()
+  if not place_of(window) then return end
+  hl.dispatch(hl.dsp.layout("colresize +conf"))
+  -- The last of the strip would have nothing beside it. Going by the one before brings both in sight.
+  if place_of(window).width < 1 and has_place(window, -1) and not has_place(window, 1) then
+    hl.dispatch(hl.dsp.layout("focus " .. (lie == "vertical" and "l" or "u")))
+    hl.dispatch(hl.dsp.layout("focus " .. (lie == "vertical" and "r" or "d")))
+  end
+end
+
+-- Makes the window larger or smaller, by pixels. Along the strip the layout has to do it: it
+-- keeps the window in sight, where a plain resize stops at the edge of the screen.
+function resize_window(x, y)
+  local window = hl.get_active_window()
+  if not window then return end
+  local by = lie == "vertical" and x or y
+  if by ~= 0 and place_of(window) then
+    local size = lie == "vertical" and window.monitor.width or window.monitor.height
+    hl.dispatch(hl.dsp.layout(("colresize %+.3f"):format(by * window.monitor.scale / size)))
+  else
+    hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
+  end
+end
 
 local function note_workspace()
   local ws = hl.get_active_workspace()
@@ -589,7 +683,7 @@ hl.define_submap("resize", function()
     for _, by in ipairs({ { "H", -30, 0 }, { "J", 0, 30 }, { "K", 0, -30 }, { "L", 30, 0 } }) do
         local key, x, y = by[1], by[2], by[3]
         repeats.bind(key, function()
-            hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
+            resize_window(x, y)
         end, { description = "Resize mode: Narrower, taller, shorter, wider" })
     end
 

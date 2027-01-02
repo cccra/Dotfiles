@@ -38,11 +38,12 @@ The keys for volume, brightness, gaps and resizing repeat while they are held, a
 | Super + Shift + D             | Displays panel                                 |
 | Super + Q                     | Close window                                   |
 | Super + F                     | Fullscreen                                     |
-| Super + V                     | Side by side or stacked                        |
+| Super + Z                     | Half the screen or all of it                   |
+| Super + V                     | Share a place with the window before, or not   |
 | Super + Shift + Space         | Toggle floating                                |
 | Super + Shift + P             | Pin a floating window                          |
-| Super + H J K L               | Move focus                                     |
-| Super + Shift + H J K L       | Move window                                    |
+| Super + H J K L               | Go to the window left, down, up, right         |
+| Super + Shift + H J K L       | Move the window that way along the strip       |
 | Super + R                     | Resize with H J K L, until Esc                 |
 | Super + 1 … 0                 | Go to workspace                                |
 | Super + Shift + 1 … 0         | Move window to workspace                       |
@@ -67,6 +68,33 @@ The keys for volume, brightness, gaps and resizing repeat while they are held, a
 | Super + Shift + R             | Reload Hyprland                                |
 | Super, held                   | Hints: what each key does with it              |
 | Super + F1                    | All key bindings, to search                    |
+
+## Windows and workspaces
+
+A workspace is for one subject, and holds its windows in a strip that runs on past the screen.
+Each window opens after the one in use and fills the screen, and the others wait beside it.
+
+Workspaces lie along the bar, and the strip runs across it. Both turn when the bar moves:
+
+| Bar      | Windows, and the swipe along them | Workspaces, and the swipe between them |
+| -------- | --------------------------------- | -------------------------------------- |
+| Left     | Side by side: sideways            | One above the other: up and down       |
+| Top      | One above the other: up and down  | Side by side: sideways                 |
+
+Both swipes take three fingers. The bar has an icon for each window, in the order of the strip,
+and the one in use stands out.
+
+- **Two at once:** press Super + Z on each of two neighbours, and each takes half of the screen.
+  A window alone in its workspace fills the screen whatever its size.
+- **Sharing a place:** Super + V puts a window in with the one before it, and the two split that
+  place across the strip. Again, and it gets a place of its own.
+- **Another size:** Super + R, then H and L, or J and K with the bar on top.
+- **To another workspace:** Super + Shift + its number takes the window there.
+
+The layout is `scrolling` in `.config/hypr/hyprland.lua`. How far windows go for what the fingers
+do is `WINDOW_PACE` there, and `column_width` is how much of the screen a new one takes.
+
+## Scripts
 
 Hyprland is configured in Lua, so `hyprctl dispatch` takes a Lua expression,
 for example `hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'`.

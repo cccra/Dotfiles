@@ -22,7 +22,9 @@ Item {
     // What is not in use dims while there are windows. Over an empty workspace all is lit, and
     // so is a bar that was brought out, as somebody is looking at it.
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property bool windows: (monitor?.activeWorkspace?.toplevels.values.length ?? 0) > 0
+    readonly property bool windows: _windows > 0
+    readonly property bool strip: _windows > 1          // some can be out of sight, along the strip
+    readonly property int _windows: monitor?.activeWorkspace?.toplevels.values.length ?? 0
     readonly property bool dims: windows && !broughtOut
 
     // ── Room ──

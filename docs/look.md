@@ -141,8 +141,9 @@ Things move as they do in macOS: off quickly, then a long, soft landing.
 
 - **Windows** settle without a bounce, and keep their speed when something else is asked of
   them on the way.
-- **Workspaces** follow three fingers on the touchpad. A short flick is enough, and the
-  fingers can turn back.
+- **Workspaces** follow three fingers on the touchpad along the bar, and the windows in one
+  follow them across it. A short flick is enough, and the fingers can turn back. Windows slide
+  out of sight at the edge of the bar.
 - **The scratchpad** drops in from above, and goes back up.
 - **Panels** can turn round while they open or close.
 - **Notifications** slide together when one goes.

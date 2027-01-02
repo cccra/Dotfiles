@@ -5,8 +5,9 @@ import Quickshell.Hyprland
 import qs.services
 import qs.widgets
 
-// One workspace on the bar: its number and an icon per window. The one on show is
-// tinted, and filled where the keyboard is. A click goes there.
+// One workspace on the bar: its number and an icon per window, in the order of its strip. The
+// one on show is tinted, and filled where the keyboard is, with the icon of the window in use
+// standing out from the rest. A click goes there.
 Rectangle {
     id: root
 
@@ -16,7 +17,8 @@ Rectangle {
     required property real iconsShown    // how much of the icons, 0 to 1
     required property var iconFor        // the function that finds the icon of a window
 
-    readonly property var windows: modelData.toplevels.values
+    readonly property var windows: Strip.ordered(modelData.toplevels.values)
+    readonly property bool oneInUse: focused && windows.length > 1 && windows.some(window => window.activated)
     readonly property bool urgent: modelData.urgent      // a window asks for attention
     readonly property bool focused: modelData.focused
     readonly property bool lit: modelData.active || mouse.containsMouse
@@ -73,12 +75,14 @@ Rectangle {
             y: BarMode.vertical ? spacing : Math.round((root.height - height) / 2)
             spacing: BarMode.vertical ? (root.tight ? 1 : 3) : 5
             Repeater {
-                model: root.windows
+                model: ScriptModel { values: root.windows }
                 Item {
                     id: window
                     required property HyprlandToplevel modelData
                     readonly property string icon: root.iconFor(modelData)
                     readonly property bool drawn: icon.startsWith("M")       // an outline, not a letter of the font
+                    opacity: root.oneInUse && !modelData.activated ? 0.45 : 1
+                    Behavior on opacity { NumberAnimation { duration: Theme.time(200) } }
                     implicitWidth: drawn ? 10 : letter.implicitWidth
                     implicitHeight: letter.implicitHeight                    // a line of text, for an outline too
 

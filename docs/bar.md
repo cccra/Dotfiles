@@ -15,7 +15,8 @@ While the bar is hidden (Super + B), resting the pointer on the top or left edge
 the screen brings it out there, over the windows, until the pointer leaves, also while the launcher is open. The edge
 is as deep as the gap and border beside the windows, and never less than 2 pixels. Over windows
 it is lit in full, and they blur and fade into the wallpaper under it (`windows/BarFade.qml`). A bar that is
-always there has room of its own, and dims what is not in use.
+always there has room of its own, and dims what is not in use. Windows further along the strip slide
+out of sight at its edge.
 
 New notifications show at the bell for as long as their program asks, or else 10 seconds (5 for minor ones); urgent
 ones stay until they are closed. One stays longer under the pointer, and goes soon after it leaves.
@@ -56,7 +57,8 @@ so it can be used while the bar is hidden or a window is fullscreen.
 | --- | --- |
 | ![The notification history](images/notifications.jpg) | ![The power menu](images/power-menu.jpg) |
 
-Workspace icons are Nerd Font glyphs chosen by window class in the `icons` list of
+Each workspace has an icon per window, in the order of its strip (`services/Strip.qml`), and the one
+in use stands out. They are Nerd Font glyphs chosen by window class in the `icons` list of
 `.config/quickshell/bar/Workspaces.qml`; add a line there for a new app. A terminal program
 opened by a key, the bar or the launcher has the class `kitty-<program>`, such as `kitty-lf`,
 and shows the terminal icon unless it has a line. A key binding sets the class with
